@@ -663,8 +663,8 @@ if $CHECK_TOOLS || $INSTALL_TOOLS; then
     $WITH_RUST && TOOL_ARGS+=(--with-rust)
     $DRY_RUN && TOOL_ARGS+=(--dry-run)
     if $INSTALL_TOOLS; then
-        "$REPO_DIR/scripts/install-tools.sh" --install "${TOOL_ARGS[@]}"
+        "$REPO_DIR/scripts/install-tools.sh" --install ${TOOL_ARGS[@]+"${TOOL_ARGS[@]}"}
     else
-        "$REPO_DIR/scripts/install-tools.sh" --check --soft "${TOOL_ARGS[@]}"
+        "$REPO_DIR/scripts/install-tools.sh" --check --soft ${TOOL_ARGS[@]+"${TOOL_ARGS[@]}"}
     fi
 fi
