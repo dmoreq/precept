@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-04
+
+### Added
+- **Global CLI Tool Preferences (`rules/AGENTS.md` §3)**: Added `CLI Tool Preferences (Shell Execution)` directive prioritizing host built-in structured tools first, and when running shell commands, preferring `rg`, `fd`, `jq`/`yq`, `sg` (`ast-grep`), and `gh` over legacy POSIX defaults.
+- **Opt-In CLI Tool Installer (`scripts/install-tools.sh`, `setup.sh`)**: Added standalone `scripts/install-tools.sh` (`--check`, `--install`, `--soft`, `--with-rust`, `--dry-run`) and opt-in `--check-tools` / `--install-tools` flags in `setup.sh` while preserving offline default sync.
+- **Invariant & Setup Tests (`tests/test_invariants.py`, `tests/test_setup_script.sh`)**: Added `test_cli_tool_preferences_rule_and_skills()`, documented new `setup.sh` flags in `test_setup_flags_and_hosts_are_documented()`, and added dry-run tests for `--check-tools`, `--install-tools`, and `scripts/install-tools.sh`.
+
+### Changed
+- **Skill Tool Integration**: Integrated `fd`/`sg` fallback into `engram-first`, `tokei`/`sg` into `codebase-minimalism`, `sg` preview into `code-simplification`, `gitleaks`/`shellcheck` into `precommit-initialization` (`SKILL.md` + `references/universal-stack.yaml`), `hyperfine` into `python-performance`, `duckdb` CLI metadata inspection into `polars-duckdb`, and `cargo nextest` into `rust-pro`.
+
 ## [4.3.0] - 2026-11-18
 
 ### Changed

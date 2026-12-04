@@ -1238,6 +1238,8 @@ def test_setup_flags_and_hosts_are_documented():
         "--all",
         "--link",
         "--mirror-native",
+        "--check-tools",
+        "--install-tools",
         "--force",
         "--dry-run",
         "--help",
@@ -1284,3 +1286,31 @@ def test_rules_file_discovery_rule_present():
     assert "repository rules file path" in rules, (
         "Context Economy must pass the rules file path to subagents"
     )
+
+
+def test_cli_tool_preferences_rule_and_skills():
+    """Verify CLI tool preferences in AGENTS.md, specialized skills, and install-tools.sh."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+    assert "CLI Tool Preferences (Shell Execution)" in rules
+    for tool in ("rg", "fd", "jq", "yq", "ast-grep", "gh"):
+        assert tool in rules, f"rules/AGENTS.md missing CLI tool preference '{tool}'"
+
+    skill_markers = {
+        "engram-first": ("fd", "ast-grep"),
+        "codebase-minimalism": ("tokei", "ast-grep"),
+        "code-simplification": ("ast-grep",),
+        "precommit-initialization": ("gitleaks", "shellcheck"),
+        "python-performance": ("hyperfine",),
+        "polars-duckdb": ("duckdb -c",),
+        "rust-pro": ("cargo nextest",),
+    }
+    for skill_name, markers in skill_markers.items():
+        text = (SKILLS_DIR / skill_name / "SKILL.md").read_text(encoding="utf-8")
+        for marker in markers:
+            assert marker in text, f"{skill_name}/SKILL.md missing '{marker}'"
+
+    installer = REPO_DIR / "scripts" / "install-tools.sh"
+    assert installer.exists(), "Missing scripts/install-tools.sh"
+    assert os.access(installer, os.X_OK), "scripts/install-tools.sh must be executable"
+    installer_text = installer.read_text(encoding="utf-8")
+    assert "eval " not in installer_text, "scripts/install-tools.sh must not use eval"

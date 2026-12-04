@@ -37,3 +37,16 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+
+      # Optional local gates (require gitleaks / shellcheck installed locally)
+      - id: gitleaks
+        name: gitleaks secret scan
+        entry: gitleaks protect --staged --redact
+        language: system
+        pass_filenames: false
+
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]

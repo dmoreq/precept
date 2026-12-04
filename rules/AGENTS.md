@@ -69,6 +69,12 @@ repository's `AGENTS.md`, not here.
 ## 3. Code Quality & Verification
 - **Code Navigation Invariant**:
   When locating callers, callees, the impact of a change, the call route between two symbols, a symbol's surroundings, a file's imports, or searching existing helpers, follow the **`engram-first`** routing policy and query `eg` (CLI or MCP `engram`) first before reading entire source files or running broad greps. If `eg` is unavailable in the environment, fall back to targeted `rg` / `grep` and bounded line reads. Verify pointed lines directly.
+- **CLI Tool Preferences (Shell Execution)**:
+  Prefer host built-in structured tools (`read_file`, `edit_file`, MCP `engram`, native search/glob) before spawning shell commands. When running shell commands and the tool is installed (`command -v`):
+  - Use `rg` over `grep` and `fd` over `find` for `.gitignore`-aware text and file discovery.
+  - Use `jq` (JSON) and `yq` (YAML/TOML) to extract targeted fields instead of dumping full config/response files or writing throwaway scripts.
+  - Use `sg` (`ast-grep`) for multi-line AST search or multi-file structural codemods instead of `sed`/regex; keep standard file-edit tools for localized edits.
+  - Use `gh` (or `glab` when configured) for PR/MR, issue, and CI log queries instead of browser workflows.
 - Use the project's formatter and linter when available (`make format`, `make lint`, Ruff, Black, Biome, etc.).
 - **Acceptance Criteria First**: Before implementing, state the checkable acceptance criterion (a reproducing test, a passing command). Transform vague tasks into verifiable goals. For multi-step work, plan one verify check per step. Weak criteria ("make it work") force clarification loops.
 - **Targeted Test Execution & Parallelism**:

@@ -98,7 +98,8 @@ Commands whose output is candidates: `reuse`, `unresolved`, `mem query`, `mem ge
 ## Fallback When eg is Unavailable
 
 When neither `eg` CLI nor MCP `engram` is available in the environment:
-- **Callers & References**: Run targeted regex searches (`rg -n --column "\b<symbol>\b"` or `git grep -n "\b<symbol>\b"`) constrained to relevant directories and file extensions.
+- **File Discovery**: Run `fd` (`fd -e py <dir>`) instead of `find` for fast `.gitignore`-aware file listing.
+- **Callers & References**: Run targeted regex searches (`rg -n --column "\b<symbol>\b"` or `git grep -n "\b<symbol>\b"`) constrained to relevant directories and file extensions, or `sg` (`ast-grep`) for multi-line AST pattern matching.
 - **Bounded Line Reads**: Read only target line intervals (`read_file` with `StartLine`/`EndLine` or `sed -n 'L1,L2p'`). Never dump unbounded source files into context.
 - **Surroundings & Signatures**: Use compiler diagnostics, language servers, or focused grep for signatures rather than loading full modules.
 - **Dependency Impact**: Inspect top-of-file `import` / `use` statements and module manifests directly instead of crawling arbitrary directories.

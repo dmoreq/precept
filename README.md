@@ -56,6 +56,8 @@ precept/
 │   ├── ux-product-shaper/           # Surface Mode, IA, 8-state product briefs (+ 1 reference)
 │   └── verify-and-stop/             # Termination discipline, decisive checks & runaway prevention (+ 2 references)
 ├── tests/                           # Automated schema validation & invariant verification
+├── scripts/
+│   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
 ├── setup.sh                         # Unified setup (skips Rust & Flutter by default; see --help)
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
 ├── CHANGELOG.md                     # Keep a Changelog version history & release notes
@@ -423,7 +425,16 @@ Useful flags:
 ./setup.sh --project                # current repo: .agents/skills + AGENTS.md
 ./setup.sh --link                   # symlink skills from this clone (dev)
 ./setup.sh --mirror-native          # also copy into native host skills dirs
+./setup.sh --check-tools            # check status of recommended CLI tools (offline)
+./setup.sh --install-tools          # install missing recommended CLI tools via Homebrew
 ./setup.sh --force                  # replace unmanaged same-name skill dirs and create undetected host dirs
+```
+
+To check or install recommended CLI tools (`rg`, `fd`, `sg`, `jq`, `yq`, `gh`, `tokei`, `shellcheck`, `gitleaks`, `duckdb`, `hyperfine`, plus `cargo-nextest` with `--with-rust`) independently:
+
+```bash
+./scripts/install-tools.sh --check
+./scripts/install-tools.sh --install --with-rust
 ```
 
 Rules files are written atomically. If an existing file differs, the installer creates `AGENTS.md.bak.<timestamp>.<pid>` and preserves custom `##` sections. Skill roots record installed names in `.precept-managed`. Pruning still reads the legacy `.agent-grimoire-managed` and `.agent-skills-managed` files, consolidates their entries into `.precept-managed`, and removes both old manifests. Pruning removes only managed skills.
