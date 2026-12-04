@@ -46,6 +46,7 @@ Pick the engine from file size, memory budget, and existing repository conventio
 
 1. **Inspect Metadata Before Full Reads**:
    - For Parquet files, inspect schema, row count, and row-group statistics via `pyarrow.parquet.ParquetFile(path)` or `pl.read_parquet_schema(path)` before scanning columns.
+   - For quick terminal inspection of Parquet/CSV/JSONL without writing a script or dumping raw rows, run read-only `duckdb -c "DESCRIBE SELECT * FROM 'path.parquet'"` or aggregate queries (`COUNT(*)`, `MIN`/`MAX`).
    - Scope multi-file scans to an explicit manifest or homogeneous partition glob (never `*.parquet` in a directory containing mixed schemas).
 2. **Project and Filter Early**:
    - Select only required columns and push row filters into `pl.scan_parquet().select(...).filter(...)` or DuckDB `SELECT ... WHERE ...` so unneeded columns never enter RAM.

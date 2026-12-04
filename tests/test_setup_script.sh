@@ -214,4 +214,13 @@ echo "  Symlinked source-tree root is refused"
 [[ -d "$INSTALL_HOME/.agents/skills" ]] || fail "non-dry install did not create the expected root"
 echo "  Tests used an isolated HOME"
 
+# Test 11: --check-tools and --install-tools respect --dry-run and report tool status.
+OUT_CHECK_TOOLS="$("$REPO_DIR/setup.sh" --dry-run --check-tools)"
+assert_contains "$OUT_CHECK_TOOLS" "Precept CLI Tool Check" "--check-tools did not run tool check"
+OUT_INSTALL_TOOLS="$("$REPO_DIR/setup.sh" --dry-run --install-tools)"
+assert_contains "$OUT_INSTALL_TOOLS" "Precept CLI Tool Check" "--install-tools --dry-run did not run tool check"
+OUT_RUST_TOOLS="$("$REPO_DIR/scripts/install-tools.sh" --dry-run --with-rust)"
+assert_contains "$OUT_RUST_TOOLS" "cargo-nextest" "--with-rust did not include cargo-nextest"
+echo "  CLI tool check and dry-run installer work as expected"
+
 echo "==> All setup script tests passed!"

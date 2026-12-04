@@ -50,6 +50,7 @@ Latency, CPU, peak RSS memory, or throughput? Numeric target? Constraints (Pytho
 - **CPU / runtime**: `py-spy` (non-intrusive sampling for live processes), `cProfile` (deterministic), `scalene`
 - **Memory**: `memray` (tracks native C and Python heap allocations, generates flamegraphs), `scalene`, `tracemalloc`
 - **Line-level**: `line_profiler`
+- **CLI / script wall-clock**: `hyperfine` (`hyperfine --warmup 3 --runs 10 ...`) for statistically sound mean, median, min/max, and outlier detection instead of single-shot `time`
 
 Use `time.perf_counter` / `timeit`, never `time.time()`. Warm lazy caches, time dataset I/O and compute separately on the same bounded rows, then use `cProfile` or `py-spy` to locate hot calls. Re-time a wrapped hotspot without deterministic profiling before quoting its wall-clock share (`cProfile` magnifies call-heavy functions). Disclose if serialization or disk I/O is inside the timed loop.
 

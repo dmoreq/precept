@@ -20,6 +20,8 @@ SUPPORTED_HOSTS=("portable" "antigravity" "grok" "opencode" "codex" "zed" "zcode
 WITH_RUST=false       # skip Rust skills by default
 WITH_FLUTTER=false    # skip Flutter/Dart skills by default
 WITH_ENGRAM=true      # include engram-first skill by default
+CHECK_TOOLS=false     # opt-in CLI tool status check
+INSTALL_TOOLS=false   # opt-in CLI tool installation
 
 # Rust skills skipped by default unless --with-rust is passed
 RUST_SKILLS=("rust-pro" "rust-async-patterns" "pyo3-maturin")
@@ -56,6 +58,8 @@ Options:
   --all              Include both Rust and Flutter/Dart skills (all 44). The default already targets every detected host.
   --link             Symlink skill folders from this repo (dev). Default is copy.
   --mirror-native    Also copy skills into native host dirs (duplicates ~/.agents/skills; for old hosts)
+  --check-tools      Check status of recommended CLI tools after sync (offline)
+  --install-tools    Install missing recommended CLI tools via Homebrew after sync
   --force            Replace unmanaged same-name skill dirs and create host dirs even if the product is not detected
   --dry-run          Print destinations; do not write
   -h, --help         Show this help
@@ -482,6 +486,8 @@ while [[ $# -gt 0 ]]; do
         --all)     WITH_RUST=true; WITH_FLUTTER=true; shift ;;
         --link)    MODE="link"; shift ;;
         --mirror-native) MIRROR_NATIVE=true; shift ;;
+        --check-tools)   CHECK_TOOLS=true; shift ;;
+        --install-tools) INSTALL_TOOLS=true; shift ;;
         --force)   FORCE=true; shift ;;
         --dry-run) DRY_RUN=true; shift ;;
         -h|--help) usage; exit 0 ;;
@@ -651,3 +657,14 @@ log "  Zed:         ask which skills are available in the Agent Panel, or /skill
 log "  OpenCode:    opencode debug config"
 log "  ZCode:       Settings → Skills, or ask which skills are available"
 log "========================================================"
+
+if $CHECK_TOOLS || $INSTALL_TOOLS; then
+    TOOL_ARGS=()
+    $WITH_RUST && TOOL_ARGS+=(--with-rust)
+    $DRY_RUN && TOOL_ARGS+=(--dry-run)
+    if $INSTALL_TOOLS; then
+        "$REPO_DIR/scripts/install-tools.sh" --install ${TOOL_ARGS[@]+"${TOOL_ARGS[@]}"}
+    else
+        "$REPO_DIR/scripts/install-tools.sh" --check --soft ${TOOL_ARGS[@]+"${TOOL_ARGS[@]}"}
+    fi
+fi

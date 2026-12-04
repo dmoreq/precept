@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-04
+
+### Added
+- **Global CLI Tool Preferences (`rules/AGENTS.md` §3)**: Added `CLI Tool Preferences (Shell Execution)` directive prioritizing host built-in structured tools first, and when running shell commands, preferring `rg`, `fd`, `jq`/`yq`, `sg` (`ast-grep`), and `gh` over legacy POSIX defaults.
+- **Opt-In CLI Tool Installer (`scripts/install-tools.sh`, `setup.sh`)**: Added standalone `scripts/install-tools.sh` (`--check`, `--install`, `--soft`, `--with-rust`, `--dry-run`) and opt-in `--check-tools` / `--install-tools` flags in `setup.sh` while preserving offline default sync.
+- **Invariant & Setup Tests (`tests/test_invariants.py`, `tests/test_setup_script.sh`)**: Added `test_cli_tool_preferences_rule_and_skills()`, documented new `setup.sh` flags in `test_setup_flags_and_hosts_are_documented()`, and added dry-run tests for `--check-tools`, `--install-tools`, and `scripts/install-tools.sh`.
+
+### Changed
+- **Skill Tool Integration**: Integrated `fd`/`sg` fallback into `engram-first`, `tokei`/`sg` into `codebase-minimalism`, `sg` preview into `code-simplification`, `gitleaks`/`shellcheck` into `precommit-initialization` (`SKILL.md` + `references/universal-stack.yaml`), `hyperfine` into `python-performance`, `duckdb` CLI metadata inspection into `polars-duckdb`, and `cargo nextest` into `rust-pro`.
+
+## [4.3.0] - 2026-11-18
+
+### Changed
+- **Honored Zen Minimalism Default (`ux-product-shaper`, `design-system`)**: Restored `dossier` and warm Zen organic neutrals (`#F7F4EE`, `#22201E`, terracotta/clay accent, Fraunces/Inter typography) as the honored default across UI design skills when domain or aesthetic requirements are open. Removed the anti-pattern penalizing silent warm-beige defaults, and softened Gate 1 from a mandatory multi-axis grill into an alignment pass that prompts only upon explicit user request.
+- **Composition Grammar & Job Bands (`design-system`, `html-report`)**: Opened Zen Minimalism presets (`dossier`, `zen-garden`, `chronicle`, `sumi-ink`) across all 7 job bands including `ops-monitor`, `quant-surface`, `developer-console`, and `native-consumer`. Replaced rigid deterministic `SHA-256(task-slug)` hashing with semantic context matching.
+- **Visual Expressiveness & Typographic Hierarchy (`design-system`, `html-report`, `ux-critic`)**: Relaxed the rigid 70% non-creative rule to permit font weight `700` on display/hero headings (`--font-display`), soft box shadows, and controlled secondary accents for badges and depth. Updated `ux-critic` to make `THE ONE DELETION` selective rather than mandatory, preserving intentional brand identity and visual flair while upholding WCAG 2.2 AA accessibility.
+- **Invariant Verifiers & CI Suites (`tests/test_invariants.py`, `check_html_report.py`)**: Added `test_zen_defaults_and_expressiveness()` verifying `dossier` legality across all job bands and expressiveness markers, updated HTML report validation for display weight 700 and secondary tag accents.
+
 ## [4.2.1] - 2026-11-13
 
 ### Added

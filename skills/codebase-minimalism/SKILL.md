@@ -46,7 +46,7 @@ python3 skills/codebase-minimalism/scripts/universal_extractor.py <root> \
   --out-dir .tmp/codebase-minimalism
 ```
 
-Read `.tmp/codebase-minimalism/universal_summary.md` only. Add `--full-symbols` when a specific alert needs the symbol dump. Optional `--synonyms map.json` supplies domain aliases. Outputs must stay inside `--out-dir`.
+Read `.tmp/codebase-minimalism/universal_summary.md` only. Add `--full-symbols` when a specific alert needs the symbol dump. Optional `--synonyms map.json` supplies domain aliases. Outputs must stay inside `--out-dir`. Use `tokei <root>` for fast per-language/module LOC baselines and `sg` (`ast-grep`) to verify multi-line structural duplicates across files.
 
 ### 2. Cluster
 
