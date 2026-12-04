@@ -87,10 +87,15 @@ fi
 
 if [[ "$MODE" == "check" ]]; then
     log "Missing ${#MISSING_FORMULAE[@]} tool(s). Run './scripts/install-tools.sh --install' (or './setup.sh --install-tools') to install."
-    if $SOFT; then
+    if $SOFT || $DRY_RUN; then
         exit 0
     fi
     exit 1
+fi
+
+if $DRY_RUN; then
+    log "Dry-run: brew install ${MISSING_FORMULAE[*]}"
+    exit 0
 fi
 
 if ! command -v brew >/dev/null 2>&1; then
@@ -98,11 +103,6 @@ if ! command -v brew >/dev/null 2>&1; then
     log "Install missing packages manually with your OS package manager:"
     printf '  %s\n' "${MISSING_FORMULAE[*]}"
     exit 1
-fi
-
-if $DRY_RUN; then
-    log "Dry-run: brew install ${MISSING_FORMULAE[*]}"
-    exit 0
 fi
 
 log "==> Installing missing tools via Homebrew: ${MISSING_FORMULAE[*]}"
