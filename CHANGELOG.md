@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Brand Assets (`assets/brand/`)**: Added canonical `cover.svg` (1280x720 hero banner) and `icon.svg` (512x512 P monogram), plus PNG derivatives (`icon-512.png`, `icon-32.png`, `social-preview.png` at 1280x640) for surfaces that reject SVG. `README.md` renders the cover as its hero banner and documents the asset directory in the repository tree.
+
 ## [4.4.0] - 2026-12-04
 
 ### Added
