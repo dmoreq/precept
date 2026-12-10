@@ -63,6 +63,7 @@ precept/
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── tests/                           # Automated schema validation & invariant verification
 ├── scripts/
+│   ├── clean-backups.sh             # Reclaim expired untracked agent backup files (> 24h)
 │   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
 ├── setup.sh                         # Unified setup (skips Rust & Flutter by default; see --help)
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
@@ -136,9 +137,9 @@ precept/
 
 | Fact | Home | Not here |
 | :--- | :--- | :--- |
-| Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files | `rules/AGENTS.md` §1 & §4 | Skills |
+| Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files, backup expiry | `rules/AGENTS.md` §1 & §4 | Skills |
 | YAGNI Code Generation Ladder (stdlib/native first) | `rules/AGENTS.md` §2 | Skills (kernel-wide) |
-| Verify-and-Stop Invariant (runaway prevention) | `rules/AGENTS.md` §3 + `verify-and-stop` | Ongoing loops |
+| Verify-and-Stop & Completion Contract (single-change stop vs multi-phase continuation) | `rules/AGENTS.md` §3 + `verify-and-stop` | Ongoing loops, mid-plan pauses |
 | Stop-the-line debugging triage | `debugging-and-error-recovery` | Green-suite termination (`verify-and-stop`) |
 | Static code graph navigation, helper discovery, duplicate detection | `engram-first` | Broad grep loops, full file reads |
 | Subagent delegation, parallel planning & peer-review | `rules/AGENTS.md` §1 | Skills |
@@ -436,14 +437,21 @@ Useful flags:
 ./setup.sh --force                  # replace unmanaged same-name skill dirs and create undetected host dirs
 ```
 
-To check or install recommended CLI tools (`rg`, `fd`, `sg`, `jq`, `yq`, `gh`, `tokei`, `shellcheck`, `gitleaks`, `duckdb`, `hyperfine`, plus `cargo-nextest` with `--with-rust`) independently:
+To check or install recommended CLI tools (`rg`, `fd`, `sg`, `jq`, `yq`, `bat`, `delta`, `gh`, `tokei`, `shellcheck`, `gitleaks`, `duckdb`, `hyperfine`, plus `cargo-nextest` with `--with-rust`) independently:
 
 ```bash
 ./scripts/install-tools.sh --check
 ./scripts/install-tools.sh --install --with-rust
 ```
 
-Rules files are written atomically. If an existing file differs, the installer creates `AGENTS.md.bak.<timestamp>.<pid>` and preserves custom `##` sections. Skill roots record installed names in `.precept-managed`. Pruning still reads the legacy `.agent-grimoire-managed` and `.agent-skills-managed` files, consolidates their entries into `.precept-managed`, and removes both old manifests. Pruning removes only managed skills.
+To inspect or reclaim expired untracked agent backup files (`> 24h`):
+
+```bash
+./scripts/clean-backups.sh          # dry-run in current workspace
+./scripts/clean-backups.sh --yes      # delete expired untracked backups
+```
+
+Rules files are written atomically. If an existing file differs, the installer creates `AGENTS.md.bak.<timestamp>.<pid>` and preserves custom `##` sections. For OpenCode, `setup.sh` inspects `~/.config/opencode/opencode.json` (`mcp.engram` / `--compact`) to emit a managed `## OpenCode MCP Tool Mapping` section when `--with-engram` is active. Skill roots record installed names in `.precept-managed`. Pruning still reads the legacy `.agent-grimoire-managed` and `.agent-skills-managed` files, consolidates their entries into `.precept-managed`, and removes both old manifests. Pruning removes only managed skills.
 
 Restart each agent session after install.
 

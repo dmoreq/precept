@@ -363,6 +363,7 @@ sync_skills() {
 install_rules_file() {
     local dest="$1"
     local src="$2"
+    shift 2
     if $DRY_RUN; then
         log "  file -> $dest"
         return 0
@@ -372,7 +373,16 @@ install_rules_file() {
     target="$(resolve_path "$dest")"
     local custom=""
     if [[ -f "$target" ]]; then
-        custom="$(awk 'NR==FNR { if ($0 ~ /^## /) seen[$0]=1; next } /^## / { keep = !($0 in seen) } keep' "$src" "$target")"
+        local seen_src
+        seen_src="$(mktemp "${target}.seen.XXXXXX")"
+        cat "$src" > "$seen_src"
+        printf '\n' >> "$seen_src"
+        local h
+        for h in "$@"; do
+            printf '%s\n' "$h" >> "$seen_src"
+        done
+        custom="$(awk 'NR==FNR { if ($0 ~ /^## /) seen[$0]=1; next } /^## / { keep = !($0 in seen) } keep' "$seen_src" "$target")"
+        rm -f "$seen_src"
     fi
     local tmp
     tmp="$(mktemp "${target}.tmp.XXXXXX")"
@@ -404,8 +414,11 @@ write_opencode_rules() {
         [[ -f "$config_file" ]] && log "  config -> $config_file"
         return 0
     fi
+    local oc_has_engram=0
+    local oc_is_compact=0
     if [[ -f "$config_file" ]]; then
-        if ! python3 - "$config_file" "$rules_path" <<'PY'
+        local oc_flags
+        if ! oc_flags="$(python3 - "$config_file" "$rules_path" <<'PY'
 import json, pathlib, sys
 config_path = pathlib.Path(sys.argv[1])
 rule_str = sys.argv[2]
@@ -429,13 +442,40 @@ if not backup.exists():
 tmp = config_path.with_name(config_path.name + ".tmp")
 tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 tmp.replace(config_path)
+
+mcp = data.get("mcp")
+engram_cfg = mcp.get("engram") if isinstance(mcp, dict) else None
+has_engram = isinstance(engram_cfg, dict) and engram_cfg.get("enabled", True) is not False
+cmd = engram_cfg.get("command") if isinstance(engram_cfg, dict) else None
+is_compact = isinstance(cmd, list) and "--compact" in cmd
+print(f"{int(has_engram)} {int(is_compact)}")
 PY
+)"
         then
             log "ERROR: cannot update $config_file; fix it manually and rerun."
             exit 1
         fi
+        read -r oc_has_engram oc_is_compact <<< "$oc_flags"
     fi
-    install_rules_file "$rules_path" "$RULES_FILE"
+    local staged_rules
+    staged_rules="$(mktemp "${TMPDIR:-/tmp}/precept-opencode-rules.XXXXXX")"
+    cat "$RULES_FILE" > "$staged_rules"
+    if $WITH_ENGRAM && [[ "$oc_has_engram" == "1" ]]; then
+        cat >> "$staged_rules" <<'EOF'
+
+## OpenCode MCP Tool Mapping
+- OpenCode registers `engram` MCP tools with prefix `engram_<tool>` (`engram_build`, `engram_mem_query`, `engram_search`, `engram_callers`, `engram_context`, `engram_impact`, `engram_symbols`, `engram_reuse`, `engram_mem_write`). Follow §3 **Code Navigation Invariant** with these tool names.
+EOF
+        if [[ "$oc_is_compact" == "1" ]]; then
+            cat >> "$staged_rules" <<'EOF'
+- This host runs `eg mcp --compact`: `callees`, `imports`, and `mem get` are absent from MCP—call CLI `eg callees`, `eg imports`, and `eg mem get` directly; never downgrade to `grep`.
+EOF
+        fi
+    fi
+    install_rules_file "$rules_path" "$staged_rules" \
+        "## 0. engram Code Index - MANDATORY FIRST STEP" \
+        "## OpenCode MCP Tool Mapping"
+    rm -f "$staged_rules"
 }
 
 skill_count() {

@@ -44,7 +44,7 @@ Enforces strict termination discipline for coding agents. Complete the requested
 
    **A background run is not a reusable proof.** When a test command was launched with `background=true` and its completion arrives later, its output describes the tree at launch time. If you edited files after launching it, reconcile before reporting: re-run the suite in the foreground against the current tree, or state plainly that the result is stale and what changed since. Do not present a delayed green or red as the state of the code — a stale red in particular invites debugging a failure you already fixed. If a final full suite fails only on changed-contract fixtures, audit every changed snapshot for ID removal, added rows, and shared-score drift before regenerating it. Run the affected modules after updating fixtures; report the original full-suite failure and targeted repair honestly, not as a full-suite pass.
 4. **STOP**:
-   Call no more tools. Do not initiate drive-by refactoring, extra cleanup, or tangential improvements. State completion directly.
+   Call no more tools. Do not initiate drive-by refactoring, extra cleanup, or tangential improvements. State completion directly. For an approved multi-phase plan, this closes the current phase without drive-by work; proceed to the next unchecked phase per `rules/AGENTS.md` §3 Completion Contract.
 
 ## Git Branch and Commit Verification
 

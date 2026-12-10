@@ -14,6 +14,8 @@ CORE_TOOLS=(
     "sg:ast-grep"
     "jq:jq"
     "yq:yq"
+    "bat:bat"
+    "delta:git-delta"
     "gh:gh"
     "tokei:tokei"
     "shellcheck:shellcheck"

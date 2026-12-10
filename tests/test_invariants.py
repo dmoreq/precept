@@ -1314,3 +1314,87 @@ def test_cli_tool_preferences_rule_and_skills():
     assert os.access(installer, os.X_OK), "scripts/install-tools.sh must be executable"
     installer_text = installer.read_text(encoding="utf-8")
     assert "eval " not in installer_text, "scripts/install-tools.sh must not use eval"
+
+
+def test_completion_contract_backup_and_navigation_invariants():
+    """Verify Completion Contract, expanded Code Navigation, Backup Expiry, and OpenCode hygiene."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+
+    for header in (
+        "## 1. Working Style & Communication (Always On)",
+        "## 2. Project Behavior & Constraints",
+        "## 3. Code Quality & Verification",
+        "## 4. Safety & Workspace Hygiene",
+        "## 5. Reporting & Visual Assets (Kernel Stub)",
+    ):
+        assert header in rules, f"Missing canonical section header: {header}"
+
+    for marker in (
+        "Completion Contract (Plans, Handoffs, Phases)",
+        "approval of phase 0 authorizes phase N",
+        "Never end a turn between phases",
+        "Valid Stop Conditions",
+        "MAXIMUM STEPS REACHED",
+        "proceed to the next unchecked phase per **Completion Contract** below",
+    ):
+        assert marker in rules, (
+            f"rules/AGENTS.md missing Completion Contract marker '{marker}'"
+        )
+
+    verify_skill = (SKILLS_DIR / "verify-and-stop" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert "`rules/AGENTS.md` §3 Completion Contract" in verify_skill, (
+        "verify-and-stop/SKILL.md must reference rules/AGENTS.md §3 Completion Contract"
+    )
+
+    for nav_marker in (
+        "Index Precondition",
+        "Compliance Gate",
+        "exit 2",
+        "Class.method",
+        "engram-first",
+        "bat",
+        "delta",
+    ):
+        assert nav_marker in rules, (
+            f"rules/AGENTS.md missing navigation/CLI marker '{nav_marker}'"
+        )
+
+    installer_text = (REPO_DIR / "scripts" / "install-tools.sh").read_text(
+        encoding="utf-8"
+    )
+    assert '"bat:bat"' in installer_text
+    assert '"delta:git-delta"' in installer_text
+
+    for backup_marker in (
+        "Backup Expiry & Cleanup",
+        "24 hours",
+        "*.bak.<8+ digits>",
+        "Never match git-tracked files",
+        "scripts/clean-backups.sh",
+    ):
+        assert backup_marker in rules, (
+            f"rules/AGENTS.md missing backup expiry marker '{backup_marker}'"
+        )
+
+    code_review_skill = (SKILLS_DIR / "code-review" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert "`rules/AGENTS.md` §4 Backup Expiry & Cleanup" in code_review_skill, (
+        "code-review/SKILL.md must reference rules/AGENTS.md §4 Backup Expiry & Cleanup"
+    )
+
+    cleaner = REPO_DIR / "scripts" / "clean-backups.sh"
+    assert cleaner.exists(), "Missing scripts/clean-backups.sh"
+    assert os.access(cleaner, os.X_OK), "scripts/clean-backups.sh must be executable"
+    cleaner_text = cleaner.read_text(encoding="utf-8")
+    assert "eval " not in cleaner_text, "scripts/clean-backups.sh must not use eval"
+
+    for forbidden in ("com.quy", "oc-clean-bak", "engram_callers"):
+        assert forbidden not in rules, (
+            f"Machine- or host-specific leak '{forbidden}' found in rules/AGENTS.md"
+        )
+        assert forbidden not in cleaner_text, (
+            f"Machine- or host-specific leak '{forbidden}' found in scripts/clean-backups.sh"
+        )

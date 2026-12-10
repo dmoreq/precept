@@ -68,12 +68,17 @@ repository's `AGENTS.md`, not here.
 
 ## 3. Code Quality & Verification
 - **Code Navigation Invariant**:
-  When locating callers, callees, the impact of a change, the call route between two symbols, a symbol's surroundings, a file's imports, or searching existing helpers, follow the **`engram-first`** routing policy and query `eg` (CLI or MCP `engram`) first before reading entire source files or running broad greps. If `eg` is unavailable in the environment, fall back to targeted `rg` / `grep` and bounded line reads. Verify pointed lines directly.
+  When locating callers, callees, change impact, call routes, symbol surroundings, imports, or existing helpers, follow **`engram-first`** and query `eg` (prefer MCP `engram` when configured, else CLI `eg`) before full-file reads or broad greps. Pass `root` on MCP calls if the host omits `rootUri`/`roots/list`. Prefer `context` (`body: true`, `max_lines: 80`) or `path:line` slices; on `--compact` MCP hosts, call CLI `eg callees`, `eg imports`, and `eg mem get` directly. On `exit 2` (ambiguous symbol), retry with the qualified name (`Class.method`) from the printed candidates; never fall back to grep.
+  - **Index Precondition**: Check `.engram/index.db` before the first code query; if missing, run `eg build` once. If `eg` is unavailable, build fails, or the target is outside the index (non-code text, generated files, unsupported language, non-repo), fall back to `rg`/`fd` and bounded reads and state the skip reason in one line. Never skip silently.
+  - **Lifecycle**: Run `mem_query` first (`eg mem query "<terms>" --limit 5 --max-bytes 2048`), citing matching decisions/gotchas and verifying + `mem_touch`ing any `[stale-ref]` note. Run `search` before authoring helpers. After edits, run `build` on stale warnings, `reuse --judge` (record intentional exceptions as `reuse-allow/<target>-><canonical>` via `mem_write` with `confirm: true`), `impact --diff --co-change` to select tests, and `mem_write` (`kind: gotcha`, `refs: <path>`) for non-obvious fixes.
+  - **Compliance Gate**: Any task that reads or edits code must run at least one `search` or `mem_query` before the first write. State the engram calls used—or the one-line skip reason—in the closing reply.
 - **CLI Tool Preferences (Shell Execution)**:
   Prefer host built-in structured tools (`read_file`, `edit_file`, MCP `engram`, native search/glob) before spawning shell commands. When running shell commands and the tool is installed (`command -v`):
   - Use `rg` over `grep` and `fd` over `find` for `.gitignore`-aware text and file discovery.
   - Use `jq` (JSON) and `yq` (YAML/TOML) to extract targeted fields instead of dumping full config/response files or writing throwaway scripts.
   - Use `sg` (`ast-grep`) for multi-line AST search or multi-file structural codemods instead of `sed`/regex; keep standard file-edit tools for localized edits.
+  - Use `bat` instead of `cat` when a shell read must show syntax or line numbers; skip it when the host read tool already shows the file, because `bat` adds ANSI codes to captured output.
+  - Use `delta` for human diff review (`git diff | delta`, or as git pager); keep raw `git diff` for parseable output (`--stat`, patch files, scripts).
   - Use `gh` (or `glab` when configured) for PR/MR, issue, and CI log queries instead of browser workflows.
 - Use the project's formatter and linter when available (`make format`, `make lint`, Ruff, Black, Biome, etc.).
 - **Acceptance Criteria First**: Before implementing, state the checkable acceptance criterion (a reproducing test, a passing command). Transform vague tasks into verifiable goals. For multi-step work, plan one verify check per step. Weak criteria ("make it work") force clarification loops.
@@ -97,7 +102,15 @@ repository's `AGENTS.md`, not here.
   - Cognitive Complexity: <= 15 per function/method.
   - Function Length: soft inspection trigger `> 40` effective lines; hard finding `> 50` effective lines (excluding docstrings and type annotations).
 - **Verify-and-Stop Invariant**:
-  A change is done when acceptance criteria are met and verification tests pass. Stop immediately upon verification. Do not trigger unrequested follow-up refactoring, extra cleanup, or perpetual looping.
+  A change is done when acceptance criteria are met and verification tests pass. Stop immediately upon verification. Do not trigger unrequested follow-up refactoring, extra cleanup, or perpetual looping. This bounds one change, not an approved multi-phase plan: proceed to the next unchecked phase per **Completion Contract** below.
+- **Completion Contract (Plans, Handoffs, Phases)**:
+  An approved plan, handoff, or multi-phase request authorizes every listed phase (`0..N`); approval of phase 0 authorizes phase N.
+  - **Checklist First**: Enumerate every phase in the host checklist/task tool (e.g., `todowrite`, `update_steps`) before the first edit so later turns read state outside prose.
+  - **No Mid-Plan Stops**: Never end a turn between phases or ask "continue with the next phase?", "shall I proceed?", or "ready for phase N?". Start the next phase in the same turn.
+  - **Valid Stop Conditions**: End the turn only when (a) every checklist item is done and verified, (b) remaining work requires user-only input (credential, decision, manual step), or (c) a destructive or high-risk operation requires consent. For (b) or (c), state the blocker in one line, list completed phases, and ask the exact question needed.
+  - **Failure Handling**: Fix a failed phase or record it as blocked in the checklist; never skip it silently and never stop the run just to report the failure.
+  - **Goal Tracking (3+ Phases)**: When a plan has 3+ phases and the host exposes a goal-tracking tool (e.g., `ProposeGoal`), register the full objective at the start and keep it updated without waiting for `/goal`.
+  - **Handoff & Resume**: Treat a handoff file as a contract—read it once without re-deriving scope or pausing to re-confirm. After a step-limit cutoff (e.g., `MAXIMUM STEPS REACHED`), resume at the first unchecked checklist item, never from the start and never by asking for a recap.
 
 ## 4. Safety & Workspace Hygiene
 - **Secrets & PII**: Never commit secrets, tokens, or `.env` files. Never log passwords, keys, or sensitive PII.
@@ -129,7 +142,12 @@ repository's `AGENTS.md`, not here.
   - Ensure the temporary directory is listed in `.gitignore` before creating transient files.
   - Keep final deliverables outside temp in standard project paths; never leave permanent assets in temp folders.
   - Clean up temporary files after execution/verification when they are no longer needed.
-  - Never delete user-owned files, project source code, or final deliverables without explicit confirmation.
+  - Never delete user-owned files, project source code, or final deliverables without explicit confirmation (exception: expired agent backups below).
+- **Backup Expiry & Cleanup**:
+  Task backup files expire **24 hours** after creation; this grants standing consent to delete expired backups without asking, strictly within these bounds:
+  - **Narrow Scope**: Match only untracked timestamped backups (`*.bak.<8+ digits>`, e.g., `*.bak.20261210102227`) in the workspace or agent config directories, plus plain `*.bak` inside agent/tool config directories (`~/.config`, `~/.local`, or repo `.tmp/`). Never match git-tracked files, `.git/`, `node_modules/`, `.venv/`, `vendor/`, `target/`, `dist/`, `~/Library/`, package-manager or toolchain trees, or backups the user asked to keep. Never widen the pattern.
+  - **Trigger Points**: Reclaim expired backups in the active workspace when creating a new backup, finishing workspace cleanup, or running a codebase/diff hygiene check (skip deletion in read-only reviews—report stale backups as a finding instead).
+  - **Safe Sweep**: Confirm untracked status (`git ls-files --error-unmatch` fails) and age (`> 24h`) before deleting, or run `scripts/clean-backups.sh --yes` (or a host-configured cleanup helper if installed). Report count and paths removed in one line.
 - **Artifact Path Containment**: Any generated artifact path built from a `<topic>`, `<feature>`, or similar placeholder must use a slug matching `^[a-z0-9]+(-[a-z0-9]+)*$`. Reject `/`, `\`, `..`, leading `.`, absolute paths, and drive prefixes. Resolve the final path and confirm it stays inside the intended `docs/reports/` or `docs/designs/` root before writing.
 
 ## 5. Reporting & Visual Assets (Kernel Stub)

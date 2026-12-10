@@ -9,7 +9,7 @@ Use when the code under review arrives as an archive, a fresh clone, or a collea
 3. Classify the working tree into three buckets and report them separately:
    - **committed** — what upstream actually ships,
    - **dirty edits** — uncommitted source changes that carry real work,
-   - **untracked artifacts** — data files, `.idea/`, build outputs.
+   - **untracked artifacts** — data files, `.idea/`, build outputs, stale backup files (`*.bak`, `*.bak.<timestamp>`).
 4. A large `git status` of `D` deletions plus `AM` additions on a recently touched tree means somebody rewrote the project and never committed it. That changes the review: you now have two candidate products and must evaluate both.
 5. Check `git reflog` and `git stash list` when files look deleted. A single `clone:` entry and an empty stash list means the deletions exist only in the working tree and are easy to recover.
 

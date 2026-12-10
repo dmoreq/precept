@@ -5,10 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.4.1] - 2026-12-10
 
 ### Added
 - **Brand Assets (`assets/brand/`)**: Added canonical `cover.svg` (1280x720 hero banner) and `icon.svg` (512x512 P monogram), plus PNG derivatives (`icon-512.png`, `icon-32.png`, `social-preview.png` at 1280x640) for surfaces that reject SVG. `README.md` renders the cover as its hero banner and documents the asset directory in the repository tree.
+- **Completion Contract (`rules/AGENTS.md` §3, `verify-and-stop`)**: Added `Completion Contract (Plans, Handoffs, Phases)` after `Verify-and-Stop Invariant` so approved multi-phase plans continue cleanly across phases without mid-plan pauses or re-confirmation prompts.
+- **Backup Expiry & Cleanup (`rules/AGENTS.md` §4, `scripts/clean-backups.sh`)**: Added portable 24-hour standing-consent backup expiry rules and `scripts/clean-backups.sh` (dry-run default, `--yes` to delete, `--days N`, skips git-tracked files and protected trees).
+- **OpenCode MCP Auto-Mapping (`setup.sh`)**: `write_opencode_rules()` now inspects `opencode.json` for `mcp.engram` and `--compact` to append a managed `## OpenCode MCP Tool Mapping` block when `--with-engram` is enabled, while stripping legacy `## 0. engram Code Index - MANDATORY FIRST STEP` sections.
+- **Invariant & Setup Tests (`tests/test_invariants.py`, `tests/test_setup_script.sh`)**: Added `test_completion_contract_backup_and_navigation_invariants()` and setup/cleanup integration tests for OpenCode MCP mapping and `scripts/clean-backups.sh`.
+
+### Changed
+- **Code Navigation & CLI Tool Preferences (`rules/AGENTS.md` §3, `scripts/install-tools.sh`)**: Expanded `Code Navigation Invariant` with `Index Precondition`, `Lifecycle` (`mem_query`/`mem_touch`/`search`/`reuse --judge`/`impact --diff --co-change`/`mem_write`), `exit 2` qualified-name retry, and `Compliance Gate`. Added `bat` and `delta` (`git-delta`) to `CLI Tool Preferences` and `scripts/install-tools.sh`.
+- **Code Review Hygiene (`skills/code-review`)**: Added `Stale Backups` check to `Omission Checklist` and `repo-snapshot-review.md` `untracked artifacts`.
 
 ## [4.4.0] - 2026-12-04
 

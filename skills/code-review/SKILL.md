@@ -88,7 +88,8 @@ For diff reviews, execute automated and structural gates before manual semantic 
    - **Observability**: Are new error states logged with contextual parameters? A new metric names the user-visible symptom first.
    - **Negative & Edge Tests**: Are empty collections, `None` inputs, and timeouts tested?
    - **Documentation Sync**: Are `CHANGELOG.md`, `__all__`, or `README.md` updated for public changes? If a directory README or spec documents the changed behavior, run a **codebase-contracts** drift check instead of guessing.
-   - **Commit-Message Claims vs Artifact**: Verify each concrete claim in the commit message against the tree, not the intent. A message asserting a cleanup ("no longer references X", "removes Y") is a testable statement; if the tree still violates it, that is a finding, and the message itself becomes misleading evidence for downstream reviewers.
+   - **Commit-Message Claims vs Artifact**: Verify concrete commit-message claims (e.g., "no longer references X", "removes Y") against the tree; if the tree still violates them, report a finding.
+   - **Stale Backups**: Flag expired untracked backups (`> 24h`; `rules/AGENTS.md` §4 Backup Expiry & Cleanup) as **Suggestion**, or reclaim if authorized.
 
 When re-reviewing an amended commit: verify the delta directly (`git diff <old> <new> --name-only`) to confirm it contains ONLY requested changes. Re-run the original check against the new revision to verify closure.
 5. **Semantic & Architectural Review**:
