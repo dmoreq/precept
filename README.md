@@ -20,6 +20,7 @@ precept/
 │   ├── code-simplification/         # Safe refactoring, reducing nesting & accidental complexity
 │   ├── codebase-contracts/          # Peanuts/Hay README contracts + spec/code drift audit (+ 1 reference)
 │   ├── codebase-minimalism/         # Cross-module semantic duplication harvest (+ 2 references, script)
+│   ├── colab-operator/              # Remote Google Colab CPU/GPU/TPU sessions via colab CLI (+ 1 reference)
 │   ├── context7-mcp/                # Live documentation lookup for libraries/frameworks
 │   ├── dashboard-design/            # Clean, honest dashboard UI, KPI strips & monitoring grids (+ 10 references)
 │   ├── data-science/                # EDA, modeling, statistics, causal inference & A/B (+ script & reference)
@@ -82,6 +83,7 @@ precept/
 | **`code-simplification`** | Safe refactoring to improve readability and reduce nesting in existing code without changing behavior. |
 | **`codebase-contracts`** | Generate Peanuts/Hay directory README contracts from code, then audit spec and README drift across six vectors. |
 | **`codebase-minimalism`** | Harvest symbols and audit semantic duplication (shadow flags, reinvented helpers, DTO clones) across modules and languages. |
+| **`colab-operator`** | Operate Google Colab CPU/GPU/TPU runtimes via `colab` CLI: sessions, execution, file sync, and log export. |
 | **`context7-mcp`** | Fetching up-to-date documentation and code references via Context7 MCP. |
 | **`dashboard-design`** | Clean, honest dashboard UI: KPI cards, charts, heatmaps, comparison periods, ranked breakdowns, date range pickers, filters, and screenshot QA. |
 | **`data-science`** | Statistical modeling, machine learning, A/B testing, exploratory analysis, and causal inference. |
@@ -179,6 +181,7 @@ precept/
 | Spec drafting, brainstorm lenses, Gate 1 and Gate 2 | `spec-driven-design` | Implementation, review verdicts |
 | Directory README contracts, Peanuts/Hay, drift audit | `codebase-contracts` | Feature specs, diff review |
 | Cross-module semantic duplication audit and `Legacy -> Canonical` map | `codebase-minimalism` | YAGNI-on-write (`code-minimalism`), local nesting (`code-simplification`), public sunset (`deprecation-migration`) |
+| Remote Colab CPU/GPU/TPU sessions, execution & logs via `colab` CLI | `colab-operator` | Local ETL (`polars-duckdb`), Kaggle MCP |
 | Live library docs | `context7-mcp` | SOTA comparison |
 
 ---
@@ -197,6 +200,7 @@ precept/
 | **Execution** | **`verify-and-stop`** | Implementation complete | Emits proof and stops; prevents runaway loops | Mandatory on task finish |
 | **Migration** | **`deprecation-migration`** | Zombie/legacy code from review | `python-testing` (verify compatibility); `code-simplification` (clean shims); `design-system` (retire tokens/components) | Optional |
 | **ETL & Data** | **`polars-duckdb`** | Tabular datasets (CSV, Parquet, Arrow, SQL) | `data-science` (analysis & ML); `python-performance` | Optional |
+| **Remote Compute** | **`colab-operator`** | GPU/TPU training or sweeps exceeding local hardware | `data-science`, `algorithm-optimization`, `python-pro`, `python-performance`, `verify-and-stop` | Optional |
 | **Analysis** | **`data-science`** | Raw data, EDA, modeling, statistics, A/B | `data-visualization` (charts); `data-storytelling` (narrative); `technical-reporting` | Optional / Required* |
 | **Visualization** | **`data-visualization`** | Metrics/insights from `data-science` | `plotly-dash`, `html-report`, `technical-reporting`, `data-storytelling`, `ui-accessibility` (audit) | Optional |
 | **Dashboard** | **`plotly-dash`** | Figures from `data-visualization`; pipeline from `data-science` | `python-testing` (callback test); `code-review` (merge gate); `html-report` (static single file); `design-system` (tokens) | Optional |
@@ -321,8 +325,16 @@ code-minimalism (YAGNI ladder)
 data-science
     ├─ charts ─► data-visualization
     ├─ narrative ─► data-storytelling
+    ├─ GPU/TPU training ─► colab-operator
     ├─ KPI loop ─► algorithm-optimization
     └─ formal report ─► technical-reporting
+
+colab-operator
+    ├─ splits & modeling ─► data-science
+    ├─ KPI ablations ─► algorithm-optimization
+    ├─ script & tqdm ─► python-pro
+    ├─ profile offload ─► python-performance
+    └─ download & stop ─► verify-and-stop
 
 python-patterns
     ├─ implement ─► python-pro
@@ -357,6 +369,7 @@ code-review
 | Explore SOTA methods, evaluate technical alternatives | **`tech-research`** |
 | Adversarial review of a high-risk architectural decision | **`doubt-driven-development`** |
 | EDA, statistics, machine learning, A/B testing | **`data-science`** |
+| Provision or run code on remote Google Colab CPU/GPU/TPU | **`colab-operator`** |
 | High-performance ETL, Polars / DuckDB queries, Parquet / Arrow | **`polars-duckdb`** |
 | Create clean Plotly charts with anti-overlap QA | **`data-visualization`** |
 | Build a server-backed multi-page dashboard / data app | **`plotly-dash`** |
@@ -409,10 +422,10 @@ Skills install into `~/.agents/skills` because that is the root those hosts alre
 
 ```bash
 chmod +x setup.sh
-./setup.sh                 # Installs 33 of 44 skills (skips 3 Rust + 8 Flutter/Dart)
-./setup.sh --with-rust     # 36 of 44: adds Rust skills
-./setup.sh --with-flutter  # 41 of 44: adds Flutter/Dart skills
-./setup.sh --all           # 44 of 44: adds both optional groups
+./setup.sh                 # Installs 34 of 45 skills (skips 3 Rust + 8 Flutter/Dart)
+./setup.sh --with-rust     # 37 of 45: adds Rust skills
+./setup.sh --with-flutter  # 42 of 45: adds Flutter/Dart skills
+./setup.sh --all           # 45 of 45: adds both optional groups
 ```
 
 Useful flags:
@@ -424,6 +437,8 @@ Useful flags:
 ./setup.sh --without-flutter        # skip Flutter/Dart skills (default)
 ./setup.sh --with-engram            # include engram-first skill (default)
 ./setup.sh --without-engram         # skip engram-first skill (for environments without eg)
+./setup.sh --with-colab             # include colab-operator skill (default)
+./setup.sh --without-colab          # skip colab-operator skill (for environments without colab)
 ./setup.sh --all                    # include both Rust and Flutter/Dart skills
 ./setup.sh --dry-run                # print destinations only
 ./setup.sh --host zed,codex         # subset of hosts; portable root is auto-included

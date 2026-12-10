@@ -33,6 +33,7 @@ Load `references/ab-testing-and-causal.md` when designing or analyzing A/B exper
 - Use **plotly-dash** when the analysis needs an interactive app rather than a static chart.
 - Use **data-storytelling** when translating validated metrics into an executive decision narrative.
 - Use **algorithm-optimization** when running multi-arm KPI or search-ranking evaluations.
+- Use **colab-operator** when ML training, deep learning, or large experiments require remote Google Colab CPU/GPU/TPU compute.
 
 ## 1. Automated EDA & Data Quality Protocol
 

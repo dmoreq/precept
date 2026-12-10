@@ -33,6 +33,7 @@ Systematically improve algorithm or ranking quality KPIs on real evaluation case
 - Use **data-science** for statistical significance testing and experiment design.
 - Use **python-performance** when the bottleneck is latency, CPU, or RAM rather than quality KPIs.
 - Use **data-visualization** for before/after KPI charts. Save Markdown via **technical-reporting** or a single-file HTML page via **html-report**.
+- Use **colab-operator** when large KPI ablations, hyperparameter sweeps, or neural reranker runs exceed local compute.
 
 ## Optimization Loop
 
