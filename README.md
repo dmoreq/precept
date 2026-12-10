@@ -62,6 +62,9 @@ precept/
 ├── assets/
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── tests/                           # Automated schema validation & invariant verification
+├── scripts/
+│   ├── clean-backups.sh             # Reclaim expired untracked agent backup files (> 24h)
+│   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
 ├── setup.sh                         # Unified setup (skips Rust & Flutter by default; see --help)
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
 ├── CHANGELOG.md                     # Keep a Changelog version history & release notes
@@ -115,8 +118,8 @@ precept/
 | **`tech-research`** | SOTA methods, benchmark evaluation, and conditional recommendations before implementation. |
 | **`technical-reporting`** | Saved formal markdown: benchmarks, ADRs, Mermaid, asset paths. Not Plotly charts or QBR narrative. |
 | **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and false minimalism. |
-| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, a subtraction pass, and one required deletion. |
-| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis Socratic grill (Gate 1 & Gate 2), Surface Mode (A/B/C), Zen archetype, layout geometry, and 8-state contract. |
+| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass (evaluating deletion only where noise exists). |
+| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis design alignment (honoring warm Zen dossier default across 13 presets), Surface Mode (A/B/C), layout geometry, and 8-state contract. |
 | **`verify-and-stop`** | Disciplined execution and termination protocol. Verifies minimal acceptance criteria with a single decisive check, presents proof, and stops immediately without runaway loops. |
 
 ---
@@ -134,9 +137,9 @@ precept/
 
 | Fact | Home | Not here |
 | :--- | :--- | :--- |
-| Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files | `rules/AGENTS.md` §1 & §4 | Skills |
+| Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files, backup expiry | `rules/AGENTS.md` §1 & §4 | Skills |
 | YAGNI Code Generation Ladder (stdlib/native first) | `rules/AGENTS.md` §2 | Skills (kernel-wide) |
-| Verify-and-Stop Invariant (runaway prevention) | `rules/AGENTS.md` §3 + `verify-and-stop` | Ongoing loops |
+| Verify-and-Stop & Completion Contract (single-change stop vs multi-phase continuation) | `rules/AGENTS.md` §3 + `verify-and-stop` | Ongoing loops, mid-plan pauses |
 | Stop-the-line debugging triage | `debugging-and-error-recovery` | Green-suite termination (`verify-and-stop`) |
 | Static code graph navigation, helper discovery, duplicate detection | `engram-first` | Broad grep loops, full file reads |
 | Subagent delegation, parallel planning & peer-review | `rules/AGENTS.md` §1 | Skills |
@@ -429,10 +432,26 @@ Useful flags:
 ./setup.sh --project                # current repo: .agents/skills + AGENTS.md
 ./setup.sh --link                   # symlink skills from this clone (dev)
 ./setup.sh --mirror-native          # also copy into native host skills dirs
+./setup.sh --check-tools            # check status of recommended CLI tools (offline)
+./setup.sh --install-tools          # install missing recommended CLI tools via Homebrew
 ./setup.sh --force                  # replace unmanaged same-name skill dirs and create undetected host dirs
 ```
 
-Rules files are written atomically. If an existing file differs, the installer creates `AGENTS.md.bak.<timestamp>.<pid>` and preserves custom `##` sections. Skill roots record installed names in `.precept-managed`. Pruning still reads the legacy `.agent-grimoire-managed` and `.agent-skills-managed` files, consolidates their entries into `.precept-managed`, and removes both old manifests. Pruning removes only managed skills.
+To check or install recommended CLI tools (`rg`, `fd`, `sg`, `jq`, `yq`, `bat`, `delta`, `gh`, `tokei`, `shellcheck`, `gitleaks`, `duckdb`, `hyperfine`, plus `cargo-nextest` with `--with-rust`) independently:
+
+```bash
+./scripts/install-tools.sh --check
+./scripts/install-tools.sh --install --with-rust
+```
+
+To inspect or reclaim expired untracked agent backup files (`> 24h`):
+
+```bash
+./scripts/clean-backups.sh          # dry-run in current workspace
+./scripts/clean-backups.sh --yes      # delete expired untracked backups
+```
+
+Rules files are written atomically. If an existing file differs, the installer creates `AGENTS.md.bak.<timestamp>.<pid>` and preserves custom `##` sections. For OpenCode, `setup.sh` inspects `~/.config/opencode/opencode.json` (`mcp.engram` / `--compact`) to emit a managed `## OpenCode MCP Tool Mapping` section when `--with-engram` is active. Skill roots record installed names in `.precept-managed`. Pruning still reads the legacy `.agent-grimoire-managed` and `.agent-skills-managed` files, consolidates their entries into `.precept-managed`, and removes both old manifests. Pruning removes only managed skills.
 
 Restart each agent session after install.
 

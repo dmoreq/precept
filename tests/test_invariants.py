@@ -717,7 +717,7 @@ def test_html_report_validator_css_and_preset_parsing(tmp_path):
 
 
 def test_html_report_validator_accepts_composition_axes(tmp_path):
-    """A non-canonical layout and voice pass. An unknown layout fails."""
+    """A non-canonical layout and voice pass. An unknown layout fails. Omitted preset honors dossier."""
     mixed = HTML_REPORT_FIXTURE.replace(
         '<html lang="en" data-preset="dossier" data-theme="light">',
         '<html lang="en" data-preset="aizome-indigo" data-layout="L4" '
@@ -728,6 +728,13 @@ def test_html_report_validator_accepts_composition_axes(tmp_path):
     )
     passed = _run_html_report_validator(tmp_path, mixed)
     assert passed.returncode == 0, passed.stdout + passed.stderr
+
+    omitted = HTML_REPORT_FIXTURE.replace(
+        '<html lang="en" data-preset="dossier" data-theme="light">',
+        '<html lang="en" data-theme="light">',
+    )
+    passed_omitted = _run_html_report_validator(tmp_path, omitted)
+    assert passed_omitted.returncode == 0, passed_omitted.stdout + passed_omitted.stderr
 
     unknown = HTML_REPORT_FIXTURE.replace(
         '<html lang="en" data-preset="dossier" data-theme="light">',
@@ -751,14 +758,43 @@ def test_composition_grammar_present():
         "native-consumer",
         "developer-console",
         "data-layout",
-        "task slug",
-        "SHA-256",
-        "close-brief",
-        "latency-wall",
+        "semantic intent",
+        "dossier",
+        "700",
+        "secondary accent",
+        "box shadows",
     ):
         assert marker in text, f"composition grammar missing '{marker}'"
     skill = (SKILLS_DIR / "design-system" / "SKILL.md").read_text(encoding="utf-8")
     assert "references/composition-grammar.md" in skill
+
+
+def test_zen_defaults_and_expressiveness():
+    """Verify warm Zen defaults across all job bands, font-weight 700 expressiveness, and flexible deletion pass."""
+    grammar_text = (
+        SKILLS_DIR / "design-system" / "references" / "composition-grammar.md"
+    ).read_text(encoding="utf-8")
+    for band in (
+        "editorial-brief",
+        "long-form",
+        "ops-monitor",
+        "quant-surface",
+        "studio-night",
+        "native-consumer",
+        "developer-console",
+    ):
+        band_lines = [line for line in grammar_text.splitlines() if f"`{band}`" in line]
+        assert band_lines, f"Job band '{band}' not found in composition grammar"
+        assert "dossier" in band_lines[0], f"Job band '{band}' does not include dossier"
+
+    shaper_text = (
+        SKILLS_DIR / "ux-product-shaper" / "references" / "product-and-state-contracts.md"
+    ).read_text(encoding="utf-8")
+    assert "honored default" in shaper_text.lower()
+    assert "dossier" in shaper_text
+
+    critic_text = (SKILLS_DIR / "ux-critic" / "SKILL.md").read_text(encoding="utf-8")
+    assert "None (composition is balanced and noise-free)" in critic_text
 
 
 def test_html_report_validator_rejects_secrets(tmp_path):
@@ -1202,6 +1238,8 @@ def test_setup_flags_and_hosts_are_documented():
         "--all",
         "--link",
         "--mirror-native",
+        "--check-tools",
+        "--install-tools",
         "--force",
         "--dry-run",
         "--help",
@@ -1248,3 +1286,115 @@ def test_rules_file_discovery_rule_present():
     assert "repository rules file path" in rules, (
         "Context Economy must pass the rules file path to subagents"
     )
+
+
+def test_cli_tool_preferences_rule_and_skills():
+    """Verify CLI tool preferences in AGENTS.md, specialized skills, and install-tools.sh."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+    assert "CLI Tool Preferences (Shell Execution)" in rules
+    for tool in ("rg", "fd", "jq", "yq", "ast-grep", "gh"):
+        assert tool in rules, f"rules/AGENTS.md missing CLI tool preference '{tool}'"
+
+    skill_markers = {
+        "engram-first": ("fd", "ast-grep"),
+        "codebase-minimalism": ("tokei", "ast-grep"),
+        "code-simplification": ("ast-grep",),
+        "precommit-initialization": ("gitleaks", "shellcheck"),
+        "python-performance": ("hyperfine",),
+        "polars-duckdb": ("duckdb -c",),
+        "rust-pro": ("cargo nextest",),
+    }
+    for skill_name, markers in skill_markers.items():
+        text = (SKILLS_DIR / skill_name / "SKILL.md").read_text(encoding="utf-8")
+        for marker in markers:
+            assert marker in text, f"{skill_name}/SKILL.md missing '{marker}'"
+
+    installer = REPO_DIR / "scripts" / "install-tools.sh"
+    assert installer.exists(), "Missing scripts/install-tools.sh"
+    assert os.access(installer, os.X_OK), "scripts/install-tools.sh must be executable"
+    installer_text = installer.read_text(encoding="utf-8")
+    assert "eval " not in installer_text, "scripts/install-tools.sh must not use eval"
+
+
+def test_completion_contract_backup_and_navigation_invariants():
+    """Verify Completion Contract, expanded Code Navigation, Backup Expiry, and OpenCode hygiene."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+
+    for header in (
+        "## 1. Working Style & Communication (Always On)",
+        "## 2. Project Behavior & Constraints",
+        "## 3. Code Quality & Verification",
+        "## 4. Safety & Workspace Hygiene",
+        "## 5. Reporting & Visual Assets (Kernel Stub)",
+    ):
+        assert header in rules, f"Missing canonical section header: {header}"
+
+    for marker in (
+        "Completion Contract (Plans, Handoffs, Phases)",
+        "approval of phase 0 authorizes phase N",
+        "Never end a turn between phases",
+        "Valid Stop Conditions",
+        "MAXIMUM STEPS REACHED",
+        "proceed to the next unchecked phase per **Completion Contract** below",
+    ):
+        assert marker in rules, (
+            f"rules/AGENTS.md missing Completion Contract marker '{marker}'"
+        )
+
+    verify_skill = (SKILLS_DIR / "verify-and-stop" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert "`rules/AGENTS.md` §3 Completion Contract" in verify_skill, (
+        "verify-and-stop/SKILL.md must reference rules/AGENTS.md §3 Completion Contract"
+    )
+
+    for nav_marker in (
+        "Index Precondition",
+        "Compliance Gate",
+        "exit 2",
+        "Class.method",
+        "engram-first",
+        "bat",
+        "delta",
+    ):
+        assert nav_marker in rules, (
+            f"rules/AGENTS.md missing navigation/CLI marker '{nav_marker}'"
+        )
+
+    installer_text = (REPO_DIR / "scripts" / "install-tools.sh").read_text(
+        encoding="utf-8"
+    )
+    assert '"bat:bat"' in installer_text
+    assert '"delta:git-delta"' in installer_text
+
+    for backup_marker in (
+        "Backup Expiry & Cleanup",
+        "24 hours",
+        "*.bak.<8+ digits>",
+        "Never match git-tracked files",
+        "scripts/clean-backups.sh",
+    ):
+        assert backup_marker in rules, (
+            f"rules/AGENTS.md missing backup expiry marker '{backup_marker}'"
+        )
+
+    code_review_skill = (SKILLS_DIR / "code-review" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert "`rules/AGENTS.md` §4 Backup Expiry & Cleanup" in code_review_skill, (
+        "code-review/SKILL.md must reference rules/AGENTS.md §4 Backup Expiry & Cleanup"
+    )
+
+    cleaner = REPO_DIR / "scripts" / "clean-backups.sh"
+    assert cleaner.exists(), "Missing scripts/clean-backups.sh"
+    assert os.access(cleaner, os.X_OK), "scripts/clean-backups.sh must be executable"
+    cleaner_text = cleaner.read_text(encoding="utf-8")
+    assert "eval " not in cleaner_text, "scripts/clean-backups.sh must not use eval"
+
+    for forbidden in ("com.quy", "oc-clean-bak", "engram_callers"):
+        assert forbidden not in rules, (
+            f"Machine- or host-specific leak '{forbidden}' found in rules/AGENTS.md"
+        )
+        assert forbidden not in cleaner_text, (
+            f"Machine- or host-specific leak '{forbidden}' found in scripts/clean-backups.sh"
+        )

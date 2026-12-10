@@ -73,6 +73,7 @@ Senior Rust for services, crates, CLIs, and systems code. Edition 2024 requires 
 
 ## Testing & Quality
 - Unit + integration + doc tests (target specific tests during iteration: `cargo test <test_name>`; avoid full-workspace test runs on minor edits)
+- When `cargo-nextest` is installed, prefer `cargo nextest run <filter>` for faster parallel unit/integration runs and concise failure summaries, and run `cargo test --doc` separately for doctests
 - proptest on invariants; criterion on hot paths
 - clippy + `cargo deny` / `cargo audit` as the repo already uses them
 - Enforce complexity thresholds in `clippy.toml`: `cognitive-complexity-threshold = 15`

@@ -214,4 +214,86 @@ echo "  Symlinked source-tree root is refused"
 [[ -d "$INSTALL_HOME/.agents/skills" ]] || fail "non-dry install did not create the expected root"
 echo "  Tests used an isolated HOME"
 
+# Test 11: --check-tools and --install-tools respect --dry-run and report tool status.
+OUT_CHECK_TOOLS="$("$REPO_DIR/setup.sh" --dry-run --check-tools)"
+assert_contains "$OUT_CHECK_TOOLS" "Precept CLI Tool Check" "--check-tools did not run tool check"
+OUT_INSTALL_TOOLS="$("$REPO_DIR/setup.sh" --dry-run --install-tools)"
+assert_contains "$OUT_INSTALL_TOOLS" "Precept CLI Tool Check" "--install-tools --dry-run did not run tool check"
+OUT_RUST_TOOLS="$("$REPO_DIR/scripts/install-tools.sh" --dry-run --with-rust)"
+assert_contains "$OUT_RUST_TOOLS" "cargo-nextest" "--with-rust did not include cargo-nextest"
+echo "  CLI tool check and dry-run installer work as expected"
+
+# Test 12: OpenCode MCP auto-detection, legacy ## 0. removal, custom preservation, and idempotence.
+OC_HOME="$TEST_HOME/opencode-mcp"
+mkdir -p "$OC_HOME/.config/opencode"
+cat > "$OC_HOME/.config/opencode/opencode.json" <<'JSON'
+{
+  "instructions": [],
+  "mcp": {
+    "engram": {
+      "type": "local",
+      "command": ["eg", "mcp", "--compact"]
+    }
+  }
+}
+JSON
+cat > "$OC_HOME/.config/opencode/AGENTS.md" <<'MD'
+## 1. Old Heading
+stale content
+
+## My OpenCode Note
+Keep this custom OpenCode section.
+
+## 0. engram Code Index - MANDATORY FIRST STEP
+Legacy duplicate block that should be dropped.
+MD
+HOME="$OC_HOME" "$REPO_DIR/setup.sh" --host opencode >/dev/null
+OC_RULES="$OC_HOME/.config/opencode/AGENTS.md"
+grep -Fq "## OpenCode MCP Tool Mapping" "$OC_RULES" || fail "OpenCode MCP Tool Mapping was not generated"
+grep -Fq "engram_<tool>" "$OC_RULES" || fail "OpenCode mapping missing engram_<tool> prefix"
+grep -Fq "eg mcp --compact" "$OC_RULES" || fail "OpenCode mapping missing --compact CLI note"
+grep -Fq "## My OpenCode Note" "$OC_RULES" || fail "OpenCode install lost custom section"
+if grep -Fq "## 0. engram Code Index" "$OC_RULES"; then
+    fail "OpenCode install kept legacy ## 0. engram Code Index section"
+fi
+OC_BACKUPS_BEFORE="$(find "$OC_HOME/.config/opencode" -maxdepth 1 -name 'AGENTS.md.bak.*' | wc -l | tr -d ' ')"
+[[ "$OC_BACKUPS_BEFORE" == "1" ]] || fail "OpenCode install created $OC_BACKUPS_BEFORE backups, expected 1"
+HOME="$OC_HOME" "$REPO_DIR/setup.sh" --host opencode >/dev/null
+OC_BACKUPS_AFTER="$(find "$OC_HOME/.config/opencode" -maxdepth 1 -name 'AGENTS.md.bak.*' | wc -l | tr -d ' ')"
+[[ "$OC_BACKUPS_AFTER" == "1" ]] || fail "idempotent OpenCode rerun created another backup"
+HOME="$OC_HOME" "$REPO_DIR/setup.sh" --host opencode --without-engram >/dev/null
+if grep -Fq "## OpenCode MCP Tool Mapping" "$OC_RULES"; then
+    fail "--without-engram did not remove OpenCode MCP Tool Mapping"
+fi
+echo "  OpenCode MCP auto-detection, legacy cleanup, and idempotence work"
+
+# Test 13: scripts/clean-backups.sh dry-run and --yes respect scope and git-tracked guard.
+CLEAN_REPO="$TEST_HOME/clean-repo"
+mkdir -p "$CLEAN_REPO/.tmp"
+git -C "$CLEAN_REPO" init -q
+git -C "$CLEAN_REPO" config user.email "test@example.com"
+git -C "$CLEAN_REPO" config user.name "Test"
+printf 'tracked\n' > "$CLEAN_REPO/tracked.bak.20260101000000"
+git -C "$CLEAN_REPO" add tracked.bak.20260101000000
+git -C "$CLEAN_REPO" commit -q -m "add tracked"
+printf 'expired\n' > "$CLEAN_REPO/app.py.bak.20260101000000"
+printf 'scratch\n' > "$CLEAN_REPO/.tmp/scratch.bak"
+printf 'root-plain\n' > "$CLEAN_REPO/note.bak"
+printf 'fresh\n' > "$CLEAN_REPO/fresh.py.bak.20261210000000"
+touch -t 202601010000 "$CLEAN_REPO/tracked.bak.20260101000000" \
+    "$CLEAN_REPO/app.py.bak.20260101000000" \
+    "$CLEAN_REPO/.tmp/scratch.bak" \
+    "$CLEAN_REPO/note.bak"
+DRY_OUT="$("$REPO_DIR/scripts/clean-backups.sh" "$CLEAN_REPO")"
+assert_contains "$DRY_OUT" "dry run: 2 backup(s)" "clean-backups dry-run count mismatch"
+[[ -f "$CLEAN_REPO/app.py.bak.20260101000000" ]] || fail "dry-run deleted timestamped backup"
+APPLY_OUT="$("$REPO_DIR/scripts/clean-backups.sh" --yes "$CLEAN_REPO")"
+assert_contains "$APPLY_OUT" "deleted 2 backup(s)" "clean-backups --yes count mismatch"
+[[ ! -e "$CLEAN_REPO/app.py.bak.20260101000000" ]] || fail "clean-backups --yes kept expired untracked backup"
+[[ ! -e "$CLEAN_REPO/.tmp/scratch.bak" ]] || fail "clean-backups --yes kept expired .tmp backup"
+[[ -f "$CLEAN_REPO/tracked.bak.20260101000000" ]] || fail "clean-backups deleted git-tracked backup"
+[[ -f "$CLEAN_REPO/note.bak" ]] || fail "clean-backups deleted root-level plain .bak"
+[[ -f "$CLEAN_REPO/fresh.py.bak.20261210000000" ]] || fail "clean-backups deleted fresh backup"
+echo "  scripts/clean-backups.sh enforces scope, age, and git-tracked guard"
+
 echo "==> All setup script tests passed!"
