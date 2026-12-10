@@ -1,5 +1,9 @@
 # Precept
 
+<p align="center">
+  <img src="assets/brand/cover.svg" alt="Precept — Portable Rules Kernel &amp; Skill Catalog" width="100%">
+</p>
+
 Precept is a portable rules kernel and skill pack for coding agents (formerly agent-grimoire / agent-skills). It installs one `AGENTS.md` and a curated skill catalog to Antigravity, Grok, Codex, Zed, OpenCode, and ZCode.
 
 ---
@@ -55,6 +59,8 @@ precept/
 │   ├── ux-critic/                   # Heuristic and visual critique, steering vocabulary (+ 1 reference)
 │   ├── ux-product-shaper/           # Surface Mode, IA, 8-state product briefs (+ 1 reference)
 │   └── verify-and-stop/             # Termination discipline, decisive checks & runaway prevention (+ 2 references)
+├── assets/
+│   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── tests/                           # Automated schema validation & invariant verification
 ├── setup.sh                         # Unified setup (skips Rust & Flutter by default; see --help)
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
