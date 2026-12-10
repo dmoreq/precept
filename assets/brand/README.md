@@ -15,7 +15,7 @@ Palette: background `#F6F5F0`, ink `#1C1C1E`, accent `#D95D39`.
 Cover-only neutrals: subtitle `#3F3F46`, hairline `#D5D2C8`.
 
 Proportion system: phi, anchored on the mark. Cover uses canvas 1280x480 (8:3);
-monogram height = phi x wordmark cap height, optical gap P->wordmark = cap/phi^3 = 25,
+monogram height = phi x wordmark cap height, optical gap P->wordmark = cap/phi^4 = 15.5,
 subtitle = 146/phi^3 = 34.5px, divider sits 40 units below the baseline. Equal margins: 103 top/bottom, 349 left/right.
 Social preview is padded to 1280x640 (80 units each side), never cropped.
 
