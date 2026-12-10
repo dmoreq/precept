@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Cover Hero Ratio (`assets/brand/cover.svg`)**: Re-laid the hero banner from 1280x720 (16:9) to 1280x480 (8:3) for README use. Monogram height is now phi x wordmark cap height (171.75), the optical gap between the P and `recept` is cap/phi^4 (15.5, was 48), subtitle is 146/phi^3 (34.5px, was 30), and the lockup is centred with equal 103/358 margins. `social-preview.png` is padded to 1280x640 instead of cropped, and `assets/brand/README.md` documents the proportion system.
+- **README Header (`README.md`)**: Removed the redundant `# Precept` H1 because the hero banner already carries the wordmark.
+
 ## [4.4.1] - 2026-12-10
 
 ### Added

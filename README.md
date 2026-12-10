@@ -1,5 +1,3 @@
-# Precept
-
 <p align="center">
   <img src="assets/brand/cover.svg" alt="Precept — Portable Rules Kernel &amp; Skill Catalog" width="100%">
 </p>
