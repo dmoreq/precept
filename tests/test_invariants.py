@@ -1173,7 +1173,6 @@ def test_readme_reference_counts_match_directories():
         "code-minimalism": 2,
         "code-review": 3,
         "codebase-contracts": 1,
-        "colab-operator": 1,
         "dashboard-design": 10,
         "deprecation-migration": 2,
         "design-system": 2,
@@ -1236,8 +1235,6 @@ def test_setup_flags_and_hosts_are_documented():
         "--without-flutter",
         "--with-engram",
         "--without-engram",
-        "--with-colab",
-        "--without-colab",
         "--all",
         "--link",
         "--mirror-native",
@@ -1400,50 +1397,4 @@ def test_completion_contract_backup_and_navigation_invariants():
         )
         assert forbidden not in cleaner_text, (
             f"Machine- or host-specific leak '{forbidden}' found in scripts/clean-backups.sh"
-        )
-
-
-def test_colab_skill_integrity():
-    """Verify the colab-operator skill, playbook reference, guardrails, and handoffs."""
-    skill_file = SKILLS_DIR / "colab-operator" / "SKILL.md"
-    playbook = SKILLS_DIR / "colab-operator" / "references" / "colab-cli-playbook.md"
-    assert skill_file.exists(), "Missing colab-operator SKILL.md"
-    assert playbook.exists(), "Missing colab-operator references/colab-cli-playbook.md"
-
-    skill_text = skill_file.read_text(encoding="utf-8")
-    playbook_text = playbook.read_text(encoding="utf-8")
-    assert "references/colab-cli-playbook.md" in skill_text
-
-    for marker in (
-        "--auth=adc",
-        "colab whoami",
-        "colab sessions",
-        "colab usage",
-        "--timeout",
-        "colab download",
-        "colab stop",
-        "history/<session>.jsonl",
-        "colab auth",
-        "colab drivemount",
-        "colab help",
-    ):
-        assert marker in skill_text, (
-            f"colab-operator/SKILL.md missing required guardrail '{marker}'"
-        )
-
-    for marker in (
-        "--config",
-        "--high-mem",
-        "--proxy-mode",
-        "restart-kernel",
-        "429",
-    ):
-        assert marker in playbook_text, (
-            f"colab-cli-playbook.md missing expected recipe/recovery marker '{marker}'"
-        )
-
-    for upstream in ("data-science", "algorithm-optimization", "python-performance"):
-        upstream_text = (SKILLS_DIR / upstream / "SKILL.md").read_text(encoding="utf-8")
-        assert "**colab-operator**" in upstream_text, (
-            f"{upstream}/SKILL.md must hand off to **colab-operator**"
         )

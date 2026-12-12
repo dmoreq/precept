@@ -20,7 +20,6 @@ SUPPORTED_HOSTS=("portable" "antigravity" "grok" "opencode" "codex" "zed" "zcode
 WITH_RUST=false       # skip Rust skills by default
 WITH_FLUTTER=false    # skip Flutter/Dart skills by default
 WITH_ENGRAM=true      # include engram-first skill by default
-WITH_COLAB=true       # include colab-operator skill by default
 CHECK_TOOLS=false     # opt-in CLI tool status check
 INSTALL_TOOLS=false   # opt-in CLI tool installation
 
@@ -56,9 +55,7 @@ Options:
   --without-flutter  Skip Flutter/Dart skills (default).
   --with-engram      Include engram-first skill (default).
   --without-engram   Skip engram-first skill (for environments without eg).
-  --with-colab       Include colab-operator skill (default).
-  --without-colab    Skip colab-operator skill (for environments without colab).
-  --all              Include both Rust and Flutter/Dart skills (all 45). The default already targets every detected host.
+  --all              Include both Rust and Flutter/Dart skills (all 44). The default already targets every detected host.
   --link             Symlink skill folders from this repo (dev). Default is copy.
   --mirror-native    Also copy skills into native host dirs (duplicates ~/.agents/skills; for old hosts)
   --check-tools      Check status of recommended CLI tools after sync (offline)
@@ -125,10 +122,6 @@ is_engram_skill() {
     [[ "$1" == "engram-first" ]]
 }
 
-is_colab_skill() {
-    [[ "$1" == "colab-operator" ]]
-}
-
 should_skip_skill() {
     local name="$1"
     if ! $WITH_RUST && is_rust_skill "$name"; then
@@ -138,9 +131,6 @@ should_skip_skill() {
         return 0
     fi
     if ! $WITH_ENGRAM && is_engram_skill "$name"; then
-        return 0
-    fi
-    if ! $WITH_COLAB && is_colab_skill "$name"; then
         return 0
     fi
     return 1
@@ -533,8 +523,6 @@ while [[ $# -gt 0 ]]; do
         --without-flutter) WITH_FLUTTER=false; shift ;;
         --with-engram|--with-aw|--with-eg) WITH_ENGRAM=true; shift ;;
         --without-engram|--without-aw|--without-eg) WITH_ENGRAM=false; shift ;;
-        --with-colab) WITH_COLAB=true; shift ;;
-        --without-colab) WITH_COLAB=false; shift ;;
         --all)     WITH_RUST=true; WITH_FLUTTER=true; shift ;;
         --link)    MODE="link"; shift ;;
         --mirror-native) MIRROR_NATIVE=true; shift ;;
@@ -597,11 +585,6 @@ if $WITH_ENGRAM; then
     log "    engram skill: enabled (engram-first; default; pass --without-engram to skip)"
 else
     log "    engram skill: skipped (pass --with-engram to enable)"
-fi
-if $WITH_COLAB; then
-    log "    colab skill:  enabled (colab-operator; default; pass --without-colab to skip)"
-else
-    log "    colab skill:  skipped (pass --with-colab to enable)"
 fi
 $DRY_RUN && log "    dry-run:     yes"
 log "========================================================"

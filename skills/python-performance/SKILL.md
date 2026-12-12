@@ -31,7 +31,6 @@ Load `references/implementation-playbook.md` **only** for a named profiler recip
 - Use **python-concurrency** when the bottleneck is I/O wait or needs multi-core CPU parallelism.
 - Use **pyo3-maturin** when a confirmed CPU hotspot cannot be accelerated further in Python.
 - Use **algorithm-optimization** for quality KPIs on real cases, not runtime.
-- Use **colab-operator** when profiling confirms a workload needs remote GPU/TPU acceleration beyond local CPU optimization.
 
 ## Core Principles
 1. Measure first — never optimize from guesses.

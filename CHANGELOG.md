@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+- **Colab Operator Skill (`skills/colab-operator/`)**: Moved to the private `colab-cli-profile` fork, which is now the single canonical owner of the multi-profile `colab-operator` skill. Removed `--with-colab` / `--without-colab`, the related handoffs in `algorithm-optimization`, `data-science`, and `python-performance`, the README entries, and the skill-specific invariant and setup tests (44 skills, 33 base).
+
 ## [4.5.0] - 2026-12-10
 
 ### Added
