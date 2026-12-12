@@ -324,6 +324,7 @@ data-science
     ├─ KPI loop ─► algorithm-optimization
     └─ formal report ─► technical-reporting
 
+
 python-patterns
     ├─ implement ─► python-pro
     └─ executor choice ─► python-concurrency
