@@ -58,6 +58,7 @@ precept/
 │   ├── ux-product-shaper/           # Surface Mode, IA, 8-state product briefs (+ 1 reference)
 │   └── verify-and-stop/             # Termination discipline, decisive checks & runaway prevention (+ 2 references)
 ├── assets/
+│   ├── icon.svg                     # Project icon discovered by OpenCode/Rune (mirror of brand/icon.svg)
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── tests/                           # Automated schema validation & invariant verification
 ├── scripts/

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Project Icon (`assets/icon.svg`)**: Added a byte-identical mirror of `assets/brand/icon.svg` at `assets/icon.svg` so OpenCode/Rune project-icon discovery (which only scans `assets/icon.*`, never `assets/brand/`) renders the Precept mark in the sidebar instead of a generic avatar. Documented the discovery order and the 64 KiB/32 px `object-fit: cover` constraints in `assets/brand/README.md`, and added `test_brand_icon_mirror_for_host_discovery` to keep the mirror identical and square.
+
 ## [4.5.1] - 2026-12-12
 
 ### Removed

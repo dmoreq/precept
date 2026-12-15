@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Precept icon">
+  <rect width="512" height="512" fill="#F6F5F0"/>
+  <g>
+    <path d="M 168 128 H 254 A 90 90 0 0 1 254 308 H 236 V 268 H 254 A 50 50 0 0 0 254 168 H 208 V 384 H 168 Z" fill="#1C1C1E"/>
+    <circle cx="256" cy="218" r="20" fill="#D95D39"/>
+  </g>
+</svg>

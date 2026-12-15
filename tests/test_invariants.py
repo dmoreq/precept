@@ -1398,3 +1398,24 @@ def test_completion_contract_backup_and_navigation_invariants():
         assert forbidden not in cleaner_text, (
             f"Machine- or host-specific leak '{forbidden}' found in scripts/clean-backups.sh"
         )
+
+
+def test_brand_icon_mirror_for_host_discovery():
+    """assets/icon.svg is the host discovery entry; it must mirror brand/icon.svg."""
+    canonical = REPO_DIR / "assets" / "brand" / "icon.svg"
+    mirror = REPO_DIR / "assets" / "icon.svg"
+    assert canonical.exists(), "Missing assets/brand/icon.svg"
+
+    # OpenCode/Rune only scans assets/icon.*, assets/app-icon.*, and logo paths.
+    assert mirror.exists(), (
+        "Missing assets/icon.svg: host project-icon discovery never looks inside assets/brand/"
+    )
+    assert mirror.read_bytes() == canonical.read_bytes(), (
+        "assets/icon.svg must stay byte-identical to assets/brand/icon.svg; recopy after edits"
+    )
+
+    # Discovery skips files above 65536 bytes and renders into a 32px cover box.
+    assert mirror.stat().st_size <= 65536, "Host icon discovery caps the file at 64 KiB"
+    text = mirror.read_text(encoding="utf-8")
+    assert 'viewBox="0 0 512 512"' in text, "Host icon must keep a square 512x512 viewBox"
+    assert "<text" not in text, "Host icon must be mark-only (no wordmark) for cover cropping"
