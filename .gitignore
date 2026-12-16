@@ -16,11 +16,17 @@ docs/
 !.env.example
 
 # Python caches and tooling
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
 
 # Transient scratch and temporary files
 .tmp/
@@ -32,3 +38,11 @@ __pycache__/
 # Engram code index and memory
 .engram/
 .aw/
+
+# Caches, logs, backups, and local worktrees
+.cache/
+logs/
+*.log
+*.bak
+*.bak.*
+.worktrees/

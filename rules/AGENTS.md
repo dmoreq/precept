@@ -137,6 +137,17 @@ repository's `AGENTS.md`, not here.
     2. **Completion percentage** (`%` completed of total workload).
     3. **Estimated Time Remaining (`ETA`)** based on elapsed throughput.
     4. **Host RAM & OOM risk status** (process RSS, host RAM `%`, OOM risk check; if OOM risk is detected, stop the process immediately and tune before resuming).
+- **Strict .gitignore & Language-Server Index Hygiene**:
+  - **Proactive First**: Create or tighten `.gitignore` before installing dependencies, building artifacts, downloading datasets/models, or generating caches, logs, or worktrees so language servers and file watchers never index heavy trees.
+  - **Directory-First Pruning**: Exclude heavy directories with trailing slashes (`dir/`) so language servers, file watchers, `rg`, `fd`, and `eg` prune subtrees in `O(1)` instead of traversing leaves via extension-only globs.
+  - **Stack-Matched Bloat Classes**: Exclude every applicable class for the repository stack without pasting irrelevant boilerplate:
+    1. Environments & tool caches (`.venv/`, `venv/`, `node_modules/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `.cache/`, `.dart_tool/`, `.gradle/`, `Pods/`).
+    2. Build & package outputs (`dist/`, `build/`, `target/`, `out/`, `.next/`, `.nuxt/`, `.turbo/`, `*.whl`, `*.tar.gz`, `*.zip`, `*.min.js`, `*.map`).
+    3. Datasets, databases & ML artifacts (`data/raw/`, `data/interim/`, `data/processed/`, `models/`, `checkpoints/`, `mlruns/`, `wandb/`, `runs/`, `*.parquet`, `*.feather`, `*.arrow`, `*.jsonl`, `*.sqlite*`, `*.duckdb*`, `*.h5`, `*.npz`, `*.npy`, `*.pkl`, `*.pt`, `*.pth`, `*.onnx`, `*.safetensors`, `*.gguf`, `*.bin`).
+    4. Logs, coverage, scratch & backups (`.tmp/`, `.scratch/`, `logs/`, `*.log`, `htmlcov/`, `.coverage`, `*.prof`, `*.bak`, `*.bak.*`).
+    5. Local indexes, agent state & secrets (`.engram/`, `.worktrees/`, `.env`, `.env.*`, `!.env.example`).
+  - **Preserve Pruning (No Broad Negations)**: Avoid root-wide ignore + negate patterns (`/*` with `!/*/`) or negations inside heavy directories (`data/**` with `!data/sample.json`), which defeat directory pruning; store committed fixtures in dedicated tracked directories (e.g., `tests/fixtures/`).
+  - **Protect Tracked & Agent Paths**: Never ignore tracked source, lockfiles, `AGENTS.md`, or repository skill/config roots (`.agents/`). Verify zero tracked-file drift (`git ls-files -ci --exclude-standard`) and confirm heavy paths are ignored (`git check-ignore -q <path>`). Use `.git/info/exclude` for machine-local ignores and LSP `exclude` settings (`pyproject.toml`/`pyrightconfig.json`, `tsconfig.json`, `rust-analyzer.files.excludeDirs`) when tracked trees still inflate indexing.
 - **Temporary File Strategy**:
   - Use a dedicated, gitignored temporary directory (e.g., `.tmp/` or conversation scratch directory) for intermediate files, downloads, extracts, and scratch builds.
   - Ensure the temporary directory is listed in `.gitignore` before creating transient files.
