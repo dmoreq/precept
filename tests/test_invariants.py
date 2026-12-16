@@ -1170,7 +1170,7 @@ def test_readme_reference_counts_match_directories():
     expected = {
         "algorithm-optimization": 4,
         "code-minimalism": 2,
-        "code-review": 3,
+        "code-review": 4,
         "codebase-contracts": 1,
         "dashboard-design": 10,
         "deprecation-migration": 2,
@@ -1418,3 +1418,53 @@ def test_brand_icon_mirror_for_host_discovery():
     text = mirror.read_text(encoding="utf-8")
     assert 'viewBox="0 0 512 512"' in text, "Host icon must keep a square 512x512 viewBox"
     assert "<text" not in text, "Host icon must be mark-only (no wordmark) for cover cropping"
+
+
+def test_gitignore_index_hygiene_and_review_invariants():
+    """Verify strict .gitignore index hygiene rule and code-review/precommit integration."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+    for marker in (
+        "Strict .gitignore & Language-Server Index Hygiene",
+        "Directory-First Pruning",
+        "Preserve Pruning",
+        "git ls-files -ci --exclude-standard",
+        "git check-ignore",
+        ".agents/",
+    ):
+        assert marker in rules, f"rules/AGENTS.md missing '{marker}'"
+
+    code_review = (SKILLS_DIR / "code-review" / "SKILL.md").read_text(encoding="utf-8")
+    for marker in (
+        "references/repo-hygiene-audit.md",
+        "Strict .gitignore & Language-Server Index Hygiene",
+        "precommit-initialization",
+    ):
+        assert marker in code_review, f"code-review/SKILL.md missing '{marker}'"
+
+    audit_ref = SKILLS_DIR / "code-review" / "references" / "repo-hygiene-audit.md"
+    assert audit_ref.exists(), "Missing code-review/references/repo-hygiene-audit.md"
+    audit_text = audit_ref.read_text(encoding="utf-8")
+    for marker in (
+        "git ls-files -ci --exclude-standard",
+        "git check-ignore",
+        "O(1)",
+        ".pre-commit-config.yaml",
+        "pre-push",
+        "detect-private-key",
+        "check-added-large-files",
+        "precommit-initialization",
+    ):
+        assert marker in audit_text, f"repo-hygiene-audit.md missing '{marker}'"
+    for emoji in ("❌", "✅", "⚠️", "🚀"):
+        assert emoji not in audit_text, f"Forbidden emoji '{emoji}' in {audit_ref}"
+
+    snapshot_ref = (
+        SKILLS_DIR / "code-review" / "references" / "repo-snapshot-review.md"
+    ).read_text(encoding="utf-8")
+    assert "references/repo-hygiene-audit.md" in snapshot_ref
+
+    precommit_skill = (SKILLS_DIR / "precommit-initialization" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert "check-added-large-files" in precommit_skill
+    assert "Strict .gitignore & Language-Server Index Hygiene" in precommit_skill

@@ -12,9 +12,10 @@ date_added: "2026-09-11"
 
 Review concrete diffs or an explicitly scoped existing API surface. Review the code, not the author. Zero findings is valid when evidence supports it.
 
-- Load `references/public-api-audits.md` when auditing all exports, contracts, and consumers of an existing package — including "what legacy is still here" audits. It covers symbol-level deadness, the shipped-wheel inspection step, and decision-ready verdicts.
+- Load `references/public-api-audits.md` for package export, contract, consumer, and legacy audits (symbol deadness, shipped-wheel inspection, decision verdicts).
 - Load `references/repo-snapshot-review.md` when reviewing an unpacked code archive, fresh clone, or colleague handoff with no PR diff.
 - Load `references/goldfish-code-review-lenses.md` for non-trivial diffs (>= 100 LOC, new helpers/rules, multi-module, concurrency/security/public-API) or parallel Goldfish dispatch.
+- Load `references/repo-hygiene-audit.md` when auditing `.gitignore` index hygiene or `.pre-commit-config.yaml` setup.
 
 ## When to Use
 - Pull requests or local git diffs
@@ -65,10 +66,10 @@ For all modes:
 
 For diff reviews, execute automated and structural gates before manual semantic review:
 1. **Automated Quality Pre-Flight Gate (Targeted & Deduplicated)**:
-   - **Skip Gate for Non-Executable Changes**: If the diff contains only documentation, markdown, or static non-code assets, skip pre-commit and test execution entirely.
-   - **Reuse Verified Proof**: If the authoring agent or subagent already provided passing test and lint outputs for this exact diff, do not re-run them.
-   - **Targeted Pre-commit Only**: Run only against modified files: `pre-commit run --files <changed_files>` or fast direct checks (`ruff check <files>`, `pyright <files>`). Never run `--all-files` during routine diff reviews.
-   - **Targeted Tests**: Run only tests relevant to the modified modules (`pytest -n 4 path/to/changed_test.py` or `cargo test <module>`).
+   - **Skip Non-Executable Changes**: Skip pre-commit and tests for docs, markdown, or static non-code diffs.
+   - **Reuse Verified Proof**: Do not re-run passing test/lint outputs already provided for this exact diff.
+   - **Targeted Pre-commit Only**: Run `pre-commit run --files <changed_files>` or direct checks (`ruff check <files>`, `pyright <files>`); never `--all-files`.
+   - **Targeted Tests**: Run only affected module tests (`pytest -n 4 path/to/changed_test.py` or `cargo test <module>`).
    - If pre-commit or tests fail: halt deep review immediately and report failures as a **Critical** blocker.
 2. **Risk-Based Multi-Lens Goldfish Dispatch (3-Tier)**:
    - **Fast path** (< 100 effective LOC, one module, no new helper, no async/security/crypto/public-API change): run the checklist in-thread. Spawn no subagent.
@@ -84,14 +85,15 @@ For diff reviews, execute automated and structural gates before manual semantic 
    - **Public Surface**: Public signature changed without backward compatibility or version bump → **Critical**.
 4. **Omission Checklist (Verify What Is Missing)**:
    - **Error Path Cleanup**: Are open resources (files, sockets, DB transactions) released in failure branches?
-   - **Callers of Deleted Symbols & Dangling References**: Confirm every reference—code importer, sibling script, and non-code config/docs—was retargeted in the same commit. Grep the whole tree (`git grep -nw '<name>' <rev> -- .`), never hand-written globs that risk missing files at different depths. A deleted target still referenced is a **Critical** dangling reference.
+   - **Callers & Dangling References**: Confirm every code, script, config, and doc reference to deleted/renamed symbols was retargeted via `git grep -nw '<name>' <rev> -- .` (never hand-written globs). Unresolved references are **Critical**.
    - **Observability**: Are new error states logged with contextual parameters? A new metric names the user-visible symptom first.
    - **Negative & Edge Tests**: Are empty collections, `None` inputs, and timeouts tested?
-   - **Documentation Sync**: Are `CHANGELOG.md`, `__all__`, or `README.md` updated for public changes? If a directory README or spec documents the changed behavior, run a **codebase-contracts** drift check instead of guessing.
+   - **Documentation Sync**: Update `CHANGELOG.md`, `__all__`, and `README.md` for public changes; run **codebase-contracts** drift check when a README or spec documents the behavior.
    - **Commit-Message Claims vs Artifact**: Verify concrete commit-message claims (e.g., "no longer references X", "removes Y") against the tree; if the tree still violates them, report a finding.
    - **Stale Backups**: Flag expired untracked backups (`> 24h`; `rules/AGENTS.md` §4 Backup Expiry & Cleanup) as **Suggestion**, or reclaim if authorized.
+   - **`.gitignore` & `pre-commit` Hygiene**: Audit `.gitignore` (`rules/AGENTS.md` §4 Strict .gitignore & Language-Server Index Hygiene) and `.pre-commit-config.yaml` (**precommit-initialization**) via `references/repo-hygiene-audit.md`.
 
-When re-reviewing an amended commit: verify the delta directly (`git diff <old> <new> --name-only`) to confirm it contains ONLY requested changes. Re-run the original check against the new revision to verify closure.
+For amended commits, verify `git diff <old> <new> --name-only` contains ONLY requested changes and re-run the original check.
 5. **Semantic & Architectural Review**:
    - **Correctness**: Does what it claims; edge and error paths; no obvious race conditions.
    - **Safety & Security**: Inputs validated; parameterized queries; no hardcoded or leaked secrets. Classify each control as Always, Ask first, or Never. Treat model output as untrusted input.
@@ -107,7 +109,7 @@ When re-reviewing an amended commit: verify the delta directly (`git diff <old> 
 - **Suggestion** — cleaner alternative with clear technical trade-off
 - **Nit** — non-blocking style preference (<= 2 per review; never block merge)
 
-Calibrate severity by reachability. A latent defect unreachable by current paths is **Suggestion**, not **Important**—state the reachability rationale explicitly. Escalate minor flaws that are reachable on common paths. When a contract clause lacks an automated enforcement hook, report it as an unverified limitation rather than a defect or guarantee.
+Calibrate severity by reachability: unreachable latent defects are **Suggestion** (state rationale); reachable flaws escalate. Report contract clauses lacking automated hooks as unverified limitations, not guarantees.
 
 ## Output Format
 1. **Summary** — 1–3 sentences stating diff scope, pre-flight gate status, and overall verdict.

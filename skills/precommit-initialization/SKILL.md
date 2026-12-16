@@ -87,6 +87,7 @@ Include these hooks in every project regardless of language:
 7. `mixed-line-ending`: Normalizes line endings to LF.
 8. `gitleaks` (local): Scans staged diffs for leaked tokens/secrets (`gitleaks protect --staged --redact`).
 9. `shellcheck` (local, when repo has shell scripts/hooks): Catches quoting, subshell, and POSIX pitfalls (`types: [shell]`).
+10. `check-added-large-files`: Blocks oversized binary/data commits (`--maxkb=5000`), pairing with `rules/AGENTS.md` §4 Strict .gitignore & Language-Server Index Hygiene.
 
 ### Python Stack (`references/python-stack.yaml`)
 1. **Ruff Linter & Formatter**: Replace flake8, black, isort, and autoflake:

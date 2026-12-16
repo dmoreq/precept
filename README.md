@@ -15,7 +15,7 @@ precept/
 ├── skills/
 │   ├── algorithm-optimization/      # Systematic KPI & algorithm improvement loop (+ 4 references)
 │   ├── code-minimalism/             # YAGNI-first minimalist code generation (+ 2 references)
-│   ├── code-review/                 # Multi-axis review + YAGNI/bloat quality gate (+ 3 references)
+│   ├── code-review/                 # Multi-axis review + YAGNI/bloat quality gate (+ 4 references)
 │   ├── code-smells/                 # Fowler smell catalog and Python structural scan (+ 1 reference, script)
 │   ├── code-simplification/         # Safe refactoring, reducing nesting & accidental complexity
 │   ├── codebase-contracts/          # Peanuts/Hay README contracts + spec/code drift audit (+ 1 reference)
@@ -78,7 +78,7 @@ precept/
 | :--- | :--- |
 | **`algorithm-optimization`** | Systematic workflow to optimize algorithms/processes against target metrics while guarding healthy cases. |
 | **`code-minimalism`** | Forces simplest, shortest, most minimal code (YAGNI). Reaches for stdlib before custom code, platform features before dependencies, 1-liner before 50. |
-| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI/bloat, style). Mandatory quality gate. |
+| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI/bloat, `.gitignore`/`pre-commit` hygiene). Mandatory quality gate. |
 | **`code-smells`** | Name Fowler smell types. A Python script reports structural candidates. The other types are a manual pass. |
 | **`code-simplification`** | Safe refactoring to improve readability and reduce nesting in existing code without changing behavior. |
 | **`codebase-contracts`** | Generate Peanuts/Hay directory README contracts from code, then audit spec and README drift across six vectors. |
@@ -136,7 +136,7 @@ precept/
 
 | Fact | Home | Not here |
 | :--- | :--- | :--- |
-| Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files, backup expiry | `rules/AGENTS.md` §1 & §4 | Skills |
+| Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files, backup expiry, strict .gitignore & index hygiene | `rules/AGENTS.md` §1 & §4 | Skills |
 | YAGNI Code Generation Ladder (stdlib/native first) | `rules/AGENTS.md` §2 | Skills (kernel-wide) |
 | Verify-and-Stop & Completion Contract (single-change stop vs multi-phase continuation) | `rules/AGENTS.md` §3 + `verify-and-stop` | Ongoing loops, mid-plan pauses |
 | Stop-the-line debugging triage | `debugging-and-error-recovery` | Green-suite termination (`verify-and-stop`) |

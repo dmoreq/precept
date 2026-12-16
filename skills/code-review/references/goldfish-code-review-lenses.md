@@ -210,6 +210,10 @@ git grep -nw '<symbol>' -- .
 
 # Declared dependency inventory
 sed -n '/dependencies/,/]/p' pyproject.toml
+
+# Tracked-ignored drift & pruning-breaking negations (when .gitignore is in scope)
+git ls-files -ci --exclude-standard
+rg -n '^!' .gitignore
 ```
 
 Python branch-count probe for audit vector 3 of the mechanism lens:
