@@ -5,10 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.5.2] - 2026-12-16
 
 ### Added
 - **Project Icon (`assets/icon.svg`)**: Added a byte-identical mirror of `assets/brand/icon.svg` at `assets/icon.svg` so OpenCode/Rune project-icon discovery (which only scans `assets/icon.*`, never `assets/brand/`) renders the Precept mark in the sidebar instead of a generic avatar. Documented the discovery order and the 64 KiB/32 px `object-fit: cover` constraints in `assets/brand/README.md`, and added `test_brand_icon_mirror_for_host_discovery` to keep the mirror identical and square.
+- **Claude Code Host Support (`setup.sh`, `README.md`, `tests/test_setup_script.sh`)**: Added `claude` to `SUPPORTED_HOSTS`, `detected_claude()` (`~/.claude` or `claude` CLI), `--host claude` filtering, native `~/.claude/skills` sync, `~/.claude/CLAUDE.md` rules installation (preserving custom `##` sections), and Test 14 in `tests/test_setup_script.sh`.
 
 ## [4.5.1] - 2026-12-12
 
