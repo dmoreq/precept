@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.5.3] - 2026-12-16
+
+### Added
+- **Strict `.gitignore` & Language-Server Index Hygiene (`rules/AGENTS.md` §4)**: Added portable global directive enforcing proactive `.gitignore` setup before installs/builds/data generation, trailing-slash `O(1)` directory pruning across five stack-matched bloat classes, avoidance of pruning-breaking broad negations, protection of tracked source/lockfiles/`AGENTS.md`/`.agents/`, verification via `git ls-files -ci --exclude-standard` and `git check-ignore`, plus `.git/info/exclude` and LSP `exclude` guidance.
+- **Repository Hygiene Audit in `code-review` (`skills/code-review/references/repo-hygiene-audit.md`, `skills/code-review/SKILL.md`, `repo-snapshot-review.md`, `goldfish-code-review-lenses.md`)**: Added read-only `.gitignore` index hygiene and `.pre-commit-config.yaml` setup audit checklists with deterministic probes and reachability-calibrated severities while staying within the 12 KB `SKILL.md` progressive-disclosure budget.
+- **Invariant Coverage (`tests/test_invariants.py`)**: Added `test_gitignore_index_hygiene_and_review_invariants()` and updated `code-review` reference count verification from 3 to 4.
+
+### Changed
+- **Pre-Commit & Repository Hygiene Alignment (`skills/precommit-initialization/SKILL.md`, `README.md`, `.gitignore`)**: Documented `check-added-large-files` (`--maxkb=5000`) in `precommit-initialization` Universal Baseline paired with `rules/AGENTS.md` §4, updated `README.md` catalog, reference counts, and ownership table, and tightened `precept/.gitignore` for Python caches, logs, backups, and local worktrees.
+
 ## [4.5.2] - 2026-12-16
 
 ### Added
