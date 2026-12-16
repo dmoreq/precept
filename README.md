@@ -2,7 +2,7 @@
   <img src="assets/brand/cover.svg" alt="Precept — Portable Rules Kernel &amp; Skill Catalog" width="100%">
 </p>
 
-Precept is a portable rules kernel and skill pack for coding agents (formerly agent-grimoire / agent-skills). It installs one `AGENTS.md` and a curated skill catalog to Antigravity, Grok, Codex, Zed, OpenCode, and ZCode.
+Precept is a portable rules kernel and skill pack for coding agents (formerly agent-grimoire / agent-skills). It installs one `AGENTS.md` and a curated skill catalog to Antigravity, Claude Code, Grok, Codex, Zed, OpenCode, and ZCode.
 
 ---
 
@@ -58,6 +58,7 @@ precept/
 │   ├── ux-product-shaper/           # Surface Mode, IA, 8-state product briefs (+ 1 reference)
 │   └── verify-and-stop/             # Termination discipline, decisive checks & runaway prevention (+ 2 references)
 ├── assets/
+│   ├── icon.svg                     # Project icon discovered by OpenCode/Rune (mirror of brand/icon.svg)
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── tests/                           # Automated schema validation & invariant verification
 ├── scripts/
@@ -391,7 +392,7 @@ code-review
 
 ## Installation & Setup
 
-Skills install into `~/.agents/skills` because that is the root those hosts already scan, plus each host's native tree. Filtering with `--host codex`, `grok`, `opencode`, or `zed` also installs that portable root. Antigravity and ZCode use their native roots. The product name is Precept. The install path stays `~/.agents/skills`.
+Skills install into `~/.agents/skills` because that is the root those hosts already scan, plus each host's native tree. Filtering with `--host codex`, `grok`, `opencode`, or `zed` also installs that portable root. Antigravity, Claude Code, and ZCode use their native roots. The product name is Precept. The install path stays `~/.agents/skills`.
 
 ### Host Discovery Paths
 
@@ -401,6 +402,7 @@ Skills install into `~/.agents/skills` because that is the root those hosts alre
 | project | `<project>/AGENTS.md` | `<project>/.agents/skills` |
 | Codex | `~/.codex/AGENTS.md` | `~/.agents/skills`, `~/.codex/skills` (native mirror only) |
 | Antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills` |
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills` |
 | Grok | `~/.grok/AGENTS.md` | `~/.agents/skills` |
 | Zed | `~/.config/zed/AGENTS.md` | `~/.agents/skills` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.agents/skills`, `<project>/.opencode/skills` |

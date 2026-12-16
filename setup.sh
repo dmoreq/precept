@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync Precept rules and skills to Antigravity, Grok Build, OpenCode, Codex, Zed, and ZCode.
+# Sync Precept rules and skills to Antigravity, Claude Code, Grok Build, OpenCode, Codex, Zed, and ZCode.
 # Default: user-global, skips Rust skills. See --help.
 set -euo pipefail
 
@@ -16,7 +16,7 @@ FORCE=false
 MIRROR_NATIVE=false   # also copy skills into native host dirs (duplicates ~/.agents)
 HOSTS_FILTER=""       # empty = auto-detect
 HOSTS_FILTER_SET=false
-SUPPORTED_HOSTS=("portable" "antigravity" "grok" "opencode" "codex" "zed" "zcode")
+SUPPORTED_HOSTS=("portable" "antigravity" "claude" "grok" "opencode" "codex" "zed" "zcode")
 WITH_RUST=false       # skip Rust skills by default
 WITH_FLUTTER=false    # skip Flutter/Dart skills by default
 WITH_ENGRAM=true      # include engram-first skill by default
@@ -47,8 +47,8 @@ Install this repo's rules (AGENTS.md) and skills to coding agents.
 Options:
   --project          Install into the current directory (.agents/skills, AGENTS.md)
   --user             Install user-global (default)
-  --host LIST        Comma-separated: antigravity,grok,opencode,codex,zed,zcode,portable
-                     Default: portable + antigravity always; grok/opencode/codex/zed/zcode if detected
+  --host LIST        Comma-separated: antigravity,claude,grok,opencode,codex,zed,zcode,portable
+                     Default: portable + antigravity always; claude/grok/opencode/codex/zed/zcode if detected
   --with-rust        Include Rust skills (rust-pro, rust-async-patterns, pyo3-maturin). Default: skipped.
   --without-rust     Skip Rust skills (default).
   --with-flutter     Include Flutter/Dart skills. Default: skipped.
@@ -70,6 +70,7 @@ Canonical skill path (all modern hosts scan it):
 Native extras (hosts that do not reliably use ~/.agents/skills):
   Antigravity IDE    ~/.gemini/config/skills
   Antigravity CLI    ~/.gemini/antigravity-cli/skills
+  Claude Code        ~/.claude/skills (rules: ~/.claude/CLAUDE.md)
   ZCode Desktop      ~/.zcode/skills (rules: ~/.zcode/AGENTS.md)
 EOF
 }
@@ -80,6 +81,10 @@ have_cmd() { command -v "$1" >/dev/null 2>&1; }
 
 detected_antigravity() {
     [[ -d "$HOME/.gemini" ]] || have_cmd agy || have_cmd gemini || have_cmd antigravity
+}
+
+detected_claude() {
+    [[ -d "$HOME/.claude" ]] || have_cmd claude
 }
 
 detected_grok() {
@@ -152,6 +157,7 @@ host_wanted() {
     fi
     case "$name" in
         portable|antigravity) return 0 ;;
+        claude)   detected_claude || $FORCE ;;
         grok)     detected_grok || $FORCE ;;
         opencode) detected_opencode || $FORCE ;;
         codex)    detected_codex || $FORCE ;;
@@ -622,6 +628,15 @@ else
         log "==> [antigravity] skipped (no ~/.gemini, agy, or gemini; pass --force or --host antigravity)"
     fi
 
+    if host_wanted claude; then
+        log "==> [claude] ~/.claude/CLAUDE.md + native skills root"
+        install_rules_file "$HOME/.claude/CLAUDE.md" "$RULES_FILE"
+        sync_skills "$HOME/.claude/skills"
+        INSTALLED+=("claude|$HOME/.claude/CLAUDE.md|$HOME/.claude/skills")
+    elif [[ -z "$HOSTS_FILTER" ]]; then
+        log "==> [claude] skipped (Claude Code not detected; pass --force or --host claude)"
+    fi
+
     if host_wanted grok; then
         log "==> [grok] ~/.grok/AGENTS.md (skills via ~/.agents/skills)"
         install_rules_file "$HOME/.grok/AGENTS.md" "$RULES_FILE"
@@ -678,7 +693,7 @@ fi
 
 log "========================================================"
 if [[ ${#INSTALLED[@]} -eq 0 ]]; then
-    log "Nothing installed. Use --force or --host antigravity,grok,opencode,codex,zed,zcode,portable"
+    log "Nothing installed. Use --force or --host antigravity,claude,grok,opencode,codex,zed,zcode,portable"
     exit 1
 fi
 log "Done. Restart each agent session so it re-scans skills."
@@ -690,7 +705,8 @@ for row in "${INSTALLED[@]}"; do
 done
 log "========================================================"
 log "Verify:"
-log "  Antigravity: ask which skills are available, or /skills"
+log "  Antigravity: ask which skills are available, or /skills
+  Claude Code: ask which skills are available, or /skills"
 log "  Codex:       ask which skills are available, /skills, or codex exec 'What skills are installed?'"
 log "  Grok Build:  grok inspect"
 log "  Zed:         ask which skills are available in the Agent Panel, or /skills"
