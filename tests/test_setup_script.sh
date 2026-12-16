@@ -296,4 +296,22 @@ assert_contains "$APPLY_OUT" "deleted 2 backup(s)" "clean-backups --yes count mi
 [[ -f "$CLEAN_REPO/fresh.py.bak.20261210000000" ]] || fail "clean-backups deleted fresh backup"
 echo "  scripts/clean-backups.sh enforces scope, age, and git-tracked guard"
 
+# Test 14: --host claude installs CLAUDE.md, native skills root, and preserves custom sections.
+CLAUDE_HOME="$TEST_HOME/claude-install"
+mkdir -p "$CLAUDE_HOME/.claude"
+cat > "$CLAUDE_HOME/.claude/CLAUDE.md" <<'MD'
+# Claude Code Global Rules
+
+## My Claude Note
+Keep this custom Claude section.
+MD
+HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
+CLAUDE_SKILL_COUNT="$(find "$CLAUDE_HOME/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+[[ "$CLAUDE_SKILL_COUNT" == "33" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 33"
+[[ -f "$CLAUDE_HOME/.claude/skills/.precept-managed" ]] || fail "claude install did not write a manifest"
+[[ ! -e "$CLAUDE_HOME/.agents/skills" ]] || fail "--host claude unexpectedly wrote portable skills"
+grep -Fq "# Global Agent Rules" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install did not write Global Agent Rules"
+grep -Fq "## My Claude Note" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install lost custom section"
+echo "  --host claude installs CLAUDE.md, native skills, and preserves custom sections"
+
 echo "==> All setup script tests passed!"

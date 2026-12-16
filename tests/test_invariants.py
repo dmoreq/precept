@@ -260,7 +260,6 @@ def test_no_claude_or_plugin_escape_hatches():
     ]
     targets = list(SKILLS_DIR.rglob("*.md")) + [
         RULES_FILE,
-        REPO_DIR / "README.md",
     ]
     for path in targets:
         content = path.read_text(encoding="utf-8")
