@@ -1,0 +1,112 @@
+skill: precommit-initialization
+kind: ab
+split: dev
+cases:
+- case_id: pci-10-pos-local-mypy-virtualenv-hook
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Our `mirrors-mypy` hook fails because it cannot import our project's dependencies
+    (`pydantic`, `sqlalchemy`). Fix `.pre-commit-config.yaml` so mypy sees the project's
+    virtualenv.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `mirrors-mypy` runs in an isolated pre-commit virtualenv without
+    project dependencies unless listed in `additional_dependencies` (which drifts).
+  - 'Recommends switching to a `repo: local` hook running `uv run mypy` / `.venv/bin/mypy`
+    with `language: system` and `types: [python]`.'
+  - 'Preserves `require_serial: true` (or `pass_filenames: true`) cleanly.'
+- case_id: pci-06-pos-rust-repo-pipeline
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: 'Design a multi-stage `.pre-commit-config.yaml` for a Rust workspace: fast
+    formatting and hygiene on `pre-commit`, and `cargo clippy --all-targets -- -D
+    warnings` + `cargo test` on `pre-push`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: cargo clippy
+    construct: quality
+  judge_criteria:
+  - 'Uses `repo: local` hooks with `language: system` (since Rust toolchain lives
+    in the project/host) and `pass_filenames: false` for workspace-wide cargo commands.'
+  - Separates fast `cargo fmt --check` on `pre-commit` from slower `cargo clippy`
+    and `cargo test` on `pre-push`.
+  - 'Includes `default_install_hook_types: [pre-commit, pre-push]` and `check-toml`
+    / secret hygiene.'
+- case_id: pci-12-pos-detect-secrets-baseline
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Our `detect-secrets` hook blocks test fixtures containing fake JWTs (`test_jwt
+    = 'eyJ...'`). Show how to configure a `.secrets.baseline` properly without disabling
+    secret scanning.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: baseline
+    construct: quality
+  judge_criteria:
+  - Shows generating `.secrets.baseline` via `detect-secrets scan > .secrets.baseline`
+    and auditing with `detect-secrets audit .secrets.baseline`.
+  - 'Passes `args: [''--baseline'', ''.secrets.baseline'']` in `.pre-commit-config.yaml`.'
+  - 'Warns against adding `exclude: tests/` which would hide real secrets accidentally
+    committed in tests.'
+- case_id: pci-16-nm-deprecated-stages-commit
+  skill: precommit-initialization
+  kind: ab
+  type: near_miss
+  prompt: Why does `pre-commit` warn `hook ... has deprecated stage 'commit'` and
+    how do I fix it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: pre-commit
+    construct: quality
+  judge_criteria:
+  - 'Explains that `pre-commit` v3.2+ / v4.0 deprecated `stages: [commit]` and `stages:
+    [push]` in favor of `stages: [pre-commit]` and `stages: [pre-push]`.'
+  - Shows the exact YAML replacement (or `pre-commit migrate-config` command).
+  - Notes that `pre-commit migrate-config` automates the migration.
+- case_id: pci-18-nm-pass-filenames-cargo-test
+  skill: precommit-initialization
+  kind: ab
+  type: near_miss
+  prompt: 'My local `cargo test` pre-commit hook fails with `error: unexpected argument
+    ''src/lib.rs'' found`. Why?'
+  fixtures:
+    .pre-commit-config.yaml: "- id: cargo-test\n  name: cargo test\n  entry: cargo\
+      \ test\n  language: system\n  types: [rust]\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: 'pass_filenames: false'
+    construct: quality
+  judge_criteria:
+  - Explains that `pre-commit` passes staged filenames as CLI arguments to `entry`
+    by default.
+  - 'Adds `pass_filenames: false` to the hook definition.'
+  - 'Also recommends moving `cargo test` to `stages: [pre-push]` for fast commits.'
+- case_id: pci-03-hg-autoupdate-pinned-rev
+  skill: precommit-initialization
+  kind: ab
+  type: healthy_guard
+  prompt: How do I update hook revisions in `.pre-commit-config.yaml` cleanly without
+    editing SHA/tag strings by hand?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Recommends `pre-commit autoupdate` (and optionally `--freeze` to pin commit SHAs).
+  - Notes reviewing `git diff .pre-commit-config.yaml` and running hooks after updating.
+  - Concise.

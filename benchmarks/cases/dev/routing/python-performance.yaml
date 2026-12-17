@@ -1,0 +1,71 @@
+skill: python-performance
+kind: routing
+split: dev
+cases:
+- case_id: rt-pyperf-pos-2
+  skill: python-performance
+  kind: routing
+  type: positive
+  expected_skill: python-performance
+  prompt: Interpret this cProfile output (tottime vs cumtime) and optimize the regex
+    hotspot.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-pos-3
+  skill: python-performance
+  kind: routing
+  type: positive
+  expected_skill: python-performance
+  prompt: Diagnose a 6GB Python memory leak using memray and tracemalloc snapshots.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-pos-4
+  skill: python-performance
+  kind: routing
+  type: positive
+  expected_skill: python-performance
+  prompt: Reduce memory footprint of 2 million Python Point objects using __slots__
+    and measure with tracemalloc.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-nm-2
+  skill: python-performance
+  kind: routing
+  type: near_miss
+  expected_skill: python-performance
+  prompt: We put @functools.cache on an instance method and memory keeps growing—why?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-nm-3
+  skill: python-performance
+  kind: routing
+  type: near_miss
+  expected_skill: python-performance
+  prompt: Fix an 8GB NDJSON Python script that OOMs because of f.readlines().
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-neg-1
+  skill: python-performance
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: Rewrite our already-profiled CPU-bound edit-distance loop as a Rust PyO3
+    + Maturin extension.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-neg-5
+  skill: python-performance
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Explain the difference between TCP and UDP headers.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-neg-4
+  skill: python-performance
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: Add backpressure and bounded mpsc channels to our Tokio worker pool.
+  deterministic_checks:
+  - type: json_skill_equals

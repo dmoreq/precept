@@ -1,0 +1,72 @@
+skill: precommit-initialization
+kind: routing
+split: dev
+cases:
+- case_id: rt-pci-pos-2
+  skill: precommit-initialization
+  kind: routing
+  type: positive
+  expected_skill: precommit-initialization
+  prompt: Set up a multi-stage pre-commit and pre-push pipeline for a Rust workspace
+    using cargo fmt and clippy.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-pos-3
+  skill: precommit-initialization
+  kind: routing
+  type: positive
+  expected_skill: precommit-initialization
+  prompt: Scope pre-commit hooks across our polyglot Python + Rust + TypeScript monorepo.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-pos-4
+  skill: precommit-initialization
+  kind: routing
+  type: positive
+  expected_skill: precommit-initialization
+  prompt: Add security hygiene gates (detect-private-key, gitleaks, large-file check)
+    to .pre-commit-config.yaml.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-nm-2
+  skill: precommit-initialization
+  kind: routing
+  type: near_miss
+  expected_skill: precommit-initialization
+  prompt: Our local cargo test hook fails with 'unexpected argument src/lib.rs' during
+    git commit.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-nm-3
+  skill: precommit-initialization
+  kind: routing
+  type: near_miss
+  expected_skill: precommit-initialization
+  prompt: My pre-push hook in .pre-commit-config.yaml isn't running on git push.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-neg-1
+  skill: precommit-initialization
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Choose between FastAPI and Litestar and design our Python service's src/
+    package layout.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-neg-5
+  skill: precommit-initialization
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Write a Dockerfile with multi-stage caching for a Go binary.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-neg-4
+  skill: precommit-initialization
+  kind: routing
+  type: negative_guard
+  expected_skill: code-review
+  prompt: Review this pull request diff for SQL injection and resource leaks.
+  deterministic_checks:
+  - type: json_skill_equals

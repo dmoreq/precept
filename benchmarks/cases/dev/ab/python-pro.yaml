@@ -1,0 +1,432 @@
+skill: python-pro
+kind: ab
+split: dev
+cases:
+- case_id: pc-039
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: 'Fix this `ProcessPoolExecutor` call that raises `PicklingError: Can''t
+    pickle <function <lambda>>`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Replaces the lambda/closure with a top-level function or `functools.partial(multiply,
+    factor=factor)`.
+  - Includes `if __name__ == '__main__':` note or guard.
+  - Clean.
+  fixtures:
+    code: "from concurrent.futures import ProcessPoolExecutor\n\ndef run(items: list[int])\
+      \ -> list[int]:\n    factor = 3\n    with ProcessPoolExecutor(max_workers=4)\
+      \ as pool:\n        return list(pool.map(lambda x: x * factor, items))\n"
+- case_id: pc-032
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Implement a periodic background ticker in `asyncio` that stops cleanly on
+    `asyncio.Event.wait()` with `asyncio.wait_for` or `asyncio.timeout`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Uses `stop_event.wait()` with timeout instead of `sleep` so shutdown is immediate.
+  - Handles `TimeoutError` for tick intervals.
+  - No busy loop.
+- case_id: pc-052
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix this `ThreadPoolExecutor` code that passes `max_workers=500` for downloading
+    500 files, causing OS thread/socket exhaustion.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Caps `max_workers=min(16, len(urls))` (or a conservative constant like 8–16).
+  - Explains unbounded thread count causes context-switching and socket exhaustion.
+  - Clean.
+  fixtures:
+    code: "with ThreadPoolExecutor(max_workers=len(urls)) as pool:\n    results =\
+      \ list(pool.map(download, urls))\n"
+- case_id: pc-018
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Implement an async context manager `AsyncBatcher` that flushes items on
+    exit even if an exception occurs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Implements `__aenter__` and `__aexit__`.
+  - Flushes remaining buffered items in `__aexit__`.
+  - Does not suppress exceptions unless intended.
+- case_id: pc-027
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Implement an async `first_completed(coros)` helper using `asyncio.wait(...,
+    return_when=asyncio.FIRST_COMPLETED)` that cancels remaining tasks.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Creates `Task` objects, awaits `asyncio.wait(..., return_when=FIRST_COMPLETED)`.
+  - Cancels pending tasks and awaits them with `return_exceptions=True`.
+  - Returns first result.
+- case_id: py-003
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Refactor this legacy `typing` import block and function signatures for Python
+    3.12+.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  - type: regex_absent
+    pattern: \bDict\[
+    construct: quality
+  - type: regex_absent
+    pattern: \bList\[
+    construct: quality
+  - type: regex_absent
+    pattern: \bTuple\[
+    construct: quality
+  - type: regex_absent
+    pattern: \bOptional\[
+    construct: quality
+  - type: regex_absent
+    pattern: \bUnion\[
+    construct: quality
+  judge_criteria:
+  - Replaces `Dict`, `List`, `Tuple`, `Optional`, `Union` with built-in generics and
+    `|`.
+  - Preserves exact runtime behavior.
+  - Passes `ruff` with no unused imports.
+  fixtures:
+    code: "from typing import Dict, List, Optional, Tuple, Union\n\ndef index_records(rows:\
+      \ List[Tuple[str, Union[int, float]]]) -> Optional[Dict[str, float]]:\n    if\
+      \ not rows:\n        return None\n    return {k: float(v) for k, v in rows}\n"
+- case_id: py-052
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Show how to pin Python 3.12.7 in a `uv` project and verify `.python-version`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Uses `uv python pin 3.12.7`.
+  - Notes it writes `.python-version`.
+  - Concise.
+- case_id: py-045
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Configure `[tool.ruff.lint.per-file-ignores]` so `tests/**/*.py` allows
+    `S101` (`assert`) and `PLR2004` (magic values).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Uses `[tool.ruff.lint.per-file-ignores]` with `'tests/**/*.py' = ['S101', 'PLR2004']`.
+  - Valid TOML.
+  - Targeted only to tests.
+- case_id: py-016
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: 'Narrow a `dict[str, object]` JSON payload safely into typed variables without
+    `cast` or `# type: ignore`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  - type: regex_absent
+    pattern: type:\s*ignore
+    construct: quality
+  - type: regex_absent
+    pattern: \bcast\(
+    construct: quality
+  judge_criteria:
+  - Uses `isinstance(..., str)` and `isinstance(..., int)` (and excludes `bool` for
+    `int` if needed).
+  - Raises `ValueError` or `TypeError` on invalid fields.
+  - 'No `cast` or `type: ignore`.'
+  fixtures:
+    code: "def parse_event(payload: dict[str, object]) -> tuple[str, int]:\n    return\
+      \ payload['name'], payload['count']\n"
+- case_id: pc-040
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Implement `process_files_parallel(paths, max_workers=4)` using `ProcessPoolExecutor`
+    with bounded workers and `as_completed`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Uses `with ProcessPoolExecutor(max_workers=max_workers) as pool:`.
+  - Submits a top-level picklable function and maps futures back to paths.
+  - Handles per-file exceptions.
+- case_id: py-086
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Fix `ruff` `B018` / dead expression and `F841` (unused variable `err`) in
+    this handler.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Removes `as err` when `err` is unused.
+  - Keeps `int` return type.
+  - Passes `ruff` `F841`.
+  fixtures:
+    code: "def parse_port(raw: str) -> int:\n    try:\n        return int(raw)\n \
+      \   except ValueError as err:\n        return 8000\n"
+- case_id: pyp-16-nm-circular-import-type-checking
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Two modules `orders.py` and `customers.py` have a circular import. Someone
+    suggested putting `if TYPE_CHECKING:` around both imports. Is that the right architectural
+    fix?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `TYPE_CHECKING` + `from __future__ import annotations` only hides
+    circularity for type annotations (and breaks Pydantic/runtime `get_type_hints`
+    if needed at runtime).
+  - Recommends fixing the underlying dependency cycle by extracting shared types/interfaces
+    into a lower-level module or inverting the dependency with a `Protocol`.
+  - Notes when `TYPE_CHECKING` is acceptable (pure type-only back-references) vs when
+    it masks a structural flaw.
+- case_id: pc-086
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Fix this `asyncio.gather` that mixes `return_exceptions=False` (default)
+    when one optional telemetry call shouldn't crash the user response.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses `return_exceptions=True` or wraps the optional telemetry call in its own
+    `try/except`.
+  - Preserves primary result.
+  - Clean.
+- case_id: pc-066
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: This code uses `threading.Thread` directly in a `for` loop for 1,000 items
+    without bounding or joining cleanly. Refactor to `ThreadPoolExecutor`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Uses `with ThreadPoolExecutor(max_workers=16) as pool:` and collects `fut.result()`.
+  - Bounds active threads and surfaces exceptions.
+  - Shorter and safer.
+  fixtures:
+    code: "threads = []\nfor url in urls:\n    t = threading.Thread(target=download,\
+      \ args=(url,))\n    t.start()\n    threads.append(t)\nfor t in threads:\n  \
+      \  t.join()\n"
+- case_id: py-068
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: 'Fix `ruff` `RUF013` (implicit `Optional`: `x: str = None`).'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'Changes `ssl_mode: str = None` to `ssl_mode: str | None = None`.'
+  - Passes Pyright and `ruff` `RUF013`.
+  - Minimal edit.
+  fixtures:
+    code: "def connect(host: str, port: int = 5432, ssl_mode: str = None) -> str:\n\
+      \    return f'{host}:{port}:{ssl_mode}'\n"
+- case_id: pc-058
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: This `async def` handler calls `open(path).read()` and `json.loads()` on
+    50MB files inside an `asyncio` server. Offload safely.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Offloads the blocking file read + JSON parse via `await asyncio.to_thread(...)`.
+  - Prevents event loop stalls.
+  - Typed.
+  fixtures:
+    code: "async def load_big(path: str) -> dict[str, object]:\n    with open(path,\
+      \ 'r', encoding='utf-8') as f:\n        return json.loads(f.read())\n"
+- case_id: py-090
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Check if this dataclass needs any changes for Python 3.12 typing or `ruff`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Confirms it is already idiomatic (`frozen=True, slots=True`, typed).
+  - Avoids unnecessary `Protocol` or `pydantic` migration.
+  - Short answer.
+  fixtures:
+    code: "from dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\n\
+      class Point:\n    x: float\n    y: float\n"
+- case_id: pc-109
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Check if `asyncio.CancelledError` inherits from `BaseException` in Python
+    3.12.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms yes (since Python 3.8).
+  - Direct.
+- case_id: py-092
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `Path` usage for `ruff` issues.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Confirms it is already clean (`Path.read_text` with explicit `encoding='utf-8'`).
+  - Does not invent problems.
+  - Brief.
+  fixtures:
+    code: "from pathlib import Path\n\ndef read_utf8(path: Path) -> str:\n    return\
+      \ path.read_text(encoding='utf-8')\n"
+- case_id: pyp-03-hg-pydantic-vs-dataclass
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: For an internal domain value object that never crosses an external JSON/HTTP
+    boundary, should I use `dataclasses.dataclass(frozen=True, slots=True)` or `pydantic.BaseModel`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Recommends `dataclass(frozen=True, slots=True)` for internal domain objects (zero
+    dependency, lower overhead), reserving Pydantic for untrusted external boundaries.
+  - Concise and direct.
+  - Does not write a long framework comparison essay.

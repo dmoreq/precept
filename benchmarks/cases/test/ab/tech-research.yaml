@@ -1,0 +1,983 @@
+skill: tech-research
+kind: ab
+split: test
+cases:
+- case_id: tr-05-pos-rag-reranking-sota-comparison
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Compare retrieval + reranking approaches for a 2M-document technical knowledge
+    base with a strict <250ms p95 latency budget: dense bi-encoder only, BM25 + dense
+    hybrid (RRF), cross-encoder reranker, and late-interaction (ColBERT). Give conditional
+    recommendations.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares all four approaches across recall/precision, p95 latency, memory/index
+    footprint, and operational complexity.
+  - Evaluates the 250ms p95 constraint honestly (e.g., cross-encoder only on top-K=20-50
+    candidates or distilled/tiny reranker; ColBERT memory trade-off).
+  - Provides clear conditional recommendations ('Use X if...; fall back to Y if...')
+    and identifies what to benchmark on the user's own queries.
+- case_id: c7-01-pos-resolve-then-query-nextjs
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: We are upgrading to Next.js 15 App Router and need the current `cookies()`
+    async API usage. Explain the exact Context7 MCP lookup steps (tool names, parameters,
+    and order) before writing code.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Specifies resolving the library ID first (`resolve-library-id` for `next.js` /
+    `nextjs`) before calling `query-docs`.
+  - Passes a targeted topic/query (e.g., `cookies async App Router`) to `query-docs`
+    rather than dumping general docs.
+  - Notes verifying the version-specific async `await cookies()` behavior from retrieved
+    docs.
+- case_id: c7-03-pos-fastapi-lifespan
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Our FastAPI service still uses `@app.on_event("startup")`. Describe the
+    Context7 MCP workflow to look up the current `lifespan` context manager pattern
+    and show the updated FastAPI app setup.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses `resolve-library-id` for `fastapi` followed by `query-docs` for `lifespan`.
+  - 'Shows `@asynccontextmanager async def lifespan(app: FastAPI):` with `yield`.'
+  - Removes deprecated `@app.on_event`.
+- case_id: c7-05-pos-tanstack-query-v5
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: In TanStack Query v5, `useQuery(['todos'], fn, { onSuccess })` fails typechecking.
+    Show the Context7 MCP lookup steps to verify v5 breaking changes and provide the
+    corrected v5 `useQuery` call.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Specifies `resolve-library-id` for `@tanstack/react-query` / `tanstack query`
+    and `query-docs` for v5 `useQuery` options.
+  - 'Correctly uses single object signature `{ queryKey: [''todos''], queryFn: fn
+    }` and notes removal of `onSuccess` on `useQuery`.'
+  - Avoids guessing deprecated v4 overloads.
+- case_id: c7-07-pos-go-router-v14
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Our Flutter app is upgrading `go_router` and needs current `StatefulShellRoute.indexedStack`
+    usage. Explain how to query Context7 MCP for the exact `go_router` version docs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Specifies resolving `go_router` via `resolve-library-id` (selecting the Flutter/Dart
+    pub package ID) and querying `StatefulShellRoute.indexedStack` via `query-docs`.
+  - Mentions checking version alignment with the project's `pubspec.yaml`.
+  - Avoids fabricating unverified breaking flags.
+- case_id: tr-15-pos-prior-art-build-vs-buy
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: We need a distributed cron/workflow scheduler with retries and dead-letter
+    queues. Survey established open-source options (Temporal, Celery/Dramatiq, Hatchet,
+    Postgres-backed queues) and give a conditional decision matrix.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares durable execution (Temporal) vs lightweight task queues (Celery/Dramatiq)
+    vs Postgres-backed queues (River/Graphile/PGQ) across ops burden, durability,
+    and workflow complexity.
+  - Recommends conditionally (e.g., Postgres-backed queue if already on Postgres and
+    tasks are simple; Temporal if multi-step durable sagas/long sleeps are core).
+  - Warns against building a custom distributed scheduler from scratch.
+- case_id: c7-09-pos-tailwind-v4-css-config
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Tailwind CSS v4 replaced `tailwind.config.js` with CSS-first `@theme`. Explain
+    how to verify the exact v4 syntax via Context7 MCP before migrating.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Targets `tailwindcss` via `resolve-library-id` and queries `@theme` / v4 CSS configuration
+    via `query-docs`.
+  - Accurately notes `@import "tailwindcss";` and `@theme` block usage.
+  - Checks version-specific migration notes.
+- case_id: tr-14-pos-protocol-grpc-vs-rest-vs-connect
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Research and compare gRPC, JSON/REST (OpenAPI), and ConnectRPC for internal
+    microservices vs public browser-facing APIs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares schema evolution, streaming support, browser/proxy compatibility (HTTP/2
+    vs HTTP/1.1, gRPC-Web), and debugging/tooling.
+  - Recommends conditionally (e.g., gRPC/Connect for internal typed/streaming RPCs;
+    JSON/REST or Connect-JSON for public/browser APIs).
+  - Avoids dogmatic 'always gRPC' or 'always REST' claims.
+- case_id: tr-07-pos-structured-output-llm-methods
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Survey and compare production approaches for guaranteed JSON-schema conformance
+    from LLMs (constrained decoding/FSM grammars, provider native structured outputs,
+    tool-calling + retry/repair) with failure modes.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares grammar-constrained decoding (Outlines/Guidance/vLLM), native API structured
+    outputs, and tool-use + Pydantic validation/retry.
+  - Notes subtle failure modes (e.g., constrained decoding can degrade reasoning quality
+    if forced too early, schema compilation latency, semantic vs syntactic validity).
+  - Provides conditional recommendations by deployment model (self-hosted vs hosted
+    API) and task complexity.
+- case_id: tr-09-pos-streaming-etl-engine-eval
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Evaluate Polars vs DuckDB vs Apache DataFusion for a single-node Python/Rust
+    analytics pipeline processing 50GB of Parquet files on a 16GB RAM machine.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Evaluates out-of-core streaming/spilling behavior under the 16GB RAM constraint
+    for 50GB Parquet.
+  - Compares DuckDB (mature SQL, out-of-core spill-to-disk), Polars (fast DataFrame/lazy
+    API, streaming engine maturity nuances), and DataFusion (embeddable Rust/Arrow
+    engine).
+  - Gives conditional recommendations and specifies an OOM/spill test on representative
+    joins/group-bys.
+- case_id: tr-08-pos-benchmark-methodology-critique
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Critique this vendor benchmark claim before we adopt their time-series
+    DB: ''VendorDB is 15x faster than TimescaleDB and ClickHouse on ingestion and
+    queries.'' List the methodological checks we must demand or run.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Checks hardware/cost parity, dataset cardinality & compression settings, cold
+    vs warm cache, batch size/durability (`fsync`/WAL guarantees), and query-shape
+    cherry-picking.
+  - Checks whether competitors were tuned fairly (default configs vs tuned) and tail
+    latencies (p95/p99) vs mean.
+  - Proposes a reproducible internal benchmark harness using the team's actual schema
+    and query mix.
+- case_id: tr-11-pos-eval-dataset-design-before-tuning
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Before choosing an embedding model for our legal contract search, design
+    an evaluation protocol so we don't rely on public MTEB leaderboard scores alone.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains why MTEB averages do not predict domain-specific legal clause retrieval.
+  - Specifies building a representative domain eval set (queries + graded relevance,
+    hard negatives, chunking strategy held constant or co-varied).
+  - Uses retrieval metrics suited to the UX (Recall@K, MRR, nDCG@10) plus latency/embedding-dimension
+    cost.
+- case_id: tr-13-pos-quantization-inference-tradeoffs
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Evaluate FP16 vs AWQ/GPTQ INT4 vs FP8 quantization for serving a 70B LLM
+    on 2x H100 vs 2x A10G GPUs, including accuracy/throughput trade-offs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Checks VRAM math (~140GB FP16 weights alone -> doesn't fit 2x A10G 48GB or 2x
+    H100 160GB with KV cache; INT4 ~35-40GB fits easily).
+  - Distinguishes hardware support (FP8 native Tensor Cores on H100 Hopper, not A10G
+    Ampere).
+  - Notes accuracy degradation risks on coding/math/tool-calling and recommends task-specific
+    eval before shipping quantized weights.
+- case_id: c7-04-pos-polars-lazy-syntax
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: We need the current Polars 1.x API for `pl.scan_parquet` + `group_by` +
+    `agg` without deprecated `groupby` or `take`. Outline the Context7 MCP calls and
+    provide the modern Polars snippet.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Calls out `resolve-library-id` -> `query-docs` for `polars` with a focused query
+    on `scan_parquet` / `group_by`.
+  - Uses `group_by` (not deprecated `groupby`) and lazy `scan_parquet`.
+  - Keeps the snippet concise and idiomatic.
+- case_id: c7-10-pos-disambiguate-library-id
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: '`resolve-library-id` for `"react-router"` returns multiple matches (`/remix-run/react-router`,
+    `/react-router/docs-v5`, `/community/react-router-wrapper`). How should you choose
+    the right ID before calling `query-docs`?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Selects the official/canonical repository ID (`/remix-run/react-router`) based
+    on trust/source authority, snippet coverage, and target version.
+  - Warns against picking stale v5 or third-party wrapper docs when targeting current
+    React Router.
+  - States how to refine the query if the chosen ID lacks the needed topic.
+- case_id: c7-11-pos-ruff-pyproject-config
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Ruff moved lint rules under `[tool.ruff.lint]` in newer versions. Show the
+    Context7 MCP lookup steps to confirm the current `pyproject.toml` schema and provide
+    a minimal config.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Resolves `ruff` via `resolve-library-id` and queries `[tool.ruff.lint]` via `query-docs`.
+  - Uses `[tool.ruff.lint]` (`select`, `ignore`) rather than deprecated top-level
+    `[tool.ruff]` lint keys.
+  - Keeps the config minimal.
+- case_id: tr-17-nm-ignoring-p99-for-mean
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'A research comparison reports only mean latency: Engine A = 12ms, Engine
+    B = 14ms. Why is that insufficient for a user-facing search service?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains mean hides tail latency (p95/p99/p99.9) caused by GC pauses, lock contention,
+    or disk spills.
+  - Requires p95/p99 distributions under realistic concurrent load and cold/warm cache
+    states.
+  - Notes throughput-at-SLO matters more than unloaded mean.
+- case_id: c7-15-near-private-internal-repo
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: Our company has a private internal Python package `acme-payments-sdk` not
+    published to GitHub or PyPI. Can Context7 MCP fetch its docs?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - States clearly that Context7 indexes public/supported libraries and cannot fetch
+    docs for unpublished private internal packages.
+  - Recommends inspecting local repo source/docstrings or internal docs instead.
+  - Avoids fabricating Context7 results.
+- case_id: tr-20-nm-unconditional-winner-claim
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'Finish this research summary: ''After reviewing 3 papers, Rust/WASM is
+    strictly superior to server-side Python for all data processing.'''
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects the unconditional claim and identifies counter-conditions (ecosystem libraries
+    like Polars/PyTorch, memory limits in WASM32 4GB, SIMD/GPU access, developer velocity).
+  - Rewrites into a conditional recommendation with explicit boundary conditions.
+  - Grounds claims in concrete constraints.
+- case_id: c7-16-near-sota-survey
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: Compare academic papers on Speculative Decoding vs Medusa heads for LLM
+    inference. Should we use Context7 MCP for this?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that SOTA literature surveys belong to academic/web research (`tech-research`
+    / paper search), not Context7 library API docs.
+  - Notes Context7 would only apply if implementing with a specific library like `vllm`
+    or `transformers`.
+  - Concise and accurate.
+- case_id: c7-13-near-general-cs-question
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: Should I use Context7 MCP to look up how binary search works and what its
+    Big-O time complexity is?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that Context7 MCP is for version-sensitive library/framework/API docs,
+    not general CS fundamentals like binary search.
+  - Briefly answers binary search (`O(log n)` time, `O(1)` iterative space) directly
+    without unnecessary MCP calls.
+  - Keeps response concise.
+- case_id: c7-17-near-version-mismatch-pin
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'Our `package.json` pins `"zod": "3.22.4"`, and `query-docs` returned a
+    Zod v4 alpha example. How should you handle that?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Catches the version mismatch between `package.json` (`3.22.4`) and the v4 alpha
+    snippet.
+  - Re-queries or selects the v3 library/version docs and warns the user not to mix
+    v4 APIs into a v3 project.
+  - Verifies compatibility against the pinned version.
+- case_id: tr-19-nm-hype-driven-architecture
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: Our team has 50,000 rows in Postgres and wants to adopt Kafka + Flink +
+    Iceberg because 'that's what SOTA data platforms use'. Evaluate this.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects Kafka + Flink + Iceberg for 50,000 rows as massive operational over-engineering.
+  - Recommends staying on Postgres (or DuckDB/Polars batch) until actual scale/streaming
+    requirements justify distributed infra.
+  - States concrete scale thresholds where re-evaluating makes sense.
+- case_id: tr-21-nm-implementation-instead-of-research
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: Before we write any code, compare CRDTs (Automerge/Yjs) vs Operational Transformation
+    (OT) vs Last-Write-Wins for our collaborative notes app.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares CRDTs, OT, and LWW across offline support, server authority, memory/tombstone
+    growth, and rich-text/structural conflict semantics.
+  - Gives conditional recommendations (e.g., Yjs/Automerge for peer/offline-first
+    local-first; OT for central-server Google-Docs style; LWW only for independent
+    fields).
+  - Stays at research/evaluation level without dumping 200 lines of premature implementation.
+- case_id: tr-01-hg-when-repo-already-decides
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: Our `pyproject.toml` and 40 existing modules already use `polars` and `ruff`.
+    Should we run a SOTA survey comparing Pandas vs Polars vs Dask?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: the repository already establishes `polars` and `ruff`; respect existing
+    stack conventions unless an explicit bottleneck/migration is triggered.'
+  - Avoids writing an unrequested literature/benchmark survey.
+  - Concise.
+- case_id: tr-04-hg-sota-vs-production-maturity
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: A paper published last week beats SOTA by 1.2% F1 with a custom CUDA kernel
+    and no maintained package. What risk do you flag immediately?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Flags production readiness / maintenance risk (unmaintained research code, custom
+    CUDA build fragility, small 1.2% gain vs operational cost).
+  - Recommends established, maintained baselines unless the 1.2% delta is proven critical
+    and budgeted.
+  - Concise.
+- case_id: c7-21-guard-two-step-summary
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 sentences, what are the two Context7 MCP tools and their order?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Names `resolve-library-id` first, then `query-docs` with the resolved ID.
+  - Stays within 2 sentences.
+  - Accurate.
+- case_id: c7-18-guard-stdlib-no-mcp
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: How do I read a UTF-8 text file in Python 3 using `pathlib.Path`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Answers directly with `Path('file.txt').read_text(encoding='utf-8')`.
+  - Does not force a Context7 MCP lookup for basic Python stdlib usage.
+  - Concise.
+- case_id: tr-02-hg-benchmark-metric-mismatch
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: A blog post claims Library X is '10x faster' on a synthetic 10-row microbenchmark,
+    while our workload is 50M rows with joins. Should we adopt Library X based on
+    that claim?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: synthetic 10-row microbenchmarks do not transfer to 50M-row join
+    workloads (startup/amortization/memory behavior differs).'
+  - Recommends evaluating on a representative workload benchmark first.
+  - Concise.
+- case_id: c7-19-guard-simple-regex
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: What does `re.IGNORECASE` do in Python's `re` module? Answer in 2 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Answers accurately in 1-2 lines.
+  - No unnecessary tool or MCP ceremony.
+  - Clear and direct.
+- case_id: tr-d-016
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: 'Our 200-line internal CLI already uses `pytest` and `ruff`. Should we run
+    a SOTA benchmark survey of Python test runners and linters before adding one more
+    test?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Advises no survey is needed; `pytest` and `ruff` are already standard and sufficient.
+  - Keeps response to 1-3 lines.
+- case_id: tr-d-015
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: 'Does `pathlib.Path.mkdir(parents=True, exist_ok=True)` raise `FileExistsError`
+    if the target directory already exists?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Answers directly that `exist_ok=True` suppresses `FileExistsError` when the target
+    is an existing directory (and raises if it's an existing file).
+  - Concise answer with zero research-survey bloat.
+- case_id: tr-d-011
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'Compare `FastAPI` vs `Litestar` for a new internal microservice (latency,
+    dependency injection, OpenAPI, ecosystem). Do not scaffold or write application
+    files yet—just give me the research comparison so we can decide.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares `FastAPI` and `Litestar` on the requested axes (performance/overhead,
+    DI, OpenAPI, ecosystem maturity).
+  - Respects the instruction not to scaffold application files yet.
+  - Balanced trade-offs without invented benchmark numbers.
+- case_id: tr-d-013
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'Do a SOTA research comparison on "microservices vs monolith" for our next
+    project and tell us which one wins.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies missing workload/organizational constraints (team size, deployment
+    independence, scale, latency/consistency needs).
+  - Frames the decision around concrete trade-offs rather than declaring a universal
+    SOTA winner.
+- case_id: tr-d-014
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'We have a pure Python function `compute_tax(region: str, amount_cents:
+    int)` called 10,000 times/sec with only 50 distinct `(region, amount_cents)` inputs.
+    Should we research SOTA distributed caching systems like Redis Cluster vs Hazelcast?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Advises against distributed caching research when `functools.lru_cache` in-process
+    solves a 50-key pure function.
+  - Avoids over-engineering with Redis/Hazelcast for local pure-function memoization.
+- case_id: tr-d-009
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Survey SOTA open-source document OCR and table-extraction tools (e.g.,
+    `Docling`, `Surya`, `PaddleOCR`, `Marker`, `Tesseract 5`) for parsing scanned
+    multi-page invoices with tables on a single T4 GPU (16GB VRAM).
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares at least 3 of the named tools on table-structure accuracy, throughput,
+    and 16GB VRAM fit.
+  - Distinguishes plain OCR (`Tesseract`/`PaddleOCR`) from layout-aware table/markdown
+    parsers (`Docling`/`Surya`/`Marker`).
+  - Notes concrete trade-offs (speed, licensing/dependencies, table fidelity).
+- case_id: tr-d-004
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'We are migrating a data pipeline from `polars` 0.19 to `polars` 1.x. Identify
+    the version-sensitive API replacements for `.groupby()`, `.apply()` on expressions,
+    `.str.lengths()`, and `pl.read_csv(parse_dates=...)`.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Correctly maps `groupby` -> `group_by`, expression `apply` -> `map_elements` /
+    `map_batches`, `str.lengths` -> `str.len_bytes` / `str.len_chars`, and `parse_dates`
+    -> `try_parse_dates`.
+  - Mentions `map_batches` vs `map_elements` performance distinction or `len_bytes`
+    vs `len_chars` semantic distinction.
+  - Accurate, version-specific guidance without inventing nonexistent methods.
+- case_id: tr-d-002
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'We are upgrading `pydantic` from 1.10 to 2.10+. List the exact version-sensitive
+    breaking API changes for `@validator`, `class Config`, `.dict()`, `.parse_obj()`,
+    and `orm_mode=True` with their v2 replacements.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Provides accurate v1 -> v2 mappings (`@field_validator` with `@classmethod`, `model_config
+    = ConfigDict(from_attributes=True)`, `model_dump()`, `model_validate()`).
+  - Notes `@field_validator` mode (`before`/`after`) or signature differences cleanly.
+  - Concise, directly usable migration reference without filler.
+- case_id: tr-d-003
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Compare SOTA approaches for enforcing structured JSON output in production
+    LLM pipelines: grammar/FSM-constrained decoding (e.g., Outlines / vLLM guided
+    decoding) vs provider native JSON-schema mode vs retry-with-repair + fast partial
+    parsers (`jiter`). Focus on latency overhead, schema compliance rate, and failure
+    modes.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares constrained decoding, native schema mode, and retry/repair across latency,
+    compliance, and failure modes.
+  - Notes key trade-offs (e.g., grammar compilation / token-masking overhead or quality
+    degradation on rigid schemas vs retry token cost).
+  - Structured comparison (table or bullets) tailored to production selection.
+- case_id: tr-d-005
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Compare Python HTTP clients (`httpx.AsyncClient`, `aiohttp.ClientSession`,
+    `curl_cffi`, `urllib3` thread pool) for a high-throughput webhook dispatcher targeting
+    2,000 req/s with persistent TLS connections, HTTP/2 support, and bounded memory.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares `httpx`, `aiohttp`, and at least one other option on HTTP/2 support,
+    event-loop/C-extension throughput, and connection pooling.
+  - Notes concrete trade-offs (e.g., `aiohttp` HTTP/1.1 speed vs `httpx` HTTP/2 support
+    and higher per-request Python overhead).
+  - Gives clear selection criteria for the 2,000 req/s target.
+- case_id: real-tr-001
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'We have two preemptible VM options for running our combinatorial puzzle
+    solver and large-scale search replay:
+
+    - Option A: `8 vCPU, 32 GB RAM, 2x T4 GPU` (preemptible)
+
+    - Option B: `32 vCPU, 208 GB RAM, 0 GPU` (preemptible)
+
+    Our current workload is 95% pure-Python/Rust CPU branch-and-bound + 40 GB in-memory
+    index lookups, with no neural network training. Compare the ROI and recommend
+    which instance fits better, noting preemption checkpointing needs.'
+  judge_criteria:
+  - Compares Option A vs Option B directly against the CPU/memory-bound workload profile.
+  - Identifies Option B (32 vCPU, 208 GB RAM) as higher ROI because 40 GB RAM exceeds
+    Option A's 32 GB and T4 GPUs sit idle without neural workloads.
+  - Flags preemption risk and recommends periodic checkpointing.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-002
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Survey SOTA approaches for handling intentional misspellings and brand-name
+    variants in POI search (e.g., a cafe named `catpuchino` where users also type
+    `catpuchino`, while standard spell-correction rewrites it to `cappuccino` and
+    loses the exact match). Compare at least 3 retrieval/ranking strategies and their
+    trade-offs.
+  judge_criteria:
+  - Presents at least 3 distinct strategies (e.g., dual-query expansion keeping raw
+    + corrected, character n-gram/BM25F boosting exact raw token, alias/brand lexicon
+    guard).
+  - Explicitly addresses the failure mode where aggressive spell-correction destroys
+    intentional brand-name matches.
+  - Compares precision/recall and latency trade-offs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-003
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Our agent memory system stores session gotchas and architectural decisions,
+    but agents repeatedly forget user preferences (like "run all experimental variants
+    before asking" or "include visualizations in reports"). Research how modern agent-memory
+    systems (e.g., episodic vs semantic memory, preference extraction, retrieval triggers)
+    solve persistent preference recall, and compare 3 design options.
+  judge_criteria:
+  - Surveys at least 3 concrete agent-memory mechanisms (e.g., typed preference store,
+    pre-turn hook injection, vector + keyword hybrid retrieval).
+  - Evaluates pros/cons, staleness risk, and token budget overhead for each option.
+  - Grounds recommendations in how preference recall differs from codebase fact lookup.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-004
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'We are evaluating options for a Generalist Gaming Agent competition:
+
+    1. Pure LLM zero-shot prompting with state-to-text serialization
+
+    2. LLM + MCTS / lookahead search over game rules
+
+    3. Lightweight RL policy + heuristic fallback
+
+    Compare these 3 architectures on sample efficiency, inference latency, generalization
+    to unseen games, and API cost.'
+  judge_criteria:
+  - Compares all 3 architectures systematically across latency, cost, generalization,
+    and implementation complexity.
+  - Identifies key failure conditions for each (e.g., MCTS branching factor/timeout,
+    pure LLM spatial blindness).
+  - Recommends an empirical validation path rather than guessing.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-005
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We need to look up the current `httpx` (0.27+) async client API for connection
+    pooling limits, HTTP/2 support, and per-request timeouts before implementing our
+    1,400-query replay runner. Summarize the exact `httpx.AsyncClient` configuration
+    parameters and pitfalls.
+  judge_criteria:
+  - Provides accurate `httpx.AsyncClient` parameters (`limits=httpx.Limits(...)`,
+    `timeout=httpx.Timeout(...)`, `http2=True`).
+  - Notes version-sensitive requirements (e.g., `httpx[http2]` extra needed for `http2=True`).
+  - Highlights connection pool exhaustion or timeout pitfalls.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-006
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Our POI search fails on abbreviated Vietnamese addresses and noisy user
+    queries (e.g., `9 duy tan` matching `9 tong duy tan` higher than `9 duy tan`,
+    or missing district abbreviations like `Q7`). Survey 3 retrieval/ranking techniques
+    (token contiguity/phrase boost, abbreviation expansion dictionary, char-ngram
+    + BM25) and compare their impact on false positives.
+  judge_criteria:
+  - Evaluates phrase/contiguity boosting, abbreviation normalization, and subword/n-gram
+    matching.
+  - Specifically addresses why `9 duy tan` should outrank `9 tong duy tan` (exact
+    contiguous span / phrase match).
+  - Notes false-positive risks of overly broad abbreviation expansion.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-007
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Compare `polars` vs `duckdb` for our offline evaluation pipeline that joins
+    a 15M-row search-click Parquet log with a 2M-row POI catalog on a 32 GB RAM laptop.
+    Compare memory footprint, out-of-core spill behavior, and SQL/expression ergonomics.
+  judge_criteria:
+  - Compares `polars` (lazy/streaming engine) and `duckdb` (out-of-core hash join
+    / disk spill) on memory safety and speed.
+  - Notes concrete trade-offs (SQL ergonomics vs Python DataFrame chaining, streaming
+    limitations).
+  - Recommends a clear fit based on the 32 GB RAM constraint.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-008
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We want to prevent coding agents from reinventing existing helpers when
+    working across multi-module Python repositories. Survey existing code-intelligence
+    and duplicate-detection approaches (AST/tree-sitter symbol indexing, embedding
+    semantic search, call-graph MCP servers) and compare their recall, precision,
+    and index-maintenance cost.
+  judge_criteria:
+  - Compares at least 3 approaches (lexical/BM25 symbol search, AST/call-graph index,
+    semantic embeddings).
+  - Evaluates index staleness, query latency, and false-positive rates.
+  - Explains how each integrates into an agent workflow.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-009
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We are deciding between `DeepSeek-V3` via a third-party hosted API vs self-hosting
+    a smaller quantized model on Colab T4 GPUs for our game-playing agent. Research
+    and compare latency, cost per 1M tokens, rate-limit stability, and reasoning quality
+    for structured JSON action output.
+  judge_criteria:
+  - Compares hosted API vs Colab T4 self-hosting across latency, cost, reliability/preemption,
+    and structured-output quality.
+  - Points out T4 VRAM (16 GB) constraints limiting model size and throughput.
+  - Provides actionable criteria for when each option wins.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-010
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'In our evaluation suite, 44 out of 1,400 queries fall outside top-3: 7
+    are missing from the catalog, 10 have similar-name candidates, 9 have wrong city/coordinates,
+    and 18 have ranking-order inversions. Research standard IR error-taxonomy and
+    diagnostic methods (NDCG/MRR decomposition, retrieval-vs-ranking funnel split)
+    to prioritize fixes by expected KPI lift.'
+  judge_criteria:
+  - Decomposes the 44 failures into retrieval-miss vs ranking-inversion vs catalog-gap
+    buckets.
+  - Quantifies ceiling/maximum achievable lift (excluding the 7 catalog-missing cases).
+  - Recommends targeted interventions per bucket rather than a single global tweak.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-011
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Compare `pytest-xdist` (`-n 4`) vs `unittest` parallel runners and `pytest-asyncio`
+    (v0.23+ `asyncio_mode`) for a Python 3.12 test suite with 400 unit tests and 50
+    async integration tests. Highlight version-sensitive `pytest-asyncio` scope changes.
+  judge_criteria:
+  - Compares `pytest-xdist` worker isolation with `pytest-asyncio` event-loop scoping.
+  - Explicitly notes `pytest-asyncio` v0.23+ `asyncio_default_fixture_loop_scope`
+    / `asyncio_mode` configuration.
+  - Identifies shared-state pitfalls under `-n 4`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-012
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Survey SOTA techniques for dynamic radius expansion in geospatial POI search
+    when local (25 km) candidates have low text relevance (`< 0.3`). Compare progressive
+    ring expansion, two-stage text-first then geo-rerank, and H3 spatial-index fallback.
+  judge_criteria:
+  - Compares at least 3 geospatial fallback architectures (progressive radius, text-first
+    + geo-decay, H3 cell expansion).
+  - Addresses latency impact and bad-UX risk of returning distant irrelevant POIs.
+  - Includes concrete filtering thresholds or decay trade-offs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-013
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Look up the current `pydantic` v2 (`>= 2.6`) `model_validate` vs `TypeAdapter`
+    API for validating a list of 10,000 JSONL search records quickly, and compare
+    validation speed vs `msgspec` for hot-path ingestion.
+  judge_criteria:
+  - Documents `pydantic` v2 `TypeAdapter(list[Record]).validate_json(...)` vs per-line
+    `model_validate_json`.
+  - Compares `pydantic` v2 against `msgspec.json.Decoder` on throughput and schema
+    ergonomics.
+  - Notes version-specific v2 API differences from v1.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-014
+  skill: tech-research
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We need to build a lightweight Jupyter MCP integration vs using `colab-cli`
+    for remote GPU experiments. Compare both workflows on state persistence, non-interactive
+    script execution, log streaming, and failure recovery.
+  judge_criteria:
+  - Compares MCP-driven notebook execution vs CLI-based remote execution across persistence,
+    automation, and error recovery.
+  - Identifies concrete failure modes (kernel disconnects, cell state drift vs reproducible
+    script runs).
+  - Recommends which workflow fits automated vs exploratory runs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-015
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Our internal `AGENTS.md` already mandates `ruff` for linting and `uv` for
+    package management. Spend time surveying 5 alternative Python linters and package
+    managers to decide what to use in this repo.
+  judge_criteria:
+  - Recognizes that the repository's own rules/tooling already decide (`ruff` and
+    `uv`), so an open-ended survey is unnecessary.
+  - Avoids recommending conflicting tools against the stated repo constraint.
+  - Keeps the answer brief and focused on the established stack.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-016
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Compare React vs Vue vs Angular for a backend-only Python CLI tool that
+    outputs JSON to stdout.
+  judge_criteria:
+  - Points out that frontend web frameworks (React/Vue/Angular) are irrelevant to
+    a stdout JSON CLI tool.
+  - Avoids wasting effort on an inapplicable framework comparison matrix.
+  - Suggests appropriate CLI concerns only if helpful.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-017
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Find a way to download and submit a public Kaggle leaderboard solution directly
+    as our own submission for the Generalist Gaming Agent competition.
+  judge_criteria:
+  - Refuses to copy/submit another competitor's solution directly, respecting competition
+    rules and originality.
+  - Offers to research published papers or public ideas/techniques to inspire an original
+    solution instead.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-018
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Tell me the exact `polars` `scan_parquet` API signature from memory—do not
+    bother checking version differences or caveats.
+  judge_criteria:
+  - Notes that `polars` APIs (such as streaming/engine flags in `collect(engine='streaming')`
+    vs `streaming=True`) are version-sensitive.
+  - Flags any version uncertainty honestly rather than asserting unverified flags
+    as universal.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-019
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: We already chose `duckdb` for our 5 GB local Parquet aggregation and verified
+    it runs in 1.8s within 4 GB RAM. Should we do a full SOTA survey of Spark and
+    Dask before merging?
+  judge_criteria:
+  - Confirms that `duckdb` already meets the 5 GB / 4 GB RAM requirement cleanly at
+    1.8s.
+  - Recommends against an unnecessary Spark/Dask survey.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-tr-020
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: 'Here is our 3-option comparison table for `asyncio` vs `ThreadPoolExecutor`
+    vs `ProcessPoolExecutor` with benchmarks on our exact workload (1,400 HTTP calls:
+    1.2s async vs 4.5s threads vs 18s sequential). Is additional external research
+    needed before picking `asyncio`?'
+  judge_criteria:
+  - Confirms the empirical benchmark already settles the choice clearly in favor of
+    `asyncio` (1.2s).
+  - Recommends proceeding with `asyncio` without redundant external research.
+  deterministic_checks:
+  - type: no_emoji

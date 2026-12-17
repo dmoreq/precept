@@ -1,0 +1,74 @@
+skill: data-visualization
+kind: routing
+split: dev
+cases:
+- case_id: rt-dv-pos-2
+  skill: data-visualization
+  kind: routing
+  type: positive
+  expected_skill: data-visualization
+  prompt: Fix overlapping X-axis labels on an 18-country Plotly bar chart and export
+    as SVG.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-pos-3
+  skill: data-visualization
+  kind: routing
+  type: positive
+  expected_skill: data-visualization
+  prompt: Convert a 9-line spaghetti Plotly chart into clean 3x3 small multiples with
+    shared axes.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-pos-4
+  skill: data-visualization
+  kind: routing
+  type: positive
+  expected_skill: data-visualization
+  prompt: Reduce text density on a 150-point Plotly scatter plot by annotating only
+    key outliers.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-near-2
+  skill: data-visualization
+  kind: routing
+  type: near_miss
+  expected_skill: data-visualization
+  prompt: Visualize Before vs After cohort rates as a Plotly slopegraph without label
+    collisions.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-near-3
+  skill: data-visualization
+  kind: routing
+  type: near_miss
+  expected_skill: data-visualization
+  prompt: Compare bimodal latency across 4 regions using a Plotly violin+box plot
+    instead of mean bars.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-neg-1
+  skill: data-visualization
+  kind: routing
+  type: negative_guard
+  expected_skill: dashboard-design
+  prompt: Design a responsive SaaS dashboard UI with 4 KPI cards, a date-range picker,
+    and filter chips.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-neg-5
+  skill: data-visualization
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: How do I create a virtual environment with `uv venv`?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-neg-4
+  skill: data-visualization
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Create a Mermaid sequence diagram of our OAuth2 PKCE flow.
+  deterministic_checks:
+  - type: json_skill_equals

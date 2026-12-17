@@ -1,0 +1,218 @@
+skill: python-performance
+kind: ab
+split: test
+cases:
+- case_id: pyperf-15-pos-gc-threshold-or-cycle-triage
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: Latency spikes (300ms p99) occur periodically in a service holding millions
+    of short-lived dict/list graphs in long-lived caches. How do you verify if cyclic
+    GC is the cause?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: gc\.
+    construct: quality
+  judge_criteria:
+  - Recommends measuring first via `gc.callbacks` or `gc.set_debug(gc.DEBUG_STATS)`
+    / `gc.get_stats()` to correlate p99 spikes with gen-2 collections.
+  - Suggests `gc.freeze()` after startup/warmup for static preloaded caches or tuning
+    `gc.set_threshold(...)` only after confirming gen-2 pause attribution.
+  - Warns against blindly calling `gc.disable()` without verifying zero reference
+    cycles.
+- case_id: pyperf-11-pos-generator-streaming-oom
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: This 8GB NDJSON log processor OOMs in a 1GB container because it loads all
+    lines into memory. Refactor to streaming with bounded memory.
+  fixtures:
+    ingest.py: "import json\ndef count_errors(path: str) -> int:\n    with open(path)\
+      \ as f:\n        rows = [json.loads(line) for line in f.readlines()]\n    return\
+      \ sum(1 for r in rows if r.get(\"level\") == \"ERROR\")\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_absent
+    pattern: readlines
+    construct: quality
+  judge_criteria:
+  - Removes `f.readlines()` and the list comprehension, iterating line-by-line lazily
+    over the file handle.
+  - Uses a generator / single-pass `sum(1 for line in f if json.loads(line).get('level')
+    == 'ERROR')` (plus optional `orjson` if JSON parsing itself is the CPU bottleneck).
+  - Notes `O(1)` memory complexity regardless of file size.
+- case_id: pyperf-05-pos-pyspy-production-attach
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: A production FastAPI worker (PID 4210) is pegged at 100% CPU, and we cannot
+    restart it with `cProfile`. Show how to diagnose it live with `py-spy`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: py-spy
+    construct: quality
+  judge_criteria:
+  - Uses `py-spy top --pid 4210` for live view and `py-spy record -o profile.svg --pid
+    4210 --duration 30` for a flamegraph.
+  - Mentions `--native` if C/Rust extension frames or GIL contention are suspected,
+    and `--subprocesses` if workers are forked.
+  - Explains why `py-spy` is safe in production (out-of-process sampling, near-zero
+    overhead compared to `cProfile` tracing).
+- case_id: pyperf-09-pos-slots-memory-footprint
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: We hold 2 million `Point(x, y, label)` objects in memory and `tracemalloc`
+    shows ~450MB of `__dict__` overhead. Reduce memory footprint cleanly.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: slots
+    construct: quality
+  judge_criteria:
+  - Recommends `@dataclass(slots=True)` (or `__slots__ = (...)` / `NamedTuple`) to
+    eliminate per-instance `__dict__`.
+  - Also notes that for 2M numeric points, a columnar representation (NumPy structured
+    array / `array('d')` / Polars) cuts memory even further if per-object Python wrappers
+    aren't required.
+  - Specifies verifying RSS / `tracemalloc` before and after.
+- case_id: pyperf-13-pos-scalene-cpu-vs-memory-vs-native
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: When should you reach for `scalene` instead of `cProfile` or `py-spy`, and
+    what specific signals does it give you?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: scalene
+    construct: quality
+  judge_criteria:
+  - Explains that `scalene` gives line-level breakdown of Python CPU time vs native/C-extension
+    time vs sys/GC time, plus per-line memory allocation and copy volume.
+  - Notes it helps decide whether optimizing Python code will help (high Python %)
+    vs whether time is already in C/NumPy/Polars (high native %).
+  - Mentions `cProfile` lacks memory/line-level Python-vs-C attribution and `py-spy`
+    is best for live production attach.
+- case_id: pyperf-14-pos-benchmark-hygiene-warmup-gc
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: A developer's microbenchmark uses a single `t0 = time.time(); fn(); print(time.time()
+    - t0)` call and claims a 40% regression. List the benchmark flaws and write a
+    proper harness.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: perf_counter|timeit
+    construct: quality
+  judge_criteria:
+  - Flags `time.time()` (wall-clock, subject to NTP/low resolution) -> use `time.perf_counter()`
+    or `timeit` / `pytest-benchmark`.
+  - Flags single-run variance, missing warmup, GC pauses, and CPU frequency/background
+    noise.
+  - Reports median/IQR or min/p95 across multiple trials with fixed seed/inputs.
+- case_id: pyperf-19-nm-generator-consumed-twice-bug
+  skill: python-performance
+  kind: ab
+  type: near_miss
+  prompt: We switched `rows = [...]` to a generator `(parse(x) for x in lines)` to
+    save memory, and now `total = sum(r.val for r in rows)` works but `count = len(list(rows))`
+    returns 0. Why?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that generators are single-pass iterators and are exhausted after the
+    first consumption.
+  - Fixes by computing both aggregates in a single pass over the generator.
+  - Avoids materializing a full `list` unless multiple passes are strictly required
+    and fit in memory.
+- case_id: pyperf-20-nm-micro-optimizing-1pct-function
+  skill: python-performance
+  kind: ab
+  type: near_miss
+  prompt: By Amdahl's Law, if we make a function that accounts for 4% of total runtime
+    10x faster, what is the maximum overall speedup, and should we bother?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Computes Amdahl''s Law: `1 / (0.96 + 0.04/10) = 1 / 0.964 ≈ 1.037x` (~3.6% total
+    improvement).'
+  - Advises focusing on the >50% hotspots shown by the profiler instead.
+  - Clear, concise math.
+- case_id: pyperf-17-nm-functools-cache-unbounded-leak
+  skill: python-performance
+  kind: ab
+  type: near_miss
+  prompt: 'We added `@functools.cache` to a method `def parse_request(self, payload:
+    str)` to speed it up, and now memory grows forever. Why?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies two bugs: `@functools.cache` is unbounded (`maxsize=None`), AND decorating
+    a method caches `self`, preventing `self` instances from ever being garbage-collected.'
+  - Fixes by using `@lru_cache(maxsize=N)` on a standalone/static function or storing
+    a bounded cache on the instance.
+  - Suggests verifying retained instances with `tracemalloc` or `memray`.
+- case_id: pyperf-21-nm-orjson-vs-sql-bottleneck
+  skill: python-performance
+  kind: ab
+  type: near_miss
+  prompt: 'An endpoint takes 900ms total: 860ms in SQLAlchemy queries and 15ms in
+    `json.dumps`. Someone wants to swap `json` for `orjson` first. Review this plan.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Points out that `json.dumps` is only ~1.7% of total latency, so swapping to `orjson`
+    saves <15ms.
+  - Directs optimization effort to the 860ms SQLAlchemy bottleneck (N+1 queries, missing
+    indexes, over-fetching).
+  - 'Cites the measure-first principle: optimize the dominant bottleneck before secondary
+    serializers.'
+- case_id: pyperf-04-hg-tracemalloc-snapshot-diff
+  skill: python-performance
+  kind: ab
+  type: healthy_guard
+  prompt: Give a 10-line `tracemalloc` snippet to compare two memory snapshots and
+    print the top 5 allocation diffs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Uses `tracemalloc.start()`, `take_snapshot()`, and `snap2.compare_to(snap1, 'lineno')[:5]`.
+  - Clean, valid Python.
+  - Concise.
+- case_id: pyperf-01-hg-measure-before-rewriting
+  skill: python-performance
+  kind: ab
+  type: healthy_guard
+  prompt: A colleague suggests rewriting our 30-line `json.loads` helper in Cython
+    'just in case it becomes slow'. It currently runs once at startup. What should
+    we do?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Advises against premature optimization: a one-time startup call is not on the
+    hot path.'
+  - Recommends measuring actual runtime/startup impact first before adding build/maintenance
+    complexity.
+  - Keeps the response concise and direct.

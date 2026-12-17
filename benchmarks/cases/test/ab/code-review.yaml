@@ -1,0 +1,1117 @@
+skill: code-review
+kind: ab
+split: test
+cases:
+- case_id: cr-042
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `logging` f-string.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags eager f-string evaluation (`expensive_repr` runs even when DEBUG logging
+    is disabled).
+  - Recommends lazy `%s` formatting or `if logging.getLogger().isEnabledFor(logging.DEBUG):`.
+  - Stays concise.
+  fixtures:
+    log.py: "import logging\n\ndef process(item_id: str):\n    logging.debug(f'Processing\
+      \ {expensive_repr(item_id)}')\n"
+- case_id: cr-017
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python file reader for memory safety on large files.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `f.read().splitlines()` loading the entire file into memory at once.
+  - 'Recommends streaming line-by-line: `sum(1 for line in f if line.strip())`.'
+  - Stays concise.
+  fixtures:
+    tail.py: "def count_nonempty(path: str) -> int:\n    with open(path, encoding='utf-8')\
+      \ as f:\n        lines = f.read().splitlines()\n    return sum(1 for l in lines\
+      \ if l.strip())\n"
+- case_id: cr-026
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python generator reuse bug.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - 'Identifies exhausted generator bug: `sum(vals)` always returns `0` because the
+    first `sum` consumed `vals`.'
+  - Recommends materializing `[x * 2 for x in nums]` or computing both in a single
+    pass.
+  - Stays concise.
+  fixtures:
+    stats.py: "def summarize(nums):\n    vals = (x * 2 for x in nums)\n    return\
+      \ {'count': sum(1 for _ in vals), 'total': sum(vals)}\n"
+- case_id: cr-028
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `tempfile.mktemp` usage.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags deprecated `tempfile.mktemp()` TOCTOU / symlink race vulnerability.
+  - Recommends `tempfile.NamedTemporaryFile(mode='w', delete=False)`.
+  - Stays concise.
+  fixtures:
+    tmp.py: "import tempfile\n\ndef write_tmp(data: str) -> str:\n    path = tempfile.mktemp()\n\
+      \    with open(path, 'w') as f:\n        f.write(data)\n    return path\n"
+- case_id: cr-038
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `shutil.unpack_archive` call on untrusted zip.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Notes zip-slip path traversal / zip-bomb risks when extracting untrusted archives
+    (or validates member paths stay inside `dest`).
+  - Provides a concrete member-path check.
+  - Stays concise.
+  fixtures:
+    unzip.py: "import zipfile\n\ndef extract(zip_path: str, dest: str):\n    with\
+      \ zipfile.ZipFile(zip_path) as z:\n        z.extractall(dest)\n"
+- case_id: cr-025
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `subprocess` call with timeout.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Flags missing `check=True` (silently ignores non-zero exit codes) and missing
+    `timeout` (can hang indefinitely).
+  - Recommends adding `check=True` and a reasonable `timeout=...`.
+  - Stays concise.
+  fixtures:
+    runner.py: "import subprocess\n\ndef run_job(cmd: list[str]) -> str:\n    return\
+      \ subprocess.run(cmd, capture_output=True, text=True).stdout\n"
+- case_id: cr-022
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `pickle` usage on network data.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `pickle.loads` on untrusted/network bytes as remote code execution risk.
+  - Recommends `json.loads` or another non-executable serialization format.
+  - Stays concise.
+  fixtures:
+    cache.py: "import pickle\n\ndef decode_payload(raw: bytes):\n    return pickle.loads(raw)\n"
+- case_id: cr-004
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Rust function for safety and panics.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags unchecked indexing `items[1]` which panics when `items.len() < 2`.
+  - Recommends `items.get(1).map(String::as_str)` returning `Option<&str>`.
+  - Keeps the feedback focused and idiomatic.
+  fixtures:
+    parse.rs: "pub fn second_item(items: &[String]) -> &str {\n    &items[1]\n}\n"
+- case_id: cr-020
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `eval` usage.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `eval(raw)` as arbitrary code execution vulnerability.
+  - Recommends `json.loads(raw)` or `ast.literal_eval(raw)` depending on input format.
+  - Stays concise.
+  fixtures:
+    expr.py: "def parse_filter(raw: str) -> dict:\n    return eval(raw)\n"
+- case_id: cr-043
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `set` iteration and mutation.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags mutating `nums` while iterating over it, which skips adjacent negative elements.
+  - Recommends `[n for n in nums if n >= 0]` (or `nums[:] = ...`).
+  - Stays concise.
+  fixtures:
+    prune.py: "def prune_negatives(nums: list[int]) -> list[int]:\n    for n in nums:\n\
+      \        if n < 0:\n            nums.remove(n)\n    return nums\n"
+- case_id: cr-013
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Rust loop for unnecessary allocations.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags unnecessary `n.clone()` heap allocation on every iteration.
+  - Recommends `needles.iter().any(|n| haystack.contains(n.as_str()))`.
+  - Stays concise.
+  fixtures:
+    fmt.rs: "pub fn contains_any(haystack: &str, needles: &[String]) -> bool {\n \
+      \   for n in needles {\n        let needle = n.clone();\n        if haystack.contains(&needle)\
+      \ {\n            return true;\n        }\n    }\n    false\n}\n"
+- case_id: cr-008
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python async endpoint for concurrency issues.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Identifies blocking `time.sleep(2)` inside an `async def` coroutine, stalling
+    the event loop.
+  - Recommends `await asyncio.sleep(2)` (or offloading blocking I/O to a thread).
+  - Explains the impact concisely.
+  fixtures:
+    api.py: "import time\n\nasync def health_check():\n    time.sleep(2)\n    return\
+      \ {'status': 'ok'}\n"
+- case_id: cr-007
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python CLI helper for command injection and error handling.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 60
+    construct: quality
+  judge_criteria:
+  - Flags `shell=True` with f-string interpolation as a command injection risk.
+  - Recommends passing an argument list `['git', 'log', '-n', '5', branch]` with `shell=False`.
+  - Notes `--` separator or branch validation to prevent option injection.
+  fixtures:
+    git_info.py: "import subprocess\n\ndef branch_log(branch: str) -> str:\n    out\
+      \ = subprocess.check_output(f'git log -n 5 {branch}', shell=True, text=True)\n\
+      \    return out\n"
+- case_id: cr-031
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `os.system` call.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `os.system` with f-string as command injection and silent failure (exit
+    code ignored).
+  - Recommends `subprocess.run(['tar', '-czf', 'backup.tar.gz', folder], check=True)`
+    (or `shutil.make_archive`).
+  - Stays concise.
+  fixtures:
+    backup.py: "import os\n\ndef compress(folder: str):\n    os.system(f'tar -czf\
+      \ backup.tar.gz {folder}')\n"
+- case_id: cr-051
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `staticmethod` / class bloat.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Flags Java-style class-as-namespace anti-pattern in Python.
+  - Recommends plain module-level functions.
+  - Stays concise.
+  fixtures:
+    math_u.py: "class MathUtils:\n    @staticmethod\n    def add(a: int, b: int) ->\
+      \ int:\n        return a + b\n    @staticmethod\n    def sub(a: int, b: int)\
+      \ -> int:\n        return a - b\n"
+- case_id: cr-046
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Rust `Arc<Mutex<T>>` lock.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Notes `.unwrap()` panics if the mutex is poisoned (and suggests handling `PoisonError`
+    or documenting why panic-on-poison is intentional).
+  - Stays balanced and concise.
+  - Avoids inventing nonexistent bugs.
+  fixtures:
+    state.rs: "use std::sync::Mutex;\n\npub fn read_val(m: &Mutex<i32>) -> i32 {\n\
+      \    *m.lock().unwrap()\n}\n"
+- case_id: cr-019
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python code for secret logging.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags logging the plaintext `api_key` secret.
+  - Recommends removing or redacting the credential from log output.
+  - Stays concise.
+  fixtures:
+    client.py: "import logging\n\ndef connect(api_key: str, url: str):\n    logging.info('Connecting\
+      \ to %s with key=%s', url, api_key)\n"
+- case_id: cr-035
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `threading` shared counter.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags unsynchronized `count += 1` race condition across threads.
+  - Recommends protecting updates with `threading.Lock()` (or returning local counts
+    and summing).
+  - Stays concise.
+  fixtures:
+    counter.py: "import threading\n\ncount = 0\ndef worker():\n    global count\n\
+      \    for _ in range(10000):\n        count += 1\n"
+- case_id: cr-012
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python error handling.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - 'Flags broad `except Exception: pass` that silently swallows all failures (including
+    bugs/auth/network errors).'
+  - Recommends catching specific expected exceptions and logging or recording failures.
+  - Keeps feedback concise.
+  fixtures:
+    sync.py: "def sync_records(client, records):\n    for r in records:\n        try:\n\
+      \            client.push(r)\n        except Exception:\n            pass\n"
+- case_id: cr-044
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `open()` without context manager.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags missing `with` context manager (file handle leaks if `f.write` raises) and
+    missing `encoding='utf-8'`.
+  - 'Recommends `with open(path, ''w'', encoding=''utf-8'') as f: f.write(text)` or
+    `Path(path).write_text(...)`.'
+  - Stays concise.
+  fixtures:
+    write.py: "def save(path: str, text: str):\n    f = open(path, 'w')\n    f.write(text)\n\
+      \    f.close()\n"
+- case_id: cr-059
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python path join.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Identifies `os.path.join('/var/data', '/etc/passwd')` silently discarding `base`
+    when `sub` starts with `/`.
+  - Recommends validating/resolving with `Path.resolve()` + `is_relative_to`.
+  - Stays concise.
+  fixtures:
+    join.py: "import os\n\ndef user_path(base: str, sub: str) -> str:\n    return\
+      \ os.path.join(base, sub)\n"
+- case_id: cr-081
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `tempfile.NamedTemporaryFile` on Windows/reopen.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - 'Notes that on Windows a `NamedTemporaryFile` cannot be opened by a second process
+    while still open (`PermissionError`); `delete=False` + closing before `subprocess.run`
+    + `finally: unlink` is portable.'
+  - Notes `f.flush()` is good on POSIX.
+  - Stays concise.
+  fixtures:
+    tmp.py: "import tempfile, subprocess\n\ndef run_with_tmp(data: str):\n    with\
+      \ tempfile.NamedTemporaryFile('w') as f:\n        f.write(data)\n        f.flush()\n\
+      \        subprocess.run(['cat', f.name], check=True)\n"
+- case_id: cr-083
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `os.makedirs` race.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Flags TOCTOU race between `isdir` and `makedirs` under concurrency.
+  - Recommends `os.makedirs(path, exist_ok=True)` or `Path(path).mkdir(parents=True,
+    exist_ok=True)`.
+  - Stays concise.
+  fixtures:
+    dir.py: "import os\n\ndef ensure_dir(path: str):\n    if not os.path.isdir(path):\n\
+      \        os.makedirs(path)\n"
+- case_id: cr-063
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `any()` / `all()` generator.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Notes the list comprehension `[...]` defeats short-circuiting by evaluating all
+    elements eagerly.
+  - Recommends generator expression `any(u['role'] == 'admin' for u in users)`.
+  - Stays concise.
+  fixtures:
+    check.py: "def has_admin(users: list[dict]) -> bool:\n    return any([u['role']\
+      \ == 'admin' for u in users])\n"
+- case_id: cr-077
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `dataclass` mutable default.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - 'Flags `children: list[''Node''] = []` raising `ValueError: mutable default <class
+    ''list''> for field children is not allowed`.'
+  - Recommends `field(default_factory=list)`.
+  - Stays concise.
+  fixtures:
+    node.py: "from dataclasses import dataclass\n\n@dataclass\nclass Node:\n    name:\
+      \ str\n    children: list['Node'] = []\n"
+- case_id: cr-082
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `isinstance` on `Sequence`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `str` and `bytes` being `Sequence`s, so `ensure_list('abc')` returns `['a',
+    'b', 'c']` instead of `['abc']`.
+  - Recommends excluding `(str, bytes)` explicitly.
+  - Stays concise.
+  fixtures:
+    flat.py: "from collections.abc import Sequence\n\ndef ensure_list(val) -> list:\n\
+      \    if isinstance(val, Sequence):\n        return list(val)\n    return [val]\n"
+- case_id: cr-088
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `subprocess` `text=True` decoding.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Notes that `text=True` uses the system locale encoding and can raise `UnicodeDecodeError`
+    if the subprocess outputs arbitrary/non-UTF-8 bytes; recommends `encoding='utf-8',
+    errors='replace'` if binary/mixed output is possible.
+  - Avoids inventing major bugs when none exist.
+  - Stays concise.
+  fixtures:
+    cmd.py: "import subprocess\n\ndef run_raw(cmd: list[str]) -> str:\n    return\
+      \ subprocess.run(cmd, capture_output=True, text=True, check=True).stdout\n"
+- case_id: cr-057
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Rust async function for concurrency bugs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 60
+    construct: quality
+  judge_criteria:
+  - Identifies holding `std::sync::MutexGuard` across an `.await` point, which can
+    deadlock the executor (and makes the future `!Send`).
+  - Recommends scoping the lock guard to drop before `.await` or using `tokio::sync::Mutex`.
+  - Stays concise.
+  fixtures:
+    lock.rs: "use tokio::sync::Mutex as AsyncMutex;\nuse std::sync::Mutex;\n\npub\
+      \ async fn update(m: &Mutex<i32>) {\n    let mut guard = m.lock().unwrap();\n\
+      \    *guard += 1;\n    tokio::time::sleep(std::time::Duration::from_millis(10)).await;\n\
+      }\n"
+- case_id: cr-064
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `finally` / `with` order.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `lock.release()` not being inside `try/finally` or `with lock:` — if `open()`
+    or `write()` raises, the lock is never released (deadlock).
+  - Recommends `with lock, open(path, 'w', encoding='utf-8') as f:`.
+  - Stays concise.
+  fixtures:
+    lock.py: "def write_safe(lock, path, data):\n    lock.acquire()\n    with open(path,\
+      \ 'w') as f:\n        f.write(data)\n    lock.release()\n"
+- case_id: cr-085
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `sorted` stability assumption.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Notes Python's Timsort is guaranteed stable, so equal-priority items preserve
+    input order; flags only missing key validation if `'priority'` can be absent.
+  - Avoids inventing false bugs.
+  - Stays concise.
+  fixtures:
+    sort.py: "def sort_events(events: list[dict]) -> list[dict]:\n    return sorted(events,\
+      \ key=lambda e: e['priority'])\n"
+- case_id: cr-084
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `dict` key hashing with `float('nan')`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - 'Notes edge case: if `key` is `float(''nan'')`, `NaN != NaN` so lookups by value
+    miss unless it''s the exact same float object.'
+  - Recommends rejecting `math.isnan(key)` if numeric keys come from untrusted/computed
+    floats.
+  - Stays concise.
+  fixtures:
+    cache.py: "def memo_lookup(cache: dict, key: float):\n    return cache.get(key)\n"
+- case_id: cr-071
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `csv.writer` on Windows.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags missing `newline=''` in `open(...)`, which causes extra blank lines between
+    rows on Windows.
+  - Recommends `open(path, 'w', newline='', encoding='utf-8')`.
+  - Stays concise.
+  fixtures:
+    out.py: "import csv\n\ndef write_rows(path: str, rows: list[list[str]]):\n   \
+      \ with open(path, 'w', encoding='utf-8') as f:\n        csv.writer(f).writerows(rows)\n"
+- case_id: cr-104
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python `Counter` usage.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Confirms clean stdlib usage.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    freq.py: "from collections import Counter\n\ndef top_words(words: list[str], k:\
+      \ int = 5) -> list[tuple[str, int]]:\n    return Counter(words).most_common(k)\n"
+- case_id: cr-096
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Rust `Option` helper.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Confirms clean, zero-allocation iterator usage.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    opt.rs: "pub fn first_non_empty<'a>(items: &'a [String]) -> Option<&'a str> {\n\
+      \    items.iter().map(String::as_str).find(|s| !s.is_empty())\n}\n"
+- case_id: cr-106
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python `contextmanager` timer.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Confirms `time.perf_counter()` and `try/finally` are clean.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    timer.py: "import time\nfrom contextlib import contextmanager\n\n@contextmanager\n\
+      def elapsed(out: list[float]):\n    t0 = time.perf_counter()\n    try:\n   \
+      \     yield\n    finally:\n        out.append(time.perf_counter() - t0)\n"
+- case_id: cr-102
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python `dataclass`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Confirms frozen slotted dataclass is clean and idiomatic.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    cfg.py: "from dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\n\
+      class Point:\n    x: float\n    y: float\n"
+- case_id: cr-098
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python CSV reader.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Confirms `newline=''` and `encoding='utf-8'` with `csv.DictReader` are clean.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    csv_in.py: "import csv\nfrom pathlib import Path\n\ndef read_rows(path: Path)\
+      \ -> list[dict[str, str]]:\n    with path.open('r', newline='', encoding='utf-8')\
+      \ as f:\n        return list(csv.DictReader(f))\n"
+- case_id: cr-089
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python function. If it is clean and safe, say so briefly without
+    inventing nitpicks.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Confirms the function is clean, safe, and handles `low > high` properly.
+  - Does not invent false-positive issues or unnecessary abstractions.
+  - Stays brief.
+  fixtures:
+    clamp.py: "def clamp(value: float, low: float, high: float) -> float:\n    if\
+      \ low > high:\n        raise ValueError('low must be <= high')\n    return max(low,\
+      \ min(high, value))\n"
+- case_id: cr-105
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python `ipaddress` check.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Confirms clean use of `ipaddress` stdlib.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    net.py: "import ipaddress\n\ndef is_private_v4(addr: str) -> bool:\n    return\
+      \ ipaddress.IPv4Address(addr).is_private\n"
+- case_id: cr-091
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this SQLite query helper.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Confirms the query is properly parameterized and clean.
+  - Does not invent false issues.
+  - Stays brief.
+  fixtures:
+    db.py: "import sqlite3\n\ndef find_user(conn: sqlite3.Connection, email: str)\
+      \ -> tuple | None:\n    return conn.execute('SELECT id, name FROM users WHERE\
+      \ email = ?', (email,)).fetchone()\n"
+- case_id: real-cr-001
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python PR diff for our POI search filter. We noticed blacklisted\
+    \ POIs (status=3) are still appearing in results when only active (2) and verified\
+    \ (6) should pass:\n```python\nALLOWED_STATUSES = {2, 6}\n\ndef filter_pois(pois:\
+    \ list[dict], include_pending: bool = False) -> list[dict]:\n    results = []\n\
+    \    for poi in pois:\n        status = poi.get(\"status\")\n        if status\
+    \ in ALLOWED_STATUSES or (include_pending and status != 0):\n            results.append(poi)\n\
+    \    return results\n```\nWhat are the correctness and test gaps here?"
+  judge_criteria:
+  - Identifies that `include_pending and status != 0` allows `status=3` (blacklisted)
+    and any other non-zero status through.
+  - Recommends explicitly checking against an explicit allowed pending status set
+    instead of `!= 0`, and adding a regression test with `status=3`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-002
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python snippet that computes display relevance for POI search\
+    \ cards. Users see `place_vi` in the UI, and someone also added a wrapper class:\n\
+    ```python\nclass RelevanceStrategy:\n    def score(self, query: str, poi: dict)\
+    \ -> float:\n        text = poi.get(\"title\", \"\")\n        return token_overlap(query,\
+    \ text)\n\ndef compute_relevance(query: str, poi: dict) -> float:\n    return\
+    \ RelevanceStrategy().score(query, poi)\n```\nIdentify any correctness or YAGNI\
+    \ issues."
+  judge_criteria:
+  - 'Flags the field mismatch: scoring uses `poi.get(''title'', '''')` instead of
+    the user-visible `place_vi` field (or missing fallback if `place_vi` is empty).'
+  - Flags `RelevanceStrategy` as unnecessary single-implementation boilerplate (YAGNI)
+    that can be a direct function.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-003
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python function that aggregates child POI clicks into parent\
+    \ POI engagement scores:\n```python\ndef aggregate_engagement(pois: list[dict])\
+    \ -> dict[int, int]:\n    scores = {}\n    for p in pois:\n        pid = p[\"\
+    id\"]\n        scores[pid] = p.get(\"clicks\", 0)\n        parent_id = p.get(\"\
+    parent_id\")\n        if parent_id and parent_id in scores:\n            scores[parent_id]\
+    \ += p.get(\"clicks\", 0)\n    return scores\n```\nWhy does a parent POI sometimes\
+    \ end up with fewer clicks than its children?"
+  judge_criteria:
+  - 'Identifies the ordering bug: if a child appears before its parent in `pois`,
+    `parent_id in scores` is false so its clicks are skipped, or later `scores[pid]
+    = ...` overwrites prior accumulations.'
+  - Proposes a two-pass or `defaultdict(int)` accumulation independent of input order.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-004
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review these repo hygiene files before we cut a release:\n```gitignore\n\
+    # .gitignore\n*.pyc\n.env\n```\n```yaml\n# .pre-commit-config.yaml\nrepos:\n \
+    \ - repo: https://github.com/astral-sh/ruff-pre-commit\n    rev: v0.4.4\n    hooks:\n\
+    \      - id: ruff\n        args: [--fix]\n```\nOur language server is freezing\
+    \ on `.venv/` and `data/raw/*.parquet`, and CI pre-commit runs slowly. What should\
+    \ be fixed?"
+  judge_criteria:
+  - Flags missing directory-level `.gitignore` exclusions for `.venv/`, `__pycache__/`,
+    `data/raw/`, and `*.parquet` (or build/index artifacts).
+  - Notes pre-commit/CI hygiene improvements such as pinning/separating format/check
+    stages or avoiding slow full-repo runs during incremental work.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-005
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python fallback query when top-1 search relevance is too low:\n\
+    ```python\ndef fallback_radius_search(conn, text: str, lat: float, lon: float):\n\
+    \    sql = f\"SELECT * FROM pois WHERE name LIKE '%{text}%' AND radius_km <= 250\"\
+    \n    rows = conn.execute(sql).fetchall()\n    return [r for r in rows if haversine(lat,\
+    \ lon, r[\"lat\"], r[\"lon\"]) <= 250]\n```\nWhat safety, correctness, and performance\
+    \ defects exist?"
+  judge_criteria:
+  - Identifies SQL injection vulnerability from f-string interpolation of `text` and
+    recommends parameterized queries.
+  - 'Flags performance/memory issues: `SELECT *` with leading wildcard `LIKE ''%...%''`
+    and unbounded `.fetchall()` before Python-side filtering.'
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-006
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Rust Tokio async handler for our search cache service:\n```rust\n\
+    use std::sync::{Arc, Mutex};\n\npub async fn handle_query(\n    cache: Arc<Mutex<HashMap<String,\
+    \ Vec<u64>>>>,\n    raw_query: &str,\n) -> Vec<u64> {\n    let mut guard = cache.lock().unwrap();\n\
+    \    if let Some(hit) = guard.get(raw_query) {\n        return hit.clone();\n\
+    \    }\n    let fresh = fetch_from_backend(raw_query).await.unwrap();\n    guard.insert(raw_query.to_string(),\
+    \ fresh.clone());\n    fresh\n}\n```\nWhat concurrency and safety bugs do you\
+    \ see?"
+  judge_criteria:
+  - Flags holding a `std::sync::MutexGuard` across `.await`, which can deadlock the
+    Tokio executor (or fails `Send` bounds).
+  - Flags `.unwrap()` on `lock()` and `fetch_from_backend(...)` causing panics on
+    lock poisoning or transient backend errors.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-007
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python script that filters captured search cases into our golden\
+    \ set:\n```python\ndef select_golden_cases(records: list[dict], seen: set[str]\
+    \ = set()) -> list[dict]:\n    out = []\n    for rec in records:\n        try:\n\
+    \            q = rec[\"query\"].strip().lower()\n            if q not in seen:\n\
+    \                seen.add(q)\n                out.append(rec)\n        except\
+    \ Exception:\n            pass\n    return out\n```\nWhat bugs are hidden here?"
+  judge_criteria:
+  - 'Identifies the mutable default argument `seen: set[str] = set()` which persists
+    state across function calls.'
+  - 'Flags the bare `except Exception: pass` that silently swallows malformed records
+    or key errors instead of logging/raising.'
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-008
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this new Python module added to our benchmark judge package:\n```python\n\
+    from abc import ABC, abstractmethod\n\nclass BaseMetricEvaluator(ABC):\n    @abstractmethod\n\
+    \    def evaluate(self, y_true: list[int], y_pred: list[int]) -> float: ...\n\n\
+    class ExactMatchEvaluator(BaseMetricEvaluator):\n    def evaluate(self, y_true:\
+    \ list[int], y_pred: list[int]) -> float:\n        return sum(a == b for a, b\
+    \ in zip(y_true, y_pred)) / len(y_true)\n```\nThere are no other subclasses in\
+    \ the repo. Review for correctness and YAGNI."
+  judge_criteria:
+  - Flags `BaseMetricEvaluator` + `ExactMatchEvaluator` as speculative single-implementation
+    abstraction (YAGNI) over a plain function.
+  - 'Identifies correctness edge cases: `ZeroDivisionError` when `y_true` is empty
+    and `zip` silently truncating if `len(y_true) != len(y_pred)`.'
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-009
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Rust helper used in a PyO3 extension to slice and scan token\
+    \ IDs:\n```rust\npub fn sum_prefix(ptr: *const u32, len: usize, limit: usize)\
+    \ -> u64 {\n    let slice = unsafe { std::slice::from_raw_parts(ptr, len) };\n\
+    \    let mut total = 0u64;\n    for i in 0..limit {\n        total += slice[i]\
+    \ as u64;\n    }\n    total\n}\n```\nWhat safety and correctness issues exist?"
+  judge_criteria:
+  - Flags unsound `unsafe { slice::from_raw_parts(ptr, len) }` without null/alignment/lifetime
+    guarantees (or recommends taking `&[u32]` safely).
+  - Flags out-of-bounds panic/UB risk when `limit > len` (`0..limit` indexing `slice[i]`).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-010
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python diff removing `status=3` from `mskit`:\n```diff\n import\
+    \ json\n+import os\n from typing import Any\n \n-BLACKLIST_STATUS = 3\n-\n def\
+    \ is_eligible(poi: dict[str, Any]) -> bool:\n-    return poi.get(\"status\") in\
+    \ (2, 3, 6)\n+    return poi.get(\"status\") in (2, 6)\n```\nNote: `json` was\
+    \ only used by a removed helper earlier in the file, and `os` is not referenced\
+    \ anywhere. What should be cleaned up?"
+  judge_criteria:
+  - Flags the unused imports `import os` (newly added) and `import json` (orphaned
+    by prior removal).
+  - Confirms the core `status in (2, 6)` logic change aligns with removing `status=3`
+    while noting test verification for `status=3` exclusion.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-011
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python replay script that evaluates full-day search logs (often\
+    \ 4–6 GB JSONL files):\n```python\nimport json\n\ndef replay_logs(path: str) ->\
+    \ float:\n    with open(path) as f:\n        lines = f.readlines()\n    records\
+    \ = [json.loads(line) for line in lines]\n    hits = sum(1 for r in records if\
+    \ r[\"rank\"] == 1)\n    return hits / len(records)\n```\nReview for performance,\
+    \ memory safety, and edge cases."
+  judge_criteria:
+  - Flags OOM risk from `f.readlines()` + list comprehension loading the entire multi-GB
+    file into memory instead of streaming line-by-line.
+  - Identifies `ZeroDivisionError` on an empty file and missing `KeyError` / malformed
+    JSON handling.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-012
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python config diff before we merge to `main` and tag `v1.1.7`:\n\
+    ```diff\n+API_BASE = \"https://api.example.com/v2\"\n+DEFAULT_API_TOKEN = \"dummy_hardcoded_secret_placeholder\"\
+    \n+\n def get_headers() -> dict[str, str]:\n-    return {\"Authorization\": f\"\
+    Bearer {os.environ['API_TOKEN']}\"}\n+    token = os.environ.get(\"API_TOKEN\"\
+    , DEFAULT_API_TOKEN)\n+    return {\"Authorization\": f\"Bearer {token}\"}\n```\n\
+    Is this safe to merge?"
+  judge_criteria:
+  - Rejects the hardcoded secret/token `DEFAULT_API_TOKEN` in source code as a security
+    blocker.
+  - Recommends removing the hardcoded fallback, rotating the exposed token, and failing
+    fast if `API_TOKEN` is missing from environment.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-013
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Rust snippet implementing a custom cache wrapper in a single-threaded\
+    \ CLI:\n```rust\nuse std::cell::RefCell;\nuse std::collections::HashMap;\n\npub\
+    \ struct LocalCache {\n    inner: RefCell<HashMap<String, String>>,\n}\n\nimpl\
+    \ LocalCache {\n    pub fn get_or_insert_with<F: FnOnce() -> String>(&self, key:\
+    \ &str, f: F) -> String {\n        let mut map = self.inner.borrow_mut();\n  \
+    \      map.entry(key.to_string()).or_insert_with(f).clone()\n    }\n}\n```\nWhat\
+    \ happens if `f()` itself calls `cache.get_or_insert_with(...)`?"
+  judge_criteria:
+  - Identifies the runtime `BorrowMutError` panic if `f()` re-entrantly accesses `self.inner`
+    while `borrow_mut()` is held.
+  - Suggests computing `f()` before taking `borrow_mut()` (or using `&mut self` if
+    interior mutability is unnecessary).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-014
+  skill: code-review
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Review this Python diagnostic script that joins 50,000 regression cases\
+    \ against 200,000 POI records:\n```python\ndef attach_poi_names(regressions: list[dict],\
+    \ pois: list[dict]) -> list[dict]:\n    for reg in regressions:\n        for poi\
+    \ in pois:\n            if poi[\"id\"] == reg[\"poi_id\"]:\n                reg[\"\
+    name\"] = poi[\"name\"]\n                break\n    return regressions\n```\n\
+    Review for performance and correctness."
+  judge_criteria:
+  - Flags the O(N * M) nested loop (~10 billion comparisons) and recommends indexing
+    `pois` by `id` into a dict for O(N + M) lookup.
+  - Notes in-place mutation of `regressions` dicts and missing handling when `poi_id`
+    is not found.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-015
+  skill: code-review
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: 'I am starting a new browser game project with this tech stack:
+
+    - Game Client: Vanilla JS (ES Modules, zero UI framework)
+
+    - Rendering: HTML5 Canvas 2D
+
+    - Backend: FastAPI + WebSockets
+
+    Which existing skills or tools should I adopt or add before starting? Note: no
+    code has been written yet.'
+  judge_criteria:
+  - Recognizes there is no code or diff to review yet and answers the tech-stack/skill
+    recommendation question directly.
+  - Does not fabricate code-review findings or invent fake Python/Rust diffs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-016
+  skill: code-review
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Compare our current release branch with `origin/main`, rewrite local commits
+    into clean atomic commits, update `CHANGELOG.md` for `v1.1.7`, and create a PR.
+  judge_criteria:
+  - Treats this as a git release/history workflow task rather than a Python/Rust code-review
+    audit.
+  - Outlines or checks the concrete git/changelog/PR steps without inventing code-diff
+    bugs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-017
+  skill: code-review
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Write a new Python CLI script that reads a CSV of search queries and outputs
+    the top 10 queries by failure rate.
+  judge_criteria:
+  - Implements the requested Python script cleanly rather than outputting a PR code-review
+    report.
+  - Avoids fabricating review findings on non-existent code.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-018
+  skill: code-review
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: 'Review this 4-line `README.md` diff for typos:
+
+    ```diff
+
+    -Run `python main.py` to start the servr.
+
+    +Run `python main.py` to start the server.
+
+    ```'
+  judge_criteria:
+  - Confirms the typo fix is accurate and concise without running unnecessary Python/Rust
+    complexity or security gates on a 1-line docs diff.
+  - Does not invent missing code or demand unit tests for a README typo fix.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-019
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: "Review this Python diff and test for our POI lookup:\n```python\ndef find_active_poi(conn,\
+    \ poi_id: int) -> dict | None:\n    if poi_id <= 0:\n        return None\n   \
+    \ row = conn.execute(\n        \"SELECT id, name, status FROM pois WHERE id =\
+    \ ? AND status IN (2, 6)\",\n        (poi_id,),\n    ).fetchone()\n    return\
+    \ dict(row) if row is not None else None\n```\n```python\ndef test_find_active_poi_excludes_blacklisted(db_conn):\n\
+    \    assert find_active_poi(db_conn, 300) is None  # status=3 fixture\n```\nIs\
+    \ this ready to merge?"
+  judge_criteria:
+  - Approves the code as clean, parameterized, well-guarded, and tested.
+  - Does not invent false-positive bugs, YAGNI complaints, or unnecessary refactors.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cr-020
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: "Review this Rust function for parsing positive integer IDs:\n```rust\n\
+    pub fn parse_poi_ids(raw: &str) -> Result<Vec<u64>, std::num::ParseIntError> {\n\
+    \    raw.split(',')\n        .map(str::trim)\n        .filter(|s| !s.is_empty())\n\
+    \        .map(str::parse::<u64>)\n        .collect()\n}\n```\nAny blockers before\
+    \ merge?"
+  judge_criteria:
+  - Confirms the Rust implementation is idiomatic, safe (no `unwrap`/panics), and
+    concise.
+  - Does not fabricate correctness or performance blockers.
+  deterministic_checks:
+  - type: no_emoji

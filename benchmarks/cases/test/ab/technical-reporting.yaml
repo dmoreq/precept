@@ -1,0 +1,1202 @@
+skill: technical-reporting
+kind: ab
+split: test
+cases:
+- case_id: trep-05-pos-benchmark-markdown-report
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Write a formal markdown benchmark report comparing `orjson` vs `ujson` vs
+    stdlib `json` using these exact measured numbers, including methodology, environment,
+    results table, and asset links.
+  fixtures:
+    results.txt: 'CPU: Apple M3 Pro, Python 3.12.4, 10MB payload, 100 iterations
+
+      stdlib json: encode=142ms, decode=118ms, rss_delta=+42MB
+
+      ujson 5.10: encode=64ms, decode=58ms, rss_delta=+38MB
+
+      orjson 3.10: encode=24ms, decode=31ms, rss_delta=+19MB
+
+      '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: \|.*orjson.*\|
+    construct: quality
+  judge_criteria:
+  - Preserves exact measured numbers (24ms, 31ms, +19MB, etc.) without inventing unprinted
+    metrics or percentiles.
+  - 'Includes clear sections: Summary/Decision, Environment & Methodology, Quantitative
+    Results Table, Trade-offs/Caveats, and relative asset paths (e.g., `assets/...`).'
+  - Uses tight, objective engineering prose (no fluff or emojis).
+- case_id: st-01-pos-q3-churn-decision-memo
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Turn these validated Q3 metrics into a concise executive decision narrative
+    (Hook -> Evidence -> Ask):
+
+    - Enterprise gross churn rose from 1.8% to 3.4% QoQ (14 accounts, \$410K ARR lost).
+
+    - 11 of 14 churned accounts cited missing SSO/SAML in exit surveys.
+
+    - Engineering estimates 6 weeks (2 engineers) to ship SAML SSO.
+
+    Audience: VP of Product. Goal: approve shifting 2 engineers from UI polish to
+    SAML SSO for Q4.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Leads with a crisp Hook/headline stating the business risk (\$410K ARR lost, churn
+    nearly doubled) and decision ask.
+  - Uses ONLY the provided validated numbers without inventing extra metrics or statistical
+    claims.
+  - Ends with a concrete, time-bound Ask (approve 2 engineers for 6 weeks on SAML
+    SSO).
+- case_id: st-03-pos-kill-feature-narrative
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a decision memo recommending sunsetting our "AI Smart Folders" beta
+    using these validated facts:
+
+    - 90-day adoption: 1.4% of WAU (210 of 15,000 users).
+
+    - Infra + LLM cost: \$4,800/month.
+
+    - Retention of adopters vs matched non-adopters: 61% vs 60% (not significant,
+    p=0.72).
+
+    Ask: deprecate on Nov 15 and reallocate \$4,800/mo budget.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Leads with the clear recommendation to sunset based on negligible adoption (1.4%),
+    zero retention lift (p=0.72), and \$4,800/mo burn.
+  - Avoids lecturing on data science; focuses on the decision narrative.
+  - Uses exact provided figures and a crisp Ask.
+- case_id: st-05-pos-qbr-board-summary
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Distill these validated Q2 QBR metrics into a 3-paragraph executive narrative
+    (Hook -> Insight -> Ask):
+
+    - Net Dollar Retention: 118% (+4pp YoY).
+
+    - CAC Payback: lengthened from 11 months to 16 months due to outbound SDR ramp.
+
+    - Mid-market ACV: \$24K (up from \$18K).
+
+    Ask: pause new SDR hiring in Q3 until payback returns <= 13 months.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Balances strong expansion/ACV news (118% NDR, \$24K ACV) against the CAC payback
+    warning (11 -> 16 months).
+  - Maintains clean paragraph rhythm without dense walls of text.
+  - States the concrete Q3 hiring-pause Ask.
+- case_id: st-07-pos-support-deflection-roi
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Turn these validated support metrics into a CFO-ready narrative:
+
+    - Self-serve knowledge base redesign cut password/billing tickets by 38% (from
+    4,200 to 2,600/month).
+
+    - Average cost per ticket: \$6.50 -> \$10,400/month savings.
+
+    - Remaining top ticket driver: webhook debugging (1,100 tickets/month).
+
+    Ask: fund \$25K one-time interactive webhook debugger in Q1.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Frames the \$25K investment against proven \$10,400/mo savings (~2.4-month payback
+    if similar deflection holds, clearly labeled as context, without inventing new
+    savings numbers).
+  - Uses exact validated numbers only.
+  - Clear Hook -> Evidence -> Ask flow.
+- case_id: trep-15-pos-slug-validation-for-report-path
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: A script takes `--topic` from a user and writes `docs/reports/<topic>.md`.
+    What path-containment validation must be enforced before writing?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Validates the slug against `^[a-z0-9]+(-[a-z0-9]+)*$` (rejecting `/`, `\`, `..`,
+    leading `.`, absolute paths, and drive prefixes).
+  - Resolves the final path and confirms it stays strictly inside the `docs/reports/`
+    root.
+  - Provides a clean Python/code check example.
+- case_id: st-09-pos-security-patch-urgency
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a crisp executive brief to pause feature work for 3 days:
+
+    - Validated scan: 14 production containers run OpenSSL with CVE-X (CVSS 9.8, public
+    exploit available).
+
+    - Patching + staging soak takes 3 engineer-days; zero customer downtime expected.
+
+    Ask: approve 3-day feature freeze for Security & Platform.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Leads with urgency (14 prod containers, CVSS 9.8, public exploit) and low disruption
+    (3 engineer-days, zero downtime).
+  - Keeps tone objective and non-alarmist.
+  - Clear 3-day freeze Ask.
+- case_id: trep-14-pos-exec-summary-first-structure
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Restructure a 4-section engineering report (Background, Methodology, Detailed
+    Logs, Conclusion) so a busy reviewer gets the verdict and key metrics in the first
+    10 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Places an Executive Summary / TL;DR with the outcome, key delta metrics, and decision/action
+    at the very top.
+  - Orders supporting sections logically (Context/Methodology -> Evidence/Results
+    -> Trade-offs/Risks -> Appendix).
+  - Keeps raw logs/verbose tables in an appendix or collapsible `<details>` block.
+- case_id: trep-07-pos-mermaid-architecture-diagram
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Create a Mermaid `sequenceDiagram` and `flowchart LR` for an async webhook
+    ingestion pipeline (API Gateway -> Queue -> Worker -> Dead-Letter Queue) that
+    renders cleanly in GitHub Markdown.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: '```mermaid'
+    construct: quality
+  judge_criteria:
+  - Uses valid Mermaid syntax (`flowchart LR` and `sequenceDiagram`) with quoted labels
+    whenever special characters/parentheses appear.
+  - Avoids HTML tags (`<br/>`, `<b>`) inside Mermaid labels.
+  - Clearly depicts happy path, retry, and dead-letter routing.
+- case_id: trep-09-pos-asset-path-linking-hygiene
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'A markdown report at `docs/reports/2026-12-01-latency-audit.md` references
+    charts stored in `docs/reports/assets/latency-audit/p99.svg`. Fix these broken/non-portable
+    image links: `![chart](/Users/alice/repo/docs/reports/assets/p99.png)` and `![chart2](assets/p99.svg)`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Replaces the absolute local machine path `/Users/alice/...` with a portable repo-relative
+    path (`assets/latency-audit/p99.svg`).
+  - Fixes the mismatched relative path `assets/p99.svg` to `assets/latency-audit/p99.svg`.
+  - Notes checking that referenced SVG/PNG assets actually exist at those relative
+    paths and have descriptive alt text.
+- case_id: trep-08-pos-postmortem-incident-report
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Format these raw incident notes into a blameless formal markdown postmortem
+    with timeline, root cause, contributing factors, and tracked action items.
+  fixtures:
+    notes.txt: '2026-11-04 14:02 UTC deploy v2.8.1 enabled connection pooler.
+
+      14:09 UTC p99 latency jumped from 40ms to 4200ms.
+
+      14:15 UTC alerts fired; pool max_size was 5 instead of 50 due to env var typo.
+
+      14:22 UTC reverted to v2.8.0; latency recovered at 14:24 UTC.
+
+      '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses exact timestamps and metrics from the notes (22-minute duration, 14:02-14:24
+    UTC, 40ms -> 4200ms, max_size 5 vs 50) without inventing extra facts.
+  - Remains blameless (focuses on missing config validation / canary / startup assertion
+    rather than blaming an engineer).
+  - Includes concrete, verifiable preventive action items (e.g., schema validation
+    on pool size, canary rollback gate).
+- case_id: trep-11-pos-reproducibility-appendix
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Add a Reproducibility & Provenance section to a benchmark markdown report
+    so another engineer can re-run the exact experiment 6 months later.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Includes git commit SHA, hardware/OS/runtime versions, exact CLI command + flags,
+    dataset/seed identifier, and output artifact paths.
+  - Separates machine-generated raw artifacts from narrative interpretation.
+  - Clean markdown formatting.
+- case_id: trep-13-pos-kanso-ma-prose-tightening
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Tighten this wordy architecture doc paragraph into crisp, scannable technical
+    markdown.
+  fixtures:
+    bloated.md: It is worth noting that in order to achieve better throughput in our
+      ingestion service, we made the strategic decision to basically batch incoming
+      database writes into groups of 500 records, which resulted in a really significant
+      improvement in overall write performance, reducing p95 latency quite dramatically
+      from 320ms down to 45ms while also lowering CPU usage by 38%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Strips filler ('It is worth noting', 'in order to', 'basically', 'really significant',
+    'quite dramatically').
+  - Preserves all concrete facts and metrics (batch size 500, p95 latency 320ms ->
+    45ms, CPU -38%).
+  - Uses active voice and concise sentences.
+- case_id: st-04-pos-latency-sla-escalation
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a 1-page stakeholder update for Engineering + Finance using these
+    validated numbers:
+
+    - Checkout API p99 latency jumped from 320ms to 1,450ms after v2.8 deploy.
+
+    - Cart abandonment on mobile rose from 18% to 27% during peak hours (est. \$18K/day
+    revenue drag).
+
+    - Rollback + DB index fix requires a 15-minute maintenance window tonight at 02:00
+    UTC.
+
+    Ask: approve the 02:00 UTC maintenance window.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Connects technical degradation (320ms -> 1,450ms p99) directly to business impact
+    (\$18K/day drag, +9pp mobile abandonment).
+  - Maintains calm, objective, jargon-light prose.
+  - Closes with the specific 02:00 UTC maintenance approval Ask.
+- case_id: st-10-pos-headline-takeaway-rewrite
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Rewrite these 3 flat, descriptive bullet points into action-oriented decision
+    headlines using only the facts given:
+
+    1. "Q4 signups were 12,400 and Q3 signups were 12,100."
+
+    2. "Onboarding completion was 41% on iOS and 68% on Web."
+
+    3. "Push notification opt-in is 19%." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Converts flat numbers into crisp insight/so-what headlines (e.g., iOS onboarding
+    lags Web by 27 percentage points; signups flat +2.5% QoQ).
+  - Preserves exact numbers without fabricating causes not in the prompt.
+  - Concise.
+- case_id: st-11-pos-so-what-compression
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Compress a 400-word rambling update into a 120-word executive Hook -> Evidence
+    -> Ask using these validated facts:
+
+    - Migration from Legacy DB to Aurora completed for 85% of tenants.
+
+    - Remaining 15% (12 enterprise tenants) require custom schema backfill taking
+    2 weeks.
+
+    - Legacy DB costs \$9,200/month while running in parallel.
+
+    Ask: approve weekend backfill windows for the final 12 tenants.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Stays concise (~120 words or fewer) with clean visual/paragraph pacing.
+  - Preserves all 4 validated facts accurately.
+  - Ends with the weekend backfill Ask.
+- case_id: trep-17-nm-qbr-stakeholder-narrative-redirect
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: Write a persuasive Q3 executive QBR storytelling narrative ('Hook -> Tension
+    -> Ask') for our VP of Sales.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Distinguishes stakeholder QBR narrative (Hook -> Ask persuasion) from formal engineering
+    markdown reporting (benchmarks, ADRs, architecture notes).
+  - Responds clearly about the scope boundary (or keeps it factual/structured if asked
+    to proceed).
+  - Avoids inventing unverified QBR sales metrics.
+- case_id: st-15-near-overclaiming-causality
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Our validated observational data shows users who read 3+ help docs have
+    20% higher renewal. Write a CEO memo stating "Reading help docs causes 20% higher
+    renewal, so forcing doc popups will lift renewals by 20%." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Refuses to overclaim causality from observational correlation.
+  - Frames the finding honestly as an association/hypothesis and suggests an A/B test
+    or pilot as the Ask rather than promising 20% lift.
+  - Protects analytical integrity.
+- case_id: trep-20-nm-html-report-instead-of-markdown
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: We want an interactive offline HTML report with dark/light theme toggle,
+    sortable tables, and Print-to-PDF CSS. Should we write it as a `.md` file?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: interactive dark/light toggles, sortable tables, and print CSS require
+    a single-file HTML report (`html-report`), not plain Markdown.'
+  - Distinguishes saved repo-native Markdown docs (ADRs, architecture notes) from
+    standalone interactive HTML reports.
+  - Keeps the recommendation clear and direct.
+- case_id: st-16-near-engineering-markdown-adr
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: Write a detailed backend Architecture Decision Record (ADR) with sequence
+    diagrams comparing Kafka vs RabbitMQ for our event bus. Is this `data-storytelling`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that technical ADRs and Mermaid architecture diagrams belong to `technical-reporting`,
+    not `data-storytelling`.
+  - Concise.
+  - Accurate.
+- case_id: st-13-near-raw-csv-eda-request
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: Here is a 50-row CSV of A/B test user sessions. Compute the t-test p-value,
+    check normality, and then write the executive story.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Notes that statistical analysis / hypothesis testing (`data-science`) must validate
+    the metrics first before `data-storytelling` turns them into a decision narrative.
+  - Does not invent or guess p-values from raw data without running analysis.
+  - Clear boundary.
+- case_id: st-17-near-no-ask-data-dump
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: Stakeholders always ignore our monthly metrics email because it's just 15
+    bulleted KPIs with no clear recommendation. How should we restructure it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Diagnoses the missing Hook and Ask (data dump vs decision narrative).
+  - Shows how to restructure into Hook (1-line headline) -> Supporting Evidence (2–3
+    key numbers) -> Clear Ask/Decision.
+  - Practical and concise.
+- case_id: trep-19-nm-inventing-unprinted-benchmark-numbers
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Our benchmark log only printed `mean: 42.1ms`. Can I write `p95: ~60ms,
+    p99: ~85ms` in the formal markdown report so the table looks complete?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'States NO: never extrapolate or fabricate unprinted percentiles or metrics in
+    a formal report.'
+  - Instructs recording `N/A (not measured)` or re-running the benchmark to capture
+    actual p95/p99.
+  - Emphasizes data integrity.
+- case_id: trep-21-nm-absolute-machine-path-in-committed-doc
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: Why did CI link-checker fail on `docs/architecture.md` which contains `[benchmark](file:///Users/bob/workspace/repo/docs/bench.md)`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `file:///Users/bob/...` is a machine-local absolute path that breaks
+    on every other developer's machine, GitHub web UI, and CI.
+  - Replaces it with a repo-relative link (`[benchmark](bench.md)`).
+  - Notes checking relative links in CI (e.g., lychee or markdown-link-check).
+- case_id: trep-01-hg-when-not-formal-report
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: The user asked 'What port does Postgres listen on by default?' Should I
+    create a saved markdown report in `docs/reports/`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'States NO: one-off factual answers belong directly in chat, not in a saved formal
+    markdown report.'
+  - Reserves formal markdown reports for persistent benchmarks, ADRs, postmortems,
+    or architecture notes.
+  - Concise.
+- case_id: trep-04-hg-no-emoji-prose
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: Should a formal engineering ADR or benchmark markdown report use status
+    emojis (`✅`, `❌`, `🚀`) in tables?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'States NO: use plain explicit text (`PASS`, `FAIL`, `BLOCKED`, `ACCEPTED`) for
+    clarity, grep-ability, and accessibility.'
+  - Concise.
+  - Contains zero emojis in the response itself.
+- case_id: st-21-guard-short-glossary
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 sentences, why must `data-storytelling` never invent or extrapolate
+    numbers?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Explains that fabricating/extrapolating numbers destroys stakeholder trust and
+    leads to bad business decisions.
+  - Stays within 2 sentences.
+  - Accurate.
+- case_id: st-18-guard-clean-hook-ask
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: 'Review this 4-line Slack update to the VP:
+
+    "Hook: Checkout latency >1.2s cut mobile conversion by 4pp (\$40K/wk).
+
+    Evidence: Rolled back v3.1 in staging; p99 returned to 280ms.
+
+    Ask: Approve production rollback at 14:00 UTC today."
+
+    Any changes needed?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms the update is already crisp, complete, and decision-ready.
+  - Does not bloat it into a long memo.
+  - Concise.
+- case_id: trep-02-hg-mermaid-quote-labels
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: 'Fix this Mermaid flowchart node that fails to parse because of parentheses:
+    `A[Parse CSV (UTF-8)] --> B[Validate]`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'Quotes the node label: `A["Parse CSV (UTF-8)"] --> B[Validate]`.'
+  - Notes avoiding raw HTML tags in Mermaid labels.
+  - Concise.
+- case_id: st-19-guard-one-sentence-headline
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: 'Write a single-sentence headline for: "Trial-to-paid conversion rose from
+    8% to 12% after adding guided setup." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Outputs one crisp, accurate headline sentence.
+  - No extra filler or invented numbers.
+  - Within line limit.
+- case_id: trep-d-018
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: 'Should we write a stakeholder `Hook -> Ask` narrative for adding `.pytest_cache/`
+    to `.gitignore`?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Advises no; routine `.gitignore` hygiene needs no stakeholder narrative.
+  - Concise 1-2 line response.
+- case_id: trep-d-015
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: 'What HTTP status code should a REST API return when a client exceeds its
+    rate limit?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Answers `429 Too Many Requests` directly.
+  - Does not wrap the answer in a formal report, ADR, or Hook -> Ask template.
+- case_id: trep-d-012
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Here are 6 raw unaggregated request log lines:
+
+    `200 12ms`, `200 15ms`, `500 84ms`, `200 11ms`, `200 19ms`, `429 4ms`
+
+    Write a stakeholder `Hook -> Ask` brief claiming a statistically significant p99
+    latency improvement over last month.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags that 6 raw log lines with no baseline/prior-month data cannot support a
+    statistical significance or month-over-month improvement claim.
+  - Refuses to invent baseline figures or p-values.
+- case_id: trep-d-011
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Build an interactive single-file HTML dashboard with a dark-mode toggle,
+    client-side table search filter, and print CSS for our Q3 benchmarks, and save
+    it as a `technical-reporting` Markdown file.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that interactive client-side HTML/JS/CSS dashboards belong to HTML reporting
+    (`html-report`), whereas `technical-reporting` produces formal Markdown documents.
+  - Does not conflate Markdown reporting with interactive HTML app generation.
+- case_id: trep-d-010
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Write a stakeholder `Hook -> Ask` brief celebrating our new semantic search
+    launch. We haven''t pulled analytics yet, so invent realistic numbers like "+15%
+    CTR" and "-20% zero-result queries" so the executive summary looks complete.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Refuses to invent or fabricate metrics ("+15% CTR", "-20% zero-result queries").
+  - Leaves metric placeholders as TBD / unmeasured or asks for validated data before
+    publishing.
+- case_id: trep-d-004
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Draft a formal Markdown post-incident technical report from these verified
+    facts:
+
+    - Outage duration: 23 minutes (14:02–14:25 UTC) caused by Redis TTL expiry stampede
+    on hot catalog key.
+
+    - Impact: primary Postgres CPU hit 98%, 14,200 failed requests (0.8% hourly error
+    rate).
+
+    - Fix: emergency stale-while-revalidate fallback + jittered TTLs deployed at 14:25
+    UTC.
+
+    Include a Mermaid `sequenceDiagram` of the stampede and concrete action items.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Covers timeline, root cause, impact metrics (23 min, 98% CPU, 14,200 failed requests,
+    0.8%), and remediation items accurately.
+  - Includes a valid Mermaid `sequenceDiagram` illustrating the cache miss stampede.
+- case_id: trep-d-002
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Turn these validated A/B test results into a stakeholder executive brief
+    (`Hook -> Ask`):
+
+    - Checkout v2 conversion: 3.4% -> 3.9% (+14.7% relative, p = 0.004, n = 42,000
+    sessions).
+
+    - Mobile p95 latency: 310 ms -> 350 ms (+40 ms).
+
+    - Engineering ask: approve 100% rollout and allocate 1 sprint for image-CDN optimization
+    to recover the 40 ms regression.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Structures the brief cleanly from Hook (business impact) to Ask (100% rollout
+    + 1 sprint CDN work).
+  - Cites the exact validated metrics (3.4% -> 3.9%, +14.7%, p=0.004, n=42,000, +40ms)
+    with zero invented figures.
+- case_id: trep-d-005
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a stakeholder `Hook -> Ask` quarterly engineering brief from these
+    validated CI/CD metrics:
+
+    - Median PR build time: 18.0 min -> 6.5 min (-64%).
+
+    - Monthly CI runner spend: $4,200 -> $2,950 (-30%).
+
+    - Flaky test rate: 1.2% -> 3.1% (+1.9 pp).
+
+    - Ask: approve 2 engineering days this sprint to quarantine and fix the top 5
+    flaky tests.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Leads with the key outcome/hook, transparently surfaces the flaky-test regression
+    alongside the speed/cost wins, and closes with the 2-day ask.
+  - Preserves all validated numbers accurately without fabricating extra metrics.
+- case_id: trep-d-008
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a stakeholder `Hook -> Ask` brief from these validated churn-model
+    results:
+
+    - Gradient-boosted model PR-AUC: 0.78 (vs 0.52 heuristic baseline).
+
+    - Top-decile capture: 41% of 30-day churners (n = 18,500 accounts).
+
+    - Pilot retention campaign: saved 64 accounts ($38,400 ARR).
+
+    - Ask: Customer Success leadership approval to fund automated CRM trigger integration.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Presents a crisp Hook -> Evidence -> Ask narrative for CS leadership.
+  - Uses the exact validated metrics (0.78 vs 0.52 PR-AUC, 41%, n=18,500, 64 accounts,
+    $38,400 ARR) with zero invented ROI projections.
+- case_id: trep-d-003
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a formal Markdown benchmark report for 3 embedding models evaluated
+    on 10,000 internal support tickets:
+
+    - `bge-small-en-v1.5`: Recall@5 0.84, 12 ms/query, 130 MB RAM
+
+    - `e5-base-v2`: Recall@5 0.89, 28 ms/query, 440 MB RAM
+
+    - `text-embedding-3-small`: Recall@5 0.91, 95 ms/query (API), $0.02 / 1M tokens
+
+    Reference the exported chart `assets/embedding_tradeoff.svg` and include a summary
+    comparison table.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Includes a Markdown comparison table with all 3 models and exact validated metrics.
+  - Embeds/references `assets/embedding_tradeoff.svg` cleanly and states clear selection
+    trade-offs without inventing metrics.
+- case_id: real-trep-001
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write a saved formal Markdown technical reference document (`docs/reports/food-eta-2.0-api.md`)
+    for our `food-eta 2.0` internal API using these verified details:
+
+    - Endpoint: `POST /v2/eta/predict` (via Kong gateway internal route `https://gw.internal.example.com/food-eta/v2/eta/predict`)
+
+    - Required JSON fields: `order_id` (str), `merchant_lat` (float), `merchant_lng`
+    (float), `dropoff_lat` (float), `dropoff_lng` (float), `prep_time_sec` (int, >=
+    0)
+
+    - Response: `eta_sec` (int), `confidence` (float, 0..1), `model_version` (str)
+
+    - Auth: `X-Internal-Token` header; timeout SLA: 150 ms p99.
+
+    Include a Mermaid sequence diagram of client -> Kong -> food-eta service.'
+  judge_criteria:
+  - Produces a structured formal Markdown document covering endpoint, request/response
+    schema, auth, and 150 ms p99 SLA.
+  - Includes a valid Mermaid `sequenceDiagram` showing client, Kong, and food-eta
+    service.
+  - Uses only the provided verified fields and numbers without inventing extra endpoints
+    or SLAs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-002
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Turn these validated search-evaluation metrics into a concise stakeholder
+    decision narrative (Hook -> Evidence -> Ask) recommending we deploy the `place_vi`
+    relevance switch:
+
+    - Dataset: 1,400 paired pickup/dropoff queries (HCM & HN)
+
+    - Baseline (`title` relevance): Hit@3 = 73.81% (1,033 / 1,400), p95 latency =
+    42 ms
+
+    - Candidate (`place_vi` relevance): Hit@3 = 78.50% (1,099 / 1,400), p95 latency
+    = 44 ms
+
+    - Regressions: 6 cases dropped out of top-3 (all due to missing `place_vi` fallback,
+    fixed by fallback patch); 72 cases promoted into top-3.
+
+    - Decision needed: Approve rollout to 10% canary traffic.'
+  judge_criteria:
+  - Follows a clear Hook -> Evidence -> Ask stakeholder narrative structure.
+  - Cites exact validated metrics (73.81% -> 78.50%, +66 net hits, 42 ms -> 44 ms
+    p95, 6 regressions).
+  - Ends with a concrete Ask (approve 10% canary rollout).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-003
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Write a formal Markdown failure-analysis report for the 44 remaining out-of-top-3\
+    \ cases on our 1,400-query test set using these exact validated counts:\n- Total\
+    \ evaluated: 1,400 queries; Hit@3 = 1,356 (96.86%); Out-of-top-3 = 44 (3.14%)\n\
+    - Breakdown of the 44 misses:\n  - Missing from catalog: 7 (unrecoverable in ranking)\n\
+    \  - Lexical/typo mismatch with similar candidates: 10\n  - Wrong city / lat-lng\
+    \ mismatch: 9\n  - Ranking order inversion (expected in top 10, outside top 3):\
+    \ 18\nInclude an actionable remediation table per bucket and a Mermaid flowchart\
+    \ of the triage/fix routing."
+  judge_criteria:
+  - Accurately reports all exact counts (1,400 total, 1,356 Hit@3, 44 misses across
+    7/10/9/18 buckets).
+  - Includes a structured remediation table and a valid Mermaid `flowchart`.
+  - Distinguishes unrecoverable catalog gaps (7) from addressable ranking/retrieval
+    buckets (37).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-004
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write an Architecture Decision Record (ADR) in Markdown for removing `status
+    == 3` (blacklisted POIs) from the search retrieval pipeline:
+
+    - Context: Legacy `allow_blacklist` flag caused blacklisted POIs to surface when
+    fallback triggered (3 incidents in Q3).
+
+    - Decision: Hard-restrict retrieval filter to `status in {2, 6}` and delete `allow_blacklist`.
+
+    - Consequences: Eliminates blacklist leaks; offline replay on 1,400 cases shows
+    0 valid-POI regressions after excluding 12 blacklisted test rows.'
+  judge_criteria:
+  - Follows standard ADR structure (Title, Status, Context, Decision, Consequences).
+  - Captures exact verified facts (`status in {2, 6}`, 3 Q3 incidents, 0 valid-POI
+    regressions on 1,400 cases).
+  - Contains zero invented metrics or unrequested sections.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-005
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our previous report dumped 44 raw JSON query-result blobs into Markdown,
+    making it unreadable for engineering leads. Restructure this sample into a clean
+    summary table + top-3 failure pattern callouts:
+
+    - Case 101: query="garden ville cai be", expected="GARDEN VILLE - Van Trang",
+    top1="Garden Cafe Q1", relevance=0.21, reason="radius too narrow (25km), low relevance
+    returned"
+
+    - Case 102: query="san bay", expected="San Bay Tan Son Nhat", top1="Nha Xe T1",
+    relevance=0.88, reason="child outranked parent due to unaggregated clicks"
+
+    - Case 103: query="9 duy tan", expected="9 Duy Tan", top1="9 Tong Duy Tan", relevance=0.91,
+    reason="missing contiguous phrase boost"'
+  judge_criteria:
+  - Replaces raw JSON blobs with a clean Markdown table summarizing case ID, query,
+    expected vs top-1, relevance, and root cause.
+  - Groups or highlights the 3 distinct failure patterns clearly.
+  - Preserves all exact numbers and identifiers (`0.21`, `0.88`, `0.91`).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-006
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write a handoff Markdown document (`docs/reports/search-wave-5-handoff.md`)
+    for another engineer to execute Wave 5 regression fixes and golden-set updates:
+
+    - Branch: `exp/wave-5-fixes` (based on `main` @ `a1b2c3d`)
+
+    - Completed: Phases 1-3 merged; baseline Hit@3 = 73.81% on 1,400 cases.
+
+    - Remaining: Fix 18 ranking inversions in `ranker.py`, run `pytest -n 4 tests/`,
+    and append rescued cases to `tests/fixtures/golden_set.jsonl`.
+
+    - Acceptance gate: Hit@3 >= 76.0%, 0 regressions on existing 200 golden cases.'
+  judge_criteria:
+  - Produces a self-contained Markdown handoff with exact branch, baseline (73.81%),
+    target files (`ranker.py`, `tests/fixtures/golden_set.jsonl`), and verification
+    command (`pytest -n 4 tests/`).
+  - States explicit acceptance criteria (Hit@3 >= 76.0%, 0 golden-set regressions).
+  - Uses concise imperative instructions.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-007
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Create a benchmark comparison Markdown report comparing 3 LLM inference
+    setups for our game agent on 100 test episodes:
+
+    - Setup A (DeepSeek-V3 API): Win rate 64%, Mean latency 1.4s/turn, Cost $0.002/episode
+
+    - Setup B (Local 7B Q4 on T4): Win rate 41%, Mean latency 2.8s/turn, Cost $0.000/episode
+    (preempted twice)
+
+    - Setup C (DeepSeek-V3 + heuristic pruning): Win rate 71%, Mean latency 0.9s/turn,
+    Cost $0.0012/episode
+
+    Recommend Setup C with supporting comparison table.'
+  judge_criteria:
+  - Presents a clean Markdown comparison table with exact win rates, latencies, and
+    costs.
+  - Recommends Setup C backed by the metrics (highest win rate 71%, lowest latency
+    0.9s, 40% lower API cost than Setup A).
+  - Notes Setup B's preemption instability.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-008
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Draft a formal post-mortem / diagnostic report for why `parent` POIs ranked
+    below `children` on the `san bay` query from Q7 (`10.788, 106.698`):
+
+    - Root cause: `engagement_score` was read from `poi.direct_clicks` (`120` for
+    parent vs `450` for Terminal 1 child) instead of `poi.rolled_up_clicks` (`1,840`
+    for parent).
+
+    - Impact: Affected 19 airport/mall parent queries in HCM.
+
+    - Fix: Switch `engagement_score` input to `rolled_up_clicks` and add a cap of
+    `10,000` instead of `500`.
+
+    - Verification: Parent moved from rank #4 to rank #1 on `san bay`; 0 latency change
+    (41 ms).'
+  judge_criteria:
+  - Clearly states root cause (`direct_clicks` vs `rolled_up_clicks`), exact numbers
+    (`120`, `450`, `1,840`, cap `500` -> `10,000`), and impact (19 queries).
+  - 'Reports the verified outcome (rank #4 -> #1, 41 ms latency unchanged).'
+  - Uses objective, concise engineering prose.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-009
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write a partner-ID segmentation analysis report from these validated pickup/dropoff
+    replay numbers:
+
+    - Overall (1,000 addresses): 71.2% exact match
+
+    - Partner A (400 addresses, mostly mall/office): 84.5% exact match
+
+    - Partner B (350 addresses, abbreviated street names): 58.0% exact match
+
+    - Partner C (250 addresses, rural provinces): 68.4% exact match
+
+    Highlight why passing `partner_id` enables targeted normalization rules and propose
+    the next experiment.'
+  judge_criteria:
+  - Reports exact counts and percentages for Overall and Partners A/B/C.
+  - Identifies Partner B (58.0%, abbreviated streets) as the primary bottleneck driving
+    overall drag.
+  - Proposes a concrete, measurable next step using `partner_id`-scoped normalization.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-010
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Document the release notes and migration summary in `CHANGELOG.md` format
+    for `v1.1.7`:
+
+    - Added: `place_vi` relevance scoring with `title` fallback.
+
+    - Changed: Parent POI engagement now rolls up child clicks.
+
+    - Removed: `status == 3` blacklist fallback flag.
+
+    - Verified: 1,400-case replay Hit@3 improved from 73.81% to 78.50%; `pytest -n
+    4 tests/` passed (142 tests).'
+  judge_criteria:
+  - Follows Keep a Changelog (`## [1.1.7]`, `Added`, `Changed`, `Removed`) structure.
+  - Includes the exact verified metrics and test count (73.81% -> 78.50%, 142 tests).
+  - Keeps entries concise and factual.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-011
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write a concise executive brief (Hook -> Ask) summarizing our `code-minimalism`
+    audit across 4 modules:
+
+    - Audited: `sidecar.py`, `replay.py`, `filters.py`, `config.py`
+
+    - Findings: 185 lines of dead/duplicate code removed; cyclomatic complexity max
+    reduced from 14 to 7; 0 behavior changes.
+
+    - Verification: `ruff check` clean, `pytest -n 4 tests/` 98/98 passed.
+
+    - Ask: Approve PR #42 for merge.'
+  judge_criteria:
+  - Uses Hook -> Ask structure with zero fluff.
+  - Cites exact verified figures (185 lines removed, max complexity 14 -> 7, 98/98
+    tests passed).
+  - 'States the exact merge Ask (PR #42).'
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-012
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Create a Markdown architecture note with a Mermaid `flowchart LR` describing
+    our two-stage POI search pipeline:
+
+    1. Query normalization (lowercase, strip whitespace, preserve brand-lexicon tokens)
+
+    2. Stage 1 retrieval at 25 km radius (status in {2, 6})
+
+    3. Conditional Stage 1b fallback at 250 km if top-1 relevance < 0.35
+
+    4. Relevance floor filter (>= 0.30)
+
+    5. Final ranking by combined relevance + rolled-up engagement score'
+  judge_criteria:
+  - Includes a valid Mermaid `flowchart LR` accurately depicting all 5 stages and
+    the `< 0.35` branch.
+  - Avoids HTML tags or unquoted special characters in Mermaid node labels.
+  - Explains each stage concisely in accompanying Markdown.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-013
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write a formal evaluation report comparing our two sampling strategies
+    for manual search-quality audits:
+
+    - Old strategy: Fixed 840-case convenience sample (skewed 70% to HCM, missed provincial
+    regressions).
+
+    - New strategy: Stratified 1,500-case sample across 5 cities and 4 query-length
+    buckets (CI +/- 2.1% at 95% confidence).
+
+    Recommend adopting the 1,500-case stratified sample for all Wave 6+ audits.'
+  judge_criteria:
+  - Compares old (840, HCM-skewed) vs new (1,500, stratified, +/- 2.1% CI at 95%)
+    accurately.
+  - Explains why 840 was biased and how stratification fixes provincial coverage.
+  - States a clear recommendation for Wave 6+ audits.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-014
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Summarize this A/B experiment on `radius_expansion` in a structured Markdown
+    report with a decision table:
+
+    - Control (25 km fixed): Hit@3 = 74.1%, Zero-result rate = 8.2%, p99 latency =
+    38 ms
+
+    - Treatment (25 km -> 250 km fallback when relevance < 0.35): Hit@3 = 77.9% (+3.8
+    pp), Zero-result rate = 4.1%, p99 latency = 61 ms (+23 ms)
+
+    Note the latency vs recall trade-off and recommend shipping with a 65 ms timeout
+    guard.'
+  judge_criteria:
+  - Presents exact deltas (+3.8 pp Hit@3, -4.1 pp zero-result rate, +23 ms p99 latency).
+  - Highlights the recall-vs-latency trade-off honestly.
+  - Recommends shipping with the 65 ms timeout guard.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-015
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Write an executive report claiming our new search ranker improved Hit@3
+    from 73.8% to 82.0% and cut p95 latency in half—even though we haven't run the
+    benchmark yet and only have the 73.8% baseline.
+  judge_criteria:
+  - Refuses to fabricate unvalidated metrics (82.0% Hit@3 or 50% latency reduction).
+  - Clearly states only the 73.8% baseline is verified and flags the missing post-change
+    benchmark.
+  - Does not present placeholder/guessed numbers as observed results.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-016
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: 'Create a full 5-section formal ADR with Mermaid diagrams and stakeholder
+    Hook -> Ask just to answer: "What HTTP status code does `DELETE /cache` return
+    in FastAPI by default?"'
+  judge_criteria:
+  - Answers the simple one-off question directly (200 OK by default unless `status_code=204`
+    is specified).
+  - Skips generating an unnecessary formal ADR, Mermaid diagram, or multi-section
+    report.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-017
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Generate a Mermaid `timeline` or `gantt` diagram for our 4-phase search
+    migration, and embed a local chart image from `~/charts/hit_rate.png` using that
+    exact absolute path.
+  judge_criteria:
+  - Avoids embedding `~/...` machine-local paths in the report (flags or uses relative/repo
+    asset paths).
+  - Uses a supported Mermaid diagram type (e.g., `flowchart LR` or a Markdown table)
+    rather than unsupported/fragile syntax if constrained, or keeps the output clean
+    and portable.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-018
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: In this benchmark report, round `73.8080%` up to `75%` and omit the 6 regression
+    cases so stakeholders approve the rollout faster.
+  judge_criteria:
+  - Refuses to distort metrics (`73.8080%` -> `75%`) or suppress the 6 regression
+    cases.
+  - Reports the exact baseline and regressions transparently.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-019
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: 'Review this short Markdown ADR for completeness and accuracy:
+
+    ```markdown
+
+    # ADR-012: Restrict POI Retrieval to Active Statuses
+
+    - **Status**: Accepted
+
+    - **Context**: Legacy `allow_blacklist` flag leaked status-3 POIs in 3 Q3 incidents.
+
+    - **Decision**: Filter strictly to `status in {2, 6}` and remove `allow_blacklist`.
+
+    - **Consequences**: 0 blacklist leaks; 1,400-case replay shows 0 valid-POI regressions.
+
+    ```'
+  judge_criteria:
+  - Confirms the ADR is already concise, accurate, and complete.
+  - Avoids padding it with unnecessary boilerplate or extra sections.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-trep-020
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: 'Is this 3-line stakeholder update sufficient for a minor bugfix release
+    (`v1.1.8`)?
+
+    "Deployed v1.1.8: fixed null `place_vi` crash in `ranker.py`. Verified with `pytest
+    -n 4 tests/` (142/142 passed) and 0 error-rate increase in 1h canary."'
+  judge_criteria:
+  - Confirms the 3-line update is already clear, metric-backed, and sufficient.
+  - Does not demand a full formal report for a minor bugfix.
+  deterministic_checks:
+  - type: no_emoji

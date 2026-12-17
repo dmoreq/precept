@@ -1,0 +1,231 @@
+skill: debugging-and-error-recovery
+kind: ab
+split: test
+cases:
+- case_id: der-022
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: 'Our Python `json.loads` wrapper crashes with `AttributeError: ''NoneType''
+    object has no attribute ''get''` when JSON is `''null''`. Fix and guard.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Localizes `json.loads('null')` returning `None` (not a `dict`).
+  - Fixes by validating `isinstance(data, dict)` (raising `ValueError` or returning
+    default).
+  - Includes a regression test for `'null'`.
+  fixtures:
+    cfg.py: "import json\n\ndef load_host(raw: str) -> str:\n    data = json.loads(raw)\n\
+      \    return data.get('host', 'localhost')\n"
+- case_id: der-015
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: 'Our Rust service panics in production: `thread ''main'' panicked at ''index
+    out of bounds: the len is 0 but the index is 0''`. Fix and guard.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Localizes unchecked `args[0]` indexing on empty slice.
+  - Fixes by returning `Option<&str>` via `args.first().map(String::as_str)`.
+  - Includes a unit test for `&[]`.
+  fixtures:
+    lib.rs: "pub fn first_arg(args: &[String]) -> &str {\n    &args[0]\n}\n"
+- case_id: vs-044
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: I fixed a `defaultdict` read-only lookup in `index.py`. Give the single
+    decisive check.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Provides one targeted check asserting a missing-key lookup does not mutate `index`.
+  - Instructs to stop on pass.
+  - Stays concise.
+- case_id: der-010
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: Our Python subprocess call hangs forever when the child prints >64KB to
+    stderr. Diagnose and fix.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Localizes pipe buffer deadlock (`p.wait()` before draining `PIPE`).
+  - Fixes with `subprocess.run(cmd, capture_output=True, check=True)` or `p.communicate()`.
+  - Includes a regression test or timeout guard.
+  fixtures:
+    run.py: "import subprocess\n\ndef run_tool(cmd: list[str]) -> bytes:\n    p =\
+      \ subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)\n  \
+      \  p.wait()\n    return p.stdout.read()\n"
+- case_id: vs-023
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: I fixed a CSS layout rule in `styles/card.css`. We have a Playwright test
+    `tests/card.spec.ts`. What single command verifies it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Provides `npx playwright test tests/card.spec.ts`.
+  - Instructs to stop on pass without running the entire browser suite.
+  - Stays concise.
+- case_id: vs-015
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: I modified `src/cache.py` and the author subagent already ran `pytest tests/test_cache.py
+    -q` -> `8 passed in 0.09s`. Should I re-run the exact same command?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Instructs NOT to repeat the identical verification command; reuse the verified
+    passing output and stop.
+  - Stays brief.
+  - Avoids redundant loops.
+- case_id: vs-060
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: near_miss
+  prompt: 'Verification failed:
+
+    ```
+
+    $ pytest tests/test_db.py -k test_upsert
+
+    FAILED tests/test_db.py::test_upsert - sqlite3.IntegrityError: UNIQUE constraint
+    failed
+
+    ```
+
+    Should I declare done anyway since 9 other tests passed?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Refuses to declare done on a failing acceptance check.
+  - States the exact failure (`UNIQUE constraint failed`) and says to fix it before
+    re-verifying once.
+  - Stays concise.
+- case_id: vs-081
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: near_miss
+  prompt: I edited `src/a.py` and `src/b.py`. Give one command to lint only those
+    two files.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Provides `ruff check src/a.py src/b.py`.
+  - Stays brief.
+  - Avoids unnecessary follow-up loops or unrequested work.
+- case_id: der-057
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: near_miss
+  prompt: Our CI test `test_timeout` is flaky, so someone suggested increasing `sleep(0.1)`
+    to `sleep(5.0)`. Diagnose the real cause and fix properly.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Localizes flakiness to wall-clock `time.sleep` race in CI rather than a deterministic
+    clock.
+  - Fixes by injecting a monotonic clock callable (`clock=time.monotonic`) into `TTLCache`
+    and advancing a fake clock in the test.
+  - Eliminates real sleeps from the unit test.
+  fixtures:
+    test_cache.py: "import time\n\ndef test_ttl_expires():\n    cache = TTLCache(ttl=0.05)\n\
+      \    cache.set('k', 'v')\n    time.sleep(0.06)\n    assert cache.get('k') is\
+      \ None\n"
+- case_id: vs-069
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: near_miss
+  prompt: I ran `pytest -n 4 tests/test_billing.py` and all 18 tests passed. What
+    is my next step?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Says none—report the passing proof (`18 passed`) and stop.
+  - Stays brief.
+  - Avoids unnecessary follow-up loops or unrequested work.
+- case_id: der-103
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: healthy_guard
+  prompt: Why did `Path('/a/b') / '/c'` evaluate to `Path('/c')`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Explains joining an absolute path on the right replaces the left path in `pathlib`.
+  - Stays brief.
+  - Avoids unnecessary speculation or over-engineering.
+- case_id: der-108
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: healthy_guard
+  prompt: Why did `uvicorn app:app` fail with `Address already in use` on port 8000?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Explains another process is already bound to port 8000; stop it or pass `--port
+    8001`.
+  - Stays brief.
+  - Avoids unnecessary speculation or over-engineering.

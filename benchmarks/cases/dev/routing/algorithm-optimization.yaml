@@ -1,0 +1,74 @@
+skill: algorithm-optimization
+kind: routing
+split: dev
+cases:
+- case_id: rt-ao-pos-2
+  skill: algorithm-optimization
+  kind: routing
+  type: positive
+  expected_skill: algorithm-optimization
+  prompt: Search Hit@10 on SKU queries is 0.45 while natural-language queries are
+    0.90. Run a systematic optimization loop to lift SKU Hit@10.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-pos-3
+  skill: algorithm-optimization
+  kind: routing
+  type: positive
+  expected_skill: algorithm-optimization
+  prompt: Fraud rule precision fell to 0.21 on international travel. Tune the thresholds
+    to raise precision >= 0.60 while guarding recall >= 0.90.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-pos-4
+  skill: algorithm-optimization
+  kind: routing
+  type: positive
+  expected_skill: algorithm-optimization
+  prompt: OCR post-processing has 7% CER on invoice totals. Optimize the numeric correction
+    step while protecting text descriptions.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-near-2
+  skill: algorithm-optimization
+  kind: routing
+  type: near_miss
+  expected_skill: algorithm-optimization
+  prompt: Churn model ECE is 0.18; calibrate probabilities while preserving ranking
+    AUC >= 0.86.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-near-3
+  skill: algorithm-optimization
+  kind: routing
+  type: near_miss
+  expected_skill: algorithm-optimization
+  prompt: Ticket router confuses billing_refund and billing_invoice; refine features
+    while protecting technical_outage accuracy.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-neg-1
+  skill: algorithm-optimization
+  kind: routing
+  type: negative_guard
+  expected_skill: python-performance
+  prompt: Our FastAPI endpoint takes 900ms p99; profile CPU hotspots with py-spy and
+    reduce memory allocations.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-neg-5
+  skill: algorithm-optimization
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What is the capital of France?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-neg-4
+  skill: algorithm-optimization
+  kind: routing
+  type: negative_guard
+  expected_skill: data-visualization
+  prompt: Create a Plotly bar chart of quarterly revenue and export it as SVG.
+  deterministic_checks:
+  - type: json_skill_equals

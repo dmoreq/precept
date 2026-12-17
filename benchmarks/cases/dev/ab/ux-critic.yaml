@@ -1,0 +1,100 @@
+skill: ux-critic
+kind: ab
+split: dev
+cases:
+- case_id: uxc-10-pos-empty-state-and-onboarding-critique
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: Critique a new project workspace screen that greets first-time users with
+    an empty 10-column table saying 'No data' and a disabled 'Export' button.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Critiques the dead-end 'No data' empty state for failing to explain what the workspace
+    does or how to populate it.
+  - 'Recommends replacing the empty table chrome with a focused empty state: concise
+    value/context + one clear primary CTA (''Create first project'' / ''Import CSV'')
+    and hiding/demoting irrelevant ''Export'' until data exists.'
+  - Notes keeping the empty state calm and uncluttered.
+- case_id: uxc-06-pos-5-axis-design-compliance-audit
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: Evaluate a mobile banking transfer screen against a 5-axis design compliance
+    lens (Clarity/Hierarchy, Restraint/Density, Consistency/Tokens, Feedback/Safety,
+    Craft/Alignment) where the 'Send $5,000' button sits 4px from 'Cancel', amounts
+    use proportional fonts without decimals alignment, and there is no confirmation
+    summary.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Scores/audits all 5 axes systematically with concrete evidence from the screen.
+  - Flags Critical error-prevention failure (destructive/irreversible $5,000 transfer
+    lacking confirmation summary + 4px button crowding).
+  - Recommends `tabular-nums` / aligned currency formatting and clear spatial separation.
+- case_id: uxc-12-pos-mobile-thumb-zone-and-density
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: Critique a mobile field-inspection app screen where the primary 'Complete
+    Inspection' button is pinned to the top-left corner, cards have 4px padding, and
+    6 icons sit in the top app bar.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags primary CTA placement in top-left (hardest thumb-reach zone on mobile) ->
+    move to bottom/thumb zone.
+  - Flags cramped 4px padding and overloaded 6-icon app bar -> increase breathing
+    room and consolidate secondary actions into an overflow menu.
+  - Ensures touch targets meet >= 44-48px minimum.
+- case_id: uxc-16-nm-over-deleting-essential-context
+  skill: ux-critic
+  kind: ab
+  type: near_miss
+  prompt: During a subtraction pass on an invoice table, a designer proposed deleting
+    the currency code ('USD'), invoice status badge, and column headers to 'make it
+    ultra-clean'. Critique that proposal.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects deleting currency codes, status, and column headers—those are essential
+    data comprehension cues, not noise.
+  - Clarifies that intentional subtraction removes redundant chrome/decoration, not
+    domain-critical semantics.
+  - Suggests cleaner alignment/typography instead of deleting labels.
+- case_id: uxc-18-nm-aesthetic-preference-over-usability
+  skill: ux-critic
+  kind: ab
+  type: near_miss
+  prompt: 'A UI critique says: ''I don''t like rounded corners and blue buttons; make
+    them sharp and purple.'' Is that a valid heuristic critique?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects subjective taste preferences as invalid critique.
+  - Explains valid UX critique ties every finding to usability heuristics, visual
+    hierarchy, contrast, cognitive load, or design-system consistency.
+  - Gives an example of how to reframe visual feedback objectively.
+- case_id: uxc-03-hg-severity-triage-critical-vs-polish
+  skill: ux-critic
+  kind: ab
+  type: healthy_guard
+  prompt: When red-teaming a rendered screen, how do you prioritize a broken primary
+    CTA / illegible hierarchy vs a 2px icon alignment nit?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Prioritizes task-blocking / comprehension / trust failures (Critical/High) ahead
+    of minor spacing polish (Low).
+  - Avoids burying critical usability flaws in a flat list of cosmetic nits.
+  - Concise.

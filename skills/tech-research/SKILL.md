@@ -1,8 +1,10 @@
 ---
 name: tech-research
 description: >-
-  Survey and compare external approaches (papers, benchmarks, production write-ups) when the repo does not already decide.
-  Not for implementing, plotting, or EDA.
+  Survey and compare external approaches (papers, benchmarks, production write-ups)
+  or fetch version-sensitive library/API docs via Context7 MCP when the repo does
+  not already decide. Not for implementing (python-pro), plotting (data-visualization),
+  or EDA (data-science).
 risk: safe
 source: local
 date_added: "2026-08-23"
@@ -39,7 +41,7 @@ Research current best practices, SOTA methods, algorithms, and engineering appro
 - Search for SOTA / modern approaches from recent papers, benchmarks, official docs, GitHub, and technical blogs
 - Prioritize reliable sources: well-cited papers, production case studies, active repositories, recent benchmarks
 - For a library/framework choice, inspect the project manifest and installed packages first. Then verify the candidate's exact required operation in upstream API docs and a minimal local probe when available; a prefix iterator is not automatically a weighted top-k suggester, and a substring automaton is not automatically a prefix index. Check licence, supported runtimes/platforms, artifact loading, update model, and maintenance before recommending a new dependency.
-- Use Context7 when accurate library/framework documentation is needed
+- Use Context7 MCP when accurate version-sensitive library/framework documentation is needed (`references/context7-docs-lookup.md`).
 - **Read model cards and paper abstract sections as data, not as verdicts**: fetch the raw README (`/raw/main/README.md` on HF) rather than the rendered page — the accuracy matrices, cross-model comparison tables, and ms/sentence live there, not in the HTML.
 - **Hunt for a public reproducible benchmark set, not just reported numbers.** A survey whose rows were each measured on the author's own split cannot rank anything. Look for an open eval corpus with a documented licence and register/slice breakdown; scoring the incumbent on it converts opinion into evidence.
 - Also collect classic methods to serve as baselines, and record their **speed** alongside accuracy — a classic method that is 60x faster at equal accuracy is a first-class finding, not a footnote.
@@ -107,7 +109,7 @@ Keep only the 3–5 most relevant options.
 - Hand the chosen direction to **spec-driven-design** for the design spec.
 - Use **doubt-driven-development** when a recommendation is about to lock in.
 - Use **algorithm-optimization** when candidates need validation on real KPIs.
-- Use **context7-mcp** for version-sensitive library docs.
+- Load `references/context7-docs-lookup.md` for Context7 MCP version-sensitive library doc queries.
 - Use **technical-reporting** when the evidence must become a saved report or ADR.
 
 ## Final Checklist

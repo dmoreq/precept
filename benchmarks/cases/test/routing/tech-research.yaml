@@ -1,0 +1,74 @@
+skill: tech-research
+kind: routing
+split: test
+cases:
+- case_id: rt-tr-pos-1
+  skill: tech-research
+  kind: routing
+  type: positive
+  expected_skill: tech-research
+  prompt: Survey SOTA RAG retrieval and reranking methods (hybrid RRF, cross-encoder,
+    ColBERT) under a 250ms p95 budget.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-tr-pos-5
+  skill: tech-research
+  kind: routing
+  type: positive
+  expected_skill: tech-research
+  prompt: Evaluate FP16 vs AWQ/GPTQ INT4 vs FP8 quantization for serving a 70B LLM
+    on H100 vs A10G.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-c7-pos-1
+  skill: tech-research
+  kind: routing
+  type: positive
+  expected_skill: tech-research
+  prompt: Use Context7 MCP to look up the latest Next.js 15 App Router `cookies()`
+    async API.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-tr-nm-4
+  skill: tech-research
+  kind: routing
+  type: near_miss
+  expected_skill: tech-research
+  prompt: Critique a research comparison that only reports mean latency without p95/p99.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-tr-nm-1
+  skill: tech-research
+  kind: routing
+  type: near_miss
+  expected_skill: tech-research
+  prompt: Design a domain evaluation protocol before picking an embedding model instead
+    of trusting MTEB alone.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-c7-neg-3
+  skill: tech-research
+  kind: routing
+  type: negative_guard
+  expected_skill: flutter-pro
+  prompt: Refactor this Dart 2 switch statement into a Dart 3 sealed class with exhaustive
+    pattern matching.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-c7-neg-2
+  skill: tech-research
+  kind: routing
+  type: negative_guard
+  expected_skill: codebase-contracts
+  prompt: Audit drift between `SPEC.md` and `src/auth/README.md` in our local repository.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-tr-neg-3
+  skill: tech-research
+  kind: routing
+  type: negative_guard
+  expected_skill: python-performance
+  prompt: Profile our slow Python Polars script with py-spy and memray to find the
+    CPU bottleneck.
+  deterministic_checks:
+  - type: json_skill_equals

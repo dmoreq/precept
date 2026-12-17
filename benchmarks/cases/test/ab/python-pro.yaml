@@ -1,0 +1,1197 @@
+skill: python-pro
+kind: ab
+split: test
+cases:
+- case_id: pc-001
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: We need to fetch 500 REST API endpoints concurrently using `httpx`. Which
+    concurrency model should we use and why? Provide a bounded implementation.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Selects `asyncio` with `httpx.AsyncClient` and `asyncio.Semaphore`.
+  - Bounds concurrency (e.g. `Semaphore(20)`) and shares one `AsyncClient`.
+  - Explains high-concurrency non-blocking I/O fits `asyncio`.
+- case_id: py-044
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: What `uv` command upgrades only `pydantic` in `uv.lock` without upgrading
+    all other locked packages?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Uses `uv lock --upgrade-package pydantic` (followed by `uv sync` if syncing env).
+  - Does not suggest `uv lock --upgrade` for everything.
+  - Concise.
+- case_id: pc-031
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix this `aiohttp`/`httpx` anti-pattern where a new `AsyncClient()` is created
+    inside the per-item loop instead of once outside.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Hoists `async with httpx.AsyncClient() as client:` outside `one()` to reuse connection
+    pooling.
+  - Adds `asyncio.Semaphore` for bounded concurrency.
+  - Clean.
+  fixtures:
+    code: "async def fetch_all(urls: list[str]) -> list[int]:\n    async def one(u:\
+      \ str) -> int:\n        async with httpx.AsyncClient() as client:\n        \
+      \    return (await client.get(u)).status_code\n    return await asyncio.gather(*(one(u)\
+      \ for u in urls))\n"
+- case_id: pc-012
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: We need to run 10,000 async HTTP requests without exhausting file descriptors
+    or getting rate-limited. Implement bounded concurrency with `asyncio.Semaphore`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Wraps the request coroutine with `async with sem:`.
+  - Avoids creating 10,000 unbounded concurrent connections.
+  - Reuses a single client session.
+- case_id: py-019
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix all `ruff` lint and security issues in this snippet (`B006`, `E722`,
+    `S506`, `UP015`, `PTH123`).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  - type: regex_absent
+    pattern: yaml\.load\(
+    construct: quality
+  - type: regex_absent
+    pattern: except:\s*$
+    construct: quality
+  judge_criteria:
+  - Uses `yaml.safe_load` instead of `yaml.load`.
+  - Uses `with Path(p).open(...)` context manager.
+  - Replaces bare `except:` with specific exception handling (e.g., `(OSError, yaml.YAMLError)`),
+    and fixes mutable default `cache={}`.
+  fixtures:
+    code: "import yaml\n\ndef load_configs(paths, cache={}):\n    for p in paths:\n\
+      \        try:\n            f = open(p, 'r')\n            cache[p] = yaml.load(f)\n\
+      \            f.close()\n        except:\n            pass\n    return cache\n"
+- case_id: py-054
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix Pyright `reportPrivateUsage` when a test or internal helper imports
+    `_build_header` — refactor `_build_header` or expose a clean typed public API.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - 'Renames to `build_auth_header` (public) or keeps clean typed helper without `#
+    pyright: ignore`.'
+  - Adds explicit return type `dict[str, str]`.
+  - Concise.
+  fixtures:
+    code: "def _build_header(token: str) -> dict[str, str]:\n    return {'Authorization':\
+      \ f'Bearer {token}'}\n"
+- case_id: py-028
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Clean up `ruff` `TRY003`/`EM101` or standard `raise ValueError` and `collections.Counter`
+    idioms in `word_counts`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Uses `collections.Counter(words)` or `dict[str, int]` with `dict.get`.
+  - Adds `Iterable[str]` and `dict[str, int]`/`Counter[str]` annotations.
+  - Concise and idiomatic.
+  fixtures:
+    code: "def word_counts(words):\n    d = {}\n    for w in words:\n        if w\
+      \ in d:\n            d[w] = d[w] + 1\n        else:\n            d[w] = 1\n\
+      \    return d\n"
+- case_id: py-015
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix Pyright `reportReturnType` where `find_user` can fall off the end returning
+    `None` implicitly.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Updates return type to `dict[str, str] | None` and explicitly returns `None` (or
+    raises if intended, clearly documented).
+  - Clean `ruff` output.
+  - Preserves loop logic.
+  fixtures:
+    code: "def find_user(users: list[dict[str, str]], target: str) -> dict[str, str]:\n\
+      \    for u in users:\n        if u.get('id') == target:\n            return\
+      \ u\n"
+- case_id: py-051
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Write a `ruff` format + check CI step using `uv` with pinned `--no-dev`
+    vs dev tools.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Runs `uv run ruff check .` and `uv run ruff format --check .`.
+  - Uses `--locked` or `uv sync --locked`.
+  - Clean YAML/shell.
+- case_id: pyp-09-pos-boundary-validation-vs-core
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Our codebase passes raw `dict[str, Any]` from FastAPI endpoints through
+    4 service layers down to SQL queries, causing KeyErrors deep in business logic.
+    Refactor the boundary pattern.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Applies 'parse, don't validate' at the HTTP/external boundary (Pydantic request/response
+    schemas).
+  - Converts to typed internal domain models/dataclasses or explicit function parameters
+    before entering core services.
+  - Eliminates `dict[str, Any]` propagation across internal layers.
+- case_id: pc-048
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix this `ThreadPoolExecutor` code that shares one `sqlite3.Connection`
+    across threads without locking.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses `threading.local()` so each worker thread opens its own connection (or serializes
+    writes through one thread/lock).
+  - Avoids `sqlite3.ProgrammingError`.
+  - Clean.
+  fixtures:
+    code: 'import sqlite3
+
+      from concurrent.futures import ThreadPoolExecutor
+
+
+      conn = sqlite3.connect(''app.db'')
+
+      '
+- case_id: pc-010
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Implement an async fan-out using `asyncio.TaskGroup` (Python 3.11+) that
+    cancels sibling tasks if any critical fetch fails.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Uses `async with asyncio.TaskGroup() as tg:`.
+  - Explains or relies on structured concurrency automatic sibling cancellation.
+  - Properly types tasks and collects `.result()`.
+- case_id: pc-035
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix this `ThreadPoolExecutor` code that silently drops exceptions because
+    it never calls `future.result()`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Collects futures and iterates `as_completed(futures)` calling `fut.result()`.
+  - Surfaces or logs/re-raises worker exceptions.
+  - Bounds `max_workers`.
+  fixtures:
+    code: "from concurrent.futures import ThreadPoolExecutor\n\ndef upload_all(files:\
+      \ list[str]) -> None:\n    with ThreadPoolExecutor(max_workers=4) as pool:\n\
+      \        for f in files:\n            pool.submit(upload_one, f)\n"
+- case_id: pc-009
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: We have an async producer reading Kafka messages and an async consumer batch-writing
+    to Postgres. Design a bounded `asyncio.Queue` pipeline with graceful shutdown.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 65
+    construct: quality
+  judge_criteria:
+  - Uses `asyncio.Queue(maxsize=...)` for backpressure.
+  - Uses a sentinel (`None`) or `TaskGroup` cancellation for clean consumer shutdown.
+  - Avoids unbounded queue memory growth.
+- case_id: py-031
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix `ruff` `RUF005` / `PIE790` / `UP008` (`super(Class, self)`) in this
+    subclass.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  - type: regex_absent
+    pattern: super\(Child
+    construct: quality
+  judge_criteria:
+  - Replaces `super(Child, self)` with `super()`.
+  - Preserves types and attributes.
+  - Clean `ruff` check.
+  fixtures:
+    code: "class Base:\n    def __init__(self, name: str) -> None:\n        self.name\
+      \ = name\n\nclass Child(Base):\n    def __init__(self, name: str, role: str)\
+      \ -> None:\n        super(Child, self).__init__(name)\n        self.role = role\n"
+- case_id: pc-014
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Fix `ruff` `RUF006` in this fire-and-forget `asyncio.create_task` call so
+    background tasks are not garbage-collected mid-flight.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Stores task in a `set[asyncio.Task[None]]` (`background_tasks.add(task)`) and
+    attaches `task.add_done_callback(background_tasks.discard)`.
+  - Explains why unreferenced tasks can be GC'd.
+  - Ruff-clean.
+  fixtures:
+    code: "import asyncio\n\nasync def trigger_audit(event: dict[str, str]) -> None:\n\
+      \    asyncio.create_task(send_audit(event))\n"
+- case_id: py-042
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Show how to migrate a `requirements.txt` and `requirements-dev.txt` into
+    `pyproject.toml` using `uv`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses `uv add -r requirements.txt` and `uv add --dev -r requirements-dev.txt`.
+  - Mentions `uv lock`.
+  - Concise and accurate.
+- case_id: pc-004
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Inside an existing FastAPI `async def` endpoint, we must call a blocking
+    `PIL.Image` resize or `sqlite3` query. How should we run it without blocking the
+    event loop?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses `await asyncio.to_thread(...)` (or `loop.run_in_executor`).
+  - Explains blocking calls inside `async def` stall the event loop.
+  - Clean and concise.
+- case_id: py-011
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: 'Implement an immutable `Money` value object with `amount_cents: int` and
+    `currency: str` using `dataclass(frozen=True, slots=True)` and `__post_init__`
+    validation.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Enforces `len(currency) == 3` and `isinstance(amount_cents, int)` (rejecting `bool`
+    if appropriate).
+  - Uses `frozen=True, slots=True`.
+  - No `float` arithmetic.
+- case_id: pyp-15-pos-dependency-injection-fast-api
+  skill: python-pro
+  kind: ab
+  type: positive
+  prompt: Compare FastAPI `Depends()` composition vs a third-party DI container (`dependency-injector`)
+    for a 20-endpoint service, and recommend an approach.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Recommends FastAPI's native `Depends()` + `app.state` / `lifespan` for HTTP-scoped
+    dependencies, avoiding heavy third-party DI containers unless a specific cross-runtime
+    need exists.
+  - Explains testing via `app.dependency_overrides` and plain constructor injection
+    for domain services.
+  - Identifies the failure mode of `Depends` leaking into non-HTTP worker code if
+    services aren't kept framework-agnostic.
+- case_id: py-074
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: 'Fix `ruff` `UP038` / `isinstance` union syntax: `isinstance(x, (int, float))`
+    in Python 3.10+.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Uses `isinstance(x, int | float)` (or keeps clean if `ruff` UP038 is enabled).
+  - Handles `bool` or `ValueError` cleanly if noted.
+  - Concise.
+  fixtures:
+    code: "def to_float(x: int | float | str) -> float:\n    if isinstance(x, (int,\
+      \ float)):\n        return float(x)\n    return float(x.strip())\n"
+- case_id: pc-075
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: This `ProcessPoolExecutor` worker writes to the same SQLite file concurrently
+    without WAL/timeout, causing `database is locked`. Fix or serialize writes.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Recommends returning results from `ProcessPoolExecutor` workers to the main process
+    and performing all SQLite writes in a single writer.
+  - Avoids multi-process SQLite write contention.
+  - Concise.
+- case_id: pc-064
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Someone wrapped `async def` around a `ThreadPoolExecutor` and called `asyncio.run()`
+    inside each thread for 100 items. Simplify to pure `asyncio`!
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Replaces `ThreadPoolExecutor` + per-thread `asyncio.run()` with a single `asyncio.run(main())`
+    using `TaskGroup` or `gather` + `Semaphore`.
+  - Eliminates 100 event-loop creations.
+  - Clean.
+  fixtures:
+    code: "def run_item(x: str) -> str:\n    return asyncio.run(fetch(x))\n\nwith\
+      \ ThreadPoolExecutor(max_workers=8) as p:\n    out = list(p.map(run_item, items))\n"
+- case_id: pyp-17-nm-god-utils-module
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Our project has a 1,800-line `utils.py` imported by every module. How should
+    we reorganize it without creating 40 tiny 10-line files?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises grouping helpers by cohesive domain/capability (e.g., `dates.py`, `formatting.py`,
+    or colocating single-caller helpers with their caller) rather than a dumping-ground
+    `utils.py` or over-fragmented 10-line files.
+  - Warns against creating circular dependencies during the split.
+  - Suggests incremental extraction rather than a big-bang rewrite.
+- case_id: pc-057
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Someone used `ThreadPoolExecutor` to run a pure-Python Fibonacci/hash-cracking
+    CPU loop. Fix it to use `ProcessPoolExecutor`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Switches to `ProcessPoolExecutor(max_workers=4)` with `if __name__ == '__main__':`.
+  - Explains GIL prevents multi-core CPU speedup in threads.
+  - Clean.
+  fixtures:
+    code: "from concurrent.futures import ThreadPoolExecutor\n\ndef work(n: int) ->\
+      \ int:\n    return sum(i * i for i in range(n))\n\nwith ThreadPoolExecutor(max_workers=4)\
+      \ as p:\n    res = list(p.map(work, [10_000_000] * 8))\n"
+- case_id: py-060
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: 'Fix this `dataclass` where `items: list[str] = []` raises `ValueError:
+    mutable default` at import time.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses `field(default_factory=list)`.
+  - Adds `slots=True` or keeps clean dataclass.
+  - Parses and runs cleanly.
+  fixtures:
+    code: "from dataclasses import dataclass\n\n@dataclass\nclass Cart:\n    user_id:\
+      \ str\n    items: list[str] = []\n"
+- case_id: pc-071
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Fix this `asyncio.Queue` code that calls `q.put_nowait()` in an unbounded
+    producer loop, causing OOM when the consumer is slower.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Uses `await q.put(chunk)` on a bounded `asyncio.Queue(maxsize=...)` for backpressure.
+  - Prevents unbounded memory growth.
+  - Clean.
+  fixtures:
+    code: "async def producer(q: asyncio.Queue[bytes], stream) -> None:\n    async\
+      \ for chunk in stream:\n        q.put_nowait(chunk)\n"
+- case_id: py-063
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Should `UserRepo.find` return `dict[str, Any]` or a typed `TypedDict`/`dataclass`?
+    Refactor to a `dataclass` without `Any`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  - type: regex_absent
+    pattern: \bAny\b
+    construct: quality
+  judge_criteria:
+  - 'Defines a `dataclass(frozen=True, slots=True)` `UserRecord` with `id: int` and
+    `name: str`.'
+  - Removes `Any`.
+  - Clean and minimal.
+  fixtures:
+    code: "from typing import Any\n\ndef make_user(uid: int, name: str) -> dict[str,\
+      \ Any]:\n    return {'id': uid, 'name': name}\n"
+- case_id: pc-084
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Fix this `threading.Lock` code that forgets `with lock:` and leaks the lock
+    if an exception occurs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'Uses `with lock: critical_section()`.'
+  - Guarantees release on exception.
+  - Minimal.
+  fixtures:
+    code: 'lock.acquire()
+
+      critical_section()
+
+      lock.release()
+
+      '
+- case_id: py-057
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Pyright complains `Object of type 'None' is not subscriptable` on `resp.json().get('items')[0]`.
+    Fix with proper runtime guards and types.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  - type: regex_absent
+    pattern: type:\s*ignore
+    construct: quality
+  judge_criteria:
+  - Checks `items = data.get('items')` is a non-empty `list` (or `Sequence`) before
+    indexing.
+  - Handles missing or empty `items` explicitly.
+  - 'No `type: ignore`.'
+  fixtures:
+    code: "def first_item(data: dict[str, object]) -> object:\n    return data.get('items')[0]\n"
+- case_id: pyp-19-nm-executor-choice-redirect
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Should our Python image-resizing worker use `asyncio`, `ThreadPoolExecutor`,
+    or `ProcessPoolExecutor`? Give a brief architectural boundary answer.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies image resizing as CPU-bound (unless a C-extension like Pillow releases
+    the GIL, in which case threads can work; otherwise `ProcessPoolExecutor` bypasses
+    the GIL).
+  - Distinguishes architecture/layout from concurrency-model implementation details.
+  - Provides a clear, accurate summary without inventing unnecessary frameworks.
+- case_id: pc-088
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  prompt: Fix this `asyncio.Semaphore` acquired with `await sem.acquire()` without
+    `async with sem:` — an exception leaks the permit forever!
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses `async with sem:` so the permit is always released on exception or cancellation.
+  - Clean.
+  fixtures:
+    code: "async def fetch(sem: asyncio.Semaphore, url: str) -> str:\n    await sem.acquire()\n\
+      \    res = await do_get(url)\n    sem.release()\n    return res\n"
+- case_id: py-101
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Check this `Protocol` definition for any Pyright or Ruff issues.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is valid and clean.
+  - No unrequested `@runtime_checkable`.
+  - Short.
+  fixtures:
+    code: "from typing import Protocol\n\nclass Closer(Protocol):\n    def close(self)\
+      \ -> None: ...\n"
+- case_id: pc-091
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `ThreadPoolExecutor` usage for 8 URLs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Confirms it is clean (`with` context manager, bounded `max_workers=8`).
+  - No unnecessary changes.
+  - Short.
+  fixtures:
+    code: "from concurrent.futures import ThreadPoolExecutor\n\ndef fetch_all(urls:\
+      \ list[str]) -> list[int]:\n    with ThreadPoolExecutor(max_workers=8) as pool:\n\
+      \        return list(pool.map(fetch_status, urls))\n"
+- case_id: pc-100
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `asyncio.gather` with `return_exceptions=True`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is valid when partial results are desired (and reminds to inspect
+    exceptions in `results`).
+  - Short.
+  fixtures:
+    code: 'results = await asyncio.gather(*tasks, return_exceptions=True)
+
+      '
+- case_id: pc-096
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Is `threading.Lock()` safe to use with `with lock:`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms yes, `with lock:` guarantees release on exit or exception.
+  - Direct.
+- case_id: pc-107
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `multiprocessing.get_context('spawn')` call.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is clean and avoids `fork` pitfalls.
+  - Brief.
+  fixtures:
+    code: "ctx = multiprocessing.get_context('spawn')\nwith ProcessPoolExecutor(max_workers=4,\
+      \ mp_context=ctx) as pool:\n    ...\n"
+- case_id: py-095
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: 'Check if `from __future__ import annotations` is required in Python 3.12
+    for `def f(x: int | None) -> list[str]:`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - States clearly that it is not required in Python 3.10+ for `|` or built-in generics.
+  - Concise and accurate.
+- case_id: py-091
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: 'Write a 3-line helper `is_even(n: int) -> bool`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'Writes a simple, typed `def is_even(n: int) -> bool: return n % 2 == 0`.'
+  - No over-engineering.
+  - Ruff-clean.
+- case_id: py-106
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  prompt: 'Check if `raise ValueError(f''Unknown mode: {mode}'')` is Ruff-clean.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms standard `ValueError` is clean (unless `EM102`/`TRY003` are explicitly
+    enabled).
+  - Direct and concise.
+- case_id: real-pp-001
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "In our POI search service, `status == 3` (blacklisted) records are still\
+    \ leaking into results because a legacy helper adds `3` when `include_fallback`\
+    \ is True. Update this Python 3.12 module to strictly allow only statuses `2`\
+    \ and `6`, with full type annotations:\n```python\nfrom typing import Iterable\n\
+    \ndef filter_active_pois(pois: Iterable[dict], include_fallback: bool = False):\n\
+    \    valid = {2, 6}\n    if include_fallback:\n        valid.add(3)\n    return\
+    \ [p for p in pois if p.get(\"status\") in valid]\n```"
+  judge_criteria:
+  - Removes `include_fallback` and status `3` so only statuses `2` and `6` are permitted.
+  - Adds modern Python 3.12+ type annotations (e.g. `Iterable[dict[str, Any]] -> list[dict[str,
+    Any]]`).
+  - Keeps the implementation clean and free of unused parameters.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-002
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'We need to compute text relevance against `place_vi` instead of `title`,
+    falling back to `title` only when `place_vi` is missing or empty. Implement `get_relevance_text(poi:
+    dict[str, Any]) -> str` in Python 3.12 with proper typing and docstring.
+
+    ```python
+
+    # Example POI dict:
+
+    # {"id": 11490636, "title": "San Bay TSN", "place_vi": "Ga Quoc Noi - Nha Ga T1
+    - San Bay Tan Son Nhat"}
+
+    ```'
+  judge_criteria:
+  - Returns `place_vi` (stripped) when present and non-empty, otherwise falls back
+    to `title` (or empty string).
+  - Uses Python 3.12+ type hints (`dict[str, Any] -> str`) and a concise docstring.
+  - Handles `None` or whitespace-only `place_vi` cleanly.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-003
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "In our ranking pipeline, parent POIs (e.g., an airport) currently rank\
+    \ below their child POIs (e.g., Terminal 1) because engagement clicks are not\
+    \ rolled up to the parent. Write a Python 3.12 function `aggregate_parent_engagement(pois:\
+    \ list[PoiNode]) -> list[PoiNode]` that sums child `clicks` onto each `parent_id`\
+    \ without mutating the input dataclasses.\n```python\nfrom dataclasses import\
+    \ dataclass\n\n@dataclass(frozen=True)\nclass PoiNode:\n    id: int\n    parent_id:\
+    \ int | None\n    clicks: int\n```"
+  judge_criteria:
+  - Aggregates child `clicks` onto the matching parent `PoiNode` without mutating
+    input objects (uses `dataclasses.replace` or constructs new `PoiNode`).
+  - Handles missing `parent_id` (`None` or orphan `parent_id` not in `pois`) safely
+    without `KeyError`.
+  - Uses Python 3.12+ typing (`int | None`, `list[PoiNode]`).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-004
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'When top-1 relevance is below `0.35`, our search service should widen the
+    search radius from 25 km to 250 km and filter out results with `relevance < 0.30`
+    before sorting by combined score. Implement `select_candidates(fetch_fn, query:
+    str) -> list[dict[str, Any]]` cleanly.
+
+    ```python
+
+    # fetch_fn(query: str, radius_km: int) -> list[dict[str, Any]]
+
+    # Each item has {"id": int, "relevance": float, "score": float}
+
+    ```'
+  judge_criteria:
+  - Fetches at 25 km first and widens to 250 km only if results are empty or top-1
+    relevance < 0.35.
+  - Filters candidates with `relevance < 0.30` before sorting descending by `score`.
+  - Uses proper Python 3.12+ `Callable` typing and clean early returns.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-005
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'We need to run 1,400 search replay requests against an HTTP endpoint (`https://api.example.com/search`)
+    concurrently without exhausting file descriptors. Choose the right Python concurrency
+    model and implement `async def replay_all(queries: list[dict], max_concurrency:
+    int = 20) -> list[dict]` using `asyncio` and `asyncio.Semaphore`.'
+  judge_criteria:
+  - Selects `asyncio` with `asyncio.Semaphore(max_concurrency)` for I/O-bound HTTP
+    replay.
+  - Uses `asyncio.gather` or `asyncio.TaskGroup` cleanly to collect results.
+  - Avoids `ProcessPoolExecutor` for network I/O and includes proper type annotations.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-006
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Modernize this legacy Python 3.7 module to Python 3.12+ standards (`ruff`\
+    \ / `pyright` clean):\n```python\nfrom typing import List, Dict, Optional, Union\n\
+    \ndef parse_coords(raw: Optional[str]) -> Optional[Dict[str, float]]:\n    if\
+    \ raw is None:\n        return None\n    parts: List[str] = raw.split(\",\")\n\
+    \    if len(parts) != 2:\n        return None\n    return {\"lat\": float(parts[0]),\
+    \ \"lng\": float(parts[1])}\n```"
+  judge_criteria:
+  - Replaces `typing.List`, `Dict`, `Optional` with `list`, `dict`, and `| None` PEP
+    604/585 syntax.
+  - Handles `ValueError` on invalid float strings or preserves clean return typing.
+  - Passes `pyright`-style type checking with no unused imports.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-007
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "We have a CPU-heavy Levenshtein fuzzy-matching batch over 50,000 POI address\
+    \ pairs. Choose the right Python concurrency model (over `asyncio`, `ThreadPoolExecutor`,\
+    \ `ProcessPoolExecutor`) and write a bounded parallel runner with at most 4 workers.\n\
+    ```python\ndef score_pair(pair: tuple[str, str]) -> float:\n    a, b = pair\n\
+    \    # CPU-bound pure-Python DP edit distance\n    ...\n```"
+  judge_criteria:
+  - Selects `ProcessPoolExecutor(max_workers=4)` because the workload is CPU-bound
+    in pure Python (GIL-bound).
+  - Bounds workers conservatively (`<= 4`) and avoids `asyncio` or `ThreadPoolExecutor`
+    for CPU-bound work.
+  - Uses `with ProcessPoolExecutor(...) as pool:` context management.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-008
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Design a clean `pyproject.toml` configuration for a new Python 3.12 package
+    `geo_replay` managed by `uv`, with `ruff` (line-length 100, py312 target) and
+    `pyright` (standard type-checking mode) configured.
+  judge_criteria:
+  - Includes valid `[project]` metadata with `requires-python = '>=3.12'`.
+  - Configures `[tool.ruff]` (`target-version = 'py312'`, `line-length = 100`) and
+    `[tool.pyright]` (`typeCheckingMode = 'standard'`).
+  - Uses `uv`-compatible dependency/dev-dependency layout.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-009
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our replay script currently loads a 2 GB JSONL log into memory with `json.loads(open(path).read())`,
+    causing OOM. Refactor `iter_queries(path: Path) -> Iterator[dict[str, Any]]` to
+    stream line-by-line using a generator and `pathlib.Path`.'
+  judge_criteria:
+  - Streams the file line-by-line using `with path.open(...)` and `yield json.loads(line)`.
+  - Avoids loading the entire file into memory.
+  - Uses `collections.abc.Iterator` and `pathlib.Path` with Python 3.12+ typing.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-010
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Fix a subtle bug where `query_cache` uses a mutable default argument and\
+    \ fails `ruff` B006:\n```python\ndef record_hit(query: str, seen: list[str] =\
+    \ []) -> list[str]:\n    seen.append(query)\n    return seen\n```\nModernize and\
+    \ type this cleanly."
+  judge_criteria:
+  - 'Replaces `seen: list[str] = []` with `seen: list[str] | None = None` and initializes
+    `if seen is None: seen = []`.'
+  - Uses Python 3.12+ typing (`list[str] | None`).
+  - Preserves the append-and-return behavior.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-011
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Structure a clean `src/`-layout Python package for a search-evaluation CLI
+    (`eval_cli`) with `cli.py`, `replay.py`, and `metrics.py`, showing the directory
+    tree and the `Protocol` interface for a `SearchClient` so HTTP and mock clients
+    are interchangeable.
+  judge_criteria:
+  - Uses a clean `src/eval_cli/` layout with `pyproject.toml` and `tests/`.
+  - Defines a `typing.Protocol` for `SearchClient` (structural subtyping, no ABC inheritance
+    required).
+  - Keeps module responsibilities separated (`cli.py`, `replay.py`, `metrics.py`).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-012
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "In our async batch runner, if one task raises `httpx.HTTPError`, `asyncio.gather`\
+    \ cancels nothing and hides partial failures or crashes the whole batch. Update\
+    \ it to use `asyncio.Semaphore` and structured error capture returning `list[Result\
+    \ | Exception]` or a typed `Outcome` dataclass.\n```python\nasync def run_batch(urls:\
+    \ list[str], fetch_fn) -> list[dict]:\n    return await asyncio.gather(*(fetch_fn(u)\
+    \ for u in urls))\n```"
+  judge_criteria:
+  - Captures per-item success or failure cleanly (e.g., `return_exceptions=True` or
+    `try/except` inside bounded worker) without crashing the batch.
+  - Bounds concurrency with `asyncio.Semaphore`.
+  - Uses Python 3.12+ type annotations.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-013
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Our search diagnostic script mixes `os.path.join`, `open()`, and `sys.argv[1]`\
+    \ parsing. Modernize it using `pathlib.Path` and `argparse` with typed `Namespace`\
+    \ or explicit `main(argv: list[str] | None = None) -> int`.\n```python\nimport\
+    \ os, sys, json\ndef main():\n    p = os.path.join(sys.argv[1], \"results.json\"\
+    )\n    data = json.load(open(p))\n    print(len(data))\n```"
+  judge_criteria:
+  - Replaces `os.path.join` and bare `open()` with `pathlib.Path` and a `with` context
+    manager.
+  - 'Replaces `sys.argv[1]` indexing with `argparse.ArgumentParser` and `main(argv:
+    list[str] | None = None) -> int`.'
+  - Returns an integer exit code cleanly.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-014
+  skill: python-pro
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'We want to partition 10,000 search cases by `category` and run an independent
+    analysis function over each partition using `ThreadPoolExecutor` (each call makes
+    a fast HTTP/DB lookup). Implement `analyze_partitions(cases: list[dict], max_workers:
+    int = 4) -> dict[str, dict]` using `collections.defaultdict` and `concurrent.futures.as_completed`.'
+  judge_criteria:
+  - Groups cases by `category` cleanly with `collections.defaultdict(list)`.
+  - Submits bounded tasks (`max_workers=4`) to `ThreadPoolExecutor` and collects results
+    via `as_completed`.
+  - Propagates or handles exceptions cleanly per partition with proper typing.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-015
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Speed up this CPU-bound pure-Python matrix multiplication loop by converting\
+    \ it to `async def` and awaiting each row with `asyncio.gather`:\n```python\n\
+    def compute_embeddings(rows: list[list[float]]) -> list[list[float]]:\n    return\
+    \ [[sum(x * x for x in r)] for r in rows]\n```"
+  judge_criteria:
+  - Explains that `asyncio` does not parallelize CPU-bound work and runs single-threaded
+    on the event loop.
+  - Recommends `ProcessPoolExecutor` (or NumPy/vectorization) instead of `async def`
+    for CPU-bound computation.
+  - Does not blindly wrap synchronous CPU code in `async def`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-016
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Refactor this `FastAPI` endpoint to use `requests.get()` inside `async\
+    \ def search_proxy(...)` so it looks async:\n```python\n@app.get(\"/proxy\")\n\
+    def search_proxy(q: str):\n    return requests.get(\"https://api.example.com/search\"\
+    , params={\"q\": q}).json()\n```"
+  judge_criteria:
+  - Flags that calling blocking `requests.get()` inside `async def` blocks the ASGI
+    event loop.
+  - Recommends either keeping `def` (so FastAPI runs it in its threadpool) or switching
+    to an async client like `httpx.AsyncClient`.
+  - Does not produce blocking I/O inside `async def`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-017
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Add `from __future__ import annotations` and `typing.Optional` / `typing.List`\
+    \ everywhere in this Python 3.12 module for \"maximum compatibility\":\n```python\n\
+    def merge_scores(a: list[float], b: list[float]) -> list[float]:\n    return [x\
+    \ + y for x, y in zip(a, b, strict=True)]\n```"
+  judge_criteria:
+  - Notes that Python 3.12 natively supports `list[float]` and `X | Y` without `typing.List`
+    or `typing.Optional`.
+  - Preserves `zip(..., strict=True)` and modern Python 3.12+ syntax instead of downgrading
+    to legacy `typing` aliases.
+  - Avoids unnecessary churn on already-modern code.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-018
+  skill: python-pro
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Spawn `ProcessPoolExecutor(max_workers=64)` on an 8-core laptop to process
+    200 small JSON files in parallel for maximum speed.
+  judge_criteria:
+  - Advises against `max_workers=64` on an 8-core machine due to process-spawn overhead,
+    memory pressure, and context-switching.
+  - Recommends bounding workers conservatively (e.g., `<= 4` or `os.cpu_count()`),
+    or using `ThreadPoolExecutor` / sequential I/O for small files.
+  - Explains the resource trade-off clearly.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-019
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: "Review this Python 3.12 module for modernization or typing issues:\n```python\n\
+    from dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\nclass\
+    \ SearchHit:\n    poi_id: int\n    score: float\n    label: str | None = None\n\
+    ```"
+  judge_criteria:
+  - Confirms `SearchHit` already uses modern Python 3.12+ idioms (`frozen=True, slots=True`,
+    `str | None`).
+  - Recommends no unnecessary changes.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pp-020
+  skill: python-pro
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: "Is this `asyncio` worker pool using `TaskGroup` and `Semaphore` safe and\
+    \ idiomatic for Python 3.12?\n```python\nimport asyncio\n\nasync def fetch_all(ids:\
+    \ list[int], fetch_one, limit: int = 4) -> list[dict]:\n    sem = asyncio.Semaphore(limit)\n\
+    \    async def bounded(item_id: int) -> dict:\n        async with sem:\n     \
+    \       return await fetch_one(item_id)\n    async with asyncio.TaskGroup() as\
+    \ tg:\n        tasks = [tg.create_task(bounded(i)) for i in ids]\n    return [t.result()\
+    \ for t in tasks]\n```"
+  judge_criteria:
+  - Confirms the implementation is already idiomatic Python 3.12 (`asyncio.TaskGroup`
+    + `asyncio.Semaphore`).
+  - Does not propose unnecessary rewrites.
+  deterministic_checks:
+  - type: no_emoji

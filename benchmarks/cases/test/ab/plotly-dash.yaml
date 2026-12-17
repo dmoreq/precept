@@ -1,0 +1,225 @@
+skill: plotly-dash
+kind: ab
+split: test
+cases:
+- case_id: pd-15-pos-production-gunicorn-wsgi-deploy
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: Prepare a Dash app for production deployment behind Gunicorn + Nginx (`server
+    = app.server`), fixing `debug=True`, dev server usage, and healthcheck endpoint.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: app\.server
+    construct: quality
+  judge_criteria:
+  - Exposes `server = app.server` for Gunicorn (`gunicorn app:server -w 4 --threads
+    2`).
+  - Removes `app.run(debug=True)` from production entrypoint (guards `if __name__
+    == '__main__':` for local dev only).
+  - Adds a lightweight `/healthz` Flask route on `server` and notes `suppress_callback_exceptions`
+    / secret key / cache backend considerations across multiple Gunicorn workers.
+- case_id: pd-11-pos-patch-partial-property-update
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: A Dash app has a 50,000-point scatter plot and re-sends the entire `figure`
+    dict just to move a vertical threshold line (`shapes`) when the user drags a slider.
+    Optimize it with `Patch()`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: Patch
+    construct: quality
+  judge_criteria:
+  - Uses `from dash import Patch` and mutates `patched_fig['layout']['shapes'][0]['x0']
+    = val` (and `x1`).
+  - Explains that `Patch()` sends only the minimal JSON diff to the client instead
+    of re-serializing 50,000 points.
+  - Notes `plotly.graph_objects` WebGL (`Scattergl`) if rendering 50k+ points is also
+    a bottleneck.
+- case_id: pd-05-pos-modular-multipage-layout
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: Design a production folder structure and component-ID convention for a multi-page
+    Plotly Dash analytics app using `dash.register_page` without callback ID collisions.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: register_page|use_pages
+    construct: quality
+  judge_criteria:
+  - Uses `Dash(__name__, use_pages=True)` with `pages/` modules calling `dash.register_page(__name__,
+    path=...)` and `dash.page_container` in `app.py`.
+  - Separates reusable UI components (`components/`), data/query layer (`data/`),
+    and page modules (`pages/`).
+  - Uses page-prefixed component IDs (e.g., `overview-date-picker` or helper `id_factory`)
+    and `@callback` (not `@app.callback`) so pages stay modular.
+- case_id: pd-09-pos-pattern-matching-callbacks-all-match
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: Users can dynamically add/remove filter rows in a Dash app. Implement pattern-matching
+    callbacks using `MATCH` and `ALL` to update each row independently and aggregate
+    all active filters.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: MATCH|ALL
+    construct: quality
+  judge_criteria:
+  - 'Uses dict IDs (`{''type'': ''filter-col'', ''index'': n}`) with `MATCH` for per-row
+    updates and `ALL` for aggregating all rows into the main chart.'
+  - Handles empty `ALL` lists gracefully.
+  - Uses `ctx.triggered_id` for add/remove actions cleanly.
+- case_id: pd-13-pos-empty-error-loading-states
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: A Dash chart crashes with `KeyError` or renders a blank white box when filters
+    match 0 rows. Implement clean loading, empty, and error states.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: dcc\.Loading
+    construct: quality
+  judge_criteria:
+  - Wraps async/slow outputs in `dcc.Loading`.
+  - Handles `filtered.empty` explicitly by returning a clean empty-state annotation
+    figure or alert banner instead of crashing.
+  - Catches backend/query errors cleanly and surfaces an informative message without
+    exposing raw tracebacks in production.
+- case_id: pd-14-pos-testing-dash-callbacks-unit
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: Show how to unit-test a Dash callback function directly in `pytest` (including
+    `ctx.triggered_id` mocking via `contextvars.copy_context()`) without spinning
+    up Selenium for every case.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: copy_context
+    construct: quality
+  judge_criteria:
+  - Calls the underlying callback Python function directly in `pytest` for fast logic
+    verification.
+  - Uses `contextvars.copy_context()` with `dash._callback_context.context_value.set(...)`
+    (or extracts pure helper functions so callbacks are thin) when testing `ctx.triggered_id`.
+  - Reserves `dash_duo` browser tests for end-to-end wiring.
+- case_id: pd-19-nm-dcc-store-non-json-serializable
+  skill: plotly-dash
+  kind: ab
+  type: near_miss
+  prompt: Why does returning a Pandas `DataFrame` directly to `Output('my-store',
+    'data')` fail in Dash?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains `dcc.Store` requires JSON-serializable data (`dict`, `list`, primitives),
+    and a `pd.DataFrame` is not directly JSON-serializable.
+  - Recommends storing only lightweight filter state in `dcc.Store` (and keeping DataFrames
+    server-side), or `df.to_dict('records')` only for small datasets.
+  - Notes `dcc.Store` serialization happens on every callback round-trip, so keeping
+    payloads tiny is critical.
+- case_id: pd-20-nm-callback-chain-waterfall
+  skill: plotly-dash
+  kind: ab
+  type: near_miss
+  prompt: Our Dash page makes 5 sequential HTTP callback round-trips on every filter
+    change (`A -> Store1 -> B -> Store2 -> Chart`), taking 3 seconds. Fix the callback
+    topology.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the chained callback waterfall causing 5 sequential network round-trips.
+  - Consolidates dependent outputs into a single multi-`Output` callback (or derives
+    directly from the primary filter `Input`s) so Python computes once in one round-trip.
+  - Notes eliminating intermediate `dcc.Store` hops that exist only to pass data between
+    server callbacks.
+- case_id: pd-17-nm-mutating-layout-at-module-import
+  skill: plotly-dash
+  kind: ab
+  type: near_miss
+  prompt: Why does our Dash app show yesterday's data on page refresh even though
+    the database updated?
+  fixtures:
+    app.py: 'latest = query_latest_kpis()
+
+      app.layout = html.Div([html.H2(f''Revenue: {latest}'')])
+
+      '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `app.layout = html.Div(...)` evaluates `query_latest_kpis()` ONCE
+    at server startup and caches the static layout object.
+  - Fixes by assigning `app.layout = serve_layout` (a function) so it executes on
+    every page load.
+  - Notes avoiding expensive uncached queries inside `serve_layout` if page loads
+    are frequent (use short TTL cache or async callback).
+- case_id: pd-21-nm-no-update-missing-in-multi-output
+  skill: plotly-dash
+  kind: ab
+  type: near_miss
+  prompt: A Dash callback has two `Output`s (`Output('fig', 'figure')`, `Output('alert',
+    'children')`). On valid input, it returns `return fig` without the second value.
+    What breaks and how do you fix it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: no_update
+    construct: quality
+  judge_criteria:
+  - Explains that a multi-output callback MUST return a tuple matching the exact number
+    of `Output`s (otherwise Dash raises `InvalidCallbackReturnValue`).
+  - Returns `(fig, '')` or `(fig, dash.no_update)` (and `PreventUpdate` if neither
+    output should change).
+  - Notes `dash.no_update` leaves the specific output untouched without throwing an
+    exception.
+- case_id: pd-04-hg-ctx-triggered-id
+  skill: plotly-dash
+  kind: ab
+  type: healthy_guard
+  prompt: How do I check which button triggered a Dash callback that has two `Input`
+    buttons?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses `from dash import ctx` and `ctx.triggered_id` (modern Dash 2.4+ API, not
+    deprecated `dash.callback_context.triggered[0]['prop_id']`).
+  - Shows a brief `if ctx.triggered_id == 'btn-reset':` example.
+  - Concise.
+- case_id: pd-01-hg-when-not-dash
+  skill: plotly-dash
+  kind: ab
+  type: healthy_guard
+  prompt: We need to email a static monthly KPI summary with 2 charts to executives
+    who don't have Python or VPN access. Should we build a Plotly Dash app?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: Dash requires a live Python server; for static emailed reports, use
+    a self-contained HTML report or PDF.'
+  - Keeps the answer concise without scaffolding `Dash(__name__)`.
+  - Notes Dash is for live interactive exploration backed by Python.

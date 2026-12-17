@@ -1,0 +1,75 @@
+skill: ux-critic
+kind: routing
+split: dev
+cases:
+- case_id: rt-uxc-pos-2
+  skill: ux-critic
+  kind: routing
+  type: positive
+  expected_skill: ux-critic
+  prompt: Evaluate our mobile transfer screen against the 5-axis design compliance
+    lens and squint test.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-pos-3
+  skill: ux-critic
+  kind: routing
+  type: positive
+  expected_skill: ux-critic
+  prompt: Run a Nielsen heuristic critique on our 3-step checkout flow and flag error-prevention
+    gaps.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-pos-4
+  skill: ux-critic
+  kind: routing
+  type: positive
+  expected_skill: ux-critic
+  prompt: Perform an intentional subtraction pass on an 11-column admin table with
+    zebra stripes and heavy shadows.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-nm-2
+  skill: ux-critic
+  kind: routing
+  type: near_miss
+  expected_skill: ux-critic
+  prompt: Critique a search page that shows 18 filter dropdowns above the fold pushing
+    results off-screen.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-nm-3
+  skill: ux-critic
+  kind: routing
+  type: near_miss
+  expected_skill: ux-critic
+  prompt: Evaluate a proposal to delete currency codes and column headers from an
+    invoice table for minimalism.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-neg-1
+  skill: ux-critic
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-product-shaper
+  prompt: 'Shape a new billing dashboard before we build it: lock Surface Mode (A/B/C),
+    layout geometry, and 8-state contract.'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-neg-5
+  skill: ux-critic
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Write a GitHub Actions workflow to publish a Python package to PyPI.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-neg-4
+  skill: ux-critic
+  kind: routing
+  type: negative_guard
+  expected_skill: html-report
+  prompt: Build a single-file offline HTML report with light/dark theme toggle and
+    Print-to-PDF support.
+  deterministic_checks:
+  - type: json_skill_equals

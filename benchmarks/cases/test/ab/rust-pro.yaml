@@ -1,0 +1,226 @@
+skill: rust-pro
+kind: ab
+split: test
+cases:
+- case_id: rap-05-pos-bounded-mpsc-backpressure
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Replace `mpsc::unbounded_channel` in this ingestion pipeline with bounded
+    backpressure, graceful shutdown via `CancellationToken`, and draining before exit.
+  fixtures:
+    pipeline.rs: "let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Event>();\n\
+      tokio::spawn(async move {\n    while let Some(ev) = rx.recv().await { process(ev).await;\
+      \ }\n});\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: mpsc::channel|CancellationToken
+    construct: quality
+  judge_criteria:
+  - Replaces `unbounded_channel` with `tokio::sync::mpsc::channel::<Event>(capacity)`
+    so producers await when full (backpressure).
+  - Uses `tokio_util::sync::CancellationToken` to signal producers to stop, drops
+    `tx`, and lets the consumer drain remaining buffered items until `rx.recv().await`
+    returns `None`.
+  - Awaits the consumer `JoinHandle` during shutdown instead of detaching.
+- case_id: pyo-07-pos-pyproject-maturin-layout
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Set up a mixed Python + Rust Maturin project layout (`pyproject.toml`, `Cargo.toml`,
+    `python/<pkg>/__init__.py`, and `.pyi` type stubs).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: maturin
+    construct: quality
+  judge_criteria:
+  - Configures `[build-system]` with `requires = ["maturin>=1.0,<2.0"]` and `build-backend
+    = "maturin"`.
+  - Sets `[tool.maturin] python-source = "python"` and `module-name = "<pkg>._core"`
+    (or equivalent mixed layout) with `features = ["pyo3/extension-module"]`.
+  - Includes `[lib] crate-type = ["cdylib"]` in `Cargo.toml` and explains re-exporting
+    native symbols in `__init__.py` alongside `.pyi` stubs.
+- case_id: rap-13-pos-tokio-console-or-tracing-instrument
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Add structured `tracing` instrumentation to an async Tokio handler without
+    holding a synchronous `span.enter()` guard across `.await`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: instrument
+    construct: quality
+  judge_criteria:
+  - Uses `#[tracing::instrument]` or `fut.instrument(span)` instead of `let _guard
+    = span.enter(); ... .await`.
+  - Explains why `span.enter()` across `.await` corrupts span trees when tasks yield
+    and resume on different threads.
+  - Notes skipping sensitive/large arguments with `skip(...)` in `#[tracing::instrument]`.
+- case_id: pyo-08-pos-custom-pyexception-error-mapping
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Map a Rust `thiserror` enum (`ParseError::InvalidHeader`, `ParseError::Io`)
+    into a custom Python exception hierarchy (`MyPkgError` inheriting from `Exception`)
+    in PyO3.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: create_exception|PyErr
+    construct: quality
+  judge_criteria:
+  - Uses `pyo3::create_exception!` to define the Python exception class and registers
+    `py.get_type::<MyPkgError>()` on the module.
+  - Implements `From<ParseError> for PyErr` mapping variants to appropriate Python
+    exceptions (e.g., `PyValueError` / `PyIOError` / custom `MyPkgError`).
+  - Uses `Result<T, ParseError>` cleanly with `?` in `#[pyfunction]`.
+- case_id: rap-08-pos-select-cancellation-safety
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Audit this `tokio::select!` loop for cancellation safety and fix any subtle
+    data-loss bug.
+  fixtures:
+    loop.rs: "loop {\n    tokio::select! {\n        res = read_frame(&mut socket)\
+      \ => { handle(res?).await; }\n        Some(msg) = rx.recv() => { socket.write_all(&msg).await?;\
+      \ }\n    }\n}\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies that if `read_frame(&mut socket)` is partially read and `rx.recv()`
+    wins the `select!`, `read_frame` is dropped and partial frame bytes/state may
+    be lost unless `read_frame` is cancellation-safe.
+  - Fixes by either using a cancellation-safe framed codec (`Framed` / `LinesCodec`
+    where `next()` buffers in the codec) or pinning/retaining the future across `select!`
+    iterations, or splitting read/write halves into separate tasks.
+  - Explains cancellation safety in `tokio::select!` accurately.
+- case_id: rp-14-pos-clippy-lints-workspace-config
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Configure `[workspace.lints.clippy]` and `[workspace.lints.rust]` in `Cargo.toml`
+    to enforce `unsafe_op_in_unsafe_fn`, forbid `unwrap_used` in library code, and
+    enable pedantic lints selectively.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: workspace\.lints
+    construct: quality
+  judge_criteria:
+  - Uses modern Cargo `[workspace.lints.rust]` and `[workspace.lints.clippy]` (with
+    `[lints] workspace = true` in member crates).
+  - Enables `unsafe_op_in_unsafe_fn = "deny"` and `unwrap_used = "deny"` (or `"warn"`),
+    noting `#[allow]` or test exemptions.
+  - Sets `pedantic = { level = "warn", priority = -1 }` so individual overrides work
+    cleanly.
+- case_id: rap-17-nm-async-trait-vs-native-afit
+  skill: rust-pro
+  kind: ab
+  type: near_miss
+  prompt: 'In Rust 1.85+, I wrote `trait Store { async fn get(&self, id: u64) -> Option<Item>;
+    }` and tried to use `Box<dyn Store>`, which fails to compile. Why, and what are
+    the two fixes?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that native `async fn` in traits (AFIT) returns an opaque `impl Future`
+    and is NOT dyn-compatible (`dyn Store`).
+  - 'Gives both fixes: (1) use generics `impl Store` / `<S: Store>` for static dispatch
+    (preferred when possible, adding `+ Send` bound via `trait_variant::make` if needed),
+    or (2) use `#[async_trait]` / `Pin<Box<dyn Future>>` when dynamic dispatch (`dyn
+    Store`) is genuinely required.'
+  - Notes the heap-allocation trade-off of `Box<dyn Future>` vs zero-cost generics.
+- case_id: rap-20-nm-drop-joinhandle-detaches-task
+  skill: rust-pro
+  kind: ab
+  type: near_miss
+  prompt: A developer wrote `let h = tokio::spawn(flush_metrics());` and then dropped
+    `h` thinking it cancels the task on timeout. What actually happens?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: abort
+    construct: quality
+  judge_criteria:
+  - Explains that dropping a `tokio::task::JoinHandle` DETACHES the task—it keeps
+    running in the background!
+  - Notes calling `h.abort()` explicitly, using `JoinSet` (which aborts on drop),
+    or using `CancellationToken` for cooperative cancellation.
+  - Warns about silent panic/error loss when `JoinHandle` is dropped without awaiting.
+- case_id: pyo-17-nm-debug-build-benchmark-slow
+  skill: rust-pro
+  kind: ab
+  type: near_miss
+  prompt: I ran `maturin develop` and benchmarked my Rust PyO3 extension—it's 3x SLOWER
+    than pure Python/NumPy! What happened?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: --release
+    construct: quality
+  judge_criteria:
+  - Points out that `maturin develop` defaults to a debug build (`opt-level = 0` with
+    overflow checks), which is dramatically slower than release.
+  - Instructs running `maturin develop --release` before benchmarking.
+  - Notes checking FFI boundary batching if still slow after `--release`.
+- case_id: rp-21-nm-pin-tokio-question-redirect
+  skill: rust-pro
+  kind: ab
+  type: near_miss
+  prompt: Give a brief ownership explanation of why `std::pin::Pin` exists in Rust
+    without diving into Tokio internals.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Explains self-referential structs (such as compiler-generated `Future` state
+    machines) cannot be safely moved in memory once polled, and `Pin<P>` prevents
+    obtaining `&mut T` to move `T` unless `T: Unpin`.'
+  - Distinguishes `Unpin` (most normal types) from `!Unpin`.
+  - Clear and concise.
+- case_id: pyo-01-hg-when-not-to-use-pyo3
+  skill: rust-pro
+  kind: ab
+  type: healthy_guard
+  prompt: We have a Python script that spends 95% of its time waiting on PostgreSQL
+    queries and HTTP calls. Should we rewrite the client in PyO3/Rust?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: PyO3 accelerates CPU-bound hotspots, not I/O-bound database/HTTP
+    waits.'
+  - Recommends async I/O, connection pooling, or SQL query optimization instead.
+  - Keeps the answer concise without scaffolding Cargo.toml.
+- case_id: rap-01-hg-when-not-tokio
+  skill: rust-pro
+  kind: ab
+  type: healthy_guard
+  prompt: I am writing a single-threaded CLI that reads a 2MB local JSON file, transforms
+    it, and writes it out. Should I add `tokio`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: synchronous `std::fs` is simpler, faster, and avoids async runtime
+    overhead for single-file local I/O.'
+  - Keeps the answer concise without scaffolding `#[tokio::main]`.
+  - Notes Tokio is for concurrent I/O-bound workloads.

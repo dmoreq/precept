@@ -1,9 +1,10 @@
 ---
 name: codebase-contracts
 description: >-
-  Generate and audit directory README contracts: Peanuts/Hay bootstrap from code,
-  then drift detection between specs, READMEs, and the live codebase.
-  Not for implementing features or reviewing pull request diffs.
+  Generate directory README contracts (Peanuts/Hay) from code and audit spec or
+  README drift (phantom symbols, undocumented exports, stale directory docs).
+  Not for code bug reviews (code-review), implementing features (python-pro), or
+  smell/LOC refactors (codebase-minimalism).
 risk: safe
 source: local
 date_added: "2026-10-28"
@@ -91,7 +92,7 @@ Run the audit against a directory of specs or READMEs.
 - Use **spec-driven-design** to draft the spec that contracts should implement.
 - Use **code-review** to inspect code diffs and verify that documented APIs exist.
 - Use **doubt-driven-development** when contract drift challenges an approved design decision.
-- Use **verify-and-stop** to run the decisive verification once and terminate.
+- Use **debugging-and-error-recovery** to run the decisive verification once and terminate.
 
 ## Final Checklist
 - [ ] Verification command discovered from the root manifest

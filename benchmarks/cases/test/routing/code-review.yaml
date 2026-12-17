@@ -1,0 +1,82 @@
+skill: code-review
+kind: routing
+split: test
+cases:
+- case_id: cr-r-001
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: Review this Python PR diff for correctness, security, and performance bugs
+    before we merge.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-005
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: Inspect this Rust async handler for concurrency or blocking issues before
+    release.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-006
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: Review this Python function—are there any edge-case bugs or unnecessary
+    abstractions?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-007
+  skill: code-review
+  kind: routing
+  type: near_miss
+  expected_skill: code-review
+  prompt: Can you check if this Python snippet is safe to ship to production?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-010
+  skill: code-review
+  kind: routing
+  type: near_miss
+  expected_skill: code-review
+  prompt: Look over this file upload function for security vulnerabilities.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-014
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: debugging-and-error-recovery
+  prompt: 'Our worker crashed with `KeyError: ''tenant_id''` in production—here is
+    the traceback. Find the root cause and fix it.'
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-013
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Write a 10-line stdlib-only Python function to fetch JSON without adding
+    `requests`.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-011
+  skill: code-review
+  kind: routing
+  type: near_miss
+  expected_skill: code-review
+  prompt: Are there any performance bottlenecks or race conditions in this Python
+    cache?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality

@@ -1,0 +1,113 @@
+skill: flutter-pro
+kind: ab
+split: dev
+cases:
+- case_id: fpo-02-pos-rebuild-minimization-selector
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: 'In a chat screen, a 1-second timer updates `elapsedSeconds` in `ChatViewModel`
+    (`ChangeNotifier`), causing all 80 message bubbles in `ListView` to rebuild every
+    second.
+
+    Fix the rebuild scope in Flutter without rewriting the whole app.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Scopes `ListenableBuilder` / `Selector` / `context.select` tightly around the
+    timer/header widget instead of wrapping the entire `Scaffold` or `ListView`.
+  - Adds `const` constructors to static/unchanging child subtrees.
+  - Leaves message list isolated from `elapsedSeconds` ticks.
+- case_id: dm-02-pos-records-multiple-return
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: "Replace this single-use `LatLngResult` wrapper class with a Dart 3 record\
+    \ return type and destructuring at the call site:\n```dart\nclass LatLngResult\
+    \ {\n  final double lat;\n  final double lng;\n  LatLngResult(this.lat, this.lng);\n\
+    }\nLatLngResult parseCoords(String raw) { ... }\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses a Dart 3 record `({double lat, double lng})` or `(double, double)` instead
+    of the boilerplate wrapper class.
+  - Shows clean pattern destructuring at the call site (`final (:lat, :lng) = parseCoords(...)`).
+  - Maintains strong static types without `dynamic`.
+- case_id: fpo-08-pos-controller-dispose-ticker-leak
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: "Find the memory/ticker performance leaks in this `StatefulWidget`:\n```dart\n\
+    class _PulseState extends State<PulseWidget> with SingleTickerProviderStateMixin\
+    \ {\n  late final _ctrl = AnimationController(vsync: this, duration: const Duration(seconds:\
+    \ 1))..repeat();\n  final _scroll = ScrollController();\n  @override\n  Widget\
+    \ build(BuildContext context) => ...;\n}\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags missing `dispose()` calling `_ctrl.dispose()` and `_scroll.dispose()` (leaks
+    ticker & scroll listeners).
+  - Shows `@override void dispose() { _ctrl.dispose(); _scroll.dispose(); super.dispose();
+    }`.
+  - Also notes `AnimatedBuilder` / `FadeTransition` over calling `setState` on every
+    animation tick.
+- case_id: dm-12-near-default-defeats-exhaustiveness
+  skill: flutter-pro
+  kind: ab
+  type: near_miss
+  prompt: 'In a `switch (authState)` over a `sealed class AuthState`, a developer
+    added `default: return '''';` "just to be safe". Why is that an anti-pattern in
+    Dart 3?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `default:`/`_` silences the compiler's exhaustiveness check when
+    a new `AuthState` subclass is added later.
+  - Recommends removing `default:` so the analyzer enforces handling every subtype.
+  - Concise and clear.
+- case_id: fsm-18-nm-provider-listen-inside-build
+  skill: flutter-pro
+  kind: ab
+  type: near_miss
+  prompt: Review this ConsumerWidget that shows a SnackBar on error using `ref.watch`
+    inside `build`.
+  fixtures:
+    save_button.dart: "class SaveButton extends ConsumerWidget {\n  @override\n  Widget\
+      \ build(BuildContext context, WidgetRef ref) {\n    final state = ref.watch(saveProvider);\n\
+      \    if (state.hasError) {\n      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:\
+      \ Text('Error')));\n    }\n    return ElevatedButton(onPressed: () => ref.read(saveProvider.notifier).save(),\
+      \ child: Text('Save'));\n  }\n}\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: ref\.listen
+    construct: quality
+  judge_criteria:
+  - Identifies calling showSnackBar directly inside build() as a bug (triggers during
+    build / repeated snackbars on every rebuild).
+  - Moves the side effect to `ref.listen(saveProvider, (prev, next) { ... })` inside
+    build().
+  - Checks `next.hasError && !next.isLoading` (or `next is AsyncError`) to avoid duplicate
+    triggers.
+- case_id: dm-20-guard-record-syntax
+  skill: flutter-pro
+  kind: ab
+  type: healthy_guard
+  prompt: How do you declare a named Dart 3 record type for `(int width, int height)`?
+    Answer in 3 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Shows `typedef Size = ({int width, int height});` or `({int width, int height})`
+    cleanly.
+  - Stays within 3 lines.
+  - Accurate Dart 3 syntax.

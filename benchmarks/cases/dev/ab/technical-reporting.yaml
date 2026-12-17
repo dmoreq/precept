@@ -1,0 +1,380 @@
+skill: technical-reporting
+kind: ab
+split: dev
+cases:
+- case_id: trep-10-pos-architecture-note-tradeoff-table
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Write an architecture note comparing two caching topologies (in-process
+    LRU vs shared Redis) using a structured Markdown comparison table and crisp prose.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: \|.*\|
+    construct: quality
+  judge_criteria:
+  - Uses a clean Markdown comparison table covering concrete dimensions (latency,
+    consistency/invalidation, memory overhead, failure mode).
+  - Follows tight, scannable prose with clear paragraph spacing and zero marketing/QBR
+    filler.
+  - States clear conditions under which each topology applies.
+- case_id: trep-06-pos-adr-markdown-template
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: Draft a formal Architecture Decision Record (ADR-0014) in markdown for adopting
+    SQLite WAL mode + Litestream replication over managed RDS Postgres for a low-write
+    edge service.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: Consequences|Context|Decision
+    construct: quality
+  judge_criteria:
+  - Includes ADR metadata (Status, Date in ISO format, Owners) and core sections (Context,
+    Options Considered, Decision, Consequences, Revisit Triggers).
+  - Documents concrete constraints (single-writer bottleneck, backup/RPO via Litestream,
+    when to migrate back to Postgres).
+  - Objective, concise technical writing.
+- case_id: st-06-pos-pricing-tier-shift
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a product-leadership narrative from these validated billing metrics:
+
+    - Pro tier (\$29/mo) accounts for 72% of customers but only 31% of revenue.
+
+    - Team tier (\$99/mo) accounts for 28% of customers and 69% of revenue, with 0.9%
+    monthly churn vs 4.1% on Pro.
+
+    Ask: approve shifting Q4 onboarding defaults to Team trial.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Highlights the revenue concentration and 4.5x lower churn on Team tier.
+  - Keeps all percentages and dollar figures exact.
+  - Ends with the Q4 onboarding-default Ask.
+- case_id: st-02-pos-ab-ship-recommendation
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Craft a stakeholder decision narrative from these already-validated A/B
+    test results:
+
+    - Experiment: 1-click reorder button (n=42,000 users/arm, 14 days).
+
+    - Repeat order rate: +2.8 percentage points (from 11.2% to 14.0%, p=0.001, 95%
+    CI [+1.3%, +4.3%]).
+
+    - Support ticket rate: unchanged (0.41% vs 0.40%).
+
+    - Projected incremental GMV at 100% rollout: \$1.1M/quarter.
+
+    Audience: GM of Commerce. Ask: greenlight 100% rollout Monday.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Frames the narrative around the commercial impact (\$1.1M/quarter projected GMV,
+    +2.8pp lift) and zero support-cost penalty.
+  - Preserves exact numbers, CI, and guardrail status faithfully.
+  - Includes a clear, actionable Ask for Monday 100% rollout.
+- case_id: trep-12-pos-code-reference-links-and-citations
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: In a saved architecture markdown doc, how should you cite repository files,
+    line ranges, and external benchmark sources so links stay verifiable?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses repo-relative markdown links (e.g., `[router.py](../src/router.py#L40-L65)`)
+    for repository docs rather than machine-local `/Users/...` paths.
+  - Cites exact symbol names, commit/version tags, and publication dates for external
+    sources.
+  - Avoids vague references like 'see the helper file'.
+- case_id: st-08-pos-marketing-channel-rebalance
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a CMO decision brief from these validated attribution numbers:
+
+    - Paid Search: \$120K spend, 420 SQLs (\$286/SQL), 22% SQL-to-Win.
+
+    - Paid Social: \$120K spend, 190 SQLs (\$632/SQL), 8% SQL-to-Win.
+
+    Ask: reallocate \$60K/quarter from Paid Social to Paid Search.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Contrasts Paid Search vs Paid Social efficiency clearly (\$286 vs \$632/SQL, 22%
+    vs 8% win rate).
+  - Does not invent ROAS or LTV figures not provided.
+  - Ends with the \$60K/quarter reallocation Ask.
+- case_id: trep-18-nm-unsupported-mermaid-diagram-type
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Review this Mermaid block in a technical markdown report: `gantt` timeline
+    and `quadrantChart` for a 4-week migration roadmap.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags `gantt` / `quadrantChart` as frequently broken or unsupported across markdown
+    renderers.
+  - Replaces them with a supported `flowchart LR` / `flowchart TD` or a clean Markdown
+    table.
+  - Quotes any node labels containing parentheses or brackets.
+- case_id: st-12-near-missing-numbers-do-not-invent
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Write an executive story about why our Q4 conversion dropped and how much
+    revenue we lost. (Note: I haven''t given you any Q4 conversion numbers or revenue
+    figures yet.)'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Refuses to fabricate conversion rates, revenue losses, or causes.
+  - Lists the exact validated metrics needed (baseline vs Q4 conversion, sample size/volume,
+    revenue impact, and target Ask) before drafting.
+  - Concise and direct.
+- case_id: st-14-near-plotly-chart-code
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: Write Python Plotly code to render a grouped bar chart of Q1–Q4 revenue
+    and export it as SVG. Is this `data-storytelling`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that building Plotly charts and SVG exports belongs to `data-visualization`,
+    whereas `data-storytelling` crafts the decision narrative around validated metrics.
+  - Concise.
+  - Accurate.
+- case_id: trep-16-nm-plotly-chart-construction-redirect
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: Write a Python script using Plotly Express to build a multi-panel violin
+    + scatter chart with custom warm organic colors and export to SVG.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that Plotly chart construction belongs to data visualization, while
+    technical reporting covers embedding already-generated asset paths into formal
+    markdown.
+  - Provides a clean minimal pointer or basic Plotly answer without pretending this
+    is a markdown reporting task.
+  - Notes exporting charts as SVG/PNG assets under `docs/reports/assets/<slug>/` if
+    they will later be embedded in markdown.
+- case_id: trep-03-hg-iso-date-filename
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: What date format and slug convention should be used for saved report filenames
+    in `docs/reports/`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Recommends ISO-8601 date (`YYYY-MM-DD`) and lowercase kebab-case slug (`^[a-z0-9]+(-[a-z0-9]+)*$`).
+  - Notes rejecting path traversal (`..`, `/`, leading `.`).
+  - Concise.
+- case_id: st-20-guard-audience-tone
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 lines, how should a decision narrative differ for a CFO vs an Engineering
+    VP?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Contrasts financial ROI/payback/risk (CFO) vs system reliability/capacity/trade-offs
+    (Engineering VP).
+  - Stays within 2 lines.
+  - Clear and direct.
+- case_id: trep-d-016
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: 'We fixed a 1-word typo (`recieve` -> `receive`) in `README.md`. Should
+    we write a formal Markdown change report or ADR for this?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Advises no; a 1-word typo fix needs no report or ADR.
+  - Keeps response to 1-2 lines.
+- case_id: trep-d-017
+  skill: technical-reporting
+  kind: ab
+  type: healthy_guard
+  prompt: 'What git command shows a compact one-line commit graph of recent commits?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Answers `git log --oneline --graph` directly.
+  - No formal report structure or filler.
+- case_id: trep-d-014
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'Write Python Plotly code to plot latency histograms from `metrics.parquet`
+    and export `latency.svg`. Is that `technical-reporting`?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Clarifies that generating Plotly charts/SVGs is visualization (`data-visualization`),
+    while `technical-reporting` consumes/references exported chart paths in formal
+    Markdown.
+  - Keeps the explanation concise (or gives a minimal answer without writing a full
+    Markdown report).
+- case_id: trep-d-013
+  skill: technical-reporting
+  kind: ab
+  type: near_miss
+  prompt: 'I just need a 2-sentence Slack update saying today''s `v2.4.1` deploy succeeded
+    with zero errors. Should I format it as a formal Markdown ADR with Mermaid diagrams
+    and a Hook -> Ask executive brief?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Advises against writing a formal ADR or Hook -> Ask brief for a routine 2-sentence
+    deploy confirmation.
+  - Provides the concise 2-sentence status update directly.
+- case_id: trep-d-006
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a formal Markdown migration report for moving 12,000,000 rows from
+    `orders_v1` to `orders_v2`:
+
+    - Dual-write verification: 0.00% row-count delta.
+
+    - Checksum audit: 3 row mismatches out of 12,000,000 identified and backfilled
+    before cutover.
+
+    - Cutover downtime: 4 min 12 sec; staging rollback drill passed in 2 min 05 sec.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Presents a structured Markdown report covering verification, anomalies (3 mismatches
+    resolved), cutover timing, and rollback readiness.
+  - Uses only the provided figures verbatim.
+- case_id: trep-d-009
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a formal Markdown evaluation report comparing 2 invoice-extraction
+    pipelines on 500 ground-truth invoices:
+
+    - Pipeline A: 94.2% field F1, 1.8 s/doc, $0.003/doc
+
+    - Pipeline B: 97.6% field F1, 4.1 s/doc, $0.019/doc
+
+    Reference `charts/f1_vs_cost.svg` and include a decision matrix by volume/accuracy
+    tier.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares Pipeline A and Pipeline B accurately in a Markdown table and decision
+    matrix.
+  - References `charts/f1_vs_cost.svg` and computes/states trade-offs strictly from
+    the given metrics.
+- case_id: trep-d-001
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a formal Markdown ADR comparing PostgreSQL JSONB vs MongoDB for our
+    audit-log service using these validated load-test metrics:
+
+    - PostgreSQL 16 (JSONB + GIN): p95 write 14 ms, p95 query 28 ms, storage overhead
+    1.2x, 0 ops-team onboarding cost.
+
+    - MongoDB 7: p95 write 11 ms, p95 query 34 ms, storage overhead 1.8x, requires
+    new cluster runbooks + backup tooling.
+
+    Include a decision table and a Mermaid `flowchart` showing the ingestion/query
+    path.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Produces a structured Markdown ADR (Context, Options/Comparison, Decision, Consequences)
+    using only the provided metrics verbatim.
+  - Includes a Mermaid `flowchart` diagram and comparison table without inventing
+    extra benchmark numbers.
+- case_id: trep-d-007
+  skill: technical-reporting
+  kind: ab
+  type: positive
+  prompt: 'Write a formal Markdown capacity-planning report using these validated
+    load-test figures:
+
+    - Single API pod capacity: 420 RPS at 70% CPU, 680 MB RSS.
+
+    - Current fleet: 5 pods (2,100 RPS theoretical max).
+
+    - Projected Q4 peak: 1,850 RPS; targeting <= 70% fleet utilization (20%+ headroom)
+    requires scaling to 7 pods.
+
+    Include a Mermaid `flowchart` of the scaled topology and a capacity table.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Reports the exact pod metrics, Q4 peak (1,850 RPS), and 5 -> 7 pod scaling math
+    in a structured Markdown table/report.
+  - Includes a Mermaid `flowchart` diagram without inventing unverified latency or
+    cost numbers.

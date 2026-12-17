@@ -1,0 +1,76 @@
+skill: codebase-minimalism
+kind: routing
+split: test
+cases:
+- case_id: rt-cm-pos-1
+  skill: codebase-minimalism
+  kind: routing
+  type: positive
+  expected_skill: codebase-minimalism
+  prompt: Harvest symbols across all 15 modules in `src/` to find reinvented helpers,
+    shadow flags, and DTO clones.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cm-pos-5
+  skill: codebase-minimalism
+  kind: routing
+  type: positive
+  expected_skill: codebase-minimalism
+  prompt: Debloat the `src/` tree by identifying redundant wrapper modules and copy-pasted
+    pagination logic across endpoints.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cs-pos-1
+  skill: codebase-minimalism
+  kind: routing
+  type: positive
+  expected_skill: codebase-minimalism
+  prompt: Identify all Fowler code smells in this 80-line Python class and write a
+    refactor plan for approval.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cm-near-4
+  skill: codebase-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-minimalism
+  prompt: Four API handlers copy-paste 14 lines of pagination clamping; write an excess-LOC
+    consolidation plan.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cm-near-1
+  skill: codebase-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-minimalism
+  prompt: Check whether `slugify` in `backend/utils/slug.py` and `scripts/gen_docs.py`
+    can be consolidated.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cs-neg-3
+  skill: codebase-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: code-review
+  prompt: Review this PR diff for SQL injection, missing auth checks, and missing
+    unit tests before merge.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cs-neg-2
+  skill: codebase-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Simplify the nested `if` blocks in `parse_header()` right now without changing
+    behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cm-neg-3
+  skill: codebase-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: deprecation-migration
+  prompt: Safely sunset `v1/users` API used by mobile clients using Strangler Fig
+    and feature flags.
+  deterministic_checks:
+  - type: json_skill_equals

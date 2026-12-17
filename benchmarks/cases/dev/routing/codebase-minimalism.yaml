@@ -1,0 +1,74 @@
+skill: codebase-minimalism
+kind: routing
+split: dev
+cases:
+- case_id: rt-cm-pos-2
+  skill: codebase-minimalism
+  kind: routing
+  type: positive
+  expected_skill: codebase-minimalism
+  prompt: Audit our Python + TypeScript monorepo for semantic duplication and write
+    an excess-LOC refactor plan.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cm-pos-3
+  skill: codebase-minimalism
+  kind: routing
+  type: positive
+  expected_skill: codebase-minimalism
+  prompt: Find where `UserOut`, `UserDTO`, and `WorkerUser` duplicate the same fields
+    across modules and plan consolidation.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cs-pos-2
+  skill: codebase-minimalism
+  kind: routing
+  type: positive
+  expected_skill: codebase-minimalism
+  prompt: Audit `orders.py` for Long Method, Feature Envy, Data Clumps, and Shotgun
+    Surgery, and list what lines can be cut.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cm-near-3
+  skill: codebase-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-minimalism
+  prompt: Compare `TicketStatus` enum, `STATUS_LABELS` dict, and `ALLOWED_STATUSES`
+    tuple across files for shadow duplication.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cs-near-2
+  skill: codebase-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-minimalism
+  prompt: Is this `ReadOnlyList(list)` subclass a Refused Bequest smell, and how should
+    we plan the refactor?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cm-neg-1
+  skill: codebase-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Write a minimal Python function `format_greeting(name)` with zero bloat
+    and no classes.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cs-neg-4
+  skill: codebase-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Write a minimal 10-line Python CSV reader using only stdlib.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cs-neg-5
+  skill: codebase-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Explain how Python's GIL affects multithreading.
+  deterministic_checks:
+  - type: json_skill_equals

@@ -1,0 +1,210 @@
+skill: data-science
+kind: ab
+split: test
+cases:
+- case_id: ds-11-pos-propensity-score-diagnostics
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'When using Inverse Probability of Treatment Weighting (IPTW) on observational
+    data, one user has propensity score `e(x) = 0.002`.
+
+    Diagnose the positivity violation / extreme weight issue and explain diagnostics
+    (Love plot / Standardized Mean Difference < 0.1, weight trimming or overlap weights).'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies positivity/overlap violation (`1 / 0.002 = 500` weight destabilizing
+    variance).
+  - Recommends checking covariate balance via Standardized Mean Difference (SMD <
+    0.1) and propensity overlap.
+  - Suggests trimming/stabilized weights/overlap weighting.
+- case_id: ds-07-pos-multiple-testing-fdr
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'We tested 20 UI variants across 5 user segments (100 hypothesis tests)
+    at `p < 0.05` and found 6 "significant" results.
+
+    Explain the expected false positives (~5 under global null) and show how to apply
+    Benjamini-Hochberg FDR or Holm-Bonferroni correction in Python.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Calculates expected false positives under null (`100 * 0.05 = 5`).
+  - Implements or calls Benjamini-Hochberg (`false_discovery_control` / `multipletests`)
+    or Holm-Bonferroni cleanly.
+  - Python code parses cleanly.
+- case_id: ds-01-pos-ab-test-power-mde
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'We want to run an A/B test on checkout conversion (baseline 4.0%). We want
+    to detect a +0.4 percentage point lift (relative +10%, to 4.4%) with alpha=0.05
+    (two-sided) and power=0.80.
+
+    Write a Python script using `scipy.stats` / `statsmodels` (or exact normal-approx
+    formula) to compute required sample size per arm, and warn about peeking.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Computes per-arm sample size accurately (~38,000–39,500 per arm for 4.0% -> 4.4%,
+    80% power, alpha=0.05).
+  - Explicitly warns against optional stopping / repeated peeking without sequential
+    testing (alpha spending / O'Brien-Fleming).
+  - Python code parses cleanly.
+- case_id: ds-05-pos-imbalanced-classification-metrics
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'A fraud dataset has 0.4% positive class. A model achieves 99.6% accuracy
+    by predicting all 0s.
+
+    Explain which metrics to use instead (PR-AUC, F-beta, recall@precision, Brier/calibration)
+    and write a Python stratified CV evaluation snippet.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains why accuracy is useless (99.6% trivial baseline) and why PR-AUC (`average_precision_score`)
+    is more informative than ROC-AUC under extreme imbalance.
+  - Uses `StratifiedKFold` in Python.
+  - Python code parses cleanly.
+- case_id: ds-09-pos-simpsons-paradox
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'Treatment B has higher overall recovery rate (82% vs 78%) than Treatment
+    A, yet Treatment A beats Treatment B in BOTH mild cases (93% vs 87%) and severe
+    cases (73% vs 69%).
+
+    Explain Simpson''s Paradox here and how to decide which treatment to recommend.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies case severity as a confounding variable (Treatment B was disproportionately
+    given to mild cases).
+  - Recommends Treatment A based on severity-stratified causal reasoning (or inverse-probability
+    / standardized effect).
+  - Clear, concise explanation.
+- case_id: ds-10-pos-cuped-variance-reduction
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'Our A/B test metric `user_spend_14d` has high variance (std=\$45), so we
+    need 12 weeks to reach 80% power. We have `pre_experiment_spend_14d` for every
+    user.
+
+    Write the CUPED formula and Python implementation to reduce variance.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses `theta = cov(Y, X_pre) / var(X_pre)` and `Y_cuped = Y - theta * (X_pre -
+    mean(X_pre))`.
+  - Notes `X_pre` must be strictly pre-assignment (unaffected by treatment) and `theta`
+    is pooled across arms.
+  - Python code parses cleanly.
+- case_id: ds-15-near-correlation-causation
+  skill: data-science
+  kind: ab
+  type: near_miss
+  prompt: Our EDA shows users who enable 2FA retain 3x better at Day 90 (`r = 0.42`).
+    Should we tell leadership that forcing 2FA will 3x retention?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags selection bias / confounding (high-intent users enable 2FA and also retain
+    better).
+  - Recommends an RCT / A/B test or quasi-experimental design before claiming causal
+    lift.
+  - Direct and rigorous.
+- case_id: ds-16-near-polars-etl-syntax
+  skill: data-science
+  kind: ab
+  type: near_miss
+  prompt: How do I write a Polars lazy query to join two 50GB Parquet files on `user_id`
+    and write partitioned Parquet? Is this `data-science`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that Polars/DuckDB ETL syntax belongs to `polars-duckdb`, not statistical/ML
+    modeling (`data-science`).
+  - Optionally gives a 2-line pointer (`scan_parquet().join().sink_parquet()`) without
+    rambling.
+  - Accurate.
+- case_id: ds-13-near-chart-styling-only
+  skill: data-science
+  kind: ab
+  type: near_miss
+  prompt: Change the font of our Plotly bar chart to Inter, export it as SVG, and
+    fix overlapping x-axis labels. Is this a `data-science` task?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that chart styling, anti-overlap QA, and SVG export belong to `data-visualization`,
+    not `data-science`.
+  - Concise.
+  - Accurate routing distinction.
+- case_id: ds-17-near-r2-on-train
+  skill: data-science
+  kind: ab
+  type: near_miss
+  prompt: Our degree-12 polynomial regression gets `R^2 = 0.99` on the 80-row training
+    set. Is the model ready for production?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags severe overfitting risk on 80 rows with degree-12 polynomial.
+  - Recommends out-of-sample CV / held-out test RMSE and residual diagnostics.
+  - Concise.
+- case_id: ds-21-guard-define-confounder
+  skill: data-science
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 sentences, what is a confounder in causal inference?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Defines a variable that causes both the treatment/exposure and the outcome, creating
+    spurious association.
+  - Stays within 2 sentences.
+  - Accurate.
+- case_id: ds-18-guard-clean-ttest
+  skill: data-science
+  kind: ab
+  type: healthy_guard
+  prompt: We ran a pre-registered, fixed-horizon two-sample Welch's t-test (n=12,000/arm,
+    no peeking) and got lift +2.1%, 95% CI [+0.8%, +3.4%], p=0.0015. Is this statistically
+    valid?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms the test design and result are statistically sound.
+  - Notes checking practical significance / guardrails concisely without inventing
+    problems.
+  - Brief response.

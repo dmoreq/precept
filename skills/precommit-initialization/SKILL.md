@@ -2,8 +2,10 @@
 name: precommit-initialization
 description: >-
   Initialize, standardize, and maintain pre-commit hooks, multi-stage pipelines
-  (pre-commit, pre-push), and security hygiene gates across Python, Rust, and polyglot repositories.
+  (pre-commit, pre-push), .gitignore index hygiene, and security hygiene gates.
+  Not for writing application logic (python-pro) or reviewing diffs (code-review).
 risk: safe
+source: local
 date_added: "2026-11-09"
 ---
 
@@ -32,7 +34,7 @@ Standardize Git hook pipelines to catch errors locally before they reach CI or p
 - Use **python-pro** to configure Ruff, Pyright, and Python packaging standards enforced by pre-commit.
 - Use **rust-pro** to configure Cargo formatting, Clippy rules, and Rust compiler invariants.
 - Use **code-review** to inspect code diffs and audit pre-commit quality gates before merge.
-- Use **verify-and-stop** to run targeted pre-commit checks on modified files and terminate cleanly.
+- Use **debugging-and-error-recovery** to run targeted pre-commit checks on modified files and terminate cleanly.
 
 ## 1. Quickstart & Installation
 
@@ -93,9 +95,9 @@ Include these hooks in every project regardless of language:
 1. **Ruff Linter & Formatter**: Replace flake8, black, isort, and autoflake:
    ```yaml
    - repo: https://github.com/astral-sh/ruff-pre-commit
-     rev: v0.9.10
+     rev: v0.16.10
      hooks:
-       - id: ruff
+       - id: ruff-check
          args: [--fix, --exit-non-zero-on-fix]
        - id: ruff-format
    ```

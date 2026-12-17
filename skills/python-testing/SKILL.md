@@ -30,7 +30,7 @@ Design and maintain fast, deterministic, high-signal Python test suites with `py
 ## Related Skills
 - Required for **Python** behavior changes before **code-review**.
 - Use **debugging-and-error-recovery** when a failure is not yet localized.
-- Use **verify-and-stop** to run the decisive test check once and terminate cleanly.
+- Use **debugging-and-error-recovery** to run the decisive test check once and terminate cleanly.
 
 ## 1. Core Testing Invariants
 1. **Test Behavior and Public Contracts, Not Private Implementation**: Assert public return fields and observable side effects, never private `_stage` names scheduled for refactoring.

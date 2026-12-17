@@ -1,0 +1,74 @@
+skill: rust-pro
+kind: routing
+split: test
+cases:
+- case_id: rt-pyo-pos-1
+  skill: rust-pro
+  kind: routing
+  type: positive
+  expected_skill: rust-pro
+  prompt: Write a PyO3 + Maturin Rust extension for a CPU-bound fuzzy matcher and
+    release the GIL with Rayon.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-pos-6
+  skill: rust-pro
+  kind: routing
+  type: positive
+  expected_skill: rust-pro
+  prompt: Set up GitHub Actions with maturin-action to build manylinux, macOS, and
+    Windows wheels.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-rp-pos-6
+  skill: rust-pro
+  kind: routing
+  type: positive
+  expected_skill: rust-pro
+  prompt: Configure [workspace.lints.clippy] in Cargo.toml to deny unwrap_used and
+    unsafe_op_in_unsafe_fn.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-rp-nm-5
+  skill: rust-pro
+  kind: routing
+  type: near_miss
+  expected_skill: rust-pro
+  prompt: 'Make a public Rust trait sealed and use #[non_exhaustive] for SemVer safety.'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-nm-4
+  skill: rust-pro
+  kind: routing
+  type: near_miss
+  expected_skill: rust-pro
+  prompt: Allow Ctrl+C KeyboardInterrupt to cancel a long-running Rust loop exposed
+    to Python.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-rp-neg-2
+  skill: rust-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: 'Wrap a Rust Rayon tokenizer in PyO3 #[pyfunction] and build abi3 wheels
+    with Maturin.'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-neg-2
+  skill: rust-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: Design a zero-copy Rust CLI parser in Edition 2024 with typed errors and
+    no Python bindings.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-neg-3
+  skill: rust-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: Implement a Tokio bounded mpsc worker pool with graceful shutdown.
+  deterministic_checks:
+  - type: json_skill_equals

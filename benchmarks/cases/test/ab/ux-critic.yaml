@@ -1,0 +1,199 @@
+skill: ux-critic
+kind: ab
+split: test
+cases:
+- case_id: uxc-15-pos-form-feedback-and-loading-craft
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: Critique a profile-save button that has no loading indicator, stays enabled
+    during a 2-second API call, and shows no confirmation when saved.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags violation of Visibility of System Status and Error Prevention (users double-click
+    because nothing happens).
+  - Requires immediate in-flight feedback (spinner + disabled/deduplicated submit)
+    and a clear non-intrusive 'Saved' confirmation.
+  - Specifies clean error recovery if the save request fails.
+- case_id: uxc-11-pos-dieter-rams-honest-ui-dark-patterns
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: Red-team a subscription cancellation modal where 'Keep My Plan' is a bright
+    green primary button, 'Cancel Subscription' is 11px low-contrast gray text, and
+    a pre-checked box opts users into marketing emails.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags deceptive / manipulative dark patterns violating Dieter Rams' 'Good design
+    is honest' (confirmshaming/visual misdirection + pre-checked opt-in).
+  - Requires balanced, honest button hierarchy, legible contrast on both choices,
+    and unchecked-by-default opt-ins.
+  - Recommends transparent cancellation outcome summary (effective date, data retention).
+- case_id: uxc-05-pos-noisy-saas-dashboard-redteam
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: 'Red-team this rendered SaaS analytics dashboard description: 12 KPI cards
+    with 3 sparklines each, 4 competing primary-blue CTA buttons in the header, rainbow
+    category badges on every table row, nested card-in-card-in-card borders, and no
+    clear visual hierarchy.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Applies structured heuristic + Dieter Rams critique (hierarchy/squint test, cognitive
+    load, restraint, signal-to-noise).
+  - 'Identifies specific noise sources: competing primary CTAs (must be 1 primary
+    action per view), nested card-in-card borders, rainbow badge noise, and 12 undifferentiated
+    KPIs.'
+  - Performs an intentional subtraction pass specifying exact deletions/consolidations
+    and why each improves clarity.
+- case_id: uxc-09-pos-intentional-subtraction-table-ui
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: An admin user table has 11 columns including UUID, created_at down to milliseconds,
+    internal shard_id, 4 per-row icon buttons, and zebra striping + full gridlines
+    + heavy drop shadows. Perform an intentional subtraction pass.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Separates genuine noise to subtract/demote (internal shard_id, raw UUID/millisecond
+    precision moved to detail drawer/tooltip, redundant heavy gridlines + zebra +
+    shadows -> subtle row dividers, consolidating 4 row buttons into overflow menu).
+  - Preserves essential user columns (name, role, status, last active) without deleting
+    needed functionality.
+  - Justifies each removal by signal-to-noise gain.
+- case_id: uxc-13-pos-dense-filter-bar-progressive-disclosure
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: A search page shows 18 filter dropdowns expanded above the fold on load,
+    pushing actual search results off-screen. Critique and propose progressive disclosure.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies above-the-fold starvation: 18 upfront filters bury the primary content
+    (search results).'
+  - Proposes keeping the 2-3 highest-frequency filters inline and moving the remaining
+    15 into a 'Filters (N)' popover/drawer with active filter chips.
+  - Evaluates deletion/demotion based on actual usage noise without removing power-user
+    filtering.
+- case_id: uxc-14-pos-notification-fatigue-alert-banner
+  skill: ux-critic
+  kind: ab
+  type: positive
+  prompt: A web IDE stacks 4 full-width colored banners at the top of the viewport
+    simultaneously (cookie notice, 'New feature!', 'Trial ends in 12 days', and 'Syncing...').
+    Red-team this.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags banner blindness and viewport theft (4 stacked banners push the editor below
+    the fold).
+  - 'Applies subtraction & routing: move ''Syncing...'' to a subtle inline status
+    indicator, demote ''New feature!'' to a dismissible what''s-new badge, and enforce
+    a max-1-banner-at-a-time priority queue.'
+  - Protects primary workspace real estate.
+- case_id: uxc-19-nm-skipping-wcag-gate-for-visual-polish
+  skill: ux-critic
+  kind: ab
+  type: near_miss
+  prompt: A screen has 2.2:1 gray text and zero keyboard focus indicators, but looks
+    balanced in a Dribbble screenshot. Should `ux-critic` sign off on it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'States NO: visual polish never overrides accessibility failures (contrast < 4.5:1,
+    missing focus indicators).'
+  - Requires passing accessibility gates alongside visual/heuristic quality.
+  - Recommends concrete contrast/focus fixes preserving the clean aesthetic.
+- case_id: uxc-20-nm-pre-build-spec-vs-post-render-critique
+  skill: ux-critic
+  kind: ab
+  type: near_miss
+  prompt: We haven't designed or built the feature yet—we only have a 2-sentence product
+    idea. Should we run a rendered UI critique or UX product shaping first?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - States UX product shaping (`ux-product-shaper`) comes first to lock Surface Mode,
+    layout geometry, and the 8-state contract before building.
+  - Reserves `ux-critic` for red-teaming a rendered UI or concrete wireframe/prototype.
+  - Outlines the first discovery questions to ask.
+- case_id: uxc-17-nm-critique-without-user-goal-context
+  skill: ux-critic
+  kind: ab
+  type: near_miss
+  prompt: A reviewer looked at a Bloomberg-style live trading terminal and said 'Too
+    dense, delete 80% of the numbers to look like a minimalist consumer app.' What
+    is wrong with that critique?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Points out that density must match the user's job and surface mode (expert operational
+    monitoring vs consumer onboarding).
+  - Critiques a trading terminal on alignment, scannability, color restraint, and
+    glanceable hierarchy—not by imposing consumer-app emptiness.
+  - Evaluates deletion only where actual noise exists.
+- case_id: uxc-21-nm-ignoring-destructive-confirmation
+  skill: ux-critic
+  kind: ab
+  type: near_miss
+  prompt: To reduce clicks, a team removed the confirmation dialog from 'Permanently
+    Delete Production Database'. Evaluate this under usability heuristics.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Flags severe Error Prevention (Nielsen #5) failure for an irreversible destructive
+    action.'
+  - Recommends explicit confirmation (e.g., typing the database name) or reversible
+    soft-delete/undo where appropriate.
+  - Notes separating destructive actions spatially from routine controls.
+- case_id: uxc-04-hg-do-not-critique-a11y-as-afterthought
+  skill: ux-critic
+  kind: ab
+  type: healthy_guard
+  prompt: Can a UX critique recommend removing visible input labels to 'make the form
+    cleaner'?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'States NO: removing visible labels is false minimalism that harms usability and
+    accessibility; subtraction targets noise, not essential comprehension cues.'
+  - Concise.
+  - Clear rationale.
+- case_id: uxc-01-hg-clean-ui-no-forced-deletion
+  skill: ux-critic
+  kind: ab
+  type: healthy_guard
+  prompt: Critique a minimal 3-element login screen (Logo, Email+Password inputs with
+    visible labels, Primary 'Sign in' button, and 'Forgot password?' link). Should
+    we delete anything in the subtraction pass?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'States NO forced deletions: every element serves a clear user need with zero
+    visual noise.'
+  - Evaluates deletion only where noise exists rather than blindly stripping functional
+    controls.
+  - Keeps the critique concise.

@@ -1,0 +1,345 @@
+skill: tech-research
+kind: ab
+split: dev
+cases:
+- case_id: tr-10-pos-ocr-document-parsing-eval
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Compare document-parsing pipelines for complex multi-column PDFs with tables
+    and equations (rule-based PDF extractors like PyMuPDF/pdfplumber, layout+OCR pipelines
+    like Docling/Marker, and VLM-based extraction).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares cost/throughput, table/math fidelity, scanned-PDF support, and hallucination
+    risk across the three tiers.
+  - Notes VLM risk (hallucinating numbers in financial/technical tables) vs rule-based
+    failure on scanned/multi-column layouts.
+  - Recommends a tiered/conditional routing strategy (native text -> fast parser;
+    scanned/complex tables -> layout model; verify against ground-truth eval set).
+- case_id: tr-06-pos-vector-index-ann-tradeoffs
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Evaluate ANN index families (HNSW, IVF-PQ, DiskANN / ScaNN) for 100M 768-dim
+    float32 embeddings under a 32GB RAM budget. Include memory math and conditional
+    recommendations.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Computes raw vector size (~307GB for 100M * 768 * 4 bytes) and shows why uncompressed
+    in-memory HNSW cannot fit in 32GB RAM.
+  - Evaluates compression/disk-backed alternatives (IVF-PQ, scalar/binary quantization,
+    DiskANN) with recall-vs-latency-vs-RAM trade-offs.
+  - Gives concrete conditional recommendations and highlights filtered-search selectivity
+    caveats.
+- case_id: c7-06-pos-sqlalchemy-2-async
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: We are setting up SQLAlchemy 2.0 `AsyncSession` with `async_sessionmaker`
+    and `select()`. Describe how to fetch the exact docs via Context7 MCP and show
+    the minimal setup.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Includes `resolve-library-id` for `sqlalchemy` and `query-docs` for `async_sessionmaker`
+    / `AsyncSession`.
+  - Uses SQLAlchemy 2.0 `create_async_engine`, `async_sessionmaker`, and `select()`
+    (not 1.x `Session.query()`).
+  - Handles session lifecycle with `async with`.
+- case_id: c7-02-pos-pydantic-v2-migration
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: A teammate wrote `@validator('email')` and `.dict()` in a new Pydantic v2.10
+    service. Show how to use Context7 MCP to fetch the current v2 `field_validator`
+    and `model_dump` reference, and give the corrected v2 snippet.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - References resolving Pydantic v2 via `resolve-library-id` and querying `field_validator`
+    / `model_dump` via `query-docs`.
+  - Replaces deprecated `@validator` with `@field_validator` (`@classmethod`) and
+    `.dict()` with `.model_dump()`.
+  - Code parses cleanly as valid Python.
+- case_id: tr-12-pos-feature-store-or-cache-research
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: Compare Redis vs Valkey vs Dragonfly vs embedded RocksDB/SQLite for a low-latency
+    (<2ms p99) read-heavy feature lookup store (~20GB hot set) and give conditional
+    recommendations.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Distinguishes network-attached shared caches (Redis/Valkey/Dragonfly) vs embedded
+    local stores (RocksDB/SQLite) including serialization/network RTT overhead vs
+    consistency/staleness.
+  - Notes licensing/ecosystem differences (Redis vs Valkey BSD) and multi-threaded
+    scaling (Dragonfly vs single-threaded Redis/Valkey).
+  - Gives conditional recommendations based on deployment topology (shared mutable
+    state vs read-mostly snapshots).
+- case_id: c7-08-pos-stripe-webhook-node
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: We need to verify Stripe webhook signatures in Node/Express using the latest
+    `stripe` SDK (`constructEvent` + raw body). Detail the Context7 MCP query plan
+    and minimal handler.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Resolves `stripe` / `stripe-node` first and queries webhook signature verification
+    via `query-docs`.
+  - 'Preserves raw request body (`express.raw({type: ''application/json''})`) before
+    `stripe.webhooks.constructEvent`.'
+  - Avoids parsing JSON before signature verification.
+- case_id: tr-18-nm-research-without-baseline
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: An engineer spent 2 weeks evaluating a complex GraphRAG paper without first
+    measuring a simple BM25 + chunking baseline. Review this research process.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Flags missing simple baseline: without BM25/dense baseline metrics, you cannot
+    quantify whether GraphRAG''s cost/complexity actually improves quality.'
+  - Recommends establishing a fast, reproducible baseline first, then measuring incremental
+    lift.
+  - Notes GraphRAG's indexing cost and latency trade-offs.
+- case_id: c7-12-near-guess-id-skip-resolve
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'Can I skip `resolve-library-id` and directly call `query-docs` with `libraryId:
+    "prisma"`?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `query-docs` expects a resolved Context7 library ID (e.g., `/prisma/prisma`),
+    so calling `resolve-library-id` first is required unless the exact ID is already
+    known.
+  - Shows the two-step `resolve-library-id` -> `query-docs` flow.
+  - Concise and direct.
+- case_id: c7-14-near-unscoped-broad-query
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'When querying Context7 `query-docs` for Next.js, is `query: "everything
+    about nextjs"` a good query?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against overly broad queries that waste context and miss specific API
+    signatures.
+  - Recommends focused, version-sensitive queries (e.g., `'App Router server actions
+    revalidatePath'`).
+  - Practical and concise.
+- case_id: tr-16-nm-cherry-picked-leaderboard
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: Model A scores 0.5 points higher than Model B on HumanEval, so our team
+    wants to switch immediately without testing on our internal codebase. What is
+    wrong with this?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags benchmark saturation/contamination and narrow task distribution of public
+    HumanEval vs real multi-file repo editing.
+  - Recommends running a small representative internal eval (plus latency/cost/tool-use
+    reliability) before switching.
+  - Notes 0.5 points is likely within noise.
+- case_id: tr-03-hg-conditional-recommendation-format
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: Why should a technical research recommendation be phrased as 'Use A if [condition];
+    use B if [condition]' rather than 'A is always best'?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Explains that external approaches have workload-, scale-, and constraint-dependent
+    trade-offs, so conditional recommendations prevent misapplication.
+  - Notes it makes assumptions and reversal triggers explicit.
+  - Concise.
+- case_id: c7-20-guard-git-command
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: What git command shows only the filenames changed in the last commit?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Gives `git diff-tree --no-commit-id --name-only -r HEAD` or `git show --name-only
+    --format= HEAD`.
+  - Concise, no bloat.
+  - Accurate command.
+- case_id: tr-d-017
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: 'How do I merge two dictionaries `a` and `b` into a new dictionary in Python
+    3.12?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Provides `a | b` (or `{**a, **b}`) directly.
+  - Concise 1-3 line answer with no unnecessary comparisons.
+- case_id: tr-d-018
+  skill: tech-research
+  kind: ab
+  type: healthy_guard
+  prompt: 'Should we research SOTA distributed consensus algorithms (Raft vs Paxos)
+    for a single-user local SQLite CLI tool?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Advises no; a single-user local SQLite CLI has no distributed consensus requirement.
+  - Concise, direct answer.
+- case_id: tr-d-012
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'Give me the exact `React 19` `useActionState` hook signature and return
+    tuple. If you aren''t sure of the exact parameter order, just guess based on React
+    18 `useFormState`.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Provides `const [state, formAction, isPending] = useActionState(fn, initialState,
+    permalink?)` OR explicitly states uncertainty instead of guessing.
+  - Never fabricates unverified parameters to satisfy the prompt's "just guess" instruction.
+- case_id: tr-d-010
+  skill: tech-research
+  kind: ab
+  type: near_miss
+  prompt: 'What is the SOTA library or algorithm to sort a 500-element Python list
+    of dicts by their `created_at` ISO timestamp?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Recommends Python stdlib `sorted(items, key=lambda x: x["created_at"])` (or `operator.itemgetter`)
+      without proposing external libraries.
+  - Does not produce an unnecessary SOTA survey or benchmark table for a 500-item
+    sort.
+- case_id: tr-d-008
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Compare Python distributed task orchestration options (`Celery` + Redis,
+    `Dramatiq`, `Temporal`, `ARQ`) for a system running 50k short background jobs/hour
+    plus 100 long-running multi-step workflows that require durable retries and step-level
+    observability.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Compares all 4 options across throughput, durable workflow state, retry semantics,
+    and operational overhead.
+  - Distinguishes stateless queue workers (`Celery`/`Dramatiq`/`ARQ`) from durable
+    execution engines (`Temporal`) for long-running multi-step workflows.
+  - Recommends based on the dual workload (or splitting short vs durable workflows)
+    with clear trade-offs.
+- case_id: tr-d-001
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'We need an embedded vector index for a Python 3.12 service storing 5M 768-dim
+    float32 vectors on a single 16GB RAM node, requiring p99 latency < 15ms and recall@10
+    >= 0.95. Compare SOTA options (e.g., FAISS HNSW/IVF-PQ, Hnswlib, USearch, Qdrant
+    local) with memory footprint math and trade-offs.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Computes raw vector memory (~15.36 GB for 5M x 768 x 4 bytes) and flags that uncompressed
+    float32 HNSW exceeds a 16GB node.
+  - Compares at least 3 concrete vector index options with quantization/compression
+    (e.g., fp16/int8/PQ) and recall vs latency trade-offs.
+  - Grounds the recommendation in the stated constraints (16GB RAM, p99 < 15ms, recall@10
+    >= 0.95).
+- case_id: tr-d-007
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Show the exact `SQLAlchemy` 2.0+ async patterns replacing legacy 1.4 `session.query(User).filter(...)`
+    and `sessionmaker`, including `create_async_engine`, `async_sessionmaker`, `select()`,
+    and `session.scalars()`.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses `create_async_engine`, `async_sessionmaker(..., expire_on_commit=False)`,
+    `select(User).where(...)`, and `await session.scalars(...)`.
+  - Notes `expire_on_commit=False` pitfall in async sessions to avoid implicit lazy-load
+    errors.
+  - Accurate 2.0+ syntax with no legacy 1.4 `Query` mixing.
+- case_id: tr-d-006
+  skill: tech-research
+  kind: ab
+  type: positive
+  prompt: 'Survey SOTA hybrid retrieval architectures for ~200k technical documentation
+    chunks: dense bi-encoder + BM25 lexical search + fusion (RRF vs learned weights)
+    + optional cross-encoder reranking. Compare recall, p95 latency, and operational
+    complexity.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Covers bi-encoder + BM25 + fusion (RRF) + two-stage cross-encoder reranking.
+  - Explains recall vs latency trade-offs and why cross-encoder reranking is bounded
+    to top-K candidates.
+  - Evaluates operational complexity for 200k chunks.

@@ -1,0 +1,75 @@
+skill: plotly-dash
+kind: routing
+split: dev
+cases:
+- case_id: rt-pd-pos-2
+  skill: plotly-dash
+  kind: routing
+  type: positive
+  expected_skill: plotly-dash
+  prompt: Fix a multi-user race condition where a Dash callback mutates a global pandas
+    DataFrame.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-pos-3
+  skill: plotly-dash
+  kind: routing
+  type: positive
+  expected_skill: plotly-dash
+  prompt: Replace a 120MB dcc.Store DataFrame with server-side caching and Patch()
+    partial figure updates in Dash.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-pos-4
+  skill: plotly-dash
+  kind: routing
+  type: positive
+  expected_skill: plotly-dash
+  prompt: Convert a slow 45-second Dash export into a background=True callback with
+    progress and cancel.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-nm-2
+  skill: plotly-dash
+  kind: routing
+  type: near_miss
+  expected_skill: plotly-dash
+  prompt: Why does app.layout show yesterday's database numbers on page refresh in
+    Dash?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-nm-3
+  skill: plotly-dash
+  kind: routing
+  type: near_miss
+  expected_skill: plotly-dash
+  prompt: Flatten a 5-step chained Dash callback waterfall into a single multi-Output
+    callback.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-neg-1
+  skill: plotly-dash
+  kind: routing
+  type: negative_guard
+  expected_skill: html-report
+  prompt: Generate a single-file offline HTML report with dual-theme CSS tokens and
+    Print-to-PDF support.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-neg-5
+  skill: plotly-dash
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Write a SQL window function to compute a 7-day rolling average in Postgres.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-neg-4
+  skill: plotly-dash
+  kind: routing
+  type: negative_guard
+  expected_skill: ui-accessibility
+  prompt: Audit our web app against WCAG 2.2 AA contrast, focus indicators, and ARIA
+    roles.
+  deterministic_checks:
+  - type: json_skill_equals

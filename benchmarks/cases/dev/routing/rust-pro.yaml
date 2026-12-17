@@ -1,0 +1,71 @@
+skill: rust-pro
+kind: routing
+split: dev
+cases:
+- case_id: rt-pyo-pos-2
+  skill: rust-pro
+  kind: routing
+  type: positive
+  expected_skill: rust-pro
+  prompt: Pass a NumPy array zero-copy into Rust using rust-numpy PyReadonlyArray1
+    and return PyArray1.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-pos-4
+  skill: rust-pro
+  kind: routing
+  type: positive
+  expected_skill: rust-pro
+  prompt: 'Migrate our PyO3 0.20 &PyDict code to Bound<''py, PyDict> and fix Py<PyAny>
+    storage in #[pyclass].'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-rp-pos-4
+  skill: rust-pro
+  kind: routing
+  type: positive
+  expected_skill: rust-pro
+  prompt: Migrate our Rust 2021 extern blocks and env::set_var calls to Edition 2024.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-nm-2
+  skill: rust-pro
+  kind: routing
+  type: near_miss
+  expected_skill: rust-pro
+  prompt: Our Rust Python extension built with maturin develop is 3x slower than Python—why?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-rap-nm-2
+  skill: rust-pro
+  kind: routing
+  type: near_miss
+  expected_skill: rust-pro
+  prompt: Fix std::sync::MutexGuard held across .await in an async Rust function.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-rap-neg-4
+  skill: rust-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: precommit-initialization
+  prompt: Set up cargo fmt and cargo clippy pre-commit/pre-push hooks in .pre-commit-config.yaml.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-neg-5
+  skill: rust-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Write a SQL migration to add a composite index on orders(customer_id, created_at).
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyo-neg-1
+  skill: rust-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: python-performance
+  prompt: Profile our pure-Python pandas/polars script with cProfile and scalene before
+    optimizing.
+  deterministic_checks:
+  - type: json_skill_equals

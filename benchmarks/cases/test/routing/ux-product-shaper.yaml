@@ -1,0 +1,75 @@
+skill: ux-product-shaper
+kind: routing
+split: test
+cases:
+- case_id: rt-ups-pos-1
+  skill: ux-product-shaper
+  kind: routing
+  type: positive
+  expected_skill: ux-product-shaper
+  prompt: Classify our new Invoice, SQL Notebook, and Cluster Health screens into
+    Surface Modes A/B/C and layout geometry.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-pos-5
+  skill: ux-product-shaper
+  kind: routing
+  type: positive
+  expected_skill: ux-product-shaper
+  prompt: Specify desktop/tablet/mobile master-detail layout geometry for our triage
+    inbox feature.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-pos-6
+  skill: ux-product-shaper
+  kind: routing
+  type: positive
+  expected_skill: ux-product-shaper
+  prompt: Shape the wording pacing, microcopy, and form validation timing contract
+    for a 4-step import wizard.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-nm-1
+  skill: ux-product-shaper
+  kind: routing
+  type: near_miss
+  expected_skill: ux-product-shaper
+  prompt: Distinguish first-time empty, filtered-empty, and permission-empty states
+    for a Projects Dashboard.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-nm-4
+  skill: ux-product-shaper
+  kind: routing
+  type: near_miss
+  expected_skill: ux-product-shaper
+  prompt: Identify which states are missing from a 4-state (Loading/Empty/Loaded/Error)
+    UX spec.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-neg-3
+  skill: ux-product-shaper
+  kind: routing
+  type: negative_guard
+  expected_skill: spec-driven-design
+  prompt: Write the Zero-Decision backend API contract, DB schema, and Gate 2 spec
+    for POST /v1/imports.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-neg-2
+  skill: ux-product-shaper
+  kind: routing
+  type: negative_guard
+  expected_skill: ui-accessibility
+  prompt: Audit our React modal dialog and tabs for WCAG 2.2 AA ARIA roles, contrast,
+    and focus trapping.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-nm-5
+  skill: ux-product-shaper
+  kind: routing
+  type: near_miss
+  expected_skill: ux-product-shaper
+  prompt: Fix a UX draft that puts an infinite-scroll feed above a global footer.
+  deterministic_checks:
+  - type: json_skill_equals

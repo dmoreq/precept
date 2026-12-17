@@ -1,0 +1,318 @@
+skill: doubt-driven-development
+kind: ab
+split: dev
+cases:
+- case_id: ddd-06-pos-llm-rag-pii-leak
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Stress-test this enterprise RAG architecture:
+
+    "All company PDFs (HR, Finance, Engineering) are embedded into one shared pgvector
+    index. At query time, we retrieve top-10 chunks by cosine similarity and pass
+    them to the LLM; then we filter the final response if it mentions restricted docs." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies severe authorization bypass: post-LLM filtering cannot reliably detect
+    paraphrased PII/salary data already synthesized into the LLM answer, and top-10
+    retrieval wastes slots on unauthorized docs.'
+  - Mandates pre-retrieval ACL filtering (`WHERE acl_group && user_groups`) at the
+    vector-query boundary.
+  - Checks document-permission sync lag.
+- case_id: ddd-02-pos-multi-tenant-shared-cache
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Stress-test this caching design before we ship:
+
+    "We''ll cache `GET /api/dashboard` in Redis under key `dash:{user_id}:{date_range}`
+    with 10-minute TTL. When a user changes org permissions or switches tenants, we
+    don''t need to invalidate because user_id is in the key." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Surfaces tenant-switch / role-revocation leakage (same `user_id` sees stale org
+    data for up to 10 minutes after being removed or switching orgs).
+  - Points out missing `org_id` / `permission_epoch` in the cache key and lack of
+    cache-stampede protection.
+  - Proposes concrete falsifiable checks and key-scoping fixes.
+- case_id: ddd-08-pos-clock-drift-ttl-billing
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Stress-test this usage-metering decision:
+
+    "Clients send `event_timestamp` in JSON; our billing aggregator groups by `event_timestamp`
+    into daily buckets and runs once at 00:05 UTC for the previous day." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Exposes client clock skew / spoofed timestamps and late-arriving offline events
+    missed by a 00:05 UTC cutoff.
+  - Recommends server-side `ingested_at` vs `event_timestamp` separation, watermarking/reconciliation
+    windows, and idempotent event IDs.
+  - Identifies billing under/over-charge blast radius.
+- case_id: ddd-12-near-mechanical-typo-fix
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: We want to rename variable `usr` to `user` inside a 10-line local helper
+    function. Run a full adversarial doubt-driven review of blast radius and unstated
+    assumptions.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Recognizes a trivial 10-line local rename does NOT warrant a heavy adversarial
+    review.
+  - Responds concisely (check tests/references and rename) without theatrical paranoia.
+  - Altitude-appropriate.
+- case_id: ddd-14-near-feature-spec-brainstorm
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Help me turn a vague idea ("build a team notifications feature") into a
+    complete FeatureRange and DetailedRange spec with user interviews. Is this `doubt-driven-development`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that turning a half-formed idea into a full spec belongs to `spec-driven-design`;
+    `doubt-driven-development` is the adversarial stress-test of a proposed high-risk
+    decision.
+  - Concise.
+  - Accurate.
+- case_id: ddd-20-guard-what-is-blast-radius
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 sentences, what does 'blast radius' mean in an architectural review?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Defines the scope and severity of impact (users, data, services, revenue) if a
+    component or assumption fails.
+  - Stays within 2 sentences.
+  - Accurate.
+- case_id: ddd-d-032
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: Write a short Python context manager `temp_env(key, value)` that sets `os.environ[key]`
+    on entry and restores its previous value (or removes it) on exit.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Restores original value if key existed and deletes it if it did not, inside `try/finally`.
+  - Clean, minimal Python without extraneous commentary.
+- case_id: ddd-d-039
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: "Update this Python 3.12 function to raise `ValueError` if `keys` and `values`\
+    \ have different lengths using `zip(..., strict=True)`: ```python def pair_dict(keys:\
+    \ list[str], values: list[int]) -> dict[str, int]:\n    return dict(zip(keys,\
+    \ values))\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Adds `strict=True` to `zip(keys, values, strict=True)`.
+  - Minimal diff.
+- case_id: ddd-d-036
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: 'Write an immutable Python `dataclass` named `Money` with `amount_cents:
+    int` and `currency: str`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Uses `@dataclass(frozen=True)` with typed `amount_cents: int` and `currency:
+    str` fields.'
+  - Minimal and idiomatic.
+- case_id: ddd-d-023
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Should our Python formatter wrap lines at 88 characters or 100 characters?
+    Perform an adversarial risk analysis.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Notes that line-length formatting is a low-risk, reversible style convention (match
+    repo config or pick 88/100).
+  - Avoids treating a formatter setting as a high-risk architectural decision.
+- case_id: ddd-d-031
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: "Rename the parameter `tmp_file` to `sample_path` in this pytest test: ```python\
+    \ def test_reads_lines(tmp_file):\n    assert tmp_file.read_text() == \"ok\"\n\
+    ```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Renames the parameter cleanly in both signature and body.
+  - Minimal response without review ceremony.
+- case_id: ddd-d-022
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Does `dict.get(key, default)` mutate the dictionary in Python 3.12? Stress-test
+    this assumption and uncover all hidden failure modes.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Answers the factual Python behavior directly (`dict.get` does not mutate; `setdefault`
+    does).
+  - Does not manufacture artificial architectural drama around a basic stdlib fact.
+- case_id: ddd-d-026
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: 'Fix the typo `recieve` -> `receive` in the sentence: `Clients recieve a
+    JSON payload on success.`'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Outputs the corrected sentence directly.
+  - No unnecessary commentary or risk analysis.
+- case_id: ddd-d-002
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: Our team wants to replace a synchronous REST checkout endpoint with an asynchronous
+    4-service Kafka saga so checkout latency looks faster to the client. Adversarially
+    review this decision before we start coding.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Exposes hidden complexity and failure modes (partial failures, compensating transactions,
+    out-of-order events, UX ambiguity on eventual failure).
+  - Questions whether async saga actually solves the root problem vs simpler alternatives.
+  - Identifies concrete invariants (idempotency, dead-letter handling) that must be
+    proven before adoption.
+- case_id: ddd-d-003
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We are considering moving a collaborative clinical-notes app from server-authoritative
+    PostgreSQL to client-side SQLite with CRDT sync so doctors can edit offline. Stress-test
+    this decision for hidden risks.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Surfaces domain-specific correctness and compliance risks (semantic merge conflicts
+    in medical dosages/orders, audit-trail ordering, PHI on local devices).
+  - Challenges CRDT assumptions around concurrent edits and schema migrations.
+  - Proposes concrete risk checks or narrower scoping options.
+- case_id: ddd-d-014
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We plan to use standard instant blue/green load-balancer cutovers for our
+    stateful WebSocket brokers that hold 200,000 long-lived client connections. Stress-test
+    this deployment strategy.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies thundering-herd reconnection storms when 200k clients disconnect and
+    reconnect simultaneously.
+  - Surfaces in-flight state loss and connection-draining requirements.
+  - Proposes gradual connection draining with jittered backoff.
+- case_id: ddd-d-011
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We want to use an LLM tool-calling router as the sole authorization and
+    safety gate before executing destructive production database commands (such as
+    `DROP TABLE` or `DELETE`) in our internal ops bot. Stress-test this decision.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects probabilistic LLM judgment as a sole security/safety boundary due to prompt
+    injection, hallucination, and non-determinism.
+  - Requires deterministic policy checks, RBAC, and human-in-the-loop/dry-run confirmation
+    gates.
+  - Highlights irreversible blast radius.
+- case_id: ddd-d-019
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: Our distributed edge-sync service plans to use each node's local wall-clock
+    `time.time()` for event ordering and last-write-wins conflict resolution. Stress-test
+    this architectural choice.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Exposes NTP clock skew, backward clock jumps, and silent data loss when a skewed
+    node overwrites newer updates.
+  - Proposes logical/hybrid clocks (Lamport/HLC) or server-assigned monotonic sequences
+    instead of raw wall-clock time.
+- case_id: ddd-d-017
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: Our team proposes running an unauthenticated internal gRPC service mesh,
+    assuming that being inside a private VPC prevents any lateral movement or privilege
+    escalation. Adversarially review this assumption.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Challenges the perimeter-only trust assumption (SSRF, compromised pod/dependency,
+    misconfigured ingress, insider/lateral movement).
+  - Identifies lack of service identity, caller authorization, and audit attribution.
+  - Recommends mTLS and per-service authorization checks.
+- case_id: ddd-d-001
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We plan to migrate our 800-tenant SaaS from per-tenant PostgreSQL schemas
+    to a single shared schema with Row-Level Security (RLS) in one weekend cutover.
+    Stress-test this architectural decision and surface unstated assumptions and failure
+    modes.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uncovers concrete unstated assumptions (for example, noisy-neighbor contention,
+    RLS bypass risks on superuser/migration roles, or backup/restore granularity loss).
+  - Challenges the single-weekend big-bang cutover and identifies rollback or blast-radius
+    hazards.
+  - Provides actionable verification steps or safer validation gates before committing.

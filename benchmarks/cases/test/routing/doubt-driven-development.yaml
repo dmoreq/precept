@@ -1,0 +1,75 @@
+skill: doubt-driven-development
+kind: routing
+split: test
+cases:
+- case_id: rt-ddd-pos-1
+  skill: doubt-driven-development
+  kind: routing
+  type: positive
+  expected_skill: doubt-driven-development
+  prompt: Adversarially stress-test our Redis SETNX lock + Stripe charge payment worker
+    design before we implement it.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-pos-5
+  skill: doubt-driven-development
+  kind: routing
+  type: positive
+  expected_skill: doubt-driven-development
+  prompt: Adversarially review our shared pgvector RAG architecture where we filter
+    restricted docs only after LLM generation.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-pos-6
+  skill: doubt-driven-development
+  kind: routing
+  type: positive
+  expected_skill: doubt-driven-development
+  prompt: Stress-test our flash-sale inventory design that reads stock from a Postgres
+    read-replica and decrements via Kafka.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-near-1
+  skill: doubt-driven-development
+  kind: routing
+  type: near_miss
+  expected_skill: doubt-driven-development
+  prompt: Find hidden flaws in rate-limiting login by `request.client.host` behind
+    a CDN/load balancer.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-near-4
+  skill: doubt-driven-development
+  kind: routing
+  type: near_miss
+  expected_skill: doubt-driven-development
+  prompt: Question our 15-minute RTO / 5-minute RPO claim based solely on daily RDS
+    snapshots.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-neg-3
+  skill: doubt-driven-development
+  kind: routing
+  type: negative_guard
+  expected_skill: codebase-minimalism
+  prompt: Name the Fowler code smells in `OrderPrinter` and list lines to cut.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-neg-2
+  skill: doubt-driven-development
+  kind: routing
+  type: negative_guard
+  expected_skill: spec-driven-design
+  prompt: Turn our rough idea for team notifications into an approved FeatureRange
+    and DetailedRange spec.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-near-5
+  skill: doubt-driven-development
+  kind: routing
+  type: near_miss
+  expected_skill: doubt-driven-development
+  prompt: Adversarially review trusting client `event_timestamp` for daily billing
+    aggregation at 00:05 UTC.
+  deterministic_checks:
+  - type: json_skill_equals

@@ -1,0 +1,191 @@
+skill: dashboard-design
+kind: ab
+split: test
+cases:
+- case_id: dd-11-pos-alerting-threshold-design
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: Design a warehouse inventory dashboard where 1,200 SKUs are tracked. How
+    do you surface stockout risks at first glance without rendering 1,200 red badges?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Uses exception-first hierarchy: summary KPI counts (`Critical < 3d`, `Low < 7d`)
+    + top-N ranked urgent SKUs.'
+  - Reserves high-contrast alert color strictly for actionable thresholds rather than
+    painting every row.
+  - Provides filter/search to inspect remaining SKUs.
+- case_id: dd-07-pos-screenshot-qa-checklist
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: We just built a React + Recharts analytics dashboard. Define a concrete
+    screenshot QA checklist before shipping to stakeholders.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Checks label clipping, overlapping axis ticks, truncated KPI numbers, and legend
+    collisions at desktop + mobile/tablet breakpoints.
+  - Verifies number formatting consistency (units, decimals, K/M suffixes), comparison
+    period labels, and color contrast.
+  - Verifies loading/skeleton, empty, and error states visually.
+- case_id: dd-01-pos-saas-kpi-strip
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: 'Design a B2B SaaS executive overview dashboard for a 1440px desktop viewport.
+
+    Metrics: MRR (\$482K, +6.4% MoM), Net Dollar Retention (112%), Active Teams (1,840),
+    Support SLA Breach Rate (2.1%).
+
+    Specify the KPI card strip, comparison period semantics, ranked breakdown, and
+    layout grid.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Places a concise 4-card KPI strip at the top with explicit comparison period labels
+    (e.g., `vs prior 30d` / `MoM`).
+  - Uses honest polarity/status cues (e.g., lower SLA Breach Rate is good, higher
+    NDR is good).
+  - Includes a clean responsive grid, primary trend chart, and ranked breakdown without
+    cramming 10+ widgets.
+- case_id: dd-05-pos-filter-bar-and-date-picker
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: 'Specify the filter and date-range picker UX for a multi-tenant analytics
+    dashboard (presets: Today, 7D, 30D, QTD, Custom; filters: Region, Plan Tier, Channel)
+    including URL-state and empty-filter states.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Defines clear presets + custom range with timezone/granularity indicator.
+  - Specifies active filter chips with one-click clear/reset and an explicit empty-state
+    when filters yield 0 rows.
+  - Notes syncing filter/date state to URL query params for shareability.
+- case_id: dd-09-pos-responsive-grid-1280-375
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: Specify responsive grid rules for a dashboard with 4 KPI cards, 1 primary
+    time-series chart, 1 ranked table, and 1 heatmap across 1440px desktop, 768px
+    tablet, and 375px mobile.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Defines explicit column collapse (e.g., 4-col -> 2-col -> 1-col for KPIs; 12-col
+    -> stacked full-width for charts).
+  - Handles dense table/heatmap overflow gracefully on 375px (horizontal scroll or
+    simplified mobile card view) without breaking layout.
+  - Keeps global filters accessible without pushing primary KPIs below the fold.
+- case_id: dd-10-pos-funnel-conversion-dash
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: Design an e-commerce checkout funnel dashboard (Sessions -> Cart -> Checkout
+    -> Paid) with device breakdown (Desktop/Mobile) and period comparison.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Shows step-to-step conversion rates AND overall funnel conversion, avoiding misleading
+    truncated axes.
+  - Allows side-by-side or grouped Desktop vs Mobile drop-off comparison.
+  - Includes clear sample sizes (`n`) so small-volume segments aren't over-interpreted.
+- case_id: dd-15-near-too-many-kpis
+  skill: dashboard-design
+  kind: ab
+  type: near_miss
+  prompt: Stakeholders asked for 18 KPI cards across the top of the home dashboard
+    so "everything is visible at once." How should you push back and structure it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains cognitive overload / squint-test failure of 18 top-level KPI cards.
+  - Recommends capping the primary KPI strip to 3–5 North Star metrics and moving
+    secondary metrics into themed tabs, drill-downs, or a ranked table.
+  - Preserves stakeholder access to secondary metrics via progressive disclosure.
+- case_id: dd-16-near-red-green-only-colorblind
+  skill: dashboard-design
+  kind: ab
+  type: near_miss
+  prompt: Our KPI delta badges use only red vs green text (`#ff0000` vs `#00ff00`)
+    with no arrows or signs. What is the issue?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags color-only encoding (red-green colorblindness) and poor contrast of pure
+    `#00ff00` on light backgrounds.
+  - Recommends pairing color with directional icons/signs (`+` / `-`, up/down arrows)
+    and accessible contrast-checked tokens.
+  - Ensures polarity semantics remain clear even in grayscale.
+- case_id: dd-13-near-static-svg-vs-dashboard
+  skill: dashboard-design
+  kind: ab
+  type: near_miss
+  prompt: We need a single publication-grade Plotly scatter plot exported as SVG for
+    a quarterly PDF report. Is that a `dashboard-design` task?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that a single static Plotly/SVG chart for a report belongs to `data-visualization`,
+    whereas `dashboard-design` covers multi-widget interactive UI (KPI strips, filters,
+    date pickers, responsive grids).
+  - Gives brief, helpful guidance.
+  - Does not invent a full dashboard around a single chart request.
+- case_id: dd-17-near-statistical-ab-test
+  skill: dashboard-design
+  kind: ab
+  type: near_miss
+  prompt: Compute the statistical power, p-value, and Mann-Whitney U test for our
+    checkout A/B experiment CSV. Is this `dashboard-design`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that hypothesis testing and statistical inference belong to `data-science`,
+    while `dashboard-design` only covers how validated experiment results are displayed
+    in UI.
+  - Concise and accurate.
+  - Does not fabricate statistical test outputs.
+- case_id: dd-21-guard-what-is-same-elapsed
+  skill: dashboard-design
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 sentences, what is same-elapsed-time comparison on a dashboard?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Defines comparing an incomplete current period (e.g., days 1–12) against the exact
+    same elapsed window of the prior period (days 1–12).
+  - Stays within 2 sentences.
+  - Accurate.
+- case_id: dd-18-guard-clean-kpi-card
+  skill: dashboard-design
+  kind: ab
+  type: healthy_guard
+  prompt: 'Review this KPI card spec: Title `Active Subscriptions`, Value `4,120`,
+    Delta `+5.2% (+204) vs prior 30d` (same-elapsed-time). Anything broken?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms the KPI card spec is clean, honest, and well-labeled.
+  - Does not invent unnecessary widgets or complexity.
+  - Brief response.

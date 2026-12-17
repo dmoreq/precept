@@ -1,0 +1,73 @@
+skill: flutter-pro
+kind: routing
+split: dev
+cases:
+- case_id: rt-fpo-pos-3
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: 'Replace `SingleChildScrollView + Column` (400 rows) and `shrinkWrap: true`
+    nested lists with lazy `ListView.builder` / Slivers.'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dm-pos-3
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: Parse this untyped JSON Map safely using Dart 3 map pattern matching instead
+    of `as String` casts.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-fpo-pos-4
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: Fix OOMs from 3000x2000 avatar images in a Flutter grid using `cacheWidth`/`cacheHeight`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dm-near-2
+  skill: flutter-pro
+  kind: routing
+  type: near_miss
+  expected_skill: flutter-pro
+  prompt: Should we remove `default:` from our switch over a `sealed class` so Dart
+    enforces exhaustiveness?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-fsm-nm-3
+  skill: flutter-pro
+  kind: routing
+  type: near_miss
+  expected_skill: flutter-pro
+  prompt: How do I structure ProviderScope overrides for feature-level dependency
+    injection in Flutter?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-fsm-neg-1
+  skill: flutter-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: flutter-pro
+  prompt: Write a deterministic widget test using pumpApp and a FakeAuthRepository
+    to verify login error states.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ftv-neg-1
+  skill: flutter-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: flutter-pro
+  prompt: Refactor our Riverpod StateNotifier to AsyncNotifier with optimistic rollback.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-fnr-neg-5
+  skill: flutter-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What is the HTTP status code for a permanent redirect?
+  deterministic_checks:
+  - type: json_skill_equals

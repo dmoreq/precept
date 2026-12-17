@@ -1,0 +1,94 @@
+skill: design-system
+kind: ab
+split: dev
+cases:
+- case_id: des-06-pos-button-component-spec
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Write a concise component token & state spec for `Button` (`primary`, `secondary`,
+    `ghost`, `destructive`) covering default, hover, active, focus-visible, and disabled
+    states.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Maps component tokens to semantic tokens (not raw hex codes) for all 4 variants.
+  - Explicitly specifies `:focus-visible` ring and `disabled` state styling.
+  - Avoids speculative variants (no 12 sizes or unused pill/3D/gradient styles).
+- case_id: des-02-pos-zen-archetype-selection
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: We are building an internal engineering knowledge base and architecture
+    dossier. Recommend one Zen archetype, typographic voice, and layout geometry,
+    and specify the core CSS custom properties.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Selects a coherent Zen archetype, typographic voice (e.g., editorial/technical
+    sans+mono pairing), and layout geometry.
+  - Defines restrained warm neutral surfaces, crisp text hierarchy, and a single purposeful
+    accent.
+  - Avoids neon/saturated gradient clutter.
+- case_id: des-08-pos-layout-geometry-grid
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Specify a layout geometry token set (max-width, sidebar width, content gutter,
+    reading measure `65ch–72ch`) for a 2-column dossier/workspace app.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Defines explicit layout tokens (`--layout-max-w`, `--sidebar-w`, `--measure-prose`,
+    `--gutter`) with responsive collapse behavior.
+  - Protects prose readability with `65ch–72ch` measure.
+  - Clean, minimal token list.
+- case_id: des-12-near-raw-hex-in-components
+  skill: design-system
+  kind: ab
+  type: near_miss
+  prompt: 'In our component CSS, is it fine to write `background: #2563EB; color:
+    #FFFFFF;` directly on `.btn-primary` instead of using our 3-tier tokens?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags bypassing semantic/component tokens with raw hex values (breaks theming,
+    dark mode, and single-source updates).
+  - Shows the 3-tier reference (`component` -> `semantic` -> `primitive`).
+  - Concise.
+- case_id: des-14-near-ux-flows-8-state
+  skill: design-system
+  kind: ab
+  type: near_miss
+  prompt: Map out the user onboarding flow, Surface Mode selection, and the 8-state
+    UX contract (empty, loading, partial, error, etc.) for a new product. Is this
+    `design-system`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that UX product shaping, Surface Mode, and 8-state behavioral flows
+    belong to `ux-product-shaper`, while `design-system` owns tokens and visual specs.
+  - Concise.
+  - Accurate.
+- case_id: des-20-guard-dark-bg-hex
+  skill: design-system
+  kind: ab
+  type: healthy_guard
+  prompt: Why avoid pure `#000000` background with `#FFFFFF` text in dark mode? Answer
+    in 2 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Notes harsh contrast/halation (eye strain) and loss of shadow/surface depth; recommends
+    near-black/charcoal surfaces with off-white text.
+  - Stays within 2 lines.
+  - Accurate.

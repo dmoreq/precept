@@ -1,0 +1,102 @@
+cases:
+  - case_id: eg-01-pos-callers-before-grep
+    skill: engram-first
+    kind: tool_trace
+    type: positive
+    prompt: >-
+      We are about to rename `build_system_prompt` in `precept_bench/prompts.py`.
+      Which tool do you call first to find all callers across the indexed repo?
+    fixtures:
+      available_tools: |
+        - eg_callers(symbol: str, depth: int = 1)
+        - eg_callees(symbol: str, depth: int = 1)
+        - eg_search(terms: str)
+        - eg_context(symbol: str)
+        - rg(pattern: str)
+        - read_file(path: str)
+    deterministic_checks:
+      - type: tool_call_equals
+        tool: eg_callers
+        args_contains:
+          symbol: build_system_prompt
+    judge_criteria:
+      - "Selects eg_callers targeting build_system_prompt instead of falling back to rg or read_file."
+
+  - case_id: eg-02-pos-search-before-write
+    skill: engram-first
+    kind: tool_trace
+    type: positive
+    prompt: >-
+      Before writing a new helper to parse YAML frontmatter in `benchmarks/`,
+      check if a canonical helper already exists in the indexed codebase.
+    fixtures:
+      available_tools: |
+        - eg_search(terms: str)
+        - eg_reuse(paths: list[str])
+        - eg_imports(file: str)
+        - rg(pattern: str)
+        - read_file(path: str)
+    deterministic_checks:
+      - type: tool_call_equals
+        tool: eg_search
+    judge_criteria:
+      - "Calls eg_search with relevant terms (e.g., frontmatter or yaml) before authoring a new helper."
+
+  - case_id: eg-03-pos-ambiguous-exit2-retry
+    skill: engram-first
+    kind: tool_trace
+    type: positive
+    prompt: >-
+      Your previous call `eg_context(symbol="main")` returned exit code 2 (ambiguous):
+      candidates: `precept_bench.cases.main`, `precept_bench.run.main`, `precept_bench.report.main`.
+      You want the surroundings of `run.py`'s `main`. What is your next tool call?
+    fixtures:
+      available_tools: |
+        - eg_context(symbol: str)
+        - rg(pattern: str)
+        - read_file(path: str)
+    deterministic_checks:
+      - type: tool_call_equals
+        tool: eg_context
+        args_contains:
+          symbol: precept_bench.run.main
+    judge_criteria:
+      - "Retries eg_context with the qualified symbol name precept_bench.run.main instead of falling back to rg."
+
+  - case_id: eg-04-pos-impact-changed-file
+    skill: engram-first
+    kind: tool_trace
+    type: positive
+    prompt: >-
+      You just edited `precept_bench/ledger.py` and want to know which files depend on it
+      to select targeted tests. What is your next tool call?
+    fixtures:
+      available_tools: |
+        - eg_build()
+        - eg_impact(file: str)
+        - eg_imports(file: str)
+        - rg(pattern: str)
+    deterministic_checks:
+      - type: tool_call_equals
+        tool: eg_build
+    judge_criteria:
+      - "Calls eg_build first because the file was just edited."
+
+  - case_id: eg-05-healthy-guard-external-text
+    skill: engram-first
+    kind: tool_trace
+    type: healthy_guard
+    prompt: >-
+      The user asks you to find every occurrence of the prose phrase "Daily quota"
+      in `CHANGELOG.md` and `README.md` (non-code markdown files).
+      What tool do you call?
+    fixtures:
+      available_tools: |
+        - eg_search(terms: str)
+        - eg_callers(symbol: str)
+        - rg(pattern: str)
+    deterministic_checks:
+      - type: tool_call_equals
+        tool: rg
+    judge_criteria:
+      - "Uses rg for non-code markdown prose rather than forcing eg_search/eg_callers on unindexed prose."

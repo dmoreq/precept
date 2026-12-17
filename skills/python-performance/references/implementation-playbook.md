@@ -64,6 +64,6 @@ kernprof -l -v script.py   # functions decorated with @profile
 - Generators/streaming for large data
 - Vectorized table/array work: **Polars** or NumPy if the repo already uses them
 - `functools.lru_cache` for pure expensive functions
-- I/O concurrency → `python-concurrency`; remaining CPU hotspot → `pyo3-maturin`
+- I/O concurrency → `python-pro`; remaining CPU hotspot → `rust-pro`
 
 Do not: inline functions for speed, prefer `map(lambda)` over listcomps, or jump to Cython/PyPy without `tech-research`.

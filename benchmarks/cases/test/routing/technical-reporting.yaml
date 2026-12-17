@@ -1,0 +1,75 @@
+skill: technical-reporting
+kind: routing
+split: test
+cases:
+- case_id: rt-trep-pos-1
+  skill: technical-reporting
+  kind: routing
+  type: positive
+  expected_skill: technical-reporting
+  prompt: Write a formal markdown benchmark report comparing orjson, ujson, and stdlib
+    json saved to docs/reports/.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-trep-pos-5
+  skill: technical-reporting
+  kind: routing
+  type: positive
+  expected_skill: technical-reporting
+  prompt: Fix broken relative asset paths and absolute /Users/... links in our markdown
+    architecture report.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-st-pos-1
+  skill: technical-reporting
+  kind: routing
+  type: positive
+  expected_skill: technical-reporting
+  prompt: Turn these validated Q3 churn metrics (\$410K ARR lost, 11/14 citing SSO)
+    into an executive Hook -> Evidence -> Ask memo.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-trep-nm-4
+  skill: technical-reporting
+  kind: routing
+  type: near_miss
+  expected_skill: technical-reporting
+  prompt: Enforce slug path-containment validation when saving reports to docs/reports/<topic>.md.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-trep-nm-1
+  skill: technical-reporting
+  kind: routing
+  type: near_miss
+  expected_skill: technical-reporting
+  prompt: Fix a Mermaid node label with parentheses that fails to parse in GitHub
+    Markdown.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-st-neg-3
+  skill: technical-reporting
+  kind: routing
+  type: negative_guard
+  expected_skill: dashboard-design
+  prompt: Design an interactive SaaS executive dashboard with KPI cards, filters,
+    and a date picker.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-st-neg-2
+  skill: technical-reporting
+  kind: routing
+  type: negative_guard
+  expected_skill: data-visualization
+  prompt: Write Python Plotly code to plot quarterly churn and export it as a clean
+    SVG.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-trep-neg-3
+  skill: technical-reporting
+  kind: routing
+  type: negative_guard
+  expected_skill: spec-driven-design
+  prompt: Turn a rough product idea into a Zero-Decision spec with six-lens brainstorm
+    and Gate 1/Gate 2.
+  deterministic_checks:
+  - type: json_skill_equals

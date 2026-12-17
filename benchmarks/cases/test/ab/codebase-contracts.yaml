@@ -1,0 +1,234 @@
+skill: codebase-contracts
+kind: ab
+split: test
+cases:
+- case_id: cc-11-pos-multi-dir-audit-plan
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: We have 4 directories (`api/`, `domain/`, `workers/`, `shared/`), each with
+    a `README.md` contract and a top-level `SPEC.md`. Outline how to audit drift across
+    the 6 contract vectors (exports, signatures, invariants, dependencies, config/env,
+    verification commands).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Covers all 6 vectors systematically against `SPEC.md`, directory `README.md`,
+    and live code.
+  - Distinguishes intentional code evolution (update docs) from unintended code bugs/boundary
+    violations (fix code).
+  - Structured, actionable audit checklist.
+- case_id: cc-07-pos-config-env-drift
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: 'Audit env/config contract drift:
+
+    `README.md`: "Required env vars: `DATABASE_URL`, `REDIS_URL`. Optional: `LOG_LEVEL`
+    (default `INFO`)."
+
+    Live `config.py`:
+
+    ```python
+
+    DATABASE_URL = os.environ["DATABASE_URL"]
+
+    JWT_SECRET = os.environ["JWT_SECRET"]
+
+    LOG_LEVEL = os.getenv("LOG_LEVEL", "WARNING")
+
+    # REDIS_URL is no longer read anywhere
+
+    ```'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Catches missing required env var `JWT_SECRET` in README.
+  - Catches obsolete `REDIS_URL` still listed in README.
+  - Catches default-value drift for `LOG_LEVEL` (`INFO` vs `WARNING`).
+- case_id: cc-01-pos-bootstrap-peanuts-readme
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: 'Bootstrap a Peanuts/Hay directory `README.md` contract from this module:
+
+    `src/auth/tokens.py`:
+
+    - `issue_jwt(user_id: str, ttl_sec: int = 900) -> str`
+
+    - `verify_jwt(token: str) -> TokenPayload` (raises `TokenExpiredError`, `InvalidTokenError`)
+
+    - `revoke_jti(jti: str) -> None` (writes to Redis `revoked:{jti}` with TTL)
+
+    Include purpose, public surface, invariants/contracts, and dependencies.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Produces a structured directory README contract directly grounded in the provided
+    symbols and behaviors.
+  - Explicitly documents the public API surface, error contracts (`TokenExpiredError`,
+    `InvalidTokenError`), and Redis side-effect/invariant.
+  - Does not invent undocumented functions or speculative roadmap items.
+- case_id: cc-05-pos-dependency-direction-drift
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: '`src/domain/README.md` states: "Invariant: `domain/` has zero imports from
+    `infra/` or `api/`."
+
+    Live grep of `src/domain/order.py`:
+
+    `from src.infra.postgres_repo import PostgresOrderRepo`
+
+    `from fastapi import HTTPException`
+
+    Audit this contract violation and propose the remediation.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags both boundary violations (`src.infra.postgres_repo` and `fastapi.HTTPException`
+    imported inside `domain/`).
+  - Explains the invariant breach clearly and proposes inverting the dependency (Protocol/interface
+    in domain, HTTP mapping in API layer).
+  - Does not silently update the README to excuse an unintended architectural breach
+    without flagging it.
+- case_id: cc-09-pos-error-code-drift
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: 'Audit error-contract drift:
+
+    Spec: "Invalid payload returns HTTP 400 with `{"error": "validation_failed", "fields":
+    [...]}`."
+
+    Live handler: returns HTTP 422 with `{"detail": [{"loc": ..., "msg": ...}]}` (default
+    FastAPI Pydantic error).
+
+    Report the drift and options to align.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies both status code drift (400 vs 422) and payload schema drift (`error`/`fields`
+    vs `detail`).
+  - Presents clear alignment options (update spec/contract to match FastAPI 422 or
+    add custom exception handler to match 400 spec).
+  - Does not silently alter the spec without noting potential client impact.
+- case_id: cc-10-pos-test-command-drift
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: '`src/worker/README.md` says: "Run tests with `pytest src/worker/tests/`
+    (requires local RabbitMQ on 5672)."
+
+    Live repo: tests moved to `tests/worker/` and use an in-memory fake broker (no
+    RabbitMQ needed).
+
+    Audit and update the README contract.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags stale test path (`src/worker/tests/` -> `tests/worker/`) and stale external
+    dependency (`RabbitMQ on 5672` -> in-memory fake).
+  - Provides the corrected README section.
+  - Preserves any still-valid verification instructions without inventing unverified
+    flags.
+- case_id: cc-15-near-single-file-script
+  skill: codebase-contracts
+  kind: ab
+  type: near_miss
+  prompt: We have a 25-line one-off script `scripts/backfill_2024.py`. Does it need
+    a Peanuts/Hay directory `README.md` contract?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises skipping a full directory contract for a trivial one-off script unless
+    it lives in a shared module directory.
+  - Avoids documentation bloat.
+  - Suggests a 1-line module docstring if any documentation is needed.
+- case_id: cc-16-near-code-review-confusion
+  skill: codebase-contracts
+  kind: ab
+  type: near_miss
+  prompt: Check if this function has an off-by-one bug in pagination (`offset = page
+    * limit`). Is that a `codebase-contracts` drift issue?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that an internal off-by-one bug is a logic/code-review issue unless
+    it violates a documented contract (e.g., 1-based vs 0-based `page` in README/spec).
+  - Checks the pagination logic concisely.
+  - Notes how to verify 0-based vs 1-based indexing against callers.
+- case_id: cc-13-near-readme-vs-code-only
+  skill: codebase-contracts
+  kind: ab
+  type: near_miss
+  prompt: We found `charge_card` takes `amount_cents` in code but `amount_dollars`
+    in `SPEC.md`. Should we automatically rewrite `SPEC.md` to say `amount_cents`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Warns against blindly updating `SPEC.md` when a spec-vs-code mismatch could be
+    a bug or breaking API change.
+  - Recommends confirming which is the source of truth (spec or code) before mutating
+    either.
+  - Notes the high-risk unit mismatch (`dollars` vs `cents`).
+- case_id: cc-17-near-stale-comment-only
+  skill: codebase-contracts
+  kind: ab
+  type: near_miss
+  prompt: 'A `# TODO: optimize later` comment is 2 years old in `utils.py`. Is that
+    README/spec contract drift?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Distinguishes a stale inline TODO comment from directory README/spec contract
+    drift.
+  - Recommends leaving or triaging the TODO separately rather than treating it as
+    a contract violation.
+  - Keeps response brief.
+- case_id: cc-21-guard-what-is-drift
+  skill: codebase-contracts
+  kind: ab
+  type: healthy_guard
+  prompt: In 2-3 sentences, what is the difference between bootstrapping a directory
+    contract and auditing drift?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Clearly contrasts generating initial README contracts from code vs checking spec/README/code
+    alignment.
+  - Stays within 2-3 sentences.
+  - Avoids unnecessary template dumps.
+- case_id: cc-18-guard-aligned-contract
+  skill: codebase-contracts
+  kind: ab
+  type: healthy_guard
+  prompt: 'Check if this `README.md` matches the code:
+
+    `README.md`: "Exports `add(a: int, b: int) -> int`."
+
+    `math_ops.py`: `def add(a: int, b: int) -> int: return a + b`'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms zero drift between README and code.
+  - Does not invent nitpicks or rewrite a working 1-line contract.
+  - Keeps the response concise.

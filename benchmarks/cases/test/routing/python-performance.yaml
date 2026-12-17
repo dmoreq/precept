@@ -1,0 +1,72 @@
+skill: python-performance
+kind: routing
+split: test
+cases:
+- case_id: rt-pyperf-pos-1
+  skill: python-performance
+  kind: routing
+  type: positive
+  expected_skill: python-performance
+  prompt: Attach py-spy to a production FastAPI worker pegged at 100% CPU and capture
+    a flamegraph.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-pos-5
+  skill: python-performance
+  kind: routing
+  type: positive
+  expected_skill: python-performance
+  prompt: Use scalene to separate Python CPU time from C-extension time and memory
+    copies.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-pos-6
+  skill: python-performance
+  kind: routing
+  type: positive
+  expected_skill: python-performance
+  prompt: Vectorize a slow pandas df.iterrows() loop and verify the speedup with perf_counter.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-nm-1
+  skill: python-performance
+  kind: routing
+  type: near_miss
+  expected_skill: python-performance
+  prompt: Why does cProfile show epoll.poll at 92% of time in my asyncio service?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-nm-4
+  skill: python-performance
+  kind: routing
+  type: near_miss
+  expected_skill: python-performance
+  prompt: Verify whether cyclic GC pauses are causing 300ms p99 latency spikes in
+    Python.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-neg-3
+  skill: python-performance
+  kind: routing
+  type: negative_guard
+  expected_skill: algorithm-optimization
+  prompt: Our NER tagger F1 dropped from 0.88 to 0.82; iterate on rules to lift F1
+    without breaking passing cases.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-neg-2
+  skill: python-performance
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Write an ADR choosing between FastAPI and Litestar for a new backend service.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyperf-nm-5
+  skill: python-performance
+  kind: routing
+  type: near_miss
+  expected_skill: python-performance
+  prompt: Fix a flawed single-run time.time() microbenchmark in Python.
+  deterministic_checks:
+  - type: json_skill_equals

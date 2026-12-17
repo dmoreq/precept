@@ -95,10 +95,10 @@ This review gate is blocking. Do not call the report complete until every profil
 
 | Report profile | Required gates, in order |
 | :--- | :--- |
-| Internal | Structural self-check -> rendered visual inspection -> `verify-and-stop` |
-| Shared | Structural self-check -> rendered visual inspection -> `ui-accessibility` -> `verify-and-stop` |
-| Print | Structural self-check -> rendered visual inspection -> `ui-accessibility` -> `verify-and-stop` |
-| Executive | Structural self-check -> rendered visual inspection -> `ui-accessibility` -> `ux-critic` -> `verify-and-stop` |
+| Internal | Structural self-check -> rendered visual inspection -> `debugging-and-error-recovery` |
+| Shared | Structural self-check -> rendered visual inspection -> `ui-accessibility` -> `debugging-and-error-recovery` |
+| Print | Structural self-check -> rendered visual inspection -> `ui-accessibility` -> `debugging-and-error-recovery` |
+| Executive | Structural self-check -> rendered visual inspection -> `ui-accessibility` -> `ux-critic` -> `debugging-and-error-recovery` |
 
 - **Classify by consumption**: Internal is session-only, unshared, and unprinted; Shared is persisted, attached, or read by others; Print is any print/PDF intent; Executive is a decision or leadership audience. If two profiles fit, choose the stricter one; when uncertain, default to Shared.
 - **Structural check**: run `scripts/check_html_report.py` from this skill directory; it must exit 0 with `PASS`.
@@ -106,7 +106,7 @@ This review gate is blocking. Do not call the report complete until every profil
 - **Shared / Print**: `ui-accessibility` must return `Pass` (with print/PDF layout checked for Print).
 - **Executive**: `ux-critic` must return `Ship` or `Ship with fixes` with zero Critical findings.
 - **Record**: write `docs/reports/YYYY-MM-DD_<topic>_review.md` and link screenshots and audits. Missing screenshots, an unrun audit, or `Not tested` blocks delivery.
-- `verify-and-stop` remains the final decisive check: one file, one preset, no request outside the font stylesheet or approved Chart.js exception, both themes render, print expands details.
+- `debugging-and-error-recovery` remains the final decisive check: one file, one preset, no request outside the font stylesheet or approved Chart.js exception, both themes render, print expands details.
 
 ## Verification Checklist
 - [ ] Single HTML file with inline CSS/JS/SVG/data, Google Fonts `<link>`, and CSP meta (`default-src`, `connect-src`, `object-src`, `base-uri`, `form-action` `'none'`).
@@ -123,5 +123,5 @@ This review gate is blocking. Do not call the report complete until every profil
 - Use **technical-reporting** for Markdown reports, ADRs, Mermaid, and `docs/reports/YYYY-MM-DD_*.md` conventions.
 - Use **data-visualization** for chart selection, palettes, anti-overlap QA, and SVG export.
 - Use **plotly-dash** for server callbacks, routing, `dcc.Store`, or background jobs.
-- Use **data-storytelling** for a Hook -> Ask decision narrative.
-- Use **verify-and-stop** for the decisive artifact check.
+- Use **technical-reporting** for a Hook -> Ask decision narrative.
+- Use **debugging-and-error-recovery** for the decisive artifact check.

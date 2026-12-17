@@ -1,0 +1,73 @@
+skill: dashboard-design
+kind: routing
+split: test
+cases:
+- case_id: rt-dd-pos-1
+  skill: dashboard-design
+  kind: routing
+  type: positive
+  expected_skill: dashboard-design
+  prompt: Design a SaaS executive dashboard UI with a 4-KPI card strip, comparison
+    periods, trend chart, and ranked breakdown.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-pos-5
+  skill: dashboard-design
+  kind: routing
+  type: positive
+  expected_skill: dashboard-design
+  prompt: Specify responsive grid breakpoints and a screenshot QA checklist for our
+    React analytics dashboard.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-pos-6
+  skill: dashboard-design
+  kind: routing
+  type: positive
+  expected_skill: dashboard-design
+  prompt: Design an e-commerce funnel dashboard with device filters and stockout-risk
+    exception hierarchy.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-near-1
+  skill: dashboard-design
+  kind: routing
+  type: near_miss
+  expected_skill: dashboard-design
+  prompt: Redesign a dual-Y-axis dashboard panel where DAU and Churn Rate cross misleadingly.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-near-4
+  skill: dashboard-design
+  kind: routing
+  type: near_miss
+  expected_skill: dashboard-design
+  prompt: Specify URL-synced filter chips and empty states for a multi-tenant dashboard.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-neg-3
+  skill: dashboard-design
+  kind: routing
+  type: negative_guard
+  expected_skill: data-science
+  prompt: Run a Mann-Whitney U test and compute statistical power on this A/B test
+    CSV.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-neg-2
+  skill: dashboard-design
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Turn these validated Q3 retention numbers into a 1-page executive decision
+    memo.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-near-5
+  skill: dashboard-design
+  kind: routing
+  type: near_miss
+  expected_skill: dashboard-design
+  prompt: Replace a radial gauge with a bullet graph for regional sales quota attainment.
+  deterministic_checks:
+  - type: json_skill_equals

@@ -1,0 +1,75 @@
+skill: design-system
+kind: routing
+split: dev
+cases:
+- case_id: rt-des-pos-2
+  skill: design-system
+  kind: routing
+  type: positive
+  expected_skill: design-system
+  prompt: Select a Zen archetype, typographic voice, and layout geometry for our internal
+    architecture dossier.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-pos-3
+  skill: design-system
+  kind: routing
+  type: positive
+  expected_skill: design-system
+  prompt: Trim a bloated 140-color token palette down to a YAGNI semantic token set
+    for a 3-page app.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-pos-4
+  skill: design-system
+  kind: routing
+  type: positive
+  expected_skill: design-system
+  prompt: Create light and dark CSS custom property tokens and component specs for
+    Button, TextInput, and Card.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-near-2
+  skill: design-system
+  kind: routing
+  type: near_miss
+  expected_skill: design-system
+  prompt: Specify a minimalist typographic scale with tabular-nums for technical docs
+    and tables.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-near-3
+  skill: design-system
+  kind: routing
+  type: near_miss
+  expected_skill: design-system
+  prompt: Define layout geometry tokens (max-width, sidebar width, 65ch prose measure)
+    for our workspace.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-neg-1
+  skill: design-system
+  kind: routing
+  type: negative_guard
+  expected_skill: ui-accessibility
+  prompt: Audit our modal dialog's ARIA roles, focus trap, and Escape keyboard handling
+    for WCAG 2.2 AA.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-neg-5
+  skill: design-system
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What is the CSS box model?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-neg-4
+  skill: design-system
+  kind: routing
+  type: negative_guard
+  expected_skill: dashboard-design
+  prompt: Design a SaaS revenue dashboard with KPI cards, a latency heatmap, and date-range
+    picker.
+  deterministic_checks:
+  - type: json_skill_equals

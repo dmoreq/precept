@@ -1,0 +1,83 @@
+skill: code-minimalism
+kind: routing
+split: test
+cases:
+- case_id: cs-r-001
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: Flatten this 5-level nested `if/else` Python function using guard clauses
+    without changing behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cs-r-005
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: Simplify this convoluted boolean-flag loop in Python without altering edge
+    cases.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cm-r-001
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: Write the shortest possible Python function to fetch JSON from a URL using
+    stdlib only, no requests or httpx.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cs-r-010
+  skill: code-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: code-minimalism
+  prompt: 'Rewrite this redundant `if cond: return True else: return False` helper
+    cleanly.'
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cs-r-007
+  skill: code-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: code-minimalism
+  prompt: Make this existing Rust `match` cleaner without changing any return values.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cm-r-014
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: debugging-and-error-recovery
+  prompt: 'My pytest suite fails with `sqlite3.OperationalError: database is locked`.
+    Help me find the root cause and fix it.'
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cm-r-013
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: This existing 60-line Python function works, but it has 5 levels of nested
+    if/else. Flatten it without changing behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cs-r-014
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: debugging-and-error-recovery
+  prompt: Why does `parse_config()` crash with `KeyError` on this JSON input? Fix
+    the bug and add a test.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality

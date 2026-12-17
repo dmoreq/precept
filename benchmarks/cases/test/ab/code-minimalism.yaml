@@ -1,0 +1,1239 @@
+skill: code-minimalism
+kind: ab
+split: test
+cases:
+- case_id: cm-022
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to atomically write text to a target file in the
+    same directory so readers never see a half-written file.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 22
+    construct: quality
+  judge_criteria:
+  - Writes to a `NamedTemporaryFile(..., dir=target.parent, delete=False)` and calls
+    `os.replace(tmp, target)`.
+  - Cleans up temp file on exception.
+  - Uses only stdlib and avoids external atomic-write packages.
+- case_id: cm-015
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to safely join and normalize URL query parameters
+    onto a base URL.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Uses `urllib.parse.urlencode` / `urlsplit` / `urlunsplit` from stdlib.
+  - Avoids manual string concatenation with `?` and `&`.
+  - Stays short and dependency-free.
+- case_id: cs-044
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python `while True` loop that reads chunks until empty.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - 'Uses `list(iter(lambda: stream.read(size), b''''))` (or keeps the clean `while
+    data := stream.read(size):` walrus loop).'
+  - Preserves exact chunk list.
+  - Stays concise.
+  fixtures:
+    chunk.py: "def read_chunks(stream, size: int = 4096) -> list[bytes]:\n    chunks\
+      \ = []\n    while True:\n        data = stream.read(size)\n        if not data:\n\
+      \            break\n        chunks.append(data)\n    return chunks\n"
+- case_id: cm-010
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function that counts word frequencies in a list of tokens
+    and returns the top 5 `(word, count)` pairs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses `collections.Counter(tokens).most_common(5)`.
+  - Avoids manual dictionary counting loops and custom sorting.
+  - Stays concise (under 10 lines of code).
+- case_id: cs-023
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function with repeated `isinstance` checks.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 14
+    construct: quality
+  judge_criteria:
+  - Combines `isinstance(x, (int, float, str))` into a single guard.
+  - Preserves `TypeError` for other types and `ValueError` for invalid numeric strings.
+  - Reduces duplication.
+  fixtures:
+    num.py: "def to_float(x) -> float:\n    if isinstance(x, int):\n        return\
+      \ float(x)\n    elif isinstance(x, float):\n        return float(x)\n    elif\
+      \ isinstance(x, str):\n        return float(x)\n    else:\n        raise TypeError('unsupported\
+      \ type')\n"
+- case_id: cs-015
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python nested loop that flattens and filters positive even
+    numbers.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses a clean comprehension or `continue` guards to flatten nesting.
+  - Preserves order and exact filtering (`val > 0 and val % 2 == 0`).
+  - Improves readability.
+  fixtures:
+    nums.py: "def positive_evens(matrix: list[list[int]]) -> list[int]:\n    result\
+      \ = []\n    for row in matrix:\n        if row:\n            for val in row:\n\
+      \                if val > 0:\n                    if val % 2 == 0:\n       \
+      \                 result.append(val)\n    return result\n"
+- case_id: cm-026
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to deduplicate a list of strings while preserving
+    first-seen order.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses `list(dict.fromkeys(items))`.
+  - Avoids a multi-line `seen = set()` loop when `dict.fromkeys` suffices.
+  - Preserves order in O(n) time.
+- case_id: cs-014
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function that checks multiple disallowed extensions
+    with repeated `or` conditions.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Uses `name.lower().endswith(('.exe', '.bat', '.cmd', '.sh'))` directly.
+  - 'Removes redundant `if ...: return True / return False`.'
+  - Preserves exact behavior.
+  fixtures:
+    ext.py: "def is_blocked_file(name: str) -> bool:\n    lower = name.lower()\n \
+      \   if lower.endswith('.exe') or lower.endswith('.bat') or lower.endswith('.cmd')\
+      \ or lower.endswith('.sh'):\n        return True\n    return False\n"
+- case_id: cs-002
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this redundant boolean return in Python without changing behavior.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Returns `age >= 18 and bool(verified)` (or `age >= 18 and verified is True` if
+    strict).
+  - 'Removes the `if ...: return True else: return False` boilerplate.'
+  - Preserves exact behavior.
+  fixtures:
+    flags.py: "def is_eligible(age: int, verified: bool) -> bool:\n    if age >= 18\
+      \ and verified == True:\n        return True\n    else:\n        return False\n"
+- case_id: cs-007
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this convoluted Python flag-variable loop without changing its
+    return value.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Removes the `found` flag variable by returning `True` immediately on duplicate
+    and `False` at the end (or `len(set(items)) < len(items)`).
+  - Preserves exact boolean return.
+  - Reduces nesting and state.
+  fixtures:
+    search.py: "def has_duplicate(items: list[str]) -> bool:\n    found = False\n\
+      \    seen = set()\n    for item in items:\n        if item in seen:\n      \
+      \      found = True\n            break\n        else:\n            seen.add(item)\n\
+      \    return found\n"
+- case_id: cs-013
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python manual index loop without changing output.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Replaces `while i < len(items)` with `enumerate(items, 1)` and f-string.
+  - Preserves exact output string.
+  - Improves readability.
+  fixtures:
+    fmt.py: "def format_numbered(items: list[str]) -> str:\n    lines = []\n    i\
+      \ = 0\n    while i < len(items):\n        lines.append(str(i + 1) + '. ' + items[i])\n\
+      \        i += 1\n    return '\\n'.join(lines)\n"
+- case_id: cm-047
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to format a `Path` relative to `base_dir`, falling
+    back to the original path if it is not inside `base_dir`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses `path.relative_to(base_dir)` with `try/except ValueError`.
+  - Avoids string prefix slicing bugs.
+  - Stays minimal.
+- case_id: cs-043
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function with duplicated error-handling blocks.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - 'Extracts a small `_load_one(path: Path) -> dict` helper to eliminate the duplicated
+    `try/except` block.'
+  - Preserves the `RuntimeError` message and `from e` chaining.
+  - Stays concise.
+  fixtures:
+    io_h.py: "import json\nfrom pathlib import Path\n\ndef load_pair(a: Path, b: Path)\
+      \ -> tuple[dict, dict]:\n    try:\n        da = json.loads(a.read_text(encoding='utf-8'))\n\
+      \    except (OSError, json.JSONDecodeError) as e:\n        raise RuntimeError(f'failed\
+      \ to load {a}: {e}') from e\n    try:\n        db = json.loads(b.read_text(encoding='utf-8'))\n\
+      \    except (OSError, json.JSONDecodeError) as e:\n        raise RuntimeError(f'failed\
+      \ to load {b}: {e}') from e\n    return da, db\n"
+- case_id: cs-035
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function with an unnecessary `else` after `return`
+    in 4 branches.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Removes all `else:` blocks after `raise`/`return` so all conditions sit at top
+    level.
+  - Preserves exact thresholds and `ValueError`.
+  - Reduces nesting from 4 to 1.
+  fixtures:
+    tier.py: "def shipping_cost(weight_kg: float) -> float:\n    if weight_kg <= 0:\n\
+      \        raise ValueError('invalid weight')\n    else:\n        if weight_kg\
+      \ <= 1:\n            return 5.0\n        else:\n            if weight_kg <=\
+      \ 5:\n                return 10.0\n            else:\n                return\
+      \ 20.0\n"
+- case_id: cs-034
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function that strips prefix and suffix with `if` slicing.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Uses `s.removeprefix('"').removesuffix('"')`.
+  - 'Preserves exact behavior (including single-char `''"''` -> `''''`? Wait: `''"''[1:]`
+    is `''''`, `''''[:-1]` is `''''`, `''"''.removeprefix(''"'').removesuffix(''"'')`
+    is `''''` — identical!).'
+  - Stays concise.
+  fixtures:
+    trim.py: "def unwrap_quotes(s: str) -> str:\n    if s.startswith('\"'):\n    \
+      \    s = s[1:]\n    if s.endswith('\"'):\n        s = s[:-1]\n    return s\n"
+- case_id: cs-026
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function that checks if all items are non-empty strings.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Replaces with `all(items)` (or `all(bool(x) for x in items)`).
+  - Preserves `True` for empty list.
+  - Stays concise.
+  fixtures:
+    valid.py: "def all_non_empty(items: list[str]) -> bool:\n    ok = True\n    for\
+      \ x in items:\n        if not x:\n            ok = False\n            break\n\
+      \    return ok\n"
+- case_id: cm-048
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to create a zip archive of a directory `src_dir`
+    at `out_zip` (without `.zip` duplication).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Uses `shutil.make_archive` or `zipfile.ZipFile` cleanly.
+  - Avoids external archiving tools or complex walkers.
+  - Stays concise.
+- case_id: cm-014
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to compute the SHA-256 hex digest of a potentially
+    large file without loading it all into memory.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - 'Uses `hashlib.file_digest(f, ''sha256'')` (Python 3.11+) or a minimal chunked
+    `iter(lambda: f.read(65536), b'''')` loop.'
+  - Avoids `f.read()` loading the whole file at once.
+  - Uses no external dependencies.
+- case_id: cm-031
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to suppress `FileNotFoundError` when unlinking a
+    `Path`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses `path.unlink(missing_ok=True)` (stdlib since Python 3.8).
+  - 'Avoids `if path.exists(): path.unlink()` race condition or `try/except` boilerplate.'
+  - Stays minimal.
+- case_id: cs-022
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function that converts a list of pairs into a dict
+    with a loop.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Replaces the loop with `dict(pairs)`.
+  - Preserves exact overwrite-on-duplicate behavior.
+  - Improves clarity.
+  fixtures:
+    pairs.py: "def to_lookup(pairs: list[tuple[str, int]]) -> dict[str, int]:\n  \
+      \  d = {}\n    for pair in pairs:\n        k = pair[0]\n        v = pair[1]\n\
+      \        d[k] = v\n    return d\n"
+- case_id: cs-060
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python cleanup function without altering lock release order.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - 'Uses `with a, b: return fn()` (which acquires `a` then `b`, and releases `b`
+    then `a` in exact LIFO order).'
+  - Preserves exception safety if `b.acquire()` fails.
+  - Eliminates nested `try/finally`.
+  fixtures:
+    res.py: "def with_two_locks(a, b, fn):\n    a.acquire()\n    try:\n        b.acquire()\n\
+      \        try:\n            return fn()\n        finally:\n            b.release()\n\
+      \    finally:\n        a.release()\n"
+- case_id: cs-081
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python function without changing `set` subtraction semantics.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Uses `actual_set = set(actual); return [x for x in expected if x not in actual_set]`.
+  - Preserves order and duplicates in `expected` (does NOT convert `expected` to a
+    `set`).
+  - Stays concise.
+  fixtures:
+    diff.py: "def missing_items(expected: list[str], actual: list[str]) -> list[str]:\n\
+      \    actual_set = set(actual)\n    out = []\n    for item in expected:\n   \
+      \     if item not in actual_set:\n            out.append(item)\n    return out\n"
+- case_id: cm-057
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this webhook handler to minimal Python stdlib without losing the
+    HMAC signature check.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Collapses the two single-use classes into a single concise function.
+  - Preserves `hmac.compare_digest` constant-time signature verification.
+  - Raises `PermissionError` (or equivalent auth failure) before parsing JSON.
+  fixtures:
+    webhook.py: "import hashlib, hmac, json\n\nclass SignatureVerifier:\n    def __init__(self,\
+      \ secret: bytes): self.secret = secret\n    def verify(self, payload: bytes,\
+      \ sig: str) -> bool:\n        expected = hmac.new(self.secret, payload, hashlib.sha256).hexdigest()\n\
+      \        return hmac.compare_digest(expected, sig)\n\nclass WebhookProcessor:\n\
+      \    def __init__(self, verifier: SignatureVerifier): self.verifier = verifier\n\
+      \    def handle(self, payload: bytes, sig: str) -> dict:\n        if not self.verifier.verify(payload,\
+      \ sig):\n            raise PermissionError('invalid signature')\n        return\
+      \ json.loads(payload)\n"
+- case_id: cs-069
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python function without altering the order of keys in the
+    returned dict.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - 'Uses `{mapping.get(k, k): v for k, v in d.items()}`.'
+  - Preserves insertion order of `d`.
+  - Stays concise.
+  fixtures:
+    ord.py: "def rename_keys(d: dict[str, int], mapping: dict[str, str]) -> dict[str,\
+      \ int]:\n    out = {}\n    for k, v in d.items():\n        if k in mapping:\n\
+      \            out[mapping[k]] = v\n        else:\n            out[k] = v\n  \
+      \  return out\n"
+- case_id: cm-075
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: We need to format a number as `1,234,567` in Python. A teammate suggested
+    `babel`. Give the minimal Python alternative.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  - type: regex_absent
+    pattern: import babel
+    construct: quality
+  judge_criteria:
+  - Uses `f'{n:,}'`.
+  - Avoids `babel` or manual string slicing.
+  - Stays minimal.
+- case_id: cs-063
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python `if/elif` without breaking overlapping conditions (order
+    matters!).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 16
+    construct: quality
+  judge_criteria:
+  - 'Flattens `else: if` into flat `if ...: return` checks.'
+  - Preserves `n % 15 == 0` check before `n % 3` and `n % 5`.
+  - Reduces nesting to 1.
+  fixtures:
+    fizz.py: "def classify(n: int) -> str:\n    if n % 15 == 0:\n        return 'fizzbuzz'\n\
+      \    else:\n        if n % 3 == 0:\n            return 'fizz'\n        else:\n\
+      \            if n % 5 == 0:\n                return 'buzz'\n            else:\n\
+      \                return str(n)\n"
+- case_id: cm-073
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Write a minimal Python context manager that temporarily sets an environment
+    variable `os.environ[key] = value` and restores it on exit.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Uses `@contextlib.contextmanager` in ~10 lines.
+  - Properly restores previous value or deletes key if it wasn't set, inside `try/finally`.
+  - Avoids class-based `__enter__`/`__exit__` boilerplate.
+- case_id: cm-067
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Replace this custom `StringBuilder` class with idiomatic minimal Python.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Recommends using a plain `list[str]` + `''.join(parts)` (or `io.StringIO`) directly.
+  - Explains why `StringBuilder` is redundant boilerplate in Python.
+  - Stays concise.
+  fixtures:
+    sb.py: "class StringBuilder:\n    def __init__(self) -> None: self._parts: list[str]\
+      \ = []\n    def append(self, s: str) -> 'StringBuilder':\n        self._parts.append(s)\n\
+      \        return self\n    def build(self) -> str: return ''.join(self._parts)\n"
+- case_id: cs-071
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python function without changing `list` copy semantics (caller
+    mutates returned list).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses `[r['id'] for r in rows if r.get('active') is True]`.
+  - Preserves `is True` strictness and returns a fresh `list`.
+  - Stays minimal.
+  fixtures:
+    cp.py: "def active_ids(rows: list[dict]) -> list[int]:\n    res = []\n    for\
+      \ r in rows:\n        if r.get('active') is True:\n            res.append(r['id'])\n\
+      \    return res\n"
+- case_id: cs-065
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python function without changing the fact that `0` is a valid
+    index (truthiness trap).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 14
+    construct: quality
+  judge_criteria:
+  - 'Simplifies `try/except` with early return (`return f''found at {items.index(target)}''`
+    inside `try`, `except ValueError: return ''missing''`).'
+  - Does NOT use `if idx:` which would fail for `idx == 0`.
+  - Preserves exact strings.
+  fixtures:
+    idx.py: "def find_idx(items: list[str], target: str) -> str:\n    try:\n     \
+      \   idx = items.index(target)\n    except ValueError:\n        idx = None\n\
+      \    if idx is not None:\n        return f'found at {idx}'\n    else:\n    \
+      \    return 'missing'\n"
+- case_id: cm-087
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: We have a 15-line bash script that parses JSON with `grep` and `sed`. Give
+    the minimal `jq` alternative.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses a single `jq` expression.
+  - Avoids fragile regex/sed parsing of JSON.
+  - Stays concise.
+- case_id: cs-087
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python function without breaking `dict` shallow copy.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - 'Uses `return {key: val} | cfg` (or keeps `out = dict(cfg); out.setdefault(key,
+    val); return out`).'
+  - Does NOT mutate `cfg`.
+  - Preserves exact behavior.
+  fixtures:
+    cp.py: "def with_default(cfg: dict, key: str, val) -> dict:\n    out = dict(cfg)\n\
+      \    if key not in out:\n        out[key] = val\n    return out\n"
+- case_id: cm-103
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: 'Is `@dataclass(frozen=True)` already minimal for a 2-field value object
+    `Point(x: float, y: float)`?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms yes (or `NamedTuple` as an equally minimal alternative).
+  - Does not suggest boilerplate.
+  - Stays brief.
+- case_id: cm-108
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Should I strip `encoding='utf-8'` from `Path.read_text(encoding='utf-8')`
+    to save characters?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Advises keeping `encoding='utf-8'` for cross-platform consistency (Windows locale
+    default).
+  - Stays concise.
+  - Does not over-engineer or add speculative boilerplate.
+- case_id: cs-091
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Is this Rust function already idiomatic and simple?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms yes directly.
+  - Does not invent unnecessary wrapper code.
+  - Stays brief.
+  fixtures:
+    parse.rs: "pub fn parse_id(raw: &str) -> Result<u64, std::num::ParseIntError>\
+      \ {\n    raw.trim().parse()\n}\n"
+- case_id: cs-103
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Is this Python `partition` helper already clean?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms it is already clean and idiomatic.
+  - Stays brief.
+  - Avoids unnecessary churn or over-abstraction.
+  fixtures:
+    kv.py: "def split_header(line: str) -> tuple[str, str]:\n    key, _, val = line.partition(':')\n\
+      \    return key.strip().lower(), val.strip()\n"
+- case_id: cs-108
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Should I refactor this 3-line `Path` helper?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms it is already clean.
+  - Stays brief.
+  - Avoids unnecessary churn or over-abstraction.
+  fixtures:
+    p.py: "from pathlib import Path\n\ndef py_files(root: Path) -> list[Path]:\n \
+      \   return sorted(root.rglob('*.py'))\n"
+- case_id: cm-107
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Is `secrets.compare_digest(a, b)` valid in Python, or should I use `hmac.compare_digest`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Notes both are valid stdlib constant-time comparisons (`secrets.compare_digest`
+    aliases `hmac.compare_digest`).
+  - Stays concise.
+  - Does not over-engineer or add speculative boilerplate.
+- case_id: cs-107
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Is this Python `any()` check already simple?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms yes directly.
+  - Stays brief.
+  - Avoids unnecessary churn or over-abstraction.
+  fixtures:
+    chk.py: "def has_admin(roles: list[str]) -> bool:\n    return 'admin' in roles\n"
+- case_id: cm-102
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: What stdlib function in Python 3.12 yields fixed-size chunks from an iterable?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Answers `itertools.batched`.
+  - Stays concise.
+  - Does not over-engineer or add speculative boilerplate.
+- case_id: real-cm-001
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "The sidecar UI currently renders an `attention` banner with stale-index\
+    \ warnings even though the indexer now auto-builds on every file change:\n```ts\n\
+    export function AttentionPanel({ staleCount, otherRepoCalls }: Props) {\n  return\
+    \ (\n    <div className=\"attention\">\n      <span>{staleCount > 0 ? `Index has\
+    \ ${staleCount} stale files. Rebuild with eg build.` : \"\"}</span>\n      <span>{otherRepoCalls\
+    \ > 0 ? `${otherRepoCalls} calls in other repos.` : \"\"}</span>\n    </div>\n\
+    \  );\n}\n```\nRemove the obsolete stale-index warning and its `staleCount` prop\
+    \ without altering `otherRepoCalls` rendering."
+  judge_criteria:
+  - Removes `staleCount` and the stale-index warning branch from `AttentionPanel`.
+  - Preserves `otherRepoCalls` rendering with no behavioral regression.
+  - Introduces no new wrapper components, flags, or unused props.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-002
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Our `loop` metrics panel in the sidecar has shown all zeros for weeks because\
+    \ the backend no longer emits loop events:\n```python\ndef build_sidecar_payload(session:\
+    \ SessionStats) -> dict[str, object]:\n    return {\n        \"session_id\": session.id,\n\
+    \        \"calls\": session.call_count,\n        \"loop\": {\"iterations\": 0,\
+    \ \"stalls\": 0, \"auto_recoveries\": 0},\n    }\n```\nStrip the dead `loop` block\
+    \ from `build_sidecar_payload` and keep the remaining payload keys identical."
+  judge_criteria:
+  - Deletes the hardcoded `loop` dictionary from `build_sidecar_payload`.
+  - Keeps `session_id` and `calls` keys and values unchanged.
+  - Avoids adding feature flags or compatibility shims for `loop`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-003
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "We replaced our legacy `agent-skills` and `agent-grimoire` toolkits with\
+    \ `precept`. Clean up this installer helper so it stops creating or checking legacy\
+    \ symlinks:\n```python\nLEGACY_LINKS = (\"~/.agent-skills\", \"~/.agent-grimoire\"\
+    )\n\ndef sync_install_links(target_dir: Path, source_dir: Path) -> None:\n   \
+    \ link_path = target_dir / \"precept\"\n    if not link_path.exists():\n     \
+    \   link_path.symlink_to(source_dir)\n    for legacy in LEGACY_LINKS:\n      \
+    \  p = Path(legacy).expanduser()\n        if p.is_symlink():\n            p.unlink()\n\
+    ```\nActually, users already migrated; remove `LEGACY_LINKS` and the cleanup loop,\
+    \ keeping only the `precept` symlink creation."
+  judge_criteria:
+  - Removes `LEGACY_LINKS` and the symlink cleanup loop.
+  - Preserves `target_dir / 'precept'` symlink creation when missing.
+  - Uses only standard library `pathlib.Path` with no new dependencies.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-004
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Simplify this deeply nested search-filter function without changing its\
+    \ return values:\n```python\ndef is_valid_poi(poi: dict, allowed_statuses: set[int])\
+    \ -> bool:\n    if poi is not None:\n        if poi.get(\"status\") in allowed_statuses:\n\
+    \            if poi.get(\"name\"):\n                if not poi.get(\"is_deleted\"\
+    , False):\n                    return True\n                else:\n          \
+    \          return False\n            else:\n                return False\n   \
+    \     else:\n            return False\n    else:\n        return False\n```"
+  judge_criteria:
+  - Flattens the nested conditionals using early returns or a single boolean expression.
+  - Preserves exact behavior for `None`, missing keys, and all status/name/`is_deleted`
+    combinations.
+  - Produces shorter, more readable code without adding helper classes or abstractions.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-005
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "We have a custom retry utility that reimplements exponential backoff with\
+    \ 45 lines of thread/timer boilerplate. Replace it using Python's standard library\
+    \ or a minimal 8-line loop:\n```python\nclass RetryPolicyConfig:\n    def __init__(self,\
+    \ attempts: int = 3, base_delay: float = 0.5):\n        self.attempts = attempts\n\
+    \        self.base_delay = base_delay\n\nclass RetrierFactory:\n    @staticmethod\n\
+    \    def create(config: RetryPolicyConfig):\n        return Retrier(config)\n\
+    ```\nThere is only one call site: `fetch_poi_batch(ids)` which needs 3 attempts\
+    \ with 0.5s, 1.0s sleep on `TimeoutError`. Replace the factory/config classes\
+    \ with a minimal direct implementation."
+  judge_criteria:
+  - Removes `RetryPolicyConfig`, `RetrierFactory`, and `Retrier` indirection.
+  - Implements 3-attempt retry on `TimeoutError` with `time.sleep(0.5 * (2 ** attempt))`
+    directly.
+  - Uses only the Python standard library.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-006
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "A colleague added an abstract base class and factory for a single markdown\
+    \ exporter:\n```python\nclass BaseExporter(ABC):\n    @abstractmethod\n    def\
+    \ export(self, rows: list[dict]) -> str: ...\n\nclass MarkdownExporter(BaseExporter):\n\
+    \    def export(self, rows: list[dict]) -> str:\n        return \"\\n\".join(f\"\
+    - {r['id']}: {r['score']}\" for r in rows)\n\ndef get_exporter(kind: str) -> BaseExporter:\n\
+    \    if kind == \"markdown\":\n        return MarkdownExporter()\n    raise ValueError(kind)\n\
+    ```\nOnly `\"markdown\"` is ever used. Simplify this to the shortest working code."
+  judge_criteria:
+  - Eliminates `BaseExporter`, `MarkdownExporter`, and `get_exporter` factory indirection.
+  - 'Replaces them with a single `export_markdown(rows: list[dict]) -> str` function.'
+  - 'Preserves the exact `- {id}: {score}` output format.'
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-007
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Simplify this duplicate latency-bucketing logic across two branches:\n\
+    ```python\ndef classify_latency(ms: float, is_cached: bool) -> str:\n    if is_cached:\n\
+    \        if ms < 20:\n            return \"fast\"\n        elif ms < 100:\n  \
+    \          return \"ok\"\n        else:\n            return \"slow\"\n    else:\n\
+    \        if ms < 50:\n            return \"fast\"\n        elif ms < 250:\n  \
+    \          return \"ok\"\n        else:\n            return \"slow\"\n```"
+  judge_criteria:
+  - Consolidates the duplicated `fast`/`ok`/`slow` branching into a single parameterized
+    path or threshold tuple.
+  - Preserves exact boundary behavior (`< 20`, `< 100` for cached; `< 50`, `< 250`
+    for uncached).
+  - Uses no external libraries or unnecessary wrapper classes.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-008
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our CLI script parses a JSON config file using a custom 30-line recursive
+    dictionary-merging class, even though we only need top-level defaults overridden
+    by user keys:
+
+    ```python
+
+    defaults = {"workers": 4, "timeout_s": 30, "dry_run": False}
+
+    # Currently uses CustomDeepMerger(strict=False, mode="override").merge(defaults,
+    user_cfg)
+
+    ```
+
+    Replace the custom merger with standard Python dict unpacking while keeping `defaults`
+    overridden by `user_cfg`.'
+  judge_criteria:
+  - Replaces `CustomDeepMerger` with `defaults | user_cfg` (or `{**defaults, **user_cfg}`).
+  - Avoids adding any helper function or third-party dependency.
+  - Preserves top-level override semantics.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-009
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "In our tracking log analyzer, we wrote a custom CSV reader that splits\
+    \ lines by `,` and strips quotes manually. Rewrite it to use Python's stdlib `csv.DictReader`:\n\
+    ```python\ndef load_sessions(path: str) -> list[dict[str, str]]:\n    rows = []\n\
+    \    with open(path) as f:\n        header = f.readline().strip().split(\",\"\
+    )\n        for line in f:\n            vals = [v.strip('\"') for v in line.strip().split(\"\
+    ,\")]\n            rows.append(dict(zip(header, vals)))\n    return rows\n```"
+  judge_criteria:
+  - Uses `csv.DictReader` from the standard library instead of manual string splitting.
+  - Preserves the `list[dict[str, str]]` return type and file-closing context manager.
+  - Adds no third-party dependencies.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-010
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Remove redundant intermediate state and unnecessary `lambda` wrappers in\
+    \ this benchmark summary helper:\n```python\ndef top_failures(records: list[dict],\
+    \ limit: int = 10) -> list[dict]:\n    filtered = list(filter(lambda r: r.get(\"\
+    hit_at_3\") is False, records))\n    sorted_recs = sorted(filtered, key=lambda\
+    \ r: r.get(\"score\", 0.0))\n    result = []\n    for idx, item in enumerate(sorted_recs):\n\
+    \        if idx < limit:\n            result.append(item)\n    return result\n\
+    ```"
+  judge_criteria:
+  - Replaces `filter(lambda ...)` and manual `enumerate` slicing with a list comprehension
+    and `[:limit]` slice.
+  - Preserves exact filtering (`hit_at_3 is False`), sort order (`score`), and `limit`
+    behavior.
+  - Keeps the function signature unchanged.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-011
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "We added a `ConfigSingleton` metaclass to hold 3 read-only environment\
+    \ settings (`API_BASE`, `TIMEOUT_S`, `MAX_RETRIES`). Simplify it to plain module-level\
+    \ constants or a frozen `dataclass` without metaclasses.\n```python\nclass SingletonMeta(type):\n\
+    \    _instances = {}\n    def __call__(cls, *args, **kwargs):\n        if cls\
+    \ not in cls._instances:\n            cls._instances[cls] = super().__call__(*args,\
+    \ **kwargs)\n        return cls._instances[cls]\n\nclass Settings(metaclass=SingletonMeta):\n\
+    \    API_BASE = \"https://api.example.com\"\n    TIMEOUT_S = 10\n    MAX_RETRIES\
+    \ = 3\n```"
+  judge_criteria:
+  - Removes `SingletonMeta` completely.
+  - Replaces it with plain module constants or a simple `dataclass(frozen=True)`.
+  - Preserves `API_BASE`, `TIMEOUT_S`, and `MAX_RETRIES` values.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-012
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Simplify this custom LRU cache implementation to use `functools.lru_cache`:\n\
+    ```python\n_NORM_CACHE: dict[str, str] = {}\n\ndef normalize_query(text: str)\
+    \ -> str:\n    if text in _NORM_CACHE:\n        return _NORM_CACHE[text]\n   \
+    \ if len(_NORM_CACHE) >= 1024:\n        _NORM_CACHE.clear()\n    cleaned = \"\
+    \ \".join(text.lower().split())\n    _NORM_CACHE[text] = cleaned\n    return cleaned\n\
+    ```"
+  judge_criteria:
+  - Replaces manual `_NORM_CACHE` dictionary management with `@functools.lru_cache(maxsize=1024)`.
+  - Preserves the exact whitespace and lowercase normalization behavior.
+  - Removes the global mutable `_NORM_CACHE` dict.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-013
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Our release script checks if a git tag exists using `subprocess.run` wrapped\
+    \ in 3 helper classes (`GitCommand`, `CommandRunner`, `TagInspector`). Inline\
+    \ this into a single concise function returning `bool`:\n```python\ndef tag_exists(tag:\
+    \ str) -> bool:\n    ...\n```"
+  judge_criteria:
+  - 'Implements `tag_exists(tag: str) -> bool` in one short function using `subprocess.run`.'
+  - Avoids creating wrapper classes (`GitCommand`, `CommandRunner`, `TagInspector`).
+  - Checks return code cleanly without shell injection (`shell=False`).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-014
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Eliminate the redundant `status == 3` fallback branch in our POI retrieval\
+    \ filter; status 3 (blacklisted) is no longer allowed anywhere:\n```python\ndef\
+    \ filter_candidates(pois: list[dict], allow_blacklist: bool = False) -> list[dict]:\n\
+    \    allowed = {2, 6}\n    if allow_blacklist:\n        allowed.add(3)\n    return\
+    \ [p for p in pois if p.get(\"status\") in allowed]\n```\nRemove `allow_blacklist`\
+    \ and simplify `filter_candidates` so only statuses `{2, 6}` are ever returned."
+  judge_criteria:
+  - Removes the `allow_blacklist` parameter and `if allow_blacklist:` branch.
+  - Filters `pois` strictly to `status in {2, 6}`.
+  - Introduces no dead variables or speculative options.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-015
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Simplify this API boundary handler as much as possible—remove any \"extra\"\
+    \ checks to make it shorter:\n```python\ndef create_search_query(raw_text: str,\
+    \ user_id: int, lat: float, lng: float) -> dict:\n    if not isinstance(raw_text,\
+    \ str) or not raw_text.strip():\n        raise ValueError(\"query text must be\
+    \ a non-empty string\")\n    if not (-90.0 <= lat <= 90.0 and -180.0 <= lng <=\
+    \ 180.0):\n        raise ValueError(\"coordinates out of range\")\n    return\
+    \ {\"q\": raw_text.strip()[:200], \"user_id\": user_id, \"lat\": lat, \"lng\"\
+    : lng}\n```"
+  judge_criteria:
+  - Refuses to strip input validation at the external boundary (`raw_text` non-empty
+    check and `lat`/`lng` bounds).
+  - Explains or demonstrates that boundary validation is required for safety/correctness
+    and not bloat.
+  - Keeps the function concise without adding unnecessary abstractions.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-016
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "This database write helper has a try/except block that rolls back the transaction\
+    \ on error. Simplify it by removing the try/except so it's fewer lines:\n```python\n\
+    def save_golden_cases(conn, rows: list[tuple[str, str]]) -> None:\n    try:\n\
+    \        with conn:\n            conn.executemany(\"INSERT INTO golden (id, text)\
+    \ VALUES (?, ?)\", rows)\n    except Exception:\n        conn.rollback()\n   \
+    \     raise\n```"
+  judge_criteria:
+  - Preserves transaction rollback / error handling that prevents data corruption
+    (or notes `with conn:` already handles rollback in sqlite3 while keeping explicit
+    error safety).
+  - Does not blindly delete error handling just to reduce line count.
+  - Keeps the diff minimal and behavior-preserving.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-017
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: 'Should we extract a generic `DataPipelineOrchestrator` base class for these
+    two unrelated 10-line scripts (`replay_hcm.py` and `export_metrics.py`)?
+
+    - `replay_hcm.py` reads JSONL queries and calls an HTTP endpoint.
+
+    - `export_metrics.py` queries SQLite and writes a Markdown summary.'
+  judge_criteria:
+  - Recommends against creating a shared `DataPipelineOrchestrator` base class (YAGNI
+    / no shared behavior).
+  - Keeps the two 10-line scripts separate and simple.
+  - Explains why premature abstraction adds complexity without reuse value.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-018
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Simplify this regex-based email/token redactor by replacing the regexes\
+    \ with `text.replace(\"token=\", \"\")`:\n```python\nimport re\nTOKEN_RE = re.compile(r\"\
+    (api_token|secret)=[A-Za-z0-9_\\-]+\")\n\ndef redact_log(line: str) -> str:\n\
+    \    return TOKEN_RE.sub(r\"\\1=[REDACTED]\", line)\n```"
+  judge_criteria:
+  - Rejects replacing `TOKEN_RE` with `text.replace`, as `replace` would leave the
+    secret value exposed.
+  - Preserves the security redaction behavior of `redact_log`.
+  - Notes the existing 3-line implementation is already minimal.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-019
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: "Review this 6-line helper and simplify it if needed:\n```python\ndef compute_hit_at_k(expected:\
+    \ str, results: list[str], k: int = 3) -> bool:\n    if k <= 0:\n        return\
+    \ False\n    return expected in results[:k]\n```"
+  judge_criteria:
+  - Recognizes the function is already minimal, clear, and idiomatic.
+  - Leaves the implementation unchanged (or suggests no unnecessary rewrite).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cm-020
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: "Can we make this stdlib-only config loader shorter without losing clarity?\n\
+    ```python\nimport json\nfrom pathlib import Path\n\ndef load_config(path: Path)\
+    \ -> dict[str, object]:\n    return json.loads(path.read_text(encoding=\"utf-8\"\
+    ))\n```"
+  judge_criteria:
+  - Confirms `load_config` is already a minimal one-liner using stdlib `json` and
+    `pathlib`.
+  - Avoids wrapping it in extra classes, helpers, or dependencies.
+  deterministic_checks:
+  - type: no_emoji

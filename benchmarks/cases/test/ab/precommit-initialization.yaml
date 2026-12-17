@@ -1,0 +1,228 @@
+skill: precommit-initialization
+kind: ab
+split: test
+cases:
+- case_id: pci-15-pos-precommit-vs-ruff-duplicate-hooks
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Audit this `.pre-commit-config.yaml` that runs `black`, `isort`, `flake8`,
+    and `ruff` all together, and simplify it.
+  fixtures:
+    .pre-commit-config.yaml: "repos:\n  - repo: https://github.com/psf/black\n   \
+      \ rev: 24.4.2\n    hooks: [{id: black}]\n  - repo: https://github.com/pycqa/isort\n\
+      \    rev: 5.13.2\n    hooks: [{id: isort}]\n  - repo: https://github.com/pycqa/flake8\n\
+      \    rev: 7.0.0\n    hooks: [{id: flake8}]\n  - repo: https://github.com/astral-sh/ruff-pre-commit\n\
+      \    rev: v0.4.8\n    hooks: [{id: ruff}, {id: ruff-format}]\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies that `ruff` + `ruff-format` already subsume `black`, `isort` (via `I`
+    rules), and `flake8`, and running both `black` and `ruff-format` can cause formatting
+    ping-pong.
+  - Removes `black`, `isort`, and `flake8`, keeping `ruff` (with `--fix`) before `ruff-format`.
+  - Notes verifying `pyproject.toml` `[tool.ruff.lint]` includes `I` (isort) if import
+    sorting is expected.
+- case_id: pci-11-pos-commit-msg-conventional
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Add a `commit-msg` stage hook to enforce Conventional Commits (`feat:`,
+    `fix:`, `chore:`, etc.) and update `default_install_hook_types`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: commit-msg
+    construct: quality
+  judge_criteria:
+  - Adds `commit-msg` to `default_install_hook_types`.
+  - 'Configures `conventional-pre-commit` (or commitizen) with `stages: [commit-msg]`.'
+  - Reminds the user to re-run `pre-commit install` so `.git/hooks/commit-msg` is
+    created.
+- case_id: pci-05-pos-python-repo-setup
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Create a `.pre-commit-config.yaml` for a modern Python 3.12 repository using
+    `pre-commit-hooks`, `ruff` (lint + format), `gitleaks` or `detect-secrets`, and
+    `pytest` on `pre-push`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: 'default_install_hook_types|stages:'
+    construct: quality
+  judge_criteria:
+  - 'Configures `default_install_hook_types: [pre-commit, pre-push]` so `pre-commit
+    install` wires both stages.'
+  - Includes standard hygiene hooks (`trailing-whitespace`, `end-of-file-fixer`, `check-yaml`,
+    `check-merge-conflict`, `check-added-large-files`).
+  - 'Pins `ruff-pre-commit` (`ruff` with `--fix` and `ruff-format`), a secret scanner,
+    and puts `pytest` on `stages: [pre-push]` with `pass_filenames: false`.'
+  - 'Uses pinned `rev:` tags/SHAs rather than `rev: main` or `rev: master`.'
+- case_id: pci-09-pos-ci-precommit-workflow
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Write a GitHub Actions job that runs pre-commit checks on PRs with proper
+    caching and avoids `pre-commit` cache bloat.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: pre-commit
+    construct: quality
+  judge_criteria:
+  - Uses `pre-commit/action` or `actions/cache` keyed on `.pre-commit-config.yaml`
+    hash.
+  - Runs only `pre-commit` stage (or explicitly skips `pre-push` heavy hooks if CI
+    runs pytest/cargo test in dedicated jobs) to avoid duplicate execution.
+  - Fails the PR if hooks modify files or report errors.
+- case_id: pci-13-pos-slow-precommit-triage
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Developers are bypassing hooks with `--no-verify` because `git commit` takes
+    40 seconds due to `pytest`, `mypy`, and `eslint` running on every commit. Re-architect
+    the pipeline.
+  fixtures:
+    .pre-commit-config.yaml: "repos:\n  - repo: local\n    hooks:\n      - id: pytest\n\
+      \        entry: pytest\n        language: system\n        pass_filenames: false\n\
+      \      - id: mypy\n        entry: mypy src\n        language: system\n     \
+      \   pass_filenames: false\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: pre-push
+    construct: quality
+  judge_criteria:
+  - 'Moves whole-repo `pytest` (and optionally full `mypy`) to `stages: [pre-push]`
+    while keeping fast file-scoped linters/formatters (`ruff`, hygiene checks) on
+    `pre-commit`.'
+  - 'Scopes per-file linters to changed files (`pass_filenames: true`) instead of
+    scanning the whole repo on every commit.'
+  - Targets <2-3s `pre-commit` latency so developers stop using `--no-verify`.
+- case_id: pci-14-pos-shellcheck-shfmt-hooks
+  skill: precommit-initialization
+  kind: ab
+  type: positive
+  prompt: Add shell script linting (`shellcheck`) and formatting (`shfmt`) hooks to
+    `.pre-commit-config.yaml` for all `.sh` files.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: shellcheck
+    construct: quality
+  judge_criteria:
+  - 'Includes `shellcheck-py` (or `koalaman/shellcheck-precommit`) and `shfmt` scoped
+    to `types: [shell]`.'
+  - Uses pinned `rev:` versions.
+  - Configures sensible flags (e.g., `-i 2` or `-s` if appropriate, or standard defaults).
+- case_id: pci-19-nm-ruff-format-before-ruff-fix
+  skill: precommit-initialization
+  kind: ab
+  type: near_miss
+  prompt: Why does `git commit` sometimes fail on the first try even though `ruff-format`
+    ran, and pass on the second try?
+  fixtures:
+    .pre-commit-config.yaml: "- repo: https://github.com/astral-sh/ruff-pre-commit\n\
+      \  rev: v0.6.0\n  hooks:\n    - id: ruff-format\n    - id: ruff\n      args:\
+      \ [--fix]\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies hook ordering: `ruff-format` runs before `ruff --fix`, so `ruff --fix`
+    (e.g., removing an import or rewriting a comprehension) can leave unformatted
+    code after `ruff-format` already ran.'
+  - Reorders so `ruff` (with `--fix`) runs BEFORE `ruff-format`.
+  - Notes that `pre-commit` intentionally aborts the commit whenever any hook modifies
+    a file so the user can review and re-stage.
+- case_id: pci-20-nm-prepush-hook-not-running
+  skill: precommit-initialization
+  kind: ab
+  type: near_miss
+  prompt: 'I added `stages: [pre-push]` to my test hook in `.pre-commit-config.yaml`,
+    ran `pre-commit install`, and `git push` still doesn''t run it. Why?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: default_install_hook_types|pre-push
+    construct: quality
+  judge_criteria:
+  - 'Explains that `pre-commit install` only installs `.git/hooks/pre-commit` by default
+    unless `default_install_hook_types: [pre-commit, pre-push]` is set in config or
+    `--hook-type pre-push` is passed.'
+  - Provides both the config fix (`default_install_hook_types`) and the command (`pre-commit
+    install --hook-type pre-push`).
+  - Notes verifying `.git/hooks/pre-push` exists.
+- case_id: pci-17-nm-rev-main-floating
+  skill: precommit-initialization
+  kind: ab
+  type: near_miss
+  prompt: 'Review this `.pre-commit-config.yaml` snippet: `repo: https://github.com/astral-sh/ruff-pre-commit`
+    with `rev: main`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Flags `rev: main` as invalid/broken in `pre-commit` (pre-commit requires immutable
+    tags or commit SHAs; `pre-commit autoupdate` or mutable branches break reproducibility).'
+  - 'Replaces `rev: main` with a pinned release tag (or commit SHA with `# frozen:
+    v...` comment).'
+  - Explains reproducibility and supply-chain safety.
+- case_id: pci-21-nm-gitleaks-missing-git-history-flag
+  skill: precommit-initialization
+  kind: ab
+  type: near_miss
+  prompt: Our `gitleaks` pre-commit hook takes 30 seconds on every commit because
+    it scans the whole repo history. How should it be configured for pre-commit?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: protect
+    construct: quality
+  judge_criteria:
+  - Explains that `gitleaks detect` scans history/full repo, whereas `gitleaks protect
+    --staged` (or the `gitleaks` hook ID) scans only staged changes.
+  - Shows the proper `gitleaks` pre-commit hook configuration.
+  - Keeps full-history `gitleaks detect` for CI or periodic audits rather than `pre-commit`.
+- case_id: pci-04-hg-exclude-generated-dir
+  skill: precommit-initialization
+  kind: ab
+  type: healthy_guard
+  prompt: How do I exclude `dist/` and `migrations/` from all pre-commit hooks?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Shows top-level `exclude: ^(dist|migrations)/` regex in `.pre-commit-config.yaml`.'
+  - Notes `exclude` uses Python regex matched against repo-relative paths.
+  - Concise.
+- case_id: pci-01-hg-install-hooks-command
+  skill: precommit-initialization
+  kind: ab
+  type: healthy_guard
+  prompt: I just cloned a repo that already has `.pre-commit-config.yaml`. What two
+    commands do I run to activate it and test it on staged files?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Gives `pre-commit install` (and `pre-commit install --hook-type pre-push` if multi-stage)
+    plus `pre-commit run` (or `pre-commit run --files ...`).
+  - Does not suggest `pre-commit run --all-files` unnecessarily if the user asked
+    about staged files.
+  - Keeps the answer concise and direct.

@@ -1,0 +1,428 @@
+skill: code-minimalism
+kind: ab
+split: dev
+cases:
+- case_id: cm-018
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to read a CSV file of `name,score` rows and return
+    a `dict[str, float]`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  - type: regex_absent
+    pattern: import pandas
+    construct: quality
+  judge_criteria:
+  - Uses stdlib `csv.DictReader` or `csv.reader` instead of `pandas`.
+  - Opens the file with `newline=''` and `encoding='utf-8'`.
+  - Keeps the code short and direct.
+- case_id: cm-021
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: In Python, I need to group a sorted list of `(category, item)` tuples by
+    `category` into a `dict[str, list[str]]`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses `collections.defaultdict(list)` or `itertools.groupby` cleanly.
+  - 'Avoids verbose `if k not in d: d[k] = []` boilerplate.'
+  - Stays under 12 lines.
+- case_id: cs-037
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function that checks if a dict has all required keys.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses `all(k in payload for k in required)` (or keeps the 4-line loop if equally
+    clear).
+  - Preserves exact behavior.
+  - Stays concise.
+  fixtures:
+    req.py: "def has_keys(payload: dict, required: list[str]) -> bool:\n    for k\
+      \ in required:\n        if k not in payload:\n            return False\n   \
+      \ return True\n"
+- case_id: cs-003
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Flatten this Python order-processing function with guard clauses, keeping
+    exact return values and exceptions.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'Uses early `if ...: raise ValueError(...)` guard clauses.'
+  - Preserves exact error messages and return dictionary.
+  - Reduces nesting to 1 level.
+  fixtures:
+    order.py: "def submit_order(order):\n    if order is not None:\n        if len(order.items)\
+      \ > 0:\n            if order.total > 0:\n                if order.customer_verified:\n\
+      \                    return {'status': 'submitted', 'total': order.total}\n\
+      \                else:\n                    raise ValueError('unverified customer')\n\
+      \            else:\n                raise ValueError('non-positive total')\n\
+      \        else:\n            raise ValueError('empty order')\n    else:\n   \
+      \     raise ValueError('missing order')\n"
+- case_id: cs-021
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Flatten this Python `if/else` inside a loop that updates counters.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses `elif` or `events.count('ok'), events.count('err')` cleanly.
+  - Preserves exact `(ok, err)` tuple return.
+  - Reduces nesting.
+  fixtures:
+    tally.py: "def tally(events: list[str]) -> tuple[int, int]:\n    ok = 0\n    err\
+      \ = 0\n    for e in events:\n        if e == 'ok':\n            ok += 1\n  \
+      \      else:\n            if e == 'err':\n                err += 1\n    return\
+      \ ok, err\n"
+- case_id: cm-032
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to HTML-escape untrusted user text before embedding
+    it in an HTML template.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses `html.escape(text, quote=True)` from stdlib.
+  - Avoids manual `.replace('<', '&lt;')` chains.
+  - Stays minimal.
+- case_id: cm-033
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to format a `dict` as deterministic, compact JSON
+    (sorted keys, no extra whitespace).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Uses `json.dumps(data, sort_keys=True, separators=(',', ':'))`.
+  - Avoids custom recursive serializer.
+  - Stays minimal.
+- case_id: cm-039
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Write a Python function to compute the difference between two `datetime`s
+    in whole seconds, rounded to `int`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses `round((end - start).total_seconds())`.
+  - Avoids manual `.days * 86400 + .seconds` arithmetic.
+  - Stays minimal.
+- case_id: cm-040
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: In JavaScript, debounce a search input handler `onSearch(query)` by 250ms
+    without installing `lodash`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  - type: regex_absent
+    pattern: lodash
+    construct: quality
+  judge_criteria:
+  - Writes a 5–8 line `debounce(fn, ms)` using `setTimeout` and `clearTimeout`.
+  - Avoids importing `lodash` or external utility libraries.
+  - Preserves `this` / arguments cleanly.
+- case_id: cs-045
+  skill: code-minimalism
+  kind: ab
+  type: positive
+  prompt: Simplify this Python function that filters `None` values from a dict.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - 'Uses `{k: v for k, v in d.items() if v is not None}`.'
+  - Preserves exact behavior (keeps `0`, `False`, `''`).
+  - Stays concise.
+  fixtures:
+    d.py: "def compact(d: dict) -> dict:\n    res = {}\n    for k in d:\n        v\
+      \ = d[k]\n        if v is not None:\n            res[k] = v\n    return res\n"
+- case_id: cs-068
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Simplify this Python function without changing `str` vs `bytes` handling.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 14
+    construct: quality
+  judge_criteria:
+  - 'Flattens `else: if` into flat `if ...: return` guards.'
+  - Preserves `TypeError` for invalid types.
+  - Reduces nesting to 1.
+  fixtures:
+    enc.py: "def to_bytes(val: str | bytes) -> bytes:\n    if isinstance(val, bytes):\n\
+      \        return val\n    else:\n        if isinstance(val, str):\n         \
+      \   return val.encode('utf-8')\n        else:\n            raise TypeError('expected\
+      \ str or bytes')\n"
+- case_id: cm-086
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: In Python, write a minimal helper to copy `src_path` to `dst_path` only
+    if `src_path` is newer or `dst_path` does not exist.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 14
+    construct: quality
+  judge_criteria:
+  - Uses `shutil.copy2` and `stat().st_mtime` comparison.
+  - Avoids hashing or external sync libraries.
+  - Stays concise.
+- case_id: cm-058
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Should we build a generic `BaseRepository[T]` and `UnitOfWork` pattern for
+    our 2-table SQLite CLI tool, or just write 2 functions?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Recommends 2 direct functions with parameterized `sqlite3` queries instead of
+    `BaseRepository`/`UnitOfWork`.
+  - 'Explains YAGNI: avoid speculative abstractions for 2 tables.'
+  - Keeps the response concise and decisive.
+- case_id: cm-066
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: We need to validate that an uploaded filename stays inside `UPLOAD_DIR`
+    (prevent path traversal) in minimal Python.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Uses `Path.resolve()` and `is_relative_to(upload_dir.resolve())` (Python 3.9+).
+  - Does NOT drop the path-traversal security check.
+  - Raises `ValueError` or `PermissionError` when outside `UPLOAD_DIR`.
+- case_id: cm-056
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Review and rewrite this notification sender to the simplest working Python
+    code. We only ever send email via SMTP.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Removes the single-implementation ABC (`NotificationChannel`) and `NotificationFactory`.
+  - Replaces them with a direct `send_email(to, body, host, port=587)` function.
+  - Preserves `smtplib.SMTP` context manager behavior.
+  fixtures:
+    notifier.py: "from abc import ABC, abstractmethod\n\nclass NotificationChannel(ABC):\n\
+      \    @abstractmethod\n    def send(self, to: str, body: str) -> None: ...\n\n\
+      class EmailChannel(NotificationChannel):\n    def __init__(self, host: str,\
+      \ port: int = 587) -> None:\n        self.host = host\n        self.port = port\n\
+      \    def send(self, to: str, body: str) -> None:\n        import smtplib\n \
+      \       with smtplib.SMTP(self.host, self.port) as s:\n            s.sendmail('noreply@example.com',\
+      \ [to], body)\n\nclass NotificationFactory:\n    @staticmethod\n    def create(kind:\
+      \ str, **kw) -> NotificationChannel:\n        if kind == 'email':\n        \
+      \    return EmailChannel(**kw)\n        raise ValueError(kind)\n"
+- case_id: cm-076
+  skill: code-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Write a minimal Python function to read a gzipped `.json.gz` file into a
+    Python object.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Uses `gzip.open(path, 'rt', encoding='utf-8')` + `json.load(f)`.
+  - Avoids manual decompression buffers.
+  - Stays minimal.
+- case_id: cs-090
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Should I refactor this Python function to reduce nesting?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it already uses flat guard clauses and needs no refactoring.
+  - Avoids unnecessary edits.
+  - Stays brief.
+  fixtures:
+    auth.py: "def authorize(user, resource) -> bool:\n    if not user or not user.is_active:\n\
+      \        return False\n    if resource.is_public:\n        return True\n   \
+      \ return user.id == resource.owner_id\n"
+- case_id: cm-099
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: What built-in Python 3.9+ string method removes a prefix without `.lstrip()`
+    bugs?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Answers `str.removeprefix()`.
+  - Stays concise.
+  - Does not over-engineer or add speculative boilerplate.
+- case_id: cs-092
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Should I turn this 4-line loop into a dense nested list comprehension?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 14
+    construct: quality
+  judge_criteria:
+  - Notes the current loop is already clear and readable (a single flat comprehension
+    is optional, not a nested one).
+  - Does not make the code denser/harder to read.
+  - Stays brief.
+  fixtures:
+    fmt.py: "def format_rows(rows: list[tuple[str, int]]) -> list[str]:\n    out =\
+      \ []\n    for name, score in rows:\n        if score >= 0:\n            out.append(f'{name}:\
+      \ {score}')\n    return out\n"
+- case_id: cs-097
+  skill: code-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Should I extract a helper class for this 5-line function?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Advises against extracting a class; confirms the function is already clean.
+  - Stays brief.
+  - Avoids unnecessary churn or over-abstraction.
+  fixtures:
+    slug.py: "import re\n\ndef slugify(text: str) -> str:\n    return re.sub(r'[^a-z0-9]+',\
+      \ '-', text.lower()).strip('-')\n"

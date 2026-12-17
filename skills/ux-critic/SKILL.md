@@ -4,10 +4,10 @@ description: >-
   Red-team rendered UI with heuristic critique, squint tests, Zen Minimalism
   subtraction (Kanso, Ma, Shibumi, Fukinsei, Yugen, Seijaku), 5-axis design
   compliance, and targeted design steering. Use after accessibility gates pass.
+  Not for WCAG accessibility audits (ui-accessibility), token specs (design-system), or upfront UX shaping (ux-product-shaper).
 risk: safe
 source: local
-date_added: "2026-10-28"
----
+date_added: "2026-10-28"---
 
 # UX Critic Skill
 
@@ -21,7 +21,7 @@ Review the rendered interface as a hostile design director. Find what is weak, m
 - An executive or decision report rendered as a single-file HTML page. Judge the recorded composition, not a single default preset.
 
 ## When Not to Use
-- Implementation or code changes (`html-report`, `plotly-dash`, `python-pro`, `flutter-ui-responsive-a11y`).
+- Implementation or code changes (`html-report`, `plotly-dash`, `python-pro`, `flutter-pro`).
 - Token, typography, or component generation (`design-system`).
 - WCAG conformance audit (`ui-accessibility`).
 - Decision or spec review before UI exists (`doubt-driven-development`).
@@ -133,4 +133,4 @@ The report contains:
 - Use **design-system** for token, archetype, component, and responsive rules behind the findings.
 - Use **ui-accessibility** before this critique; accessibility failures block visual polish.
 - Use **doubt-driven-development** when a finding challenges a product or architecture decision.
-- Use **verify-and-stop** for the decisive final check and stop.
+- Use **debugging-and-error-recovery** for the decisive final check and stop.

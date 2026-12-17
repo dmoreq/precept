@@ -89,7 +89,7 @@ done
 if $BUILD_BUNDLE; then
     TAR_LIST="$(tar -tzf "$STAGE/$BUNDLE_PREFIX.tar.gz")"
     ZIP_LIST="$(unzip -Z1 "$STAGE/$BUNDLE_PREFIX.zip")"
-    for forbidden in '/.zcode/' '/docs/' '/.git/' '/.env' '/.tmp/' '/dist/'; do
+    for forbidden in '/.zcode/' '/docs/' '/.git/' '/.env' '/.tmp/' '/dist/' '/benchmarks/'; do
         if [[ "$TAR_LIST" == *"$forbidden"* ]]; then
             matches="$(printf '%s\n' "$TAR_LIST" | grep -F "$forbidden" | head -3 | tr '\n' ' ')"
             echo "ERROR: bundle contains forbidden path: $forbidden ($matches)" >&2

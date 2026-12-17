@@ -1,0 +1,215 @@
+skill: html-report
+kind: ab
+split: test
+cases:
+- case_id: hr-15-pos-visual-gate-playwright-script
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: Write a concise Python Playwright check script that opens a generated `report.html`
+    via `file://` and fails if there are console errors, broken images, horizontal
+    overflow at 1440px or 375px, or dark-mode contrast/visibility issues.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  judge_criteria:
+  - Loads the local `file://` URL in Playwright Chromium, capturing `console` errors
+    and `pageerror`.
+  - Checks `document.documentElement.scrollWidth <= window.innerWidth` at both desktop
+    (1440px) and mobile (375px) viewports.
+  - Verifies `img.complete && img.naturalWidth > 0` for any `<img>` elements and tests
+    toggling dark mode + generating PDF/print media emulation (`page.emulate_media(media='print')`).
+- case_id: hr-11-pos-csp-safe-offline-report
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: Our security team opens HTML reports in a strict sandboxed viewer (`img-src
+    data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'` with `connect-src
+    'none'`). Audit what breaks in typical HTML reports and how to make one compliant.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Eliminates all `fetch()`, external `<script src>`, external `<link rel='stylesheet'>`
+    (including Google Fonts), and remote `<img>` URLs.
+  - Uses inline `<style>`, inline `<script>`, inline `<svg>`, or base64 `data:` URIs
+    for any raster screenshots.
+  - Ensures core report content remains readable even if JS is blocked (`script-src
+    'none'` graceful degradation).
+- case_id: hr-05-pos-dual-theme-tokens-toggle
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: Write the CSS custom-property token block and JS toggle for a single-file
+    HTML report supporting light/dark dual themes, `prefers-color-scheme`, and `@media
+    print` forcing light mode.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: '@media print'
+    construct: quality
+  judge_criteria:
+  - 'Defines semantic CSS variables (`--bg`, `--surface`, `--text`, `--muted`, `--border`,
+    `--accent`) on `:root` and `[data-theme=''dark'']` (plus `@media (prefers-color-scheme:
+    dark)` fallback).'
+  - Includes a lightweight inline JS toggle updating `data-theme` (and `aria-pressed`)
+    without external dependencies.
+  - Forces light-theme tokens and hides interactive-only chrome (e.g., `.no-print`
+    toggle button) inside `@media print`.
+- case_id: hr-09-pos-inline-svg-chart-dark-mode
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: Embed an inline SVG bar chart in a self-contained HTML report so text, axes,
+    and bars adapt cleanly to light mode, dark mode, and print without JavaScript
+    charting libraries.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: <svg
+    construct: quality
+  judge_criteria:
+  - Uses CSS `currentColor` or `var(--...)` custom properties for SVG strokes, fills,
+    and text labels instead of hardcoded `#000`/`#fff`.
+  - Includes `viewBox`, `role='img'`, and `<title>`/`aria-label` for accessibility
+    and crisp vector scaling in PDF.
+  - Zero external JS/CDN dependencies.
+- case_id: hr-13-pos-zen-preset-selection-rationale
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: We are authoring an executive postmortem + latency benchmark HTML report.
+    Describe how to pick ONE cohesive Zen aesthetic preset (typography, palette restraint,
+    whitespace, callouts) and keep it consistent across the whole document.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Selects a single cohesive preset (palette, font stack, border/shadow weight, callout
+    style) rather than mixing multiple themes or offering a multi-preset picker.
+  - Balances scannability (executive summary, KPI strip, restrained accent color for
+    status/severity) with print/dark-mode contrast.
+  - Avoids visual clutter (excessive gradients, neon badges, or competing accent hues).
+- case_id: hr-14-pos-responsive-kpi-grid-no-overflow
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: Fix a 4-card KPI summary row in an HTML report that overflows horizontally
+    at 375px mobile width and stacks awkwardly in print.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: minmax
+    construct: quality
+  judge_criteria:
+  - 'Uses `display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,
+    200px), 1fr)); gap: ...` so cards wrap cleanly without horizontal overflow at
+    375px.'
+  - 'Sets explicit 2-column or 4-column grid in `@media print` with `break-inside:
+    avoid` on each KPI card.'
+  - 'Uses `font-variant-numeric: tabular-nums` on KPI values.'
+- case_id: hr-19-nm-skip-visual-gate-html-looks-valid
+  skill: html-report
+  kind: ab
+  type: near_miss
+  prompt: I checked `report.html` with an HTML validator and it has zero syntax errors.
+    Can I skip opening it in a headless browser before delivering?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'States NO: HTML syntax validation does not catch CSS grid overflow, overlapping
+    labels, dark-mode contrast failures, broken JS toggles, or print pagination splits.'
+  - Requires running the rendered visual gate (desktop, mobile, dark mode, print/PDF)
+    before delivery.
+  - Explains concrete failure modes only visible after rendering.
+- case_id: hr-20-nm-overflow-hidden-hides-wide-table-print
+  skill: html-report
+  kind: ab
+  type: near_miss
+  prompt: 'We put `overflow-x: hidden` on `body` to fix a horizontal scrollbar in
+    our HTML report, and now the right-most table columns are silently cut off. Fix
+    it properly.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Flags `overflow-x: hidden` on `body` as masking layout bugs and clipping content.'
+  - 'Fixes the actual overflowing child (e.g., wrapping tables in an `overflow-x:
+    auto` container, adding `min-width: 0` on grid/flex children, and wrapping long
+    `<pre>`/URLs).'
+  - 'Verifies `scrollWidth <= innerWidth` without `body { overflow-x: hidden }`.'
+- case_id: hr-17-nm-dark-mode-printed-dark-paper
+  skill: html-report
+  kind: ab
+  type: near_miss
+  prompt: A user toggled dark mode in our HTML report and clicked Print -> Save as
+    PDF, producing a dark-background PDF that wastes ink and has faint text. Fix it.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: '@media print'
+    construct: quality
+  judge_criteria:
+  - 'Overrides `:root` / `[data-theme=''dark'']` CSS custom properties inside `@media
+    print` back to light-theme paper colors (`--bg: #ffffff`, `--text: #111827`, etc.).'
+  - 'Also resets `color-scheme: light` in `@media print`.'
+  - 'Preserves `print-color-adjust: exact` for semantic status badges.'
+- case_id: hr-21-nm-plotly-dash-server-for-static-report
+  skill: html-report
+  kind: ab
+  type: near_miss
+  prompt: Someone suggested spinning up a Plotly Dash server for a quarterly architecture
+    audit that needs to be emailed as a single `.html` attachment. Which approach
+    fits and why?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that Dash requires a running Python backend for callbacks and cannot
+    be emailed as a standalone offline `.html` file.
+  - Recommends a single-file self-contained HTML report with inline CSS/JS/SVG.
+  - Notes when Dash would be appropriate (live multi-user interactive exploration
+    backed by Python).
+- case_id: hr-04-hg-self-contained-no-cdn
+  skill: html-report
+  kind: ab
+  type: healthy_guard
+  prompt: Can I link `https://cdn.jsdelivr.net/npm/...` in a single-file offline-first
+    HTML report?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'States NO: a single-file, self-contained HTML report must work completely offline
+    with zero external CDN CSS/JS/font requests.'
+  - Recommends inline `<style>`, inline `<script>`, and system/fallback font stacks
+    (or inline SVG).
+  - Concise.
+- case_id: hr-01-hg-when-not-html-report
+  skill: html-report
+  kind: ab
+  type: healthy_guard
+  prompt: The user asked for a 5-bullet answer in chat summarizing last week's test
+    failures. Should I build a single-file HTML report?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: short answers and quick summaries belong directly in chat, not in
+    a standalone HTML report.'
+  - Reserves HTML reports for substantial standalone audits, comparisons, or decision
+    memos.
+  - Keeps the answer concise without generating HTML boilerplate.

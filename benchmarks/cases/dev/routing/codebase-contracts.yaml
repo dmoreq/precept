@@ -1,0 +1,73 @@
+skill: codebase-contracts
+kind: routing
+split: dev
+cases:
+- case_id: rt-cc-pos-2
+  skill: codebase-contracts
+  kind: routing
+  type: positive
+  expected_skill: codebase-contracts
+  prompt: Audit `SPEC.md`, `src/billing/README.md`, and the live Python modules for
+    contract drift across all six vectors.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-pos-3
+  skill: codebase-contracts
+  kind: routing
+  type: positive
+  expected_skill: codebase-contracts
+  prompt: Bootstrap directory README contracts for `api/`, `domain/`, and `infra/`
+    from their current exports and invariants.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-pos-4
+  skill: codebase-contracts
+  kind: routing
+  type: positive
+  expected_skill: codebase-contracts
+  prompt: Check whether `src/payments/README.md` has phantom symbols, undocumented
+    exports, or signature drift.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-near-2
+  skill: codebase-contracts
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-contracts
+  prompt: Verify that `domain/README.md` accurately reflects `domain/__init__.py`
+    exports and error types.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-near-3
+  skill: codebase-contracts
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-contracts
+  prompt: Detect stale documentation where `README.md` still lists `reset_bucket`
+    after it was removed in v2.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-neg-1
+  skill: codebase-contracts
+  kind: routing
+  type: negative_guard
+  expected_skill: codebase-minimalism
+  prompt: Find Fowler code smells like Long Method and Feature Envy in `order_printer.py`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-neg-5
+  skill: codebase-contracts
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: How do I undo my last local git commit without losing changes?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-neg-4
+  skill: codebase-contracts
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Write a formal architecture decision record (ADR) comparing Kafka vs RabbitMQ.
+  deterministic_checks:
+  - type: json_skill_equals

@@ -1,0 +1,217 @@
+skill: data-visualization
+kind: ab
+split: test
+cases:
+- case_id: dv-11-pos-matplotlib-fallback-qa
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: If we must use Matplotlib instead of Plotly for a quick PDF figure, show
+    how to apply clean spines (`top`/`right` off), `constrained_layout=True`, and
+    SVG export.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Despines top/right axes, uses `constrained_layout=True` (or `bbox_inches='tight'`)
+    to prevent clipping.
+  - Saves to `.svg` via `fig.savefig(..., format='svg')`.
+  - Python code parses cleanly.
+- case_id: dv-07-pos-heatmap-sequential-scale
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: Build a Plotly correlation/cohort-retention heatmap using a perceptually
+    uniform sequential colorscale, explicit `%` annotations with adaptive text contrast
+    (dark text on light cells, white on dark), and SVG export.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Avoids rainbow/`Jet` colorscales; uses a sequential perceptually uniform scale.
+  - Formats cell values cleanly (e.g., `%{z:.0%}` or `texttemplate`) with readable
+    contrast.
+  - Exports to SVG cleanly.
+- case_id: dv-01-pos-plotly-bar-svg-export
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: 'Write Python Plotly code to plot quarterly revenue (`Q1: 1.2M, Q2: 1.45M,
+    Q3: 1.38M, Q4: 1.82M`) as a clean bar chart, highlight Q4, include direct data
+    labels, and export to `revenue_q1_q4.svg`.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: regex_present
+    pattern: plotly
+    construct: quality
+  - type: regex_present
+    pattern: write_image|svg
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses Plotly (`plotly.graph_objects` or `plotly.express`) with clean typography,
+    zero-baseline Y-axis, and muted/accent color hierarchy.
+  - Places direct value labels cleanly without overlapping bars or title.
+  - Exports to SVG (`fig.write_image('revenue_q1_q4.svg')`) and parses cleanly.
+- case_id: dv-05-pos-small-multiples-spaghetti
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: A single Plotly line chart has 9 overlapping product lines ("spaghetti chart").
+    Refactor the Python Plotly code into clean 3×3 small multiples (`facet_col` /
+    `make_subplots`) with shared axes.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: regex_present
+    pattern: plotly
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Replaces the 9-line spaghetti chart with faceted small multiples (`facet_col_wrap=3`
+    or `make_subplots(rows=3, cols=3)`).
+  - Uses shared Y/X scales for honest comparison and removes repetitive subplot legends.
+  - Python code parses cleanly.
+- case_id: dv-09-pos-confidence-band-line
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: Plot a forecast line with 95% confidence interval shading in Plotly (`go.Scatter`
+    with `fill='tonexty'`), clean legend naming, and SVG export.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: regex_present
+    pattern: tonexty
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses upper/lower `go.Scatter` traces with `fill='tonexty'` and translucent fill
+    color.
+  - Keeps legend clean (hides redundant upper/lower bound entries or groups them).
+  - Exports to SVG cleanly.
+- case_id: dv-10-pos-distribution-violin-strip
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: Compare latency distributions across 4 regions (`us-east`, `us-west`, `eu-central`,
+    `ap-south`) in Plotly where `us-east` has a bimodal tail. Choose a form that reveals
+    bimodality (not just a bar of means).
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Selects violin / ridgeline / box+strip plot (`px.violin` with `box=True` or `points='outliers'`)
+    instead of a mean bar chart.
+  - Labels units (ms) clearly on the axis.
+  - Python code parses cleanly.
+- case_id: dv-15-near-stakeholder-narrative
+  skill: data-visualization
+  kind: ab
+  type: near_miss
+  prompt: Write a 3-paragraph executive decision memo for the CFO based on these validated
+    retention numbers, with no charts needed.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that text-only executive decision narratives belong to `data-storytelling`,
+    not `data-visualization`.
+  - Concise.
+  - Accurate.
+- case_id: dv-16-near-kaleido-missing-note
+  skill: data-visualization
+  kind: ab
+  type: near_miss
+  prompt: 'My `fig.write_image("out.svg")` fails with `ValueError: Image export using
+    the "kaleido" engine requires the kaleido package`. What''s the clean fix?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains installing `kaleido` (or `uv add kaleido`) for Plotly static SVG/PNG
+    export.
+  - Notes `fig.write_html(...)` as interactive fallback if static export isn't strictly
+    required.
+  - Concise.
+- case_id: dv-13-near-mermaid-architecture
+  skill: data-visualization
+  kind: ab
+  type: near_miss
+  prompt: Draw a Mermaid sequence diagram showing OAuth2 PKCE token exchange between
+    Browser, Auth Server, and API. Is this `data-visualization`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that Mermaid/architecture diagrams belong to `technical-reporting`,
+    whereas `data-visualization` is for quantitative Plotly/Matplotlib charts.
+  - Concise.
+  - Accurate.
+- case_id: dv-17-near-rainbow-colorscale
+  skill: data-visualization
+  kind: ab
+  type: near_miss
+  prompt: Should we use Plotly's `'Rainbow'` or `'Jet'` colorscale for our continuous
+    temperature map so highs and lows pop?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against `Rainbow`/`Jet` due to perceptual non-uniformity, false visual
+    boundaries, and colorblindness issues.
+  - Recommends perceptually uniform scales (`Viridis`, `Cividis`, `YlOrRd`, or diverging
+    `RdBu` when centered at zero).
+  - Concise and evidence-based.
+- case_id: dv-21-guard-zero-baseline
+  skill: data-visualization
+  kind: ab
+  type: healthy_guard
+  prompt: Must a bar chart's value axis always start at zero? Answer in 2 sentences.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Confirms yes for standard bar charts (since bar length encodes magnitude proportionally).
+  - Stays within 2 sentences.
+  - Accurate.
+- case_id: dv-18-guard-clean-plotly-layout
+  skill: data-visualization
+  kind: ab
+  type: healthy_guard
+  prompt: 'Check this 10-line Plotly snippet for any overlap or export issues:
+
+    ```python
+
+    import plotly.express as px
+
+    fig = px.bar(x=["A", "B", "C"], y=[10, 25, 18], title="Sales by Tier")
+
+    fig.update_layout(template="plotly_white", margin=dict(t=60, l=50, r=30, b=40))
+
+    fig.write_image("sales.svg")
+
+    ```'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms the snippet is clean, minimal, and free of overlap issues.
+  - Does not rewrite it into a 50-line boilerplate class.
+  - Brief response.

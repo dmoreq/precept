@@ -1,0 +1,219 @@
+skill: ui-accessibility
+kind: ab
+split: test
+cases:
+- case_id: uia-15-pos-zoom-200-reflow-320px
+  skill: ui-accessibility
+  kind: ab
+  type: positive
+  prompt: A web toolbar with 6 buttons and a search input clips off-screen at 320px
+    width (WCAG 1.4.10 Reflow / 400% zoom on 1280px). Fix the CSS without hiding controls.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Replaces fixed `height` / `white-space: nowrap` / `overflow: hidden` with `flex-wrap:
+    wrap` or responsive grid/stacking.'
+  - Uses relative units (`rem`/`em`) instead of `px` for font sizes and container
+    heights so text scales at 200% without overlapping.
+  - Verifies zero horizontal scrolling at 320px CSS width.
+- case_id: uia-11-pos-data-table-a11y-and-sorting
+  skill: ui-accessibility
+  kind: ab
+  type: positive
+  prompt: 'Make a sortable HTML data table accessible: column headers, row headers,
+    sort state announcements, and responsive narrow-screen scrolling.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: aria-sort|scope=
+    construct: quality
+  judge_criteria:
+  - Uses `<caption>` (or `aria-label`), `<th scope='col'>`, `<th scope='row'>`, and
+    `aria-sort='ascending'|'descending'|'none'` on sortable `<th>` elements.
+  - Places `<button type='button'>` inside sortable `<th>` (never `onClick` on `<th>`
+    directly).
+  - Makes scrollable wrapper keyboard-focusable (`tabindex='0'` with `role='region'`
+    + `aria-label`) so keyboard users can scroll wide tables.
+- case_id: uia-05-pos-modal-dialog-focus-keyboard
+  skill: ui-accessibility
+  kind: ab
+  type: positive
+  prompt: Audit this custom React modal dialog and fix its ARIA roles, focus management,
+    keyboard handling, and background inertness.
+  fixtures:
+    ConfirmModal.tsx: "export function ConfirmModal({ open, onClose, onConfirm }:\
+      \ Props) {\n  if (!open) return null;\n  return (\n    <div className=\"backdrop\"\
+      \ onClick={onClose}>\n      <div className=\"modal\" onClick={(e) => e.stopPropagation()}>\n\
+      \        <h2>Delete project?</h2>\n        <p>This cannot be undone.</p>\n \
+      \       <div className=\"actions\">\n          <span onClick={onClose}>Cancel</span>\n\
+      \          <span onClick={onConfirm}>Delete</span>\n        </div>\n      </div>\n\
+      \    </div>\n  );\n}\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: aria-modal|dialog
+    construct: quality
+  judge_criteria:
+  - Uses native `<dialog>` (`showModal()`) or `role='dialog' aria-modal='true' aria-labelledby=...`.
+  - Replaces `<span onClick>` with native `<button type='button'>`.
+  - Specifies moving focus into the modal on open, trapping Tab/Shift+Tab (or using
+    `inert` on background), closing on `Escape`, and restoring focus to the triggering
+    element on close.
+- case_id: uia-09-pos-aria-live-toast-vs-alert
+  skill: ui-accessibility
+  kind: ab
+  type: positive
+  prompt: 'A web app renders a ''Saved!'' toast and a ''Payment failed: card declined''
+    inline banner, but screen readers announce neither. Fix with `aria-live` regions
+    properly.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: aria-live|role="status"|role="alert"
+    construct: quality
+  judge_criteria:
+  - Uses `role='status'` (`aria-live='polite'`) for non-urgent 'Saved!' toast and
+    `role='alert'` (`aria-live='assertive'`) for urgent 'Payment failed' error.
+  - 'Explains the critical DOM rule: the live region container MUST be mounted in
+    the DOM *before* its text content is injected/updated.'
+  - Avoids moving focus away unexpectedly for a passive 'Saved!' toast.
+- case_id: uia-13-pos-skip-link-and-landmarks
+  skill: ui-accessibility
+  kind: ab
+  type: positive
+  prompt: Structure the top-level HTML5 landmarks and 'Skip to main content' link
+    for a SaaS web app with top navbar, left sidebar, main workspace, and footer.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: <main
+    construct: quality
+  judge_criteria:
+  - Includes a visually-hidden-until-focused `<a href='#main-content' class='skip-link'>`
+    as the first focusable element.
+  - Uses semantic landmarks (`<header>`, `<nav aria-label='Primary'>`, `<nav aria-label='Sidebar'>`,
+    `<main id='main-content' tabindex='-1'>`, `<footer>`) with unique `aria-label`
+    when multiple `<nav>` exist.
+  - Ensures single `<h1>` and sequential heading hierarchy without skipped levels.
+- case_id: uia-14-pos-accessible-combobox-autocomplete
+  skill: ui-accessibility
+  kind: ab
+  type: positive
+  prompt: Audit a custom React country-selector dropdown built with `<input>` + `<ul>`
+    that screen readers and keyboard users cannot navigate.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: aria-activedescendant|aria-expanded
+    construct: quality
+  judge_criteria:
+  - Specifies `role='combobox'`, `aria-expanded`, `aria-controls`, `aria-autocomplete='list'`,
+    and `aria-activedescendant` (pointing to the highlighted `role='option'` ID) on
+    the input, with `role='listbox'` on the popup.
+  - Handles `ArrowDown`/`ArrowUp` to move active option, `Enter` to select, and `Escape`
+    to close.
+  - Recommends native `<select>` or vetted accessible primitives (e.g., Radix/React
+    Aria) over hand-rolling complex comboboxes when possible.
+- case_id: uia-19-nm-positive-tabindex-trap
+  skill: ui-accessibility
+  kind: ab
+  type: near_miss
+  prompt: Someone added `tabindex="1"`, `tabindex="2"`, `tabindex="3"` to form fields
+    to control tab order. Why is this an anti-pattern?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that positive `tabindex > 0` hijacks the entire document's tab order
+    (jumping before header/nav links) and creates brittle maintenance bugs.
+  - Fixes by ordering the DOM logically and using only `tabindex='0'` (or `-1` for
+    programmatic focus).
+  - Notes verifying Tab order matches visual reading order.
+- case_id: uia-20-nm-icon-button-missing-accessible-name
+  skill: ui-accessibility
+  kind: ab
+  type: near_miss
+  prompt: Audit `<button type="button" onClick={onDelete}><TrashIcon /></button>`
+    where `TrashIcon` is an inline `<svg>`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: aria-label
+    construct: quality
+  judge_criteria:
+  - Identifies that the icon-only button has NO accessible name (screen readers announce
+    'button' with no purpose).
+  - Adds `aria-label='Delete item'` (or visually-hidden text) on `<button>` AND `aria-hidden='true'`
+    on `<TrashIcon />`.
+  - Notes ensuring >= 24x24px (ideally 44x44px) target size.
+- case_id: uia-17-nm-redundant-aria-on-native-html
+  skill: ui-accessibility
+  kind: ab
+  type: near_miss
+  prompt: 'Review this HTML: `<button role="button" tabindex="0" aria-label="Save"
+    onclick="save()">Save</button>`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies redundant `role='button'`, `tabindex='0'`, and `aria-label='Save'`
+    (which duplicates visible text 'Save') on a native `<button>`.
+  - Simplifies to `<button type='button' onclick='save()'>Save</button>` (noting `type='button'`
+    prevents accidental form submission).
+  - 'Cites the first rule of ARIA: prefer native HTML over redundant ARIA.'
+- case_id: uia-21-nm-light-gray-placeholder-and-disabled-contrast
+  skill: ui-accessibility
+  kind: ab
+  type: near_miss
+  prompt: QA flagged `#9ca3af` text on `#ffffff` background (contrast 2.5:1) used
+    for helper captions under inputs, and the dev argued 'it's subtle minimalist styling'.
+    Respond.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies 2.5:1 as failing WCAG 2.2 AA (4.5:1 required for normal helper text;
+    only genuinely disabled controls are exempt from contrast).
+  - Flags this as false minimalism harming readability and provides a compliant muted
+    slate (e.g., `#52525b` / `#4b5563` >= 4.5:1 on white).
+  - Notes verifying contrast in both light and dark themes.
+- case_id: uia-04-hg-decorative-image-alt
+  skill: ui-accessibility
+  kind: ab
+  type: healthy_guard
+  prompt: What `alt` attribute should a purely decorative flourish `<img>` have?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - States `alt=""` (empty alt attribute, NOT omitting `alt` altogether).
+  - Explains omitting `alt` causes screen readers to announce the image filename/URL.
+  - Concise.
+- case_id: uia-01-hg-native-button-over-div
+  skill: ui-accessibility
+  kind: ab
+  type: healthy_guard
+  prompt: Fix `<div class="btn" onClick={save}>Save</div>` so it is keyboard- and
+    screen-reader-accessible.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Replaces `<div onClick>` with a native `<button type="button" onClick={save}>Save</button>`
+    instead of bolting on `role='button'`, `tabIndex={0}`, and `onKeyDown`.
+  - Notes native `<button>` gives Enter/Space activation, focusability, and button
+    semantics for free.
+  - Concise.

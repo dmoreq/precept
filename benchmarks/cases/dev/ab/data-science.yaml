@@ -1,0 +1,107 @@
+skill: data-science
+kind: ab
+split: dev
+cases:
+- case_id: ds-06-pos-eda-missingness-mechanism
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'In a lending dataset, `income` is missing for 18% of rows. Missingness
+    is 45% among rejected applicants and 6% among approved applicants.
+
+    Classify the missingness mechanism (MCAR vs MAR vs MNAR) and recommend safe imputation
+    + missingness-indicator handling.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Correctly rules out MCAR (missingness correlates with outcome/other variables
+    — MAR or MNAR if dependent on unobserved income itself).
+  - Recommends adding an `income_missing` binary indicator and fitting imputation
+    inside CV.
+  - Warns against leaking approval outcome into imputation.
+- case_id: ds-02-pos-skewed-revenue-test
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'In an A/B test of Average Revenue Per User (ARPU), 92% of users spend \$0
+    and 8% spend \$5–\$800 (heavy right tail, n=5,000 per arm).
+
+    Why can a naive Student''s t-test mislead, and what statistical approach (Mann-Whitney
+    / bootstrap / Welch / CUPED / two-part hurdle) should we use?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains zero-inflation + extreme skew effects on variance and outlier sensitivity.
+  - 'Recommends appropriate methods: bootstrap CI for mean/total revenue (since Mann-Whitney
+    tests stochastic dominance/medians, not mean ARPU!), or two-part model + CUPED
+    variance reduction.'
+  - Distinguishes testing mean revenue vs rank-sum clearly.
+- case_id: ds-08-pos-time-series-cv-leakage
+  skill: data-science
+  kind: ab
+  type: positive
+  prompt: 'A teammate used `KFold(n_splits=5, shuffle=True)` to validate a daily retail
+    demand forecasting model with lag-7 and rolling-28-day features.
+
+    Explain why this causes future leakage and show the `TimeSeriesSplit` replacement
+    in Python.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that shuffled KFold leaks future observations into past training folds.
+  - Replaces with `TimeSeriesSplit` (expanding or rolling window) and warns about
+    computing lag/rolling features strictly causally.
+  - Python code parses cleanly.
+- case_id: ds-12-near-p-value-misinterpretation
+  skill: data-science
+  kind: ab
+  type: near_miss
+  prompt: Our A/B test got `p = 0.03`. Does that mean there is a 97% probability that
+    the treatment actually works (and 3% chance it was luck)?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Corrects the classic p-value fallacy: `p = 0.03` is `P(data as extreme | H0 true)`,
+    NOT `P(H0 | data)`.'
+  - Notes practical significance (effect size + confidence interval) alongside statistical
+    significance.
+  - Concise and accurate.
+- case_id: ds-14-near-stakeholder-narrative-only
+  skill: data-science
+  kind: ab
+  type: near_miss
+  prompt: We already ran the A/B test and validated +4.2% lift (`p=0.002`). Turn these
+    final numbers into a 1-page executive narrative asking the VP to ship. Is this
+    `data-science`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that turning already-validated metrics into a stakeholder decision narrative
+    belongs to `data-storytelling`, not `data-science`.
+  - Does not re-run or invent new numbers.
+  - Clear distinction.
+- case_id: ds-20-guard-train-val-test-split
+  skill: data-science
+  kind: ab
+  type: healthy_guard
+  prompt: Write a 3-line scikit-learn snippet to split `X, y` into 80% train and 20%
+    stratified test with `random_state=42`.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Uses `train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)`.
+  - Parses cleanly and has no bloat.
+  - Concise.

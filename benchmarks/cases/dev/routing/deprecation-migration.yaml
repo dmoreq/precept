@@ -1,0 +1,74 @@
+skill: deprecation-migration
+kind: routing
+split: dev
+cases:
+- case_id: rt-dmig-pos-2
+  skill: deprecation-migration
+  kind: routing
+  type: positive
+  expected_skill: deprecation-migration
+  prompt: Write a backwards-compatible Python adapter shim with DeprecationWarning
+    for `legacy_charge` -> `charge_v2`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-pos-3
+  skill: deprecation-migration
+  kind: routing
+  type: positive
+  expected_skill: deprecation-migration
+  prompt: Outline an Expand-and-Contract PostgreSQL migration to rename `users.full_name`
+    to `users.display_name` with zero downtime.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-pos-4
+  skill: deprecation-migration
+  kind: routing
+  type: positive
+  expected_skill: deprecation-migration
+  prompt: Set up a feature-flag rollout and kill-switch to migrate PDF generation
+    from wkhtmltopdf to weasyprint.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-near-2
+  skill: deprecation-migration
+  kind: routing
+  type: near_miss
+  expected_skill: deprecation-migration
+  prompt: Deprecate `--output-dir` in favor of `--out` in our Python CLI over two
+    releases without breaking CI.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-near-3
+  skill: deprecation-migration
+  kind: routing
+  type: near_miss
+  expected_skill: deprecation-migration
+  prompt: Safely deprecate `User.name` in favor of `User.fullName` in our GraphQL
+    schema for mobile clients.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-neg-1
+  skill: deprecation-migration
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Simplify nested if/else branches in `calculate_shipping()` without changing
+    behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-neg-5
+  skill: deprecation-migration
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What HTTP status code means Too Many Requests?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-neg-4
+  skill: deprecation-migration
+  kind: routing
+  type: negative_guard
+  expected_skill: tech-research
+  prompt: Fetch the latest Pydantic v2 `model_dump` docs via Context7.
+  deterministic_checks:
+  - type: json_skill_equals

@@ -1,0 +1,98 @@
+skill: dashboard-design
+kind: ab
+split: dev
+cases:
+- case_id: dd-06-pos-bullet-graph-target
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: Design a quota-attainment widget for 8 regional sales teams where each team
+    has a different quarterly target (\$200K to \$1.2M). Specify why a bullet graph
+    beats radial gauges and how to lay it out.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Chooses bullet graphs (actual bar + target marker + qualitative bands) over space-wasting
+    radial gauges.
+  - Normalizes or clearly labels `% of target` alongside actual/target dollar values.
+  - Sorts teams by attainment or gap for instant scanning.
+- case_id: dd-02-pos-same-elapsed-time
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: 'Our sales dashboard compares "Month-to-Date Revenue (\$310K on May 12)"
+    against "Full April Revenue (\$740K)" and shows `-58%` in bright red.
+
+    Fix this comparison design and specify the honest KPI card.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the apples-to-oranges partial-period vs full-period distortion.
+  - Mandates same-elapsed-time comparison (May 1–12 vs Apr 1–12) with explicit date-window
+    labeling on the card.
+  - Shows both absolute delta and percentage delta clearly.
+- case_id: dd-08-pos-dual-axis-trap
+  skill: dashboard-design
+  kind: ab
+  type: positive
+  prompt: A dashboard designer put Daily Active Users (0–100K) and Churn Rate (0–5%)
+    on a dual-Y-axis line chart where the lines cross arbitrarily. Critique and redesign
+    this dashboard panel.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags dual-Y-axis scaling distortion (visual crossings are artifacts of arbitrary
+    axis bounds).
+  - Redesigns as stacked/aligned small multiples or separate synced-hover panels sharing
+    the same X-axis time range.
+  - Preserves exact readability of both metrics.
+- case_id: dd-12-near-truncated-bar-axis
+  skill: dashboard-design
+  kind: ab
+  type: near_miss
+  prompt: On our dashboard's Q1–Q4 revenue bar chart, Q1 is \$980K and Q4 is \$1,020K.
+    Should we start the Y-axis at \$970K so the growth looks dramatic?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects truncating a bar chart's Y-axis baseline because bar length encodes magnitude
+    proportionally from zero.
+  - Suggests either starting at 0 or switching to a delta/index chart if magnifying
+    small changes.
+  - Upholds honest data visualization.
+- case_id: dd-14-near-vanity-cumulative-kpi
+  skill: dashboard-design
+  kind: ab
+  type: near_miss
+  prompt: 'Our main dashboard KPI card shows "Total All-Time Signups: 1,420,310" which
+    only ever goes up. What is wrong with this KPI card?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies cumulative all-time count as a vanity metric that hides slowdowns or
+    churn.
+  - Recommends actionable flow/rate KPIs (e.g., Active Users, New Signups in period,
+    Net Growth) with a same-elapsed-time comparison.
+  - Keeps the critique concise and constructive.
+- case_id: dd-20-guard-bar-over-pie
+  skill: dashboard-design
+  kind: ab
+  type: healthy_guard
+  prompt: Should we use a sorted horizontal bar chart instead of a pie chart for 9
+    traffic sources? Answer in 2-3 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Confirms yes — sorted horizontal bars allow accurate length comparison and clean
+    labels for 9 categories.
+  - Stays within 2-3 lines.
+  - Direct.

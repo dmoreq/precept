@@ -1,0 +1,81 @@
+skill: code-minimalism
+kind: routing
+split: dev
+cases:
+- case_id: cs-r-002
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: Refactor this working but hard-to-read function for clarity and shallow
+    nesting.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cs-r-003
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: Eliminate the duplicated `if/elif` branches in this pricing function while
+    keeping outputs identical.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cm-r-002
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: Do we really need a Strategy pattern and factory for a single CSV exporter,
+    or can we just write a 10-line function?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cs-r-009
+  skill: code-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: code-minimalism
+  prompt: Reduce the nesting depth of `validate_order()` without breaking its exceptions.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cm-r-008
+  skill: code-minimalism
+  kind: routing
+  type: near_miss
+  expected_skill: code-minimalism
+  prompt: Write a tiny retry helper without installing tenacity.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cs-r-012
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: code-review
+  prompt: Review this Python PR diff for security vulnerabilities, SQL injection,
+    and race conditions.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cm-r-015
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: debugging-and-error-recovery
+  prompt: I finished editing `auth.py`. Give me the single decisive command to verify
+    it passes and wrap up.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cm-r-016
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What is the time complexity of quicksort in the average case?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality

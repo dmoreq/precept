@@ -363,7 +363,7 @@ def test_goldfish_persona_lifecycle_and_tiering_invariants():
         in sdd_content
     )
     assert (
-        "Skill context: tech-research (skills/tech-research/SKILL.md), context7-mcp"
+        "Skill context: tech-research (skills/tech-research/SKILL.md)"
         in sdd_content
     )
 
@@ -886,7 +886,7 @@ def test_ui_ux_family_integrity():
                 "WCAG 2.2",
                 "keyboard",
                 "code-review",
-                "verify-and-stop",
+                "debugging-and-error-recovery",
                 "False Minimalism",
                 "Clickability",
             ),
@@ -1112,7 +1112,7 @@ def test_numeric_contracts_are_canonical():
     assert "two fix-review cycles" not in review_ref
     assert "50 effective lines" not in review_ref
 
-    simplification = (SKILLS_DIR / "code-simplification" / "SKILL.md").read_text(
+    simplification = (SKILLS_DIR / "code-minimalism" / "SKILL.md").read_text(
         encoding="utf-8"
     )
     assert "hard length threshold in `rules/AGENTS.md` §3" in simplification
@@ -1172,27 +1172,24 @@ def test_readme_reference_counts_match_directories():
         "code-minimalism": 2,
         "code-review": 4,
         "codebase-contracts": 1,
+        "codebase-minimalism": 3,
         "dashboard-design": 10,
+        "debugging-and-error-recovery": 3,
         "deprecation-migration": 2,
         "design-system": 2,
         "doubt-driven-development": 1,
+        "flutter-pro": 8,
         "html-report": 2,
-        "python-pro": 1,
+        "python-pro": 4,
         "python-testing": 2,
         "precommit-initialization": 4,
+        "rust-pro": 2,
         "spec-driven-design": 1,
+        "tech-research": 1,
+        "technical-reporting": 2,
         "ui-accessibility": 1,
         "ux-critic": 1,
         "ux-product-shaper": 1,
-        "verify-and-stop": 2,
-        "dart-modern-idioms": 1,
-        "flutter-architecture-data": 1,
-        "flutter-codegen-release": 1,
-        "flutter-navigation-routing": 1,
-        "flutter-performance-optimization": 1,
-        "flutter-state-management": 1,
-        "flutter-testing-verification": 1,
-        "flutter-ui-responsive-a11y": 1,
     }
     for name, count in expected.items():
         line = next(
@@ -1297,7 +1294,7 @@ def test_cli_tool_preferences_rule_and_skills():
     skill_markers = {
         "engram-first": ("fd", "ast-grep"),
         "codebase-minimalism": ("tokei", "ast-grep"),
-        "code-simplification": ("ast-grep",),
+        "code-minimalism": ("ast-grep",),
         "precommit-initialization": ("gitleaks", "shellcheck"),
         "python-performance": ("hyperfine",),
         "polars-duckdb": ("duckdb -c",),
@@ -1324,7 +1321,7 @@ def test_completion_contract_backup_and_navigation_invariants():
         "## 2. Project Behavior & Constraints",
         "## 3. Code Quality & Verification",
         "## 4. Safety & Workspace Hygiene",
-        "## 5. Reporting & Visual Assets (Kernel Stub)",
+        "## 5. Skill Dispatch Map (28 Skills Across 6 Clusters)",
     ):
         assert header in rules, f"Missing canonical section header: {header}"
 
@@ -1340,11 +1337,11 @@ def test_completion_contract_backup_and_navigation_invariants():
             f"rules/AGENTS.md missing Completion Contract marker '{marker}'"
         )
 
-    verify_skill = (SKILLS_DIR / "verify-and-stop" / "SKILL.md").read_text(
+    verify_skill = (SKILLS_DIR / "debugging-and-error-recovery" / "SKILL.md").read_text(
         encoding="utf-8"
     )
     assert "`rules/AGENTS.md` §3 Completion Contract" in verify_skill, (
-        "verify-and-stop/SKILL.md must reference rules/AGENTS.md §3 Completion Contract"
+        "debugging-and-error-recovery/SKILL.md must reference rules/AGENTS.md §3 Completion Contract"
     )
 
     for nav_marker in (

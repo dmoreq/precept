@@ -4,10 +4,10 @@ description: >-
   Clean, honest dashboard UI for web and native — KPI cards, charts, heatmaps,
   bullet graphs, same-elapsed-time comparisons, ranked breakdowns, date range
   pickers, filters, responsive grids, and screenshot QA.
+  Not for static standalone charts (data-visualization), design token systems (design-system), or heuristic UX critique (ux-critic).
 risk: safe
 source: "https://github.com/abdiraimov-otabek/dashboard-design-skill"
-date_added: "2026-11-08"
----
+date_added: "2026-11-08"---
 
 # Dashboard Design Skill
 

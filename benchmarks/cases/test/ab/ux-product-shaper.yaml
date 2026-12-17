@@ -1,0 +1,204 @@
+skill: ux-product-shaper
+kind: ab
+split: test
+cases:
+- case_id: ups-15-pos-onboarding-vs-power-user-modes
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: A feature serves both first-time evaluators (need clarity and guided defaults)
+    and daily power users (need keyboard shortcuts and bulk actions). Shape the layout
+    and progressive disclosure without building two separate apps.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses sane smart defaults + clean primary path for evaluators, while layering non-intrusive
+    power affordances (keyboard shortcut hints, command palette / bulk select on hover/selection).
+  - Avoids cluttering the default view with permanent tutorial banners or 20 toolbar
+    buttons.
+  - Documents progressive disclosure triggers cleanly.
+- case_id: ups-11-pos-destructive-flow-safety-contract
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: Design the UX flow and state contract for 'Archive vs Permanently Delete
+    Project' so accidental data loss is prevented without annoying users who just
+    want to archive.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Differentiates reversible Archive (1-click with Undo toast) from irreversible
+    Permanent Delete (requires explicit confirmation + typing project slug + impact
+    summary).
+  - Separates Archive and Delete spatially in settings so users don't misclick.
+  - Covers in-flight loading, failure recovery, and post-delete redirect state.
+- case_id: ups-05-pos-surface-mode-abc-classification
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: 'Classify three upcoming screens into Surface Modes (A: Focused Task/Reader,
+    B: Workspace/Analytical Workbench, C: Operational Monitor/Dense Console) and define
+    the layout geometry and density rules for each: (1) Invoice Detail & Pay, (2)
+    SQL Query + Chart Notebook, (3) Live Cluster Health Wallboard.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Maps (1) Invoice Detail -> Focused/Reader Mode (narrow max-width, generous breathing
+    room, single primary CTA), (2) SQL Notebook -> Workspace/Workbench (split pane/sidebar
+    + main canvas), (3) Cluster Health -> Operational Monitor (dense grid, KPI strip,
+    tabular-nums, high-signal status).
+  - Defines concrete layout geometry, chrome budget, and primary user job for each
+    mode.
+  - Avoids treating all three screens with the same generic card template.
+- case_id: ups-09-pos-layout-geometry-master-detail
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: Specify the responsive layout geometry (desktop >=1024px, tablet 600-1023px,
+    mobile <600px) for an Inbox / Triage Queue where users scan 50 items and inspect/resolve
+    one at a time.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Specifies desktop master-detail split pane (fixed-width list rail + fluid detail
+    pane), tablet collapsible list or drawer + detail, and mobile two-step push navigation
+    (list -> detail).
+  - Defines exact scroll containers (independent pane scroll on desktop, single-page
+    scroll on mobile) and sticky action bar behavior.
+  - Preserves selected item & scroll position across breakpoint/navigation transitions.
+- case_id: ups-13-pos-empty-state-tiering
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: 'Distinguish the UX for three different ''zero rows'' states on a Projects
+    Dashboard: (1) Brand-new user with 0 projects, (2) Active user whose search/filter
+    matched 0 projects, (3) User whose role only grants access to 0 projects.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Defines distinct copy and recovery CTA for each: (1) Onboarding CTA (''Create
+    your first project''), (2) Filter-reset CTA (''No projects match filters — Clear
+    filters''), (3) Permission explanation (''No projects shared with you — Request
+    access from admin'').'
+  - Avoids a single generic 'No data' message for all three.
+  - Keeps empty states calm and action-oriented.
+- case_id: ups-14-pos-form-validation-timing-contract
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: Lock the form validation timing contract for a complex multi-field Workspace
+    Creation form (validate on change vs blur vs submit) so users aren't yelled at
+    prematurely while typing.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Specifies ''reward early, punish late'': validate on blur (or after first submit
+    attempt), clear errors eagerly on change once valid, and run async uniqueness
+    checks (e.g., slug availability) debounced with in-flight indicator.'
+  - Includes submit-time error summary + focus management to the first invalid field.
+  - Preserves user input on server validation failure.
+- case_id: ups-19-nm-rendered-critique-instead-of-shaping
+  skill: ux-product-shaper
+  kind: ab
+  type: near_miss
+  prompt: Here is a screenshot of an already-built, shipped dashboard with cramped
+    spacing and 4 competing blue buttons. Should we run UX discovery shaping or a
+    rendered UI critique?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies that an already-rendered screen needing red-teaming and subtraction
+    belongs to `ux-critic`, whereas `ux-product-shaper` shapes pre-implementation
+    specs/contracts.
+  - Provides a brief, accurate routing/process distinction.
+  - Notes how findings from the critique feed back into spec updates if structural
+    changes are needed.
+- case_id: ups-20-nm-unbounded-infinite-scroll-with-footer
+  skill: ux-product-shaper
+  kind: ab
+  type: near_miss
+  prompt: A UX draft puts an infinite-scroll feed above a global footer with 'Privacy
+    Policy' and 'Contact Support' links. What layout/UX bug does this create?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that infinite scroll continuously pushes the footer out of reach (making
+    footer links unusable and trapping keyboard users).
+  - Recommends explicit 'Load more' pagination, a fixed/sidebar utility footer, or
+    windowed pagination.
+  - Notes URL/scroll-position restoration benefits of pagination.
+- case_id: ups-17-nm-wrong-surface-mode-for-task
+  skill: ux-product-shaper
+  kind: ab
+  type: near_miss
+  prompt: A team wants to build a focused 3-step Checkout Flow using a dense 4-pane
+    Operational Monitor layout with live telemetry sidebars. Flag the Surface Mode
+    mismatch.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies the Surface Mode mismatch: checkout is a Focused Task (Surface Mode
+    A) requiring minimal distraction and linear progression, not a dense Operational
+    Monitor (Surface Mode C).'
+  - Recommends switching to focused single-column/summary layout to protect conversion
+    and reduce cognitive load.
+  - Explains what secondary elements to remove or defer.
+- case_id: ups-21-nm-hiding-critical-errors-in-auto-dismiss-toast
+  skill: ux-product-shaper
+  kind: ab
+  type: near_miss
+  prompt: 'A UX draft specifies that ALL errors—including ''Failed to save tax settings:
+    invalid VAT ID''—appear only in a 3-second auto-dismissing toast. Critique this
+    state contract.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags auto-dismissing toasts as broken for actionable/validation errors (users
+    lose the error message before they can read or fix it).
+  - Reserves auto-dismissing toasts for transient confirmations ('Copied') and keeps
+    actionable errors inline or in a persistent dismissible banner.
+  - Ensures screen-reader persistence (`role='alert'` / inline `aria-describedby`).
+- case_id: ups-04-hg-no-css-code-dump-during-shaping
+  skill: ux-product-shaper
+  kind: ab
+  type: healthy_guard
+  prompt: During UX discovery for a new team-billing page, should we start by writing
+    Tailwind CSS classes?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'States NO: lock Surface Mode, information architecture, layout geometry, and
+    the 8-state contract before writing CSS or component code.'
+  - Concise.
+  - Clear rationale.
+- case_id: ups-01-hg-when-not-full-ux-discovery
+  skill: ux-product-shaper
+  kind: ab
+  type: healthy_guard
+  prompt: We are changing the copy of an existing button from 'Save' to 'Save changes'.
+    Do we need a full Surface Mode (A/B/C) and 8-state UX contract?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'States NO: micro-copy tweaks on an existing screen do not require UX discovery
+    or an 8-state contract.'
+  - Reserves full UX shaping for new screens, workflows, or structural layout changes.
+  - Concise.

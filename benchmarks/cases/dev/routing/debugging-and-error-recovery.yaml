@@ -1,0 +1,83 @@
+skill: debugging-and-error-recovery
+kind: routing
+split: dev
+cases:
+- case_id: vs-r-002
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: All 3 acceptance criteria passed (`14 passed`, `ruff` clean). Should I wrap
+    up now or keep refactoring?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: vs-r-003
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: What single command verifies `config/settings.yaml` is valid and lets me
+    close out the task?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: der-r-002
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: This pytest test passes alone but fails when run after `test_auth`. Debug
+    the root cause and fix it.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: vs-r-009
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: near_miss
+  expected_skill: debugging-and-error-recovery
+  prompt: I fixed `src/pricing.rs`. What single `cargo test` command proves it works
+    so I can stop?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: der-r-008
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: near_miss
+  expected_skill: debugging-and-error-recovery
+  prompt: 'A teammate wants to wrap this `KeyError` in `except Exception: return None`.
+    What''s the real bug and fix?'
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: vs-r-012
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: debugging-and-error-recovery
+  prompt: 'Our worker crashed with `KeyError: ''email''` in production—here is the
+    traceback. Diagnose and fix it.'
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: der-r-015
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: debugging-and-error-recovery
+  prompt: I already fixed the bug. Run one targeted pytest command to prove it passes
+    and stop.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: der-r-016
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What is the default port number for PostgreSQL?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality

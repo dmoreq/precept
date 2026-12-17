@@ -13,50 +13,34 @@ precept/
 ├── rules/
 │   └── AGENTS.md                    # Global agent behavioral directives & kernel standards
 ├── skills/
-│   ├── algorithm-optimization/      # Systematic KPI & algorithm improvement loop (+ 4 references)
-│   ├── code-minimalism/             # YAGNI-first minimalist code generation (+ 2 references)
-│   ├── code-review/                 # Multi-axis review + YAGNI/bloat quality gate (+ 4 references)
-│   ├── code-smells/                 # Fowler smell catalog and Python structural scan (+ 1 reference, script)
-│   ├── code-simplification/         # Safe refactoring, reducing nesting & accidental complexity
-│   ├── codebase-contracts/          # Peanuts/Hay README contracts + spec/code drift audit (+ 1 reference)
-│   ├── codebase-minimalism/         # Cross-module semantic duplication harvest (+ 2 references, script)
-│   ├── context7-mcp/                # Live documentation lookup for libraries/frameworks
-│   ├── dashboard-design/            # Clean, honest dashboard UI, KPI strips & monitoring grids (+ 10 references)
-│   ├── data-science/                # EDA, modeling, statistics, causal inference & A/B (+ script & reference)
-│   ├── data-storytelling/           # Decision-ready narratives for business stakeholders
-│   ├── data-visualization/          # Plotly-first charts, layout optimization & anti-overlap QA
-│   ├── deprecation-migration/       # Safe removal, replacement & sunsetting of legacy APIs (+ 2 references)
-│   ├── design-system/               # 3-tier DTCG tokens, component specs, responsive rules (+ 2 references)
-│   ├── doubt-driven-development/    # Adversarial stress-testing of non-trivial architectural choices (+ 1 reference)
-│   ├── dart-modern-idioms/          # Dart 3.x idioms, Effective Dart, async safety, strict analysis (+ 1 reference)
-│   ├── debugging-and-error-recovery/  # Stop-the-line triage: reproduce, localize, fix the cause, guard recurrence
-│   ├── engram-first/                # Fast code-intelligence routing (eg CLI & engram MCP)
-│   ├── flutter-architecture-data/   # Feature-first MVVM, Repository/Service, Result<T> (+ 1 reference)
-│   ├── flutter-codegen-release/     # build_runner, flavors, obfuscation, CI/CD (+ 1 reference)
-│   ├── flutter-navigation-routing/  # go_router, deep linking, auth guards (+ 1 reference)
-│   ├── flutter-performance-optimization/  # 60/120fps budgets, rebuild control, Isolate.run (+ 1 reference)
-│   ├── flutter-state-management/    # Riverpod 3.x, Bloc/Cubit, native listenables (+ 1 reference)
-│   ├── flutter-testing-verification/  # Unit/widget/golden/integration, Fakes over Mocks (+ 1 reference)
-│   ├── flutter-ui-responsive-a11y/  # Adaptive UI, Material 3, Semantics, ARB localization (+ 1 reference)
-│   ├── html-report/                 # Single-file HTML reports, blocking visual gate, print-ready PDF (+ 2 references, validator)
-│   ├── plotly-dash/                 # Interactive Python data apps with Plotly Dash & clean callbacks
-│   ├── polars-duckdb/               # High-performance DataFrame & local SQL ETL (+ migration reference)
-│   ├── precommit-initialization/    # Multi-stage git hooks, hygiene gates & multi-stack templates (+ 4 references)
-│   ├── pyo3-maturin/                # Rust native extensions with PyO3 & Maturin for CPU hotspots
-│   ├── python-concurrency/          # Concurrency models: asyncio, thread pool, process pool
-│   ├── python-patterns/             # Architecture-time: framework, layout, ADR (+ parser reference)
-│   ├── python-performance/          # Profile-driven performance optimization (+ playbook reference)
-│   ├── python-pro/                  # Modern Python 3.12+ implementation (uv, ruff, pyright, packaging) (+ 1 reference)
-│   ├── python-testing/              # Testing strategies with pytest, fixtures & TDD (+ 2 references)
-│   ├── rust-async-patterns/         # Production async Rust patterns with Tokio, channels & cancellation
-│   ├── rust-pro/                    # Modern Rust 2024+ engineering, memory safety & performance
-│   ├── spec-driven-design/          # 6-lens brainstorm + Zero-Decision spec drafting (+ 1 reference)
-│   ├── tech-research/               # SOTA survey, benchmark comparison & technical trade-offs
-│   ├── technical-reporting/         # Saved technical reports, benchmarks, Mermaid, asset paths (+ reference)
-│   ├── ui-accessibility/            # WCAG 2.2 audits, keyboard/focus, ARIA (+ 1 reference)
-│   ├── ux-critic/                   # Heuristic and visual critique, steering vocabulary (+ 1 reference)
-│   ├── ux-product-shaper/           # Surface Mode, IA, 8-state product briefs (+ 1 reference)
-│   └── verify-and-stop/             # Termination discipline, decisive checks & runaway prevention (+ 2 references)
+│   ├── algorithm-optimization/        # Systematic KPI & algorithm improvement loop (+ 4 references)
+│   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 2 references)
+│   ├── code-review/                   # Multi-axis review + YAGNI/bloat/hygiene gate (Adaptive Depth) (+ 4 references)
+│   ├── codebase-contracts/            # Peanuts/Hay README contracts + spec/code drift audit (+ 1 reference)
+│   ├── codebase-minimalism/           # Cross-module excess-LOC & Fowler code-smell refactor plans (+ 3 references, 2 scripts)
+│   ├── dashboard-design/              # Clean, honest dashboard UI, KPI strips & monitoring grids (+ 10 references)
+│   ├── data-science/                  # EDA, modeling, statistics, causal inference & A/B (+ 1 reference, script)
+│   ├── data-visualization/            # Plotly-first charts, layout optimization & anti-overlap QA
+│   ├── debugging-and-error-recovery/  # Stop-the-line failure triage & debugging-and-error-recovery termination (+ 3 references)
+│   ├── deprecation-migration/         # Safe removal, replacement & sunsetting of legacy APIs (+ 2 references)
+│   ├── design-system/                 # 3-tier DTCG tokens, component specs & dual themes (+ 2 references)
+│   ├── doubt-driven-development/      # Adversarial review of non-trivial architectural choices (+ 1 reference)
+│   ├── engram-first/                  # Fast code-intelligence routing (eg CLI & engram MCP)
+│   ├── flutter-pro/                   # Dart 3 & Flutter architecture, state, GoRouter, UI/a11y, tests & CI (+ 8 references)
+│   ├── html-report/                   # Single-file HTML reports, visual gate & print-ready PDF (+ 2 references, script)
+│   ├── plotly-dash/                   # Interactive Python data apps with Plotly Dash
+│   ├── polars-duckdb/                 # High-performance DataFrame & local SQL ETL (+ 1 reference)
+│   ├── precommit-initialization/      # Multi-stage git hooks, .gitignore hygiene & security gates (+ 4 references)
+│   ├── python-performance/            # Profile-driven runtime, memory & I/O optimization (+ 1 reference)
+│   ├── python-pro/                    # Modern Python 3.12+, architecture layout & concurrency (+ 4 references)
+│   ├── python-testing/                # Pytest strategies, fixtures, mocks & golden-set audits (+ 2 references)
+│   ├── rust-pro/                      # Production Rust 2024+, Tokio async & PyO3/Maturin FFI (+ 2 references)
+│   ├── spec-driven-design/            # 6-lens brainstorm + Zero-Decision spec drafting (+ 1 reference)
+│   ├── tech-research/                 # SOTA survey, benchmark comparison & Context7 library docs (+ 1 reference)
+│   ├── technical-reporting/           # Saved formal Markdown (ADRs, benchmarks) & Hook->Ask briefs (+ 2 references)
+│   ├── ui-accessibility/              # WCAG 2.2 audits, keyboard/focus & ARIA (+ 1 reference)
+│   ├── ux-critic/                     # Heuristic and visual critique, Zen subtraction & steering (+ 1 reference)
+│   └── ux-product-shaper/             # Surface Mode, IA & 8-state product contracts (+ 1 reference)
 ├── assets/
 │   ├── icon.svg                     # Project icon discovered by OpenCode/Rune (mirror of brand/icon.svg)
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
@@ -64,7 +48,7 @@ precept/
 ├── scripts/
 │   ├── clean-backups.sh             # Reclaim expired untracked agent backup files (> 24h)
 │   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
-├── setup.sh                         # Unified setup (skips Rust & Flutter by default; see --help)
+├── setup.sh                         # Unified setup (installs all 28 skills by default; see --help)
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
 ├── CHANGELOG.md                     # Keep a Changelog version history & release notes
 └── README.md
@@ -77,49 +61,33 @@ precept/
 | Skill Name | Purpose |
 | :--- | :--- |
 | **`algorithm-optimization`** | Systematic workflow to optimize algorithms/processes against target metrics while guarding healthy cases. |
-| **`code-minimalism`** | Forces simplest, shortest, most minimal code (YAGNI). Reaches for stdlib before custom code, platform features before dependencies, 1-liner before 50. |
-| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI/bloat, `.gitignore`/`pre-commit` hygiene). Mandatory quality gate. |
-| **`code-smells`** | Name Fowler smell types. A Python script reports structural candidates. The other types are a manual pass. |
-| **`code-simplification`** | Safe refactoring to improve readability and reduce nesting in existing code without changing behavior. |
+| **`code-minimalism`** | Forces simplest, shortest code (YAGNI, stdlib first) and simplifies working code without changing behavior. |
+| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI, `.gitignore`/pre-commit hygiene). |
 | **`codebase-contracts`** | Generate Peanuts/Hay directory README contracts from code, then audit spec and README drift across six vectors. |
-| **`codebase-minimalism`** | Harvest symbols and audit semantic duplication (shadow flags, reinvented helpers, DTO clones) across modules and languages. |
-| **`context7-mcp`** | Fetching up-to-date documentation and code references via Context7 MCP. |
-| **`dashboard-design`** | Clean, honest dashboard UI: KPI cards, charts, heatmaps, comparison periods, ranked breakdowns, date range pickers, filters, and screenshot QA. |
+| **`codebase-minimalism`** | Harvest symbols, scan Fowler code smells, and write read-only `cut_loc` refactor plans across modules. |
+| **`dashboard-design`** | Clean, honest dashboard UI: KPI cards, charts, heatmaps, same-elapsed-time comparisons, filters, and screenshot QA. |
 | **`data-science`** | Statistical modeling, machine learning, A/B testing, exploratory analysis, and causal inference. |
-| **`data-storytelling`** | Decision narrative from **already-validated** metrics. Does not analyze or invent numbers. |
 | **`data-visualization`** | Plotly-first clean visual creation, SVG export, text density hygiene, and anti-overlap QA. |
+| **`debugging-and-error-recovery`** | Stop-the-line triage (reproduce, localize, reduce, fix, guard) and disciplined debugging-and-error-recovery completion protocol. |
 | **`deprecation-migration`** | Safely sunset, replace, and migrate legacy APIs/systems using Strangler, Adapter, and Feature Flags. |
-| **`design-system`** | Build minimalist 3-tier W3C DTCG tokens, 7 Zen archetypes, 4 typographic voices, 6 layout geometries, dual light/dark themes, and component specs with a YAGNI token diet. |
+| **`design-system`** | Build minimalist 3-tier W3C DTCG tokens, 13 curated archetypes, 4 typographic voices, 6 layout geometries, and dual themes. |
 | **`doubt-driven-development`** | Adversarial review to stress-test high-risk decisions and uncover unstated assumptions. |
-| **`dart-modern-idioms`** | Dart 3.x sealed classes, exhaustive switches, pattern matching, records, Effective Dart, async safety, strict analysis. |
-| **`debugging-and-error-recovery`** | Stop-the-line triage: reproduce, localize, reduce, fix the cause, and guard recurrence. |
-| **`engram-first`** | Routing policy for code agents with the `eg` code index: callers, callees, impact, paths, helper search, duplicate detection, and memory. |
-| **`flutter-architecture-data`** | Feature-first MVVM architecture, Repository/Service patterns, `Result<T>`/`Command`, immutable models, DI. |
-| **`flutter-codegen-release`** | `build_runner` codegen, dependency hygiene, crash bootstrap, flavors, obfuscation, CI/CD release gates. |
-| **`flutter-navigation-routing`** | Declarative `go_router` navigation, deep linking, auth redirect guards, nested shell routes. |
-| **`flutter-performance-optimization`** | 60/120fps frame budgets, rebuild minimization, `saveLayer`/`Opacity` avoidance, lazy lists, image caching, Isolates. |
-| **`flutter-state-management`** | Riverpod 3.x Notifier/AsyncNotifier, Bloc/Cubit, native `ChangeNotifier`/`ValueNotifier` state patterns. |
-| **`flutter-testing-verification`** | Deterministic unit/widget/golden/integration tests, Fakes over Mocks, `pumpApp` harness, multi-viewport testing. |
-| **`flutter-ui-responsive-a11y`** | Adaptive responsive UI, Material 3 theming, `Semantics`, RTL/ARB localization, RenderFlex overflow fixes. |
-| **`html-report`** | Single-file, self-contained HTML reports with a blocking structural and rendered visual gate, single-preset output from seven Zen presets, dual-theme tokens, and print/PDF fidelity. |
+| **`engram-first`** | Routing policy for code agents with the `eg` code index: callers, callees, impact, paths, helper search, reuse, and memory. |
+| **`flutter-pro`** | End-to-end Dart 3 & Flutter engineering: sealed classes, Riverpod/BLoC, GoRouter, adaptive UI/a11y, tests, Impeller, CI. |
+| **`html-report`** | Single-file, self-contained HTML reports with blocking visual gate, 13 presets, dual-theme tokens, and print/PDF fidelity. |
 | **`plotly-dash`** | Production-grade Plotly Dash apps with modular layouts, disciplined callbacks, state hygiene & performance. |
 | **`polars-duckdb`** | High-performance tabular data wrangling, ETL, and analytical SQL with Polars, DuckDB, PyArrow, and Pandas 2.x. |
-| **`precommit-initialization`** | Initialize, standardize, and maintain pre-commit hooks, multi-stage pipelines (pre-commit, pre-push), and security hygiene gates across Python, Rust, and polyglot repositories. |
-| **`pyo3-maturin`** | High-performance Rust native extensions with PyO3 and Maturin for CPU-bound hotspots. *(Rust skill)* |
-| **`python-concurrency`** | Concurrency models: `asyncio` for I/O, `ThreadPool` for blocking I/O, `ProcessPool` for CPU. |
-| **`python-patterns`** | Architecture-time: framework, project layout, ADR. Executor choice lives in `python-concurrency`. |
-| **`python-performance`** | Measure-first, profile-driven optimization with `cProfile`, `py-spy`, and memory profilers. |
-| **`python-pro`** | Implement/modernize Python modules: typing, `uv`, `ruff`, pyright. Not architecture, concurrency model, or profiling. |
-| **`python-testing`** | Pytest strategies, focused fixtures, mocking, and robust test suites. |
-| **`rust-async-patterns`** | Production async Rust patterns with Tokio: structured concurrency, channels, cancellation, and backpressure. *(Rust skill)* |
-| **`rust-pro`** | Production-grade Rust (Edition 2024 / rustc 1.85+): ownership, types, errors, unsafe. Tokio lives in `rust-async-patterns`. *(Rust skill)* |
+| **`precommit-initialization`** | Initialize and maintain pre-commit/pre-push hooks, `.gitignore` index hygiene, and security gates across stacks. |
+| **`python-performance`** | Measure-first, profile-driven optimization with `cProfile`, `py-spy`, `scalene`, and `memray`. |
+| **`python-pro`** | Implement/modernize Python modules (`uv`, `ruff`, `pyright`), framework/layout architecture, and `asyncio`/threads/processes. |
+| **`python-testing`** | Pytest strategies, focused fixtures, boundary mocking, async/property tests, and golden-set audits. |
+| **`rust-pro`** | Production Rust (Edition 2024 / rustc 1.85+), Tokio structured concurrency/channels, and PyO3/Maturin native extensions. |
 | **`spec-driven-design`** | Turn a concept into an owner-approved spec with six-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
-| **`tech-research`** | SOTA methods, benchmark evaluation, and conditional recommendations before implementation. |
-| **`technical-reporting`** | Saved formal markdown: benchmarks, ADRs, Mermaid, asset paths. Not Plotly charts or QBR narrative. |
-| **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and false minimalism. |
-| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass (evaluating deletion only where noise exists). |
-| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis design alignment (honoring warm Zen dossier default across 13 presets), Surface Mode (A/B/C), layout geometry, and 8-state contract. |
-| **`verify-and-stop`** | Disciplined execution and termination protocol. Verifies minimal acceptance criteria with a single decisive check, presents proof, and stops immediately without runaway loops. |
+| **`tech-research`** | SOTA methods, benchmark comparison, and version-sensitive library/API doc lookup via Context7 MCP. |
+| **`technical-reporting`** | Saved formal markdown (benchmarks, ADRs, Mermaid, asset paths) and validated stakeholder Hook -> Ask narratives. |
+| **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and reduced motion. |
+| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass. |
+| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis design alignment, Surface Mode (A/B/C), layout geometry, and 8-state contract. |
 
 ---
 
@@ -138,8 +106,8 @@ precept/
 | :--- | :--- | :--- |
 | Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files, backup expiry, strict .gitignore & index hygiene | `rules/AGENTS.md` §1 & §4 | Skills |
 | YAGNI Code Generation Ladder (stdlib/native first) | `rules/AGENTS.md` §2 | Skills (kernel-wide) |
-| Verify-and-Stop & Completion Contract (single-change stop vs multi-phase continuation) | `rules/AGENTS.md` §3 + `verify-and-stop` | Ongoing loops, mid-plan pauses |
-| Stop-the-line debugging triage | `debugging-and-error-recovery` | Green-suite termination (`verify-and-stop`) |
+| Verify-and-Stop & Completion Contract (single-change stop vs multi-phase continuation) | `rules/AGENTS.md` §3 + `debugging-and-error-recovery` | Ongoing loops, mid-plan pauses |
+| Stop-the-line debugging triage | `debugging-and-error-recovery` | Green-suite termination (`debugging-and-error-recovery`) |
 | Static code graph navigation, helper discovery, duplicate detection | `engram-first` | Broad grep loops, full file reads |
 | Subagent delegation, parallel planning & peer-review | `rules/AGENTS.md` §1 | Skills |
 | Skip formal reports; tables first; date-prefixed files | `rules/AGENTS.md` §5 stub | Full viz encyclopedias |
@@ -154,33 +122,33 @@ precept/
 | Adversarial UI critique, heuristic evaluation, steering vocabulary | `ux-critic` | Implementation, code review |
 | Minimalism Art Style and YAGNI doctrine for UI | `design-system` + `ux-product-shaper` | Accessibility invariants, backend architecture |
 | Plotly chart type, anti-overlap, SVG/Kaleido | `data-visualization` | Reporting, Dash figure restatement |
-| Stakeholder Hook → Ask | `data-storytelling` | Analysis |
+| Stakeholder Hook → Ask | `technical-reporting` | Analysis |
 | High-volume CSV/Parquet ETL, Polars/DuckDB query mechanics | `polars-duckdb` | `data-science`, `python-performance` |
 | EDA / inference / A/B / forecasting | `data-science` | Charts, Dash, SOTA survey |
 | External SOTA / papers / benchmarks | `tech-research` | Implementation |
 | Quality KPIs on real cases | `algorithm-optimization` | Runtime profiling |
-| Framework, layout, ADR | `python-patterns` | Executor choice |
+| Framework, layout, ADR | `python-pro` | Executor choice |
 | Implement Python (typing, uv, ruff) | `python-pro` | Review, profiling, architecture |
-| asyncio vs threads vs processes | `python-concurrency` | Framework choice |
+| asyncio vs threads vs processes | `python-pro` | Framework choice |
 | Runtime / memory / I/O profiling | `python-performance` | Accuracy/F1 loops |
 | pytest, mocks, regression tests | `python-testing` | Feature implementation |
-| PyO3 / Maturin / GIL | `pyo3-maturin` | Unprofiled rewrites |
+| PyO3 / Maturin / GIL | `rust-pro` | Unprofiled rewrites |
 | Dash callbacks, Store, pages | `plotly-dash` | Static Plotly charts |
 | Rust types, errors, unsafe | `rust-pro` | Tokio task design |
-| Tokio structured concurrency | `rust-async-patterns` | Sync Rust |
+| Tokio structured concurrency | `rust-pro` | Sync Rust |
 | Merge quality gate | `code-review` | Other skill YAML |
-| Fowler smell catalog and structural candidates | `code-smells` | Correctness review (`code-review`), local rewrite (`code-simplification`), semantic duplication (`codebase-minimalism`) |
-| Flutter MVVM layers, Repository/Service, `Result<T>` | `flutter-architecture-data` | Widget code, state management skill choice |
-| Dart 3 idioms, Effective Dart, strict analysis | `dart-modern-idioms` | Widget code, test structure |
-| Flutter testing strategy (Fakes, golden, integration) | `flutter-testing-verification` | Feature implementation |
-| Behavior-preserving cleanup of existing code | `code-simplification` | Redesign / generation |
+| Fowler smell catalog and structural candidates | `codebase-minimalism` | Correctness review (`code-review`), local rewrite (`code-minimalism`), semantic duplication (`codebase-minimalism`) |
+| Flutter MVVM layers, Repository/Service, `Result<T>` | `flutter-pro` | Widget code, state management skill choice |
+| Dart 3 idioms, Effective Dart, strict analysis | `flutter-pro` | Widget code, test structure |
+| Flutter testing strategy (Fakes, golden, integration) | `flutter-pro` | Feature implementation |
+| Behavior-preserving cleanup of existing code | `code-minimalism` | Redesign / generation |
 | Sunset / strangler | `deprecation-migration` | Local dead-code only |
 | Adversarial lock-in of a decision | `doubt-driven-development` | Every research note |
 | Five-lens Goldfish review dispatch and reconciliation | `doubt-driven-development` + `references/goldfish-review-lenses.md` | Ad-hoc code review |
 | Spec drafting, brainstorm lenses, Gate 1 and Gate 2 | `spec-driven-design` | Implementation, review verdicts |
 | Directory README contracts, Peanuts/Hay, drift audit | `codebase-contracts` | Feature specs, diff review |
-| Cross-module semantic duplication audit and `Legacy -> Canonical` map | `codebase-minimalism` | YAGNI-on-write (`code-minimalism`), local nesting (`code-simplification`), public sunset (`deprecation-migration`) |
-| Live library docs | `context7-mcp` | SOTA comparison |
+| Cross-module semantic duplication audit and `Legacy -> Canonical` map | `codebase-minimalism` | YAGNI-on-write (`code-minimalism`), local nesting (`code-minimalism`), public sunset (`deprecation-migration`) |
+| Live library docs | `tech-research` | SOTA comparison |
 
 ---
 
@@ -188,54 +156,54 @@ precept/
 
 | Domain | Skill | Input | Output / Handoff | Mode |
 | :--- | :--- | :--- | :--- | :--- |
-| **Discovery** | **`context7-mcp`** | Need version-sensitive docs/API | `python-pro`, `python-concurrency`, `polars-duckdb`, `plotly-dash`, `tech-research` | Optional |
-| **Discovery** | **`codebase-contracts`** | Unknown codebase state or stale docs | `spec-driven-design` (ground the spec); `code-review` (contract drift); `verify-and-stop` | Optional |
-| **Cleanup / Dedup** | **`codebase-minimalism`** | Multi-module shadow flags, reinvented helpers, or DTO clones | Harvest summary + canonical map; `code-minimalism` (YAGNI-on-write); `deprecation-migration` (public sunset); `python-testing`; `verify-and-stop` | Optional |
+| **Discovery** | **`tech-research`** | Need version-sensitive docs/API | `python-pro`, `python-pro`, `polars-duckdb`, `plotly-dash`, `tech-research` | Optional |
+| **Discovery** | **`codebase-contracts`** | Unknown codebase state or stale docs | `spec-driven-design` (ground the spec); `code-review` (contract drift); `debugging-and-error-recovery` | Optional |
+| **Cleanup / Dedup** | **`codebase-minimalism`** | Multi-module shadow flags, reinvented helpers, or DTO clones | Harvest summary + canonical map; `code-minimalism` (YAGNI-on-write); `deprecation-migration` (public sunset); `python-testing`; `debugging-and-error-recovery` | Optional |
 | **Discovery** | **`tech-research`** | Need SOTA, alternatives, trade-offs | `spec-driven-design` (turn evidence into a spec); `doubt-driven-development` (to lock); `deprecation-migration` (replace legacy); `technical-reporting` (formal report) | Optional |
-| **Decision** | **`spec-driven-design`** | Vague feature or open architecture | `doubt-driven-development` (five-lens review); `ux-product-shaper` (product shaping); `python-patterns`; `code-minimalism` | **Required before non-trivial implementation** |
+| **Decision** | **`spec-driven-design`** | Vague feature or open architecture | `doubt-driven-development` (five-lens review); `ux-product-shaper` (product shaping); `python-pro`; `code-minimalism` | **Required before non-trivial implementation** |
 | **Decision** | **`doubt-driven-development`** | Non-trivial choice from research/architecture | `spec-driven-design` (audited spec); `ux-critic` (rendered-UI critique); `python-testing` (lock risks into tests); `code-review` (via implementation) | Optional, conditional |
-| **Design** | **`code-minimalism`** | Code creation or bloat reduction (/minimal, /ponytail) | `verify-and-stop` (verify completion); `code-review` (merge gate) | Optional |
-| **Execution** | **`verify-and-stop`** | Implementation complete | Emits proof and stops; prevents runaway loops | Mandatory on task finish |
-| **Migration** | **`deprecation-migration`** | Zombie/legacy code from review | `python-testing` (verify compatibility); `code-simplification` (clean shims); `design-system` (retire tokens/components) | Optional |
+| **Design** | **`code-minimalism`** | Code creation or bloat reduction (/minimal, /ponytail) | `debugging-and-error-recovery` (verify completion); `code-review` (merge gate) | Optional |
+| **Execution** | **`debugging-and-error-recovery`** | Implementation complete | Emits proof and stops; prevents runaway loops | Mandatory on task finish |
+| **Migration** | **`deprecation-migration`** | Zombie/legacy code from review | `python-testing` (verify compatibility); `code-minimalism` (clean shims); `design-system` (retire tokens/components) | Optional |
 | **ETL & Data** | **`polars-duckdb`** | Tabular datasets (CSV, Parquet, Arrow, SQL) | `data-science` (analysis & ML); `python-performance` | Optional |
-| **Analysis** | **`data-science`** | Raw data, EDA, modeling, statistics, A/B | `data-visualization` (charts); `data-storytelling` (narrative); `technical-reporting` | Optional / Required* |
-| **Visualization** | **`data-visualization`** | Metrics/insights from `data-science` | `plotly-dash`, `html-report`, `technical-reporting`, `data-storytelling`, `ui-accessibility` (audit) | Optional |
+| **Analysis** | **`data-science`** | Raw data, EDA, modeling, statistics, A/B | `data-visualization` (charts); `technical-reporting` (narrative); `technical-reporting` | Optional / Required* |
+| **Visualization** | **`data-visualization`** | Metrics/insights from `data-science` | `plotly-dash`, `html-report`, `technical-reporting`, `technical-reporting`, `ui-accessibility` (audit) | Optional |
 | **Dashboard** | **`plotly-dash`** | Figures from `data-visualization`; pipeline from `data-science` | `python-testing` (callback test); `code-review` (merge gate); `html-report` (static single file); `design-system` (tokens) | Optional |
-| **Narrative** | **`data-storytelling`** | Validated insights from `data-science` | Embedded in `technical-reporting` or `html-report` with `data-visualization` charts | **Required input from `data-science`** |
+| **Narrative** | **`technical-reporting`** | Validated insights from `data-science` | Embedded in `technical-reporting` or `html-report` with `data-visualization` charts | **Required input from `data-science`** |
 | **Reporting** | **`technical-reporting`** | Formal Markdown results from research, data science, optimization | Complete Markdown report with Mermaid/SVG assets; `html-report` for single-file HTML | Optional presentation |
 | **HTML Output** | **`html-report`** | Validated content and exported figures | Single-file HTML with inline CSS/JS/SVG and print CSS; consumes `design-system` tokens; blocked until the structural check, desktop/mobile/print visual inspection, shared/print `ui-accessibility`, and executive `ux-critic` gates pass | Optional presentation |
 | **UX Shaping** | **`ux-product-shaper`** | Feature spec, audience, and constraints | `PRODUCT.md` with Surface Mode, IA, and 8-state contract; `design-system` | **Required before UI design** |
 | **Design System** | **`design-system`** | Product brief and brand constraints | `DESIGN.md`, `tokens.css/json`, component specs; `html-report`/`plotly-dash` implementation; `ui-accessibility` audit | Optional |
-| **Accessibility** | **`ui-accessibility`** | Implemented UI, design tokens, and shared HTML reports | WCAG 2.2 audit report; `code-review` merge gate; `verify-and-stop` | **Required for UI delivery** |
-| **UX Critique** | **`ux-critic`** | Rendered screenshots, HTML reports, and design system | Heuristic critique report and steering commands; `verify-and-stop` | Optional |
-| **Architecture** | **`python-patterns`** | Framework choice, layout, ADR | `python-pro` (implement); `python-concurrency` (executor choice) | Optional |
+| **Accessibility** | **`ui-accessibility`** | Implemented UI, design tokens, and shared HTML reports | WCAG 2.2 audit report; `code-review` merge gate; `debugging-and-error-recovery` | **Required for UI delivery** |
+| **UX Critique** | **`ux-critic`** | Rendered screenshots, HTML reports, and design system | Heuristic critique report and steering commands; `debugging-and-error-recovery` | Optional |
+| **Architecture** | **`python-pro`** | Framework choice, layout, ADR | `python-pro` (implement); `python-pro` (executor choice) | Optional |
 | **Implementation** | **`python-pro`** | Design from patterns or feature request | `python-testing` (test suite); `code-review` (merge gate) | **Required on merge path** |
-| **Concurrency** | **`python-concurrency`** | Concurrency model choice | `python-performance` (measured profiling); `python-testing` | Optional |
-| **Performance** | **`python-performance`** | Bottleneck runtime/memory/I/O | `pyo3-maturin` (CPU hotspot); `python-concurrency`; `algorithm-optimization` | Optional |
-| **Native Extension**| **`pyo3-maturin`** | CPU hotspot profiled from Python | `python-testing` (parity tests); `code-review` | Optional (Rust skill) |
-| **Rust Dev** | **`rust-pro`** | Rust service/crate implementation | `rust-async-patterns` (async Tokio); `code-review` | Optional (Rust skill) |
-| **Rust Concurrency**| **`rust-async-patterns`** | Tokio, channels, streams | `rust-pro`; `code-review` | Optional (Rust skill) |
+| **Concurrency** | **`python-pro`** | Concurrency model choice | `python-performance` (measured profiling); `python-testing` | Optional |
+| **Performance** | **`python-performance`** | Bottleneck runtime/memory/I/O | `rust-pro` (CPU hotspot); `python-pro`; `algorithm-optimization` | Optional |
+| **Native Extension**| **`rust-pro`** | CPU hotspot profiled from Python | `python-testing` (parity tests); `code-review` | Optional (Rust skill) |
+| **Rust Dev** | **`rust-pro`** | Rust service/crate implementation | `rust-pro` (async Tokio); `code-review` | Optional (Rust skill) |
+| **Rust Concurrency**| **`rust-pro`** | Tokio, channels, streams | `rust-pro`; `code-review` | Optional (Rust skill) |
 | **Optimization** | **`algorithm-optimization`** | KPI/quality degradation on real data | `data-visualization` (charts); `technical-reporting` or `html-report` (saved deliverable) | Optional |
 | **Testing** | **`python-testing`** | Logic change from `python-pro` or cleanup | Pre-merge verification safety net | **Required for logic changes** |
-| **Debug** | **`debugging-and-error-recovery`** | Unexpected failure whose cause is unknown | Reduced case + regression guard; `python-testing`; `verify-and-stop` | Optional |
-| **Cleanup** | **`code-simplification`** | Deep nesting, Cyclomatic/Cognitive complexity flagged | Verified by tests; returned to `code-review` | Optional |
-| **Smells** | **`code-smells`** | Named Fowler smells in a Python tree or a review | Candidate table; `code-simplification` for a rewrite; `codebase-minimalism` for semantic duplication; `verify-and-stop` | Optional |
+| **Debug** | **`debugging-and-error-recovery`** | Unexpected failure whose cause is unknown | Reduced case + regression guard; `python-testing`; `debugging-and-error-recovery` | Optional |
+| **Cleanup** | **`code-minimalism`** | Deep nesting, Cyclomatic/Cognitive complexity flagged | Verified by tests; returned to `code-review` | Optional |
+| **Smells** | **`codebase-minimalism`** | Named Fowler smells in a Python tree or a review | Candidate table; `code-minimalism` for a rewrite; `codebase-minimalism` for semantic duplication; `debugging-and-error-recovery` | Optional |
 | **QA Gate** | **`code-review`** | PR/diff from implementation or refactoring | Merged when passing six review axes and complexity gates; `codebase-contracts` for drift; `ui-accessibility` for UI review; `html-report` for an HTML audit page | **Required on merge path** |
-| **Flutter Architecture** | **`flutter-architecture-data`** | New Flutter project or feature | `dart-modern-idioms` (language); `flutter-state-management` (state); `flutter-testing-verification` (tests); `flutter-codegen-release` (models) | Optional |
-| **Dart Idioms** | **`dart-modern-idioms`** | Writing or reviewing Dart code | `code-review` (merge gate); `flutter-architecture-data` (architecture) | Optional |
-| **Flutter State** | **`flutter-state-management`** | Feature state design | `flutter-ui-responsive-a11y` (widgets); `flutter-testing-verification` (tests) | Optional |
-| **Flutter UI** | **`flutter-ui-responsive-a11y`** | Screen or widget creation | `flutter-state-management` (state); `design-system` (tokens); `ui-accessibility` (audit) | Optional |
-| **Flutter Navigation** | **`flutter-navigation-routing`** | Route setup or deep linking | `flutter-state-management` (auth guards); `flutter-architecture-data` (handlers) | Optional |
-| **Flutter Performance** | **`flutter-performance-optimization`** | UI jank or memory issues | `flutter-ui-responsive-a11y` (composition); `flutter-testing-verification` (frame tests) | Optional |
-| **Flutter Testing** | **`flutter-testing-verification`** | Test coverage for Flutter/Dart | `verify-and-stop` (decisive check); `code-review` (merge gate) | **Required on Flutter merge path** |
-| **Flutter Release** | **`flutter-codegen-release`** | Codegen, flavors, or release build | `flutter-architecture-data` (models); `flutter-testing-verification` (release tests) | Optional |
+| **Flutter Architecture** | **`flutter-pro`** | New Flutter project or feature | `flutter-pro` (language); `flutter-pro` (state); `flutter-pro` (tests); `flutter-pro` (models) | Optional |
+| **Dart Idioms** | **`flutter-pro`** | Writing or reviewing Dart code | `code-review` (merge gate); `flutter-pro` (architecture) | Optional |
+| **Flutter State** | **`flutter-pro`** | Feature state design | `flutter-pro` (widgets); `flutter-pro` (tests) | Optional |
+| **Flutter UI** | **`flutter-pro`** | Screen or widget creation | `flutter-pro` (state); `design-system` (tokens); `ui-accessibility` (audit) | Optional |
+| **Flutter Navigation** | **`flutter-pro`** | Route setup or deep linking | `flutter-pro` (auth guards); `flutter-pro` (handlers) | Optional |
+| **Flutter Performance** | **`flutter-pro`** | UI jank or memory issues | `flutter-pro` (composition); `flutter-pro` (frame tests) | Optional |
+| **Flutter Testing** | **`flutter-pro`** | Test coverage for Flutter/Dart | `debugging-and-error-recovery` (decisive check); `code-review` (merge gate) | **Required on Flutter merge path** |
+| **Flutter Release** | **`flutter-pro`** | Codegen, flavors, or release build | `flutter-pro` (models); `flutter-pro` (release tests) | Optional |
 
 ---
 
 ### 2. Six Hard Invariants
 
 1. **Non-trivial features** require an owner-approved spec from **`spec-driven-design`** (Gate 1 and Gate 2) before implementation. Mechanical changes are exempt.
-2. **`data-storytelling`** must strictly use validated metrics from **`data-science`** (zero invented numbers).
+2. **`technical-reporting`** must strictly use validated metrics from **`data-science`** (zero invented numbers).
 3. **Behavior, public-API, or UI diffs** must pass **`code-review`** before merge. UI diffs also pass **`ui-accessibility`**. Shared or print HTML reports pass **`ui-accessibility`**; executive reports also pass **`ux-critic`**. If a spec or directory README documents the change, run **`codebase-contracts`** drift detection.
 4. **Behavior modifications** require tests: Python → **`python-testing`**; Rust → crate tests; Dash → integration tests.
 5. **Subagent Delegation**: Only delegate non-trivial, modular tasks (< ~100 lines stays in main thread); subagent deliverables require independent **peer-review** (<= 2 rounds) before acceptance.
@@ -246,24 +214,24 @@ precept/
 ### 3. Execution Flowchart
 
 ```text
-context7-mcp
-    └─ docs on demand ─► python-pro / python-concurrency / polars-duckdb / plotly-dash / tech-research
+tech-research
+    └─ docs on demand ─► python-pro / python-pro / polars-duckdb / plotly-dash / tech-research
 
 codebase-contracts
     ├─ current contracts ─► spec-driven-design
     ├─ drift report ─► code-review
-    └─ verified contracts ─► verify-and-stop
+    └─ verified contracts ─► debugging-and-error-recovery
 
 codebase-minimalism
     ├─ YAGNI-on-write finding ─► code-minimalism
     ├─ public/facade canonical ─► deprecation-migration
     ├─ characterization tests ─► python-testing
-    └─ harvest table done ─► verify-and-stop
+    └─ harvest table done ─► debugging-and-error-recovery
 
 spec-driven-design
     ├─ approved spec ─► doubt-driven-development (five-lens review)
     ├─ product shaping ─► ux-product-shaper
-    ├─ architecture ─► python-patterns
+    ├─ architecture ─► python-pro
     ├─ scope trim ─► code-minimalism
     └─ alternatives evidence ─► tech-research
 
@@ -282,15 +250,15 @@ doubt-driven-development
     └─ stable decision ─► implementation ─► code-review
 
 html-report
-    ├─ input from ─► technical-reporting / data-visualization / plotly-dash / data-storytelling / algorithm-optimization / code-review / design-system
+    ├─ input from ─► technical-reporting / data-visualization / plotly-dash / technical-reporting / algorithm-optimization / code-review / design-system
     ├─ Markdown alternative ─► technical-reporting
     ├─ chart design and export ─► data-visualization
     ├─ server-backed app ─► plotly-dash
     ├─ design tokens ─► design-system
     ├─ shared/print review ─► ui-accessibility
     ├─ executive critique ─► ux-critic
-    ├─ decision narrative ─► data-storytelling
-    └─ final artifact check ─► verify-and-stop
+    ├─ decision narrative ─► technical-reporting
+    └─ final artifact check ─► debugging-and-error-recovery
 
 ux-product-shaper
     ├─ product brief ─► design-system
@@ -306,38 +274,38 @@ design-system
 ui-accessibility
     ├─ findings ─► code-review
     ├─ contrast and focus fixes ─► design-system
-    └─ final gate ─► verify-and-stop
+    └─ final gate ─► debugging-and-error-recovery
 
 ux-critic
     ├─ product mode check ─► ux-product-shaper
     ├─ design findings ─► design-system
     ├─ accessibility blocker ─► ui-accessibility
     ├─ decision challenge ─► doubt-driven-development
-    └─ final gate ─► verify-and-stop
+    └─ final gate ─► debugging-and-error-recovery
 
 code-minimalism (YAGNI ladder)
-    ├─ create minimum diff ─► verify-and-stop
+    ├─ create minimum diff ─► debugging-and-error-recovery
     └─ audit diff ─► code-review
 
 data-science
     ├─ charts ─► data-visualization
-    ├─ narrative ─► data-storytelling
+    ├─ narrative ─► technical-reporting
     ├─ KPI loop ─► algorithm-optimization
     └─ formal report ─► technical-reporting
 
 
-python-patterns
+python-pro
     ├─ implement ─► python-pro
-    └─ executor choice ─► python-concurrency
+    └─ executor choice ─► python-pro
 
 python-pro
-    ├─ tests ─► python-testing ─► verify-and-stop
+    ├─ tests ─► python-testing ─► debugging-and-error-recovery
     └─ merge gate ─► code-review
 
 code-review
     ├─ fix code ─► python-pro
-    ├─ reduce complexity ─► code-simplification
-    ├─ name Fowler smells ─► code-smells
+    ├─ reduce complexity ─► code-minimalism
+    ├─ name Fowler smells ─► codebase-minimalism
     ├─ trim bloat ─► code-minimalism
     ├─ check documented contracts ─► codebase-contracts
     ├─ UI and WCAG review ─► ui-accessibility
@@ -355,14 +323,14 @@ code-review
 | Generate or audit directory README contracts (Peanuts/Hay) | **`codebase-contracts`** |
 | Run a five-lens Goldfish review on a spec or plan | **`doubt-driven-development`** |
 | Generate minimal code / avoid over-engineering / YAGNI | **`code-minimalism`** |
-| Verify acceptance criteria and terminate cleanly (prevent loop) | **`verify-and-stop`** |
+| Verify acceptance criteria and terminate cleanly (prevent loop) | **`debugging-and-error-recovery`** |
 | Explore SOTA methods, evaluate technical alternatives | **`tech-research`** |
 | Adversarial review of a high-risk architectural decision | **`doubt-driven-development`** |
 | EDA, statistics, machine learning, A/B testing | **`data-science`** |
 | High-performance ETL, Polars / DuckDB queries, Parquet / Arrow | **`polars-duckdb`** |
 | Create clean Plotly charts with anti-overlap QA | **`data-visualization`** |
 | Build a server-backed multi-page dashboard / data app | **`plotly-dash`** |
-| Present data insights to business stakeholders | **`data-storytelling`** |
+| Present data insights to business stakeholders | **`technical-reporting`** |
 | Produce a single-file, interactive or print-ready HTML report | **`html-report`** |
 | Shape product context, IA, user flows, and the 8-state contract | **`ux-product-shaper`** |
 | Build or update design tokens, themes, and component specs | **`design-system`** |
@@ -373,19 +341,19 @@ code-review
 | Audit UI for unrequested chrome or premature abstraction | **`ux-critic`** |
 | Critique an executive or decision HTML report | **`ux-critic`** |
 | Write durable Markdown report / ADR / Mermaid diagram | **`technical-reporting`** |
-| Choose Python framework, project layout, ADR | **`python-patterns`** |
+| Choose Python framework, project layout, ADR | **`python-pro`** |
 | Implement Python 3.12+ features (uv, ruff, pyright) | **`python-pro`** |
-| Select concurrency model (asyncio vs threads vs processes) | **`python-concurrency`** |
+| Select concurrency model (asyncio vs threads vs processes) | **`python-pro`** |
 | Profile latency, memory, or CPU bottlenecks | **`python-performance`** |
-| Write Rust crate / performance-critical logic | **`rust-pro`** (+ `rust-async-patterns` if async) |
-| Build PyO3 / Maturin extension for Python hotspot | **`pyo3-maturin`** |
+| Write Rust crate / performance-critical logic | **`rust-pro`** (+ `rust-pro` if async) |
+| Build PyO3 / Maturin extension for Python hotspot | **`rust-pro`** |
 | Optimize quality / accuracy / KPI on real data | **`algorithm-optimization`** |
 | Write or debug pytest suites | **`python-testing`** |
 | Unexpected failure; cause not yet known | **`debugging-and-error-recovery`** |
-| Refactor working code to reduce nesting/complexity | **`code-simplification`** |
-| Name Fowler code smells in a Python tree | **`code-smells`** |
+| Refactor working code to reduce nesting/complexity | **`code-minimalism`** |
+| Name Fowler code smells in a Python tree | **`codebase-minimalism`** |
 | Review PR/diff before merge (correctness, safety, YAGNI) | **`code-review`** |
-| Look up version-sensitive library docs | **`context7-mcp`** |
+| Look up version-sensitive library docs | **`tech-research`** |
 | Safely sunset or migrate legacy APIs/systems | **`deprecation-migration`** |
 
 ---
@@ -412,19 +380,19 @@ Skills install into `~/.agents/skills` because that is the root those hosts alre
 
 ```bash
 chmod +x setup.sh
-./setup.sh                 # Installs 33 of 44 skills (skips 3 Rust + 8 Flutter/Dart)
-./setup.sh --with-rust     # 36 of 44: adds Rust skills
-./setup.sh --with-flutter  # 41 of 44: adds Flutter/Dart skills
-./setup.sh --all           # 44 of 44: adds both optional groups
+./setup.sh                    # Installs all 28 skills by default
+./setup.sh --without-rust     # 27 of 28: skips rust-pro
+./setup.sh --without-flutter  # 27 of 28: skips flutter-pro
+./setup.sh --all              # 28 of 28: explicit full pack (same as default)
 ```
 
 Useful flags:
 
 ```bash
-./setup.sh --with-rust              # include Rust skills
-./setup.sh --without-rust           # skip Rust skills (default)
-./setup.sh --with-flutter           # include Flutter/Dart skills
-./setup.sh --without-flutter        # skip Flutter/Dart skills (default)
+./setup.sh --with-rust              # include Rust skill (default)
+./setup.sh --without-rust           # skip Rust skill
+./setup.sh --with-flutter           # include Flutter/Dart skill (default)
+./setup.sh --without-flutter        # skip Flutter/Dart skill
 ./setup.sh --with-engram            # include engram-first skill (default)
 ./setup.sh --without-engram         # skip engram-first skill (for environments without eg)
 ./setup.sh --all                    # include both Rust and Flutter/Dart skills

@@ -1,0 +1,76 @@
+skill: algorithm-optimization
+kind: routing
+split: test
+cases:
+- case_id: rt-ao-pos-1
+  skill: algorithm-optimization
+  kind: routing
+  type: positive
+  expected_skill: algorithm-optimization
+  prompt: Our entity linker F1 dropped from 0.89 to 0.79 on hyphenated names; help
+    iterate on the scoring rules without breaking clean names.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-pos-5
+  skill: algorithm-optimization
+  kind: routing
+  type: positive
+  expected_skill: algorithm-optimization
+  prompt: RAG Recall@5 on multi-page tables is 0.50; iterate on chunking/retrieval
+    to lift table recall without regressing prose Q&A.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-pos-6
+  skill: algorithm-optimization
+  kind: routing
+  type: positive
+  expected_skill: algorithm-optimization
+  prompt: Spam filter false-negative rate on image-only emails is 25%. Improve image-spam
+    detection while keeping ham FPR under 0.5%.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-near-1
+  skill: algorithm-optimization
+  kind: routing
+  type: near_miss
+  expected_skill: algorithm-optimization
+  prompt: Our fuzzy name matcher merges too many distinct relatives at threshold 0.75;
+    help tune it without losing typo matches.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-near-4
+  skill: algorithm-optimization
+  kind: routing
+  type: near_miss
+  expected_skill: algorithm-optimization
+  prompt: Z-score traffic anomaly detector fires false positives every Monday morning;
+    improve precision without missing real spikes.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-neg-3
+  skill: algorithm-optimization
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Clean up nested if/else branches in `calculate_tax()` without changing any
+    behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-neg-2
+  skill: algorithm-optimization
+  kind: routing
+  type: negative_guard
+  expected_skill: data-science
+  prompt: Run an exploratory data analysis and t-test comparing conversion rates between
+    control and treatment cohorts.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ao-near-5
+  skill: algorithm-optimization
+  kind: routing
+  type: near_miss
+  expected_skill: algorithm-optimization
+  prompt: Job matcher Precision@5 is low for senior backend roles; adjust scoring
+    and validate against a frontend guard set.
+  deterministic_checks:
+  - type: json_skill_equals

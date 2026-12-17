@@ -9,7 +9,7 @@ from pathlib import Path
 SCRIPT = (
     Path(__file__).resolve().parent.parent
     / "skills"
-    / "code-smells"
+    / "codebase-minimalism"
     / "scripts"
     / "smell_scan.py"
 )

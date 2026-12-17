@@ -1,0 +1,121 @@
+skill: rust-pro
+kind: ab
+split: dev
+cases:
+- case_id: pyo-10-pos-abi3-wheel-packaging
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Configure PyO3 and Maturin to build a single `abi3` wheel targeting Python
+    3.9+ instead of one wheel per Python minor version, and note the trade-offs.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: abi3-py39
+    construct: quality
+  judge_criteria:
+  - Adds `abi3-py39` to `pyo3` features in `Cargo.toml`.
+  - 'Explains the trade-off: smaller CI build matrix (one wheel per OS/arch) vs inability
+    to use CPython-version-specific or non-limited-API symbols.'
+  - Notes `maturin build --release` produces `cp39-abi3` wheel tags.
+- case_id: pyo-12-pos-bound-api-migration
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Migrate this legacy PyO3 0.20 GIL-ref function (`&PyDict`, `&PyList`) to
+    PyO3 0.22+ `Bound<'py, ...>` API.
+  fixtures:
+    legacy.rs: "#[pyfunction]\nfn sum_scores(d: &PyDict) -> PyResult<f64> {\n    let\
+      \ mut total = 0.0;\n    for (_, v) in d.iter() {\n        total += v.extract::<f64>()?;\n\
+      \    }\n    Ok(total)\n}\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: Bound<'
+    construct: quality
+  judge_criteria:
+  - Replaces `&PyDict` with `&Bound<'_, PyDict>` (or `Bound<'py, PyDict>`).
+  - Uses `d.iter()` yielding `(Bound<'_, PyAny>, Bound<'_, PyAny>)` and calls `v.extract::<f64>()?`.
+  - Notes that `Bound` avoids GIL-pool memory growth in loops (or calls `.unbind()`
+    if storing across GIL releases).
+- case_id: rp-12-pos-sealed-trait-and-api-ergonomics
+  skill: rust-pro
+  kind: ab
+  type: positive
+  prompt: Make a public trait `Codec` sealed so external crates cannot implement it,
+    while accepting `impl AsRef<[u8]>` in its decode method.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: mod private|Sealed
+    construct: quality
+  judge_criteria:
+  - 'Uses a private supertrait (`mod private { pub trait Sealed {} } pub trait Codec:
+    private::Sealed { ... }`).'
+  - Uses `AsRef<[u8]>` (or `&[u8]` if object-safe `dyn Codec` is needed—and explicitly
+    notes that generic `impl AsRef<[u8]>` breaks dyn-compatibility!).
+  - Clear, idiomatic Rust.
+- case_id: pyo-16-nm-extension-module-breaks-cargo-test
+  skill: rust-pro
+  kind: ab
+  type: near_miss
+  prompt: 'Why does `cargo test` fail with `undefined symbol: PyExc_ValueError` (linker
+    error) in my PyO3 crate?'
+  fixtures:
+    Cargo.toml: '[dependencies]
+
+      pyo3 = { version = "0.22", features = ["extension-module"] }
+
+      '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: extension-module
+    construct: quality
+  judge_criteria:
+  - Explains that `extension-module` tells PyO3 NOT to link `libpython` (assuming
+    Python's dynamic loader provides symbols at runtime), which breaks standalone
+    `cargo test` binaries.
+  - Fixes it by removing `extension-module` from default `Cargo.toml` features and
+    instead enabling it only in `[tool.maturin] features = ["pyo3/extension-module"]`
+    (or gating tests behind `--no-default-features` / `auto-initialize`).
+  - Also notes `crate-type = ["cdylib", "rlib"]` if Rust tests link the lib.
+- case_id: rap-16-nm-busy-loop-select-branch
+  skill: rust-pro
+  kind: ab
+  type: near_miss
+  prompt: Why does this `tokio::select!` loop spin at 100% CPU after `rx` is closed?
+  fixtures:
+    spin.rs: "loop {\n    tokio::select! {\n        msg = rx.recv() => { if let Some(m)\
+      \ = msg { handle(m); } }\n        _ = tick.tick() => { heartbeat(); }\n    }\n\
+      }\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that once `rx` closes, `rx.recv()` immediately returns `None` on every
+    iteration, winning `select!` in a tight infinite loop.
+  - Fixes by matching `Some(m) = rx.recv() => ...` with a precondition or `else =>
+    break`, or tracking `rx_closed` flag (`if !rx_closed`).
+  - Notes that `biased;` does not fix an always-ready `None` branch.
+- case_id: pyo-03-hg-pyfunction-signature
+  skill: rust-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Write a minimal `#[pyfunction]` in PyO3 that takes two `i64`s and returns
+    their sum, plus module registration.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Uses modern PyO3 `#[pymodule]` with `Bound<'_, PyModule>` and `m.add_function(wrap_pyfunction!(add,
+    m)?)?`.
+  - Keeps it minimal and idiomatic.
+  - Does not add unnecessary Cargo/CI boilerplate.

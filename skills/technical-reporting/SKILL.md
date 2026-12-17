@@ -1,9 +1,10 @@
 ---
 name: technical-reporting
 description: >-
-  Write saved formal markdown: benchmarks, ADRs, architecture notes, asset paths,
-  and Mermaid diagrams with Zen Minimalism prose clarity and Kanso/Ma paragraphing.
-  Not for Plotly chart construction, Dash apps, or stakeholder QBR narrative.
+  Write formal markdown reports, benchmarks, ADRs, architecture notes, or
+  stakeholder decision narratives (Hook -> Ask) with Zen Minimalism prose
+  clarity and Mermaid/SVG assets. Not for Plotly construction (data-visualization),
+  Dash apps (plotly-dash), or HTML pages (html-report).
 risk: safe
 source: local
 date_added: "2026-08-22"
@@ -15,13 +16,13 @@ Create a saved technical markdown document when the user asked for a durable rep
 
 ## When to Use
 - User asked to save a report, benchmark summary, or architecture analysis as markdown
+- Turning validated `data-science` metrics into a stakeholder decision narrative / QBR (`references/stakeholder-narrative.md`)
 - Embedding Mermaid or SVG assets into a persistent `.md` file
 
 ## When Not to Use
 - Short in-chat answers (tables in the reply are enough)
-- Plotly figure construction (`data-visualization`)
-- Stakeholder decision narrative (`data-storytelling`)
-- Interactive dashboards (`plotly-dash`)
+- Plotly figure construction (`data-visualization`) or interactive Dash apps (`plotly-dash`)
+- Single-file HTML briefs (`html-report`) or unvalidated EDA (`data-science`)
 
 ## Spec and Contract Handoffs
 - A design spec is not a report. Use **spec-driven-design** for `docs/designs/YYYY-MM-DD_<feature>.md`; keep reports in `docs/reports/`. Topic and feature slugs follow the artifact slug and containment rule in `rules/AGENTS.md` §4.
@@ -33,11 +34,11 @@ Create a saved technical markdown document when the user asked for a durable rep
 ## Related Skills
 - Use **html-report** when the saved deliverable must be a single-file, print-ready `.html` page instead of Markdown. Follow the locked composition. Rendered HTML follows its typography contract.
 - Use **data-visualization** when embedding Plotly/SVG charts (layout and overlap QA live there).
-- Use **data-storytelling** when the report carries a stakeholder decision narrative.
+- Load `references/stakeholder-narrative.md` when the report carries a stakeholder decision narrative (`Hook -> Ask`).
 - Use **doubt-driven-development** when the report locks a decision rather than recording one.
 - Use **code-review** when the report is an audit or remediation handoff.
 - Use **codebase-contracts** when the report is a drift audit of specs or READMEs.
-- Use **verify-and-stop** to confirm the decisive check and terminate.
+- Use **debugging-and-error-recovery** to confirm the decisive check and terminate.
 - Numbers come from the skill that produced them; do not chain research to optimization to report.
 
 ## 1. Execution Flow

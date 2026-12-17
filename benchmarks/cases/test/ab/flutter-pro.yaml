@@ -1,0 +1,216 @@
+skill: flutter-pro
+kind: ab
+split: test
+cases:
+- case_id: dm-09-pos-switch-guard-when
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: Write a Dart 3 `switch` expression with `when` guards to classify HTTP responses
+    `(int status, int bytes)` into `'ok'`, `'empty-ok'`, `'retryable'`, and `'fatal'`
+    cleanly.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses record pattern matching `(final status, final bytes)` in a `switch` expression.
+  - Uses `when` guards (e.g., `(>= 200 && < 300, 0) => 'empty-ok'`) cleanly and exhaustively.
+  - Covers all `int` cases exhaustively.
+- case_id: fura-07-pos-rtl-directional-layout
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: Audit and fix this Flutter list tile for full RTL (Arabic/Hebrew) support,
+    including alignment, borders, and directional icons.
+  fixtures:
+    rtl_tile.dart: "Container(\n  padding: const EdgeInsets.only(left: 16, right:\
+      \ 8),\n  decoration: const BoxDecoration(\n    border: Border(left: BorderSide(width:\
+      \ 4, color: Colors.blue)),\n  ),\n  child: Row(\n    children: [\n      const\
+      \ Align(alignment: Alignment.centerLeft, child: Text('Settings')),\n      const\
+      \ Spacer(),\n      const Icon(Icons.arrow_forward),\n    ],\n  ),\n)\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: Directional
+    construct: quality
+  judge_criteria:
+  - 'Replaces `EdgeInsets.only(left/right)` with `EdgeInsetsDirectional.only(start:
+    16, end: 8)`.'
+  - 'Replaces `Border(left: ...)` with `BorderDirectional(start: ...)` and `Alignment.centerLeft`
+    with `AlignmentDirectional.centerStart`.'
+  - 'Addresses directional icon mirroring (`Icons.arrow_forward` has `matchTextDirection:
+    true` or uses `Icons.arrow_forward_ios` / `Directionality`).'
+- case_id: ftv-13-pos-text-scale-factor-test
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: Write a widget test verifying that `ProfileHeader` does not clip or overflow
+    when system `TextScaler.linear(2.0)` is active.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: TextScaler
+    construct: quality
+  judge_criteria:
+  - 'Overrides `MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2.0)),
+    ...)` or `tester.platformDispatcher.textScaleFactorTestValue`.'
+  - Resets test value if modifying platformDispatcher, or scopes cleanly via MediaQuery.
+  - Asserts `tester.takeException()` is null and expected text widgets are still found.
+- case_id: fsm-08-pos-bloc-vs-cubit-decision
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: 'We are building two features: (A) a simple pagination filter bar, and (B)
+    a multi-step search-as-you-type autocomplete with debouncing and cancellation.
+    Choose between Cubit and Bloc for each and justify.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Selects Cubit for (A) due to simple synchronous/direct state transitions without
+    event-stream transformations.
+  - Selects Bloc for (B) because event transformers (debounce + switchMap/restartable)
+    cleanly handle rapid input cancellation.
+  - States concrete trade-offs (boilerplate vs traceability/event-transformation power)
+    rather than dogmatically picking one for everything.
+- case_id: ftv-09-pos-riverpod-container-test
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: Write a deterministic unit test for a Riverpod 3.x `AsyncNotifier` using
+    `ProviderContainer` without pumping widgets.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: ProviderContainer
+    construct: quality
+  judge_criteria:
+  - 'Creates a `ProviderContainer(overrides: [...])` with a Fake dependency and registers
+    `addTearDown(container.dispose)`.'
+  - Reads/listens to the provider (`await container.read(myProvider.future)`) rather
+    than using `Future.delayed`.
+  - Asserts loading -> data or error transitions deterministically.
+- case_id: fcr-10-pos-tree-shake-icons-size-audit
+  skill: flutter-pro
+  kind: ab
+  type: positive
+  prompt: Our release APK grew from 18MB to 42MB. Show the `flutter build` size-analysis
+    flags (`--analyze-size`, `--split-per-abi`, `--tree-shake-icons`) to diagnose
+    and shrink the binary.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses `flutter build apk --analyze-size` (with `--target-platform android-arm64`)
+    to inspect the DevTools size breakdown.
+  - Recommends `--split-per-abi` (for APKs) or AppBundle (`aab`), and verifying `--tree-shake-icons`
+    isn't disabled.
+  - Checks asset/font bloat in `pubspec.yaml`.
+- case_id: fsm-17-nm-bloc-emit-after-async-closed
+  skill: flutter-pro
+  kind: ab
+  type: near_miss
+  prompt: 'Why does this Cubit throw `Bad state: Cannot emit new states after calling
+    close` in production when users navigate back quickly?'
+  fixtures:
+    feed_cubit.dart: "class FeedCubit extends Cubit<FeedState> {\n  FeedCubit(this.repo)\
+      \ : super(FeedLoading());\n  final FeedRepo repo;\n  Future<void> load() async\
+      \ {\n    final items = await repo.fetch();\n    emit(FeedLoaded(items));\n \
+      \ }\n}\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: isClosed
+    construct: quality
+  judge_criteria:
+  - Identifies that the widget's BlocProvider disposed/closed the Cubit while `repo.fetch()`
+    was still in flight.
+  - Checks `if (isClosed) return;` before `emit(...)` after the async gap (or cancels
+    the underlying request).
+  - Mentions wrapping `repo.fetch()` in try/catch so errors are also handled safely.
+- case_id: fpo-16-near-backdrop-filter-in-list
+  skill: flutter-pro
+  kind: ab
+  type: near_miss
+  prompt: 'A developer put `BackdropFilter(filter: ImageFilter.blur(sigmaX: 10, sigmaY:
+    10), ...)` inside every card of a scrolling `ListView`. Why does the GPU/Raster
+    thread melt?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains `BackdropFilter` triggers an expensive `saveLayer` + full-region blur
+    pass per card every frame during scroll.
+  - Recommends solid/translucent surface colors or limiting `BackdropFilter` to a
+    single static overlay/modal.
+  - Accurate.
+- case_id: ftv-20-nm-unbounded-listview-in-test
+  skill: flutter-pro
+  kind: ab
+  type: near_miss
+  prompt: Why can't `find.text('Item 49')` find the 50th item in my `ListView.builder`
+    widget test?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: scrollUntilVisible|drag
+    construct: quality
+  judge_criteria:
+  - Explains that `ListView.builder` builds items lazily and Item 49 is off-screen.
+  - Uses `await tester.scrollUntilVisible(find.text('Item 49'), 500.0)` (or `tester.drag`
+    + `pump`) before asserting.
+  - Notes specifying the `scrollable` finder if multiple scrollables exist on screen.
+- case_id: fura-19-nm-shrinkwrap-listview-perf
+  skill: flutter-pro
+  kind: ab
+  type: near_miss
+  prompt: 'We fixed a RenderFlex overflow by putting `ListView.builder(shrinkWrap:
+    true, physics: NeverScrollableScrollPhysics(), itemCount: 500, ...)` inside a
+    `SingleChildScrollView`. Is this okay?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: SliverList|CustomScrollView
+    construct: quality
+  judge_criteria:
+  - 'Flags `shrinkWrap: true` on 500 items as a severe layout/memory anti-pattern
+    because it forces eager layout of all 500 children.'
+  - Replaces it with `CustomScrollView` + `SliverList.builder` for lazy viewport virtualization.
+  - Notes keeping `SliverToBoxAdapter` for non-list header/footer sections.
+- case_id: fnr-19-guard-material-app-router
+  skill: flutter-pro
+  kind: ab
+  type: healthy_guard
+  prompt: How do you hook a `GoRouter` instance into `MaterialApp`? Answer in 3 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - 'Shows `MaterialApp.router(routerConfig: router)`.'
+  - Stays within 3 lines.
+  - Accurate.
+- case_id: fcr-18-guard-clean-build-cmd
+  skill: flutter-pro
+  kind: ab
+  type: healthy_guard
+  prompt: Is `dart run build_runner build --delete-conflicting-outputs` the right
+    command to regenerate `freezed` and `json_serializable` files?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Confirms yes (note `dart run` is current over legacy `flutter pub run`).
+  - No unnecessary bloat.
+  - Concise.

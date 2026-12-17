@@ -1,8 +1,11 @@
 ---
 name: code-review
 description: >-
-  Review code diffs, audit public APIs, or inspect unpacked repo snapshots for correctness, safety, performance, YAGNI, and test coverage.
-  Not the first skill for implementing features from scratch.
+  Review code diffs, audit public APIs, or inspect unpacked repo snapshots for
+  correctness, safety, performance, YAGNI, and test coverage. Not for writing
+  new features (python-pro), minimal rewrites (code-minimalism), Fowler
+  smell/excess-LOC refactor plans (codebase-minimalism), or directory
+  README/spec contract drift (codebase-contracts).
 risk: safe
 source: local
 date_added: "2026-09-11"
@@ -27,7 +30,7 @@ Review concrete diffs or an explicitly scoped existing API surface. Review the c
 
 ## When Not to Use
 - No concrete code surface or change to inspect
-- Pure design discussion without concrete code (`doubt-driven-development` / `python-patterns`)
+- Pure design discussion without concrete code (`doubt-driven-development` / `python-pro`)
 - Starting a feature from scratch (implement first via `python-pro` / `rust-pro`, then review)
 
 Keep review-only requests read-only. Implement fixes through the language skill only when requested; an audit backlog is not implementation authorization.
@@ -39,20 +42,16 @@ Keep review-only requests read-only. Implement fixes through the language skill 
 ## Related Skills
 - Use **engram-first** to map change blast radius, reverse call closures, and call route impact (`eg callers`, `eg callees`, `eg impact`).
 - Use **python-pro** to apply the requested fix in the language idiomatic to the codebase.
-- Use **code-simplification** when the main issue is structural complexity or nesting in existing code.
-- Use **code-smells** when the user needs a smell refactor plan and a smell count.
-- Use **code-minimalism** when the diff contains bloat, unrequested abstractions, or premature dependencies.
-- Use **codebase-minimalism** when the user says slim, debloat, reduce LOC, cut excess lines, or review the codebase for duplicate or excess code.
+- Use **code-minimalism** when the diff contains bloat, unrequested abstractions, or messy control flow that needs behavior-preserving simplification.
+- Use **codebase-minimalism** when the user asks to slim, debloat, reduce LOC, or audit a codebase for Fowler smells or cross-module duplication.
 - Use **deprecation-migration** when the diff or review surfaces a legacy API that should be sunset.
 - Use **codebase-contracts** when a directory README or spec documents the changed behavior.
 - Use **python-testing** or crate tests when behavior changed without tests.
 - Use **precommit-initialization** to set up automated pre-commit and pre-push gates before review.
-- Use **rust-async-patterns** when reviewing async Rust task, channel, or cancellation code.
+- Use **rust-pro** when reviewing async Rust task, channel, or cancellation code.
 - Use **ui-accessibility** for UI and WCAG review.
 - Use **technical-reporting** for a Markdown audit handoff, or **html-report** for a single-file HTML audit page.
-
-- Use **dart-modern-idioms** when reviewing a Dart or Flutter diff for idiom, exhaustiveness, or async-safety compliance.
-- Use **flutter-testing-verification** when a Flutter diff changed behavior without widget or integration tests.
+- Use **flutter-pro** when reviewing a Dart or Flutter diff for idiom, exhaustiveness, or async-safety compliance.
 ## Review Workflow & Gates
 
 Select the review mode first: diff review (below), package export audit (`references/public-api-audits.md`), repo snapshot review (`references/repo-snapshot-review.md`), or declarative skill-bundle review (`references/repo-snapshot-review.md` §5).
@@ -99,8 +98,8 @@ For amended commits, verify `git diff <old> <new> --name-only` contains ONLY req
    - **Safety & Security**: Inputs validated; parameterized queries; no hardcoded or leaked secrets. Classify each control as Always, Ask first, or Never. Treat model output as untrusted input.
    - **Observability**: Name the user-visible symptom before adding a metric. Alert on that symptom, not on the suspected cause.
    - **Performance & Concurrency**: No extra work on hot paths; no shared mutable state across async tasks/threads without locks.
-   - **Maintainability**: Do not detect smells here. Hand structural smells to **code-smells** and cross-module duplication to **codebase-minimalism**. Do not open a second finding for the same row.
-   - When a **code-smells** plan marks a hard-threshold breach from `rules/AGENTS.md` §3, record **Important**. Record **Critical** only when that plan marks it extreme: more than double the hard cap, with no written justification.
+   - **Maintainability**: Hand structural smell inventories and cross-module duplication plans to **codebase-minimalism**, and local behavior-preserving simplification to **code-minimalism**. Do not open a second finding for the same row.
+   - When a **codebase-minimalism** plan marks a hard-threshold breach from `rules/AGENTS.md` §3, record **Important**. Record **Critical** only when that plan marks it extreme: more than double the hard cap, with no written justification.
    - **Over-Engineering & YAGNI**: No single-implementation interfaces, unrequested dependencies, or speculative abstractions. Shortcuts use `# ponytail: <limit>`.
 
 ## Severity Levels (Text Only — No Emoji)
@@ -111,13 +110,16 @@ For amended commits, verify `git diff <old> <new> --name-only` contains ONLY req
 
 Calibrate severity by reachability: unreachable latent defects are **Suggestion** (state rationale); reachable flaws escalate. Report contract clauses lacking automated hooks as unverified limitations, not guarantees.
 
-## Output Format
-1. **Summary** — 1–3 sentences stating diff scope, pre-flight gate status, and overall verdict.
-2. **Findings** — Ordered by severity (`Critical` → `Nit`). Every `Critical` and `Important` finding MUST include:
-   - **Location**: `path/to/file.py#L42-L46`
-   - **Failure Scenario**: Concrete input or race condition that triggers the defect.
-   - **Correction & Acceptance**: Smallest fix direction, drop-in replacement diff when helpful, and regression test criteria.
-   - **Rationale**: Operational, security, or data integrity impact.
-3. **Positive Notes** — Highlight clean patterns or effective tests (if any).
-4. **Questions** — Clarify ambiguous architectural assumptions (if any).
-5. **Reconciliation Verdict** (multi-agent review only) — Record `PROPOSE FIX`, `CONTEST`, `ESCALATE`, or `DECLINE` per finding. `CONTEST` requires a file and symbol, spec clause, or command output. Never change severity while contesting. `ESCALATE` when the proof is outside every readable artifact.
+## Output Format (Adaptive Depth)
+Match response length to the artifact under review (`rules/AGENTS.md` §1 Adaptive Brevity):
+- **Small snippets (< 30 LOC or single-function review questions)**: Give a direct 1–5 bullet verdict naming concrete defects (or confirming soundness if clean) and the minimal fix. Skip empty `Positive Notes`, `Questions`, or spec-request boilerplate.
+- **Full PR diffs, multi-module reviews, or repo snapshots**:
+  1. **Summary** — 1–3 sentences stating diff scope, pre-flight gate status, and overall verdict.
+  2. **Findings** — Ordered by severity (`Critical` → `Nit`). Every `Critical` and `Important` finding MUST include:
+     - **Location**: `path/to/file.py#L42-L46`
+     - **Failure Scenario**: Concrete input or race condition that triggers the defect.
+     - **Correction & Acceptance**: Smallest fix direction, drop-in replacement diff when helpful, and regression test criteria.
+     - **Rationale**: Operational, security, or data integrity impact.
+  3. **Positive Notes** — Highlight clean patterns or effective tests (omit if none).
+  4. **Questions** — Clarify ambiguous architectural assumptions (omit if none).
+  5. **Reconciliation Verdict** (multi-agent review only) — Record `PROPOSE FIX`, `CONTEST`, `ESCALATE`, or `DECLINE` per finding. `CONTEST` requires a file and symbol, spec clause, or command output. Never change severity while contesting. `ESCALATE` when the proof is outside every readable artifact.

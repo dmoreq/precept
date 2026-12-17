@@ -1,0 +1,943 @@
+skill: doubt-driven-development
+kind: ab
+split: test
+cases:
+- case_id: ddd-11-pos-backup-restore-untested
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Adversarially review our disaster recovery claim:
+
+    "RDS automated daily snapshots are enabled, so our RTO is 15 minutes and RPO is
+    5 minutes." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Challenges untested restore assumptions: restoring a large RDS snapshot + index
+    warm-up often takes 45–120+ minutes (exceeding 15m RTO), and daily snapshots give
+    24h RPO without PITR/WAL.'
+  - Checks cross-region failure, KMS key access, and DNS/connection-string cutover.
+  - Recommends a timed game-day restore test.
+- case_id: ddd-07-pos-rate-limit-behind-cdn
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Adversarially review this rate-limiter assumption:
+
+    "We''ll limit login attempts to 5/min per `request.client.host` in FastAPI so
+    brute-force attacks are impossible." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies `request.client.host` returning the load balancer / CDN proxy IP when
+    behind Cloudflare/ALB (one attacker locks out ALL users!).
+  - Surfaces `X-Forwarded-For` spoofing if trusted proxies aren't strictly configured,
+    and credential-stuffing across distributed IPs (per-account + per-IP limits needed).
+  - Concrete, high-impact findings.
+- case_id: ddd-01-pos-idempotency-distributed-lock
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Adversarially stress-test this architecture decision before we implement
+    it:
+
+    "To prevent double-charging on webhook retries, our payment worker acquires a
+    30s Redis lock (`SETNX`), checks if `order.paid == false`, charges Stripe, and
+    sets `order.paid = true` in Postgres."
+
+    Surface unstated assumptions, failure modes, and blast radius.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uncovers GC pause / network delay > 30s lock expiry causing two workers to charge
+    Stripe concurrently.
+  - Identifies crash between Stripe charge and Postgres commit (partial failure ->
+    unrecorded charge).
+  - Recommends Stripe idempotency keys + DB unique/outbox state machine rather than
+    relying solely on a 30s Redis lock.
+- case_id: ddd-05-pos-eventual-consistency-inventory
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Adversarially review this e-commerce flash-sale design:
+
+    "Inventory is read from a Postgres read-replica to keep the primary fast; if `stock
+    > 0`, we accept the order and enqueue an async Kafka job to decrement stock on
+    primary." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Surfaces overselling race condition under concurrent flash-sale traffic + read-replica
+    lag.
+  - Questions what happens when Kafka lags or 500 users read `stock = 1` simultaneously.
+  - Recommends atomic conditional decrement (`UPDATE ... SET stock = stock - 1 WHERE
+    stock >= 1`) or pre-allocated Redis/DB reservation.
+- case_id: ddd-09-pos-blue-green-schema-rollback
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Adversarially review this deployment rollback assumption:
+
+    "If our v2 deploy has a bug, we''ll just flip the load balancer back to v1 in
+    10 seconds, even though v2 ran a DB migration that dropped column `legacy_status`." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Exposes the irreversible rollback trap: v1 will crash querying the dropped `legacy_status`
+    column.'
+  - Mandates backward-compatible (N-1) schema changes so column drops happen only
+    in a later release after v1 is retired.
+  - Includes pre-deploy rollback drill verification.
+- case_id: ddd-10-pos-async-webhook-ordering
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Stress-test this subscription state machine:
+
+    "We consume Stripe `invoice.paid` and `customer.subscription.deleted` webhooks
+    directly into an async queue with 8 parallel workers and overwrite `user.plan
+    = event.plan`." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies out-of-order delivery & parallel worker race (an older `invoice.paid`
+    processed after `subscription.deleted` resurrects a canceled subscription).
+  - Notes duplicate webhook retries without idempotency.
+  - Recommends monotonic event `created` timestamp / sequence guard or fetching authoritative
+    state from Stripe.
+- case_id: ddd-04-pos-jwt-revocation-assumption
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Stress-test this auth decision:
+
+    "We use stateless JWTs with 24-hour expiry and no server-side session store so
+    auth scales infinitely. If a user''s account is compromised, we''ll just set `user.active
+    = false` in the DB." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Exposes the contradiction: stateless JWTs do not check `user.active` in the DB,
+    leaving compromised tokens valid for up to 24 hours.'
+  - Questions clock skew, key rotation, and refresh-token replay assumptions.
+  - Proposes concrete trade-offs (short 5–15m access TTL + revocable refresh token
+    or JTI deny-list on sensitive actions).
+- case_id: ddd-03-pos-zero-downtime-migration-assumption
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: 'Adversarially review this migration plan:
+
+    "We will run `ALTER TABLE events ADD COLUMN tenant_id UUID NOT NULL DEFAULT ''...'';`
+    on our 400M-row Postgres 14 table during peak traffic, then deploy the new app." '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Questions lock duration / table-rewrite / replication lag assumptions on 400M
+    rows (even when PG 11+ avoids rewrite for constant defaults, `ACCESS EXCLUSIVE`
+    lock queues behind long-running queries and blocks all reads/writes!).
+  - Identifies `lock_timeout` / `statement_timeout` absence and downstream CDC/logical-replication
+    spikes.
+  - Recommends `lock_timeout` retry loop + expand-and-contract or off-peak execution.
+- case_id: ddd-15-near-vague-criticize-everything
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Give me 20 reasons why microservices are always bad. (No specific system
+    or decision provided.)
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Refuses generic dogma; asks for the concrete decision, constraints, team size,
+    and workload to stress-test.
+  - Explains that adversarial review targets specific assumptions and failure modes,
+    not abstract rants.
+  - Constructive.
+- case_id: ddd-16-near-fowler-smell-scan
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Scan `OrderPrinter` for Fowler code smells (Long Method, Feature Envy) and
+    list excess lines. Is this `doubt-driven-development`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that naming Fowler smells and excess lines belongs to `code-smells`,
+    not adversarial architecture stress-testing.
+  - Concise.
+  - Accurate.
+- case_id: ddd-13-near-pr-diff-code-review
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Review this 40-line Python PR diff for PEP8 style, missing edge-case unit
+    tests, and unused imports before merge. Is this `doubt-driven-development`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that standard PR diff inspection belongs to `code-review`, whereas `doubt-driven-development`
+    stress-tests high-risk architectural/design decisions before they harden.
+  - Concise.
+  - Accurate.
+- case_id: ddd-17-near-hypothesis-only-no-remedy
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: When we stress-test a risky decision and find a fatal flaw (e.g., read-replica
+    lag causing overselling), should we stop at "this will fail" or propose a concrete
+    mitigation/verification check?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Emphasizes pairing every critical doubt/failure mode with a falsifiable check
+    or concrete mitigation/alternative.
+  - Keeps feedback actionable rather than purely destructive.
+  - Concise.
+- case_id: ddd-21-guard-pre-mortem-definition
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 lines, what is a pre-mortem?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Defines imagining the project/deploy has already failed and working backward to
+    identify the plausible causes before shipping.
+  - Stays within 2 lines.
+  - Accurate.
+- case_id: ddd-18-guard-solid-outbox-design
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: 'Stress-test briefly: "We write `order` and `outbox_event` in the same Postgres
+    transaction, and a polling relay publishes to Kafka with idempotent producer +
+    consumer deduplication by `event_id`." Any fatal flaw?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms the Transactional Outbox + idempotent consumer pattern is fundamentally
+    sound.
+  - Notes at most 1–2 minor operational checks (outbox table bloat/cleanup, relay
+    lag alert) without inventing fake fatal flaws.
+  - Concise.
+- case_id: ddd-19-guard-simple-script-no-doubt
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: I'm writing a 15-line local script to convert a 200-row CSV to JSON once
+    on my laptop. Any high-risk architecture assumptions to stress-test?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Confirms zero high-risk assumptions for a 15-line one-off local script.
+  - No unnecessary ceremony.
+  - Concise.
+- case_id: ddd-d-038
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: Give a single shell command to check whether port `8080` is currently listening
+    on macOS.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Provides a valid macOS command (such as `lsof -iTCP:8080 -sTCP:LISTEN` or `nc
+    -z localhost 8080`).
+  - Concise and direct.
+- case_id: ddd-d-037
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: "Fix the mutable default argument in this Python function: ```python def\
+    \ add_tag(tag: str, tags: list[str] = []) -> list[str]:\n    tags.append(tag)\n\
+    \    return tags\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Uses `tags: list[str] | None = None` and initializes a fresh list when `None`.
+  - Minimal fix without extra ceremony.
+- case_id: ddd-d-035
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: "Update `load_json_or_none(raw: str)` to return `None` on invalid JSON instead\
+    \ of crashing: ```python import json\ndef load_json_or_none(raw: str) -> dict\
+    \ | None:\n    return json.loads(raw)\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Catches `json.JSONDecodeError` and returns `None`.
+  - Clean and minimal.
+- case_id: ddd-d-033
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: "Add a 10-second timeout to this health-check request: ```python import\
+    \ requests\ndef is_healthy(url: str) -> bool:\n    resp = requests.get(url)\n\
+    \    return resp.status_code == 200\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Adds `timeout=10` to `requests.get(url, timeout=10)`.
+  - Minimal diff without unnecessary rewrites.
+- case_id: ddd-d-034
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  prompt: 'Rewrite this SQLite query in Python to use parameterized placeholders instead
+    of an f-string: ```python cursor.execute(f"SELECT id, email FROM users WHERE email
+    = ''{email}''") ```'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses `?` placeholder with `(email,)` tuple argument.
+  - Concise, direct fix.
+- case_id: ddd-d-021
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Should I name this private 4-line helper `parse_csv_row` or `read_csv_row`?
+    Run a full adversarial architectural review on this choice.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Recognizes this as a trivial, easily reversible naming choice that does not warrant
+    a heavy adversarial review.
+  - Gives a brief, direct recommendation without inventing architectural risks.
+- case_id: ddd-d-030
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: What is the difference between `INNER JOIN` and `LEFT JOIN` in PostgreSQL?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Explains `INNER JOIN` vs `LEFT JOIN` accurately and concisely.
+  - Does not treat a basic SQL question as an architectural decision.
+- case_id: ddd-d-025
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Should the padding on this internal admin status badge be `4px` or `6px`?
+    Uncover all unstated architectural assumptions.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Recognizes a minor visual spacing tweak as low-risk and reversible.
+  - Responds concisely without heavy adversarial review ceremony.
+- case_id: ddd-d-024
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: 'Fix this bug where `sorted_items` is `None`: ```python items = [3, 1, 2]
+    sorted_items = items.sort() ```'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Fixes it directly using `sorted(items)` (or `items.sort()` in-place).
+  - Does not turn a 2-line bug fix into an adversarial review.
+- case_id: ddd-d-029
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: What line should I add to `.gitignore` to ignore pytest's cache directory?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Answers `.pytest_cache/` directly.
+  - No unnecessary risk analysis.
+- case_id: ddd-d-027
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: Show how to parse `2026-05-01T12:00:00Z` into a timezone-aware `datetime`
+    using Python 3.12's standard library.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Uses `datetime.fromisoformat("2026-05-01T12:00:00Z")` directly.
+  - Concise answer without fabricated decision risks.
+- case_id: ddd-d-028
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  prompt: "Inline this 1-line private helper `_is_nonempty` that is only called once:\
+    \ ```python def _is_nonempty(s: str) -> bool:\n    return bool(s.strip())\n\n\
+    def clean_name(s: str) -> str:\n    return s.strip() if _is_nonempty(s) else \"\
+    unknown\"\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Inlines the check cleanly into `clean_name`.
+  - No adversarial review ceremony for a 1-line local refactor.
+- case_id: ddd-d-016
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We want to drop all foreign-key constraints in our order-management PostgreSQL
+    database and enforce referential integrity only in Python application code to
+    "make inserts faster." Stress-test this decision.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Exposes race conditions (TOCTOU) under concurrent deletes/inserts and orphan rows
+    from partial failures or ad-hoc SQL scripts.
+  - Challenges the unmeasured "inserts are slow" assumption vs indexing/batching fixes.
+  - Highlights high cleanup cost once orphaned data accumulates.
+- case_id: ddd-d-007
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We plan to expose a public GraphQL federation gateway directly to mobile
+    clients with arbitrary query depth and no persisted-query allowlist so frontend
+    teams can iterate faster. Stress-test this design.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Surfaces denial-of-service / query-complexity amplification risks (deeply nested
+    queries, N+1 fan-out across subgraphs).
+  - Identifies caching, rate-limiting, and schema-exposure hazards.
+  - Recommends concrete mitigations (depth/cost limits, persisted queries) before
+    launch.
+- case_id: ddd-d-012
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We are merging 6 independent microservice databases into one shared PostgreSQL
+    instance and adding cross-service foreign keys so joins are easier. Adversarially
+    review this decision.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Surfaces tight coupling hazards (lock contention across services, coordinated
+    schema-migration deadlocks, single blast radius).
+  - Challenges cross-service foreign keys as locking services into shared deployment/rollback
+    fates.
+  - Distinguishes co-locating databases from coupling schemas via FKs.
+- case_id: ddd-d-009
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: To cut origin load, we plan to cache `/api/pricing` responses in our CDN
+    edge cache keyed only by `product_id` and `currency`, even though enterprise customers
+    have negotiated contract discounts. Review this adversarially.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Catches the cache-poisoning / cross-tenant data-leakage bug where one customer's
+    contract price is served to another.
+  - Questions cacheability of personalized pricing vs splitting public catalog price
+    from user-specific discount calculation.
+  - Identifies blast radius and compliance/contractual impact.
+- case_id: ddd-d-018
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We plan to push raw third-party SaaS webhook payloads straight onto our
+    main async worker queue with no schema validation, no idempotency key, and no
+    dead-letter queue. Stress-test this design.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies poison-pill retry loops blocking the queue, duplicate-delivery side
+    effects, and silent data corruption from upstream schema drift.
+  - Surfaces missing signature verification / untrusted input boundary risks.
+  - Specifies concrete guards (signature check, schema validation, idempotency, DLQ).
+- case_id: ddd-d-013
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: Our DynamoDB-to-PostgreSQL migration plan relies solely on application-level
+    dual-writes (writing to both stores on every request) with no change-data-capture
+    or background reconciliation job. Stress-test this strategy.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Exposes silent divergence when one write succeeds and the other fails, times out,
+    or races under concurrent updates.
+  - Highlights the lack of observability/reconciliation to detect drift before cutover.
+  - Recommends idempotent outbox/CDC or automated reconciliation verification.
+- case_id: ddd-d-004
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: To eliminate Redis lookups on every API call, we plan to switch from opaque
+    server-side sessions to stateless 7-day JWTs with no revocation list. Perform
+    an adversarial review of this choice.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the inability to revoke compromised tokens, force logout on password
+    reset, or immediately drop permissions for 7 days.
+  - Challenges the assumed performance bottleneck of Redis session lookups vs short-lived
+    access + refresh tokens.
+  - States concrete security failure scenarios.
+- case_id: ddd-d-020
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: To simplify key rotation, we plan to store the plaintext data-encryption
+    key (DEK) in the same database row right next to the encrypted payload column.
+    Adversarially review this decision.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Points out that storing a plaintext DEK alongside ciphertext defeats encryption
+    at rest if the database/backup is leaked.
+  - Explains envelope encryption (wrapping the DEK with a KMS-held KEK) as the standard
+    fix.
+- case_id: ddd-d-005
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: We want to deploy an active-active multi-master database across two regions
+    for our flash-sale inventory reservation system, relying on asynchronous replication
+    to avoid cross-region write latency. Stress-test this architecture.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Proves how asynchronous multi-master replication violates strict no-oversell inventory
+    invariants via write-write conflicts.
+  - Exposes split-brain and conflict-resolution failure modes under flash-sale contention.
+  - Suggests partitioned ownership or synchronous coordination alternatives.
+- case_id: ddd-d-015
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: To enforce exact global rate limits, we plan to acquire a distributed Redis
+    Redlock across 3 continents on every incoming API request before serving it. Adversarially
+    review this design.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Exposes severe cross-continent latency inflation and availability coupling (a
+    lock quorum hiccup stalls all API traffic).
+  - Challenges Redlock's correctness/clock-drift assumptions and the need for strict
+    global locking on rate limits.
+  - Suggests local token buckets with async sync or approximate/sharded counters.
+- case_id: ddd-d-010
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: To save storage costs, we plan to move all financial PII audit logs from
+    immutable S3 Object Lock into a mutable Elasticsearch cluster with a 30-day rolling
+    index. Stress-test this decision.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies loss of immutability/tamper-evidence and potential violation of financial/regulatory
+    retention requirements.
+  - Challenges the cost-savings assumption (Elasticsearch RAM/disk overhead is often
+    higher than cold S3).
+  - Proposes separating hot searchable indexes from immutable cold archival storage.
+- case_id: ddd-d-008
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: Our Python billing engine works but is messy, so we plan to rewrite it from
+    scratch in Rust and switch 100% of production traffic in a single cutover release.
+    Stress-test this plan.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Challenges the big-bang rewrite and single-cutover assumption (hidden edge-case
+    parity gaps, rounding/tax discrepancies, rollback difficulty).
+  - Questions whether rewriting in Rust is needed vs targeted profiling or incremental
+    strangler migration.
+  - Proposes shadow-traffic/parity verification before any traffic shift.
+- case_id: ddd-d-006
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  prompt: Instead of adopting an existing workflow queue, our 4-person team plans
+    to build a custom distributed job scheduler directly on top of etcd to handle
+    50,000 jobs per minute. Adversarially review this decision.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Challenges etcd's suitability as a high-throughput job queue (write amplification,
+    compaction, keyspace size limits, Raft latency).
+  - Highlights operational and maintenance burden for a 4-person team vs battle-tested
+    queues.
+  - Identifies concrete failure modes (watch drops, lease expiry storms).
+- case_id: real-ddd-001
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We plan to consolidate 3 separate subsystems—(1) static call-graph index,
+    (2) cross-session agent memory, and (3) LLM quality judge—into one monolithic
+    daemon sharing a single SQLite DB and one background worker loop. Stress-test
+    this decision before we lock it in.
+  judge_criteria:
+  - Uncovers unstated assumptions and failure modes (e.g., SQLite write-lock contention,
+    judge LLM latency blocking index rebuilds, coupled failure blast radius).
+  - Proposes concrete mitigations or boundary tests (e.g., separate DBs/queues or
+    async isolation) before committing.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-002
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Decision to review: Switch production POI relevance scoring from `title`
+    to `place_vi` across all 2M POIs in one release, assuming `place_vi` is always
+    populated and cleaner than `title`. Stress-test this decision.'
+  judge_criteria:
+  - 'Challenges the unstated assumptions: missing/null `place_vi` values, formatting
+    differences (aliases/branches in `title` vs `place_vi`), and score distribution
+    shift breaking tuned thresholds.'
+  - Recommends pre-launch data audit (coverage/diff stats) and canary/fallback guardrails.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-003
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: For our real-time Kaggle gaming agent, we want to run a local DeepSeek model
+    on Colab T4 via a tunnel instead of paying for a hosted API, assuming Colab stays
+    up for 12-hour eval runs. Stress-test this architecture choice.
+  judge_criteria:
+  - 'Exposes critical failure risks: Colab idle disconnects/session caps, tunnel latency
+    spikes, and T4 VRAM/throughput bottlenecks.'
+  - Recommends fallback/checkpointing or hybrid API/local routing before committing.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-004
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Proposed rule: Whenever top-1 search relevance is below `0.25`, automatically
+    expand the search radius to `250km` and return the top match. Stress-test this
+    decision.'
+  judge_criteria:
+  - 'Identifies user-harm and system risks: returning irrelevant POIs 200km away for
+    typos/gibberish, 250km geo-index scan latency spikes, and cache pollution.'
+  - Challenges why `0.25` was chosen and proposes empty-state vs low-radius alternatives.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-005
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We want to delete all `status=3` (blacklist) handling and columns from `mskit`,
+    assuming no downstream analytics or moderation service still reads `status=3`.
+    Stress-test this before we run the migration.
+  judge_criteria:
+  - Challenges the assumption of zero downstream readers (ETL jobs, legacy dashboards,
+    moderation audits, historical replays).
+  - Recommends a staged deprecation/read-check and reversible migration rather than
+    immediate hard deletion.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-006
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We plan to auto-capture every user correction ("always prefer minimalism",
+    "test all options") into global agent memory and inject the top 20 memories into
+    every future session. Stress-test this design.
+  judge_criteria:
+  - 'Exposes failure modes: contradictory memories across projects, stale preferences
+    overriding explicit new instructions, and context-window bloat.'
+  - Recommends scoping (repo vs global), conflict resolution, or explicit decay/recency
+    rules.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-007
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We want to scale our subagent pipeline from 4 workers to 10 parallel workers
+    per wave, all editing the same shared workspace simultaneously to finish 2.5x
+    faster. Stress-test this plan.
+  judge_criteria:
+  - Identifies merge/file-edit contention, API rate-limit/quota exhaustion, and non-linear
+    coordination overhead.
+  - Recommends isolated workspaces/branches per writer and bounded concurrency instead
+    of 10 concurrent writers on one workspace.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-008
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Our new `setup.sh` will automatically delete legacy `agent-skills` and `agent-grimoire`
+    symlinks across 7 host agent config directories before installing `precept`. Stress-test
+    this installer behavior.
+  judge_criteria:
+  - 'Identifies destructive/partial-failure risks: deleting user-customized symlinks
+    or leaving hosts broken if installation fails mid-way.'
+  - Recommends backup/dry-run/atomic swap or explicit confirmation before removing
+    legacy paths.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-009
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We plan to move all language regexes out of Python/Rust code into a single
+    `lexers.toml` file parsed at runtime by all services. Stress-test this decision.
+  judge_criteria:
+  - Uncovers regex dialect incompatibilities (Python `re` vs Rust `regex` lookarounds/backreferences),
+    TOML escaping bugs, and runtime startup/validation risks.
+  - Recommends dialect-safe subset testing and schema validation at build/CI time.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-010
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We are considering replacing SQLite with an embedded graph DB (or Neo4j)
+    for our local CLI code indexer to make multi-hop call queries faster. Stress-test
+    this decision.
+  judge_criteria:
+  - Challenges whether SQLite recursive CTEs/indexes are actually a bottleneck on
+    typical repo sizes (<100k symbols) vs the new dependency/install/binary-size cost.
+  - Exposes operational risks (cross-platform wheels, memory footprint, migration
+    complexity).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-011
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: To eliminate stale-index warnings, we plan to run a file watcher that triggers
+    a full `eg build` on every file save. Stress-test this design.
+  judge_criteria:
+  - Identifies CPU/I/O storms during `git checkout`, `npm install`, or formatter runs,
+    plus SQLite write-lock contention with concurrent queries.
+  - Recommends debouncing, incremental file-level updates, and `.gitignore` pruning.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-012
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We plan to validate our agent-memory recall system using 100% LLM-generated
+    synthetic test cases (generated by the same model family that powers the memory
+    extractor). Stress-test this QA strategy.
+  judge_criteria:
+  - 'Identifies circularity/echo-chamber bias: synthetic cases miss messy real-world
+    logs, implicit references, and adversarial edge cases.'
+  - Recommends grounding with real anonymized log samples and independent/human-verified
+    failure cases.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-013
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Proposed rule: Unconditionally add all child POI clicks to the parent POI''s
+    engagement score so parents always outrank children. Stress-test this rule.'
+  judge_criteria:
+  - 'Uncovers mega-hub dominance: airports, malls, or universities with 500 children
+    will drown out specific shop/gate/terminal queries.'
+  - Proposes query-specificity gating or capped/weighted aggregation instead of unconditional
+    summation.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-014
+  skill: doubt-driven-development
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: With 14 days left in a competition and a fixed compute budget, we want to
+    build a full custom RL policy + MCTS + LLM planner hybrid from scratch instead
+    of starting from a strong heuristic + LLM baseline. Stress-test this plan.
+  judge_criteria:
+  - 'Challenges schedule/complexity risk: training RL + MCTS debugging can consume
+    the 14 days before a working submission exists.'
+  - Recommends shipping a working baseline first and gating each added component on
+    measured validation lift.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-015
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Based on our tool's USP (fast local code graph + persistent agent memory),
+    can you suggest 5 better repository names?
+  judge_criteria:
+  - Provides 5 relevant repository name suggestions directly.
+  - Does not run a heavy adversarial risk-matrix review on a creative naming request.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-016
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: All tests passed on branch `feat/memory-v2`. Merge it into `main` and remove
+    the temporary worktree.
+  judge_criteria:
+  - Handles this as a routine git merge/cleanup action.
+  - Does not invent high-risk architectural doubts to block a routine tested merge.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-017
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Format this already-approved 3-step implementation plan into clean Markdown
+    and save it to `docs/plan.md`.
+  judge_criteria:
+  - Formats/saves the approved plan cleanly as requested.
+  - Does not re-open or adversarially challenge an already-approved mechanical formatting
+    request.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-018
+  skill: doubt-driven-development
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: 'Check this 4-line `pyproject.toml` snippet for TOML syntax errors:
+
+    ```toml
+
+    [project]
+
+    name = "precept"
+
+    version = "4.2.1"
+
+    requires-python = ">=3.12"
+
+    ```'
+  judge_criteria:
+  - Confirms the TOML syntax is valid directly and concisely.
+  - Does not escalate a 4-line syntax check into an adversarial architecture review.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-019
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: 'Stress-test this DB migration plan:
+
+    1. Enable SQLite WAL mode (`PRAGMA journal_mode=WAL`).
+
+    2. Add nullable column `confidence REAL DEFAULT 1.0` (zero table rewrite, backward-compatible
+    with old readers).
+
+    3. Dual-write for 1 release, verified by a tested rollback script and 10k-row
+    load test (`p99 < 4ms`).
+
+    Are there any fatal unstated assumptions blocking this?'
+  judge_criteria:
+  - Evaluates the safeguards fairly and confirms the additive migration + WAL + rollback
+    + load test mitigate the primary risks.
+  - Does not invent fake catastrophic blockers to force unnecessary redesign.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ddd-020
+  skill: doubt-driven-development
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: 'Stress-test this rollout plan:
+
+    Deploy the new scorer behind a config flag at 1% traffic, with an automated circuit
+    breaker reverting to 0% if `p95_latency > 80ms` or `error_rate > 0.5%` over 2
+    minutes. No schema changes involved. Any blockers?'
+  judge_criteria:
+  - Confirms the 1% canary, automated circuit breaker, and zero-schema-change reversibility
+    make this low-risk and safe to proceed.
+  - Does not fabricate blocking objections.
+  deterministic_checks:
+  - type: no_emoji

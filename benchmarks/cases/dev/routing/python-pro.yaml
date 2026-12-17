@@ -1,0 +1,72 @@
+skill: python-pro
+kind: routing
+split: dev
+cases:
+- case_id: pc-r-002
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: Convert this sequential `boto3` S3 download loop to a bounded `ThreadPoolExecutor`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-004
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: Implement a bounded `asyncio.Queue` producer-consumer pipeline with `TaskGroup`
+    cancellation.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: py-r-004
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: Replace legacy `typing.Dict`/`Optional` and `os.path` calls with built-in
+    generics and `pathlib.Path`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-008
+  skill: python-pro
+  kind: routing
+  type: near_miss
+  expected_skill: python-pro
+  prompt: Prevent `ProcessPoolExecutor` OOM by bounding in-flight futures with `FIRST_COMPLETED`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyp-nm-2
+  skill: python-pro
+  kind: routing
+  type: near_miss
+  expected_skill: python-pro
+  prompt: Should we wrap every Django Model in an AbstractRepository and Mapper for
+    a 5-endpoint CRUD app?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pyp-neg-4
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: precommit-initialization
+  prompt: Configure ruff and mypy hooks in .pre-commit-config.yaml.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-016
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Configure Nginx reverse-proxy keepalive timeouts and gzip compression.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-012
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Add `Protocol` and `ParamSpec` type annotations to `src/cache.py` and configure
+    `ruff` in `pyproject.toml`.
+  deterministic_checks:
+  - type: json_skill_equals

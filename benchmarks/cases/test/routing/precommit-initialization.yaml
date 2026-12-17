@@ -1,0 +1,74 @@
+skill: precommit-initialization
+kind: routing
+split: test
+cases:
+- case_id: rt-pci-pos-1
+  skill: precommit-initialization
+  kind: routing
+  type: positive
+  expected_skill: precommit-initialization
+  prompt: Initialize a .pre-commit-config.yaml for our Python repo with ruff, gitleaks,
+    and pre-push pytest.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-pos-5
+  skill: precommit-initialization
+  kind: routing
+  type: positive
+  expected_skill: precommit-initialization
+  prompt: Fix our slow 40-second pre-commit hook setup so developers stop passing
+    --no-verify.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-pos-6
+  skill: precommit-initialization
+  kind: routing
+  type: positive
+  expected_skill: precommit-initialization
+  prompt: Configure detect-secrets with a .secrets.baseline so fake test JWTs don't
+    block commits.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-nm-1
+  skill: precommit-initialization
+  kind: routing
+  type: near_miss
+  expected_skill: precommit-initialization
+  prompt: Why does pre-commit warn about deprecated stage 'commit' in our YAML config?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-nm-4
+  skill: precommit-initialization
+  kind: routing
+  type: near_miss
+  expected_skill: precommit-initialization
+  prompt: Simplify our .pre-commit-config.yaml that runs black, isort, flake8, and
+    ruff together.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-neg-3
+  skill: precommit-initialization
+  kind: routing
+  type: negative_guard
+  expected_skill: python-performance
+  prompt: Profile our Python ETL script with cProfile and py-spy to find the CPU bottleneck.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-neg-2
+  skill: precommit-initialization
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: Fix borrow-checker lifetime errors in our Rust parser module using Edition
+    2024.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pci-nm-5
+  skill: precommit-initialization
+  kind: routing
+  type: near_miss
+  expected_skill: precommit-initialization
+  prompt: Fix mirrors-mypy failing in pre-commit because it cannot import pydantic
+    from our venv.
+  deterministic_checks:
+  - type: json_skill_equals

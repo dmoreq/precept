@@ -1,0 +1,189 @@
+skill: deprecation-migration
+kind: ab
+split: test
+cases:
+- case_id: dmig-11-pos-brownout-scream-test
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: After 6 months of `Deprecation` headers on `/v1/export`, telemetry still
+    shows 3 unknown internal callers. How do you run a safe brownout ("scream test")
+    before deleting the endpoint?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Schedules short, announced brownout windows (e.g., 15–30 min returning `410 Gone`
+    or `503` with migration message) during low-risk business hours.
+  - Monitors alerts/tickets to identify the hidden callers and reverts immediately
+    if a critical flow breaks.
+  - Proceeds to permanent `410 Gone` only after callers migrate.
+- case_id: dmig-07-pos-dual-write-reconciliation
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: During a migration from Redis sessions to Postgres-backed sessions, we dual-write
+    to both stores. What edge cases (partial failure, clock skew, delete propagation)
+    must we handle?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Handles partial write failure (e.g., primary succeeds, shadow fails -> log/metric,
+    don't crash user request during shadow phase).
+  - Handles deletes/revocations (must propagate to both stores so revoked sessions
+    aren't resurrected on fallback).
+  - Includes a reconciliation/consistency check before switching primary read source.
+- case_id: dmig-01-pos-strangler-fig-orders
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: 'We have a legacy `/v1/orders` monolith endpoint serving 12,000 req/min
+    from mobile and web clients. We built `/v2/orders` in a new service.
+
+    Design a zero-downtime Strangler Fig migration plan (routing, shadow/canary traffic,
+    parity verification, sunset criteria).'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses incremental traffic shifting (shadow/dark-read -> canary 1%/10%/50%/100%)
+    at the gateway/router.
+  - Defines parity/diff verification and rollback triggers before cutting over writes.
+  - Sets explicit sunset criteria (0 active v1 callers or agreed deprecation date
+    + HTTP `Deprecation`/`Sunset` headers).
+- case_id: dmig-05-pos-http-sunset-headers
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: External partners still call `GET /api/v1/invoices`. How should we communicate
+    deprecation at the HTTP protocol level and track remaining callers before removal?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Uses standard `Deprecation` and `Sunset` HTTP headers (RFC 8594 / RFC 9745) and
+    optional `Link: <...>; rel="deprecation"`.'
+  - Logs/meters caller identity (`client_id` / API key / User-Agent) per endpoint
+    to drive outreach.
+  - Defines a brownout/scream-test schedule before hard `410 Gone`.
+- case_id: dmig-09-pos-graphql-field-deprecation
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: In a GraphQL API, `User.name` is being replaced by `User.fullName`. Show
+    how to deprecate `name` safely without breaking existing mobile builds.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Marks `name: String @deprecated(reason: "Use fullName")` in the schema while
+    keeping its resolver backed by `fullName`.'
+  - Tracks field usage via GraphQL operation/field metrics before removal.
+  - Notes mobile app release lag (old app versions stay in the wild for months).
+- case_id: dmig-10-pos-event-schema-versioning
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: 'We are changing Kafka event `OrderPlaced` field `amount: float` to `amount_cents:
+    int`. How do we migrate producers and consumers safely?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses additive/expand-first evolution (emit both `amount` and `amount_cents` during
+    transition, or introduce `OrderPlacedV2`).
+  - Migrates all consumers to read `amount_cents` first, then drops `amount` from
+    producers.
+  - Avoids breaking downstream consumers on replay.
+- case_id: dmig-15-near-readability-refactor
+  skill: deprecation-migration
+  kind: ab
+  type: near_miss
+  prompt: Refactor this 40-line nested `if/else` inside `calculate_shipping()` into
+    early returns without changing its public signature. Is this `deprecation-migration`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that behavior-preserving internal readability refactors belong to `code-simplification`,
+    not `deprecation-migration`.
+  - Concise.
+  - Accurate.
+- case_id: dmig-16-near-silent-breaking-change
+  skill: deprecation-migration
+  kind: ab
+  type: near_miss
+  prompt: Can we change `GET /users/{id}` response field `created_at` from Unix timestamp
+    int to ISO-8601 string in-place without versioning or a new field?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Warns that changing a field's type in-place is a silent breaking change for existing
+    consumers.
+  - Recommends additive field (`created_at_iso`) or `/v2/` endpoint + deprecation
+    window.
+  - Protects consumer contracts.
+- case_id: dmig-13-near-local-dead-code-cleanup
+  skill: deprecation-migration
+  kind: ab
+  type: near_miss
+  prompt: We have an unused private function `_unused_helper()` in `utils.py` with
+    zero callers. Should we build a Strangler Fig + feature flag + DeprecationWarning
+    shim to delete it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises deleting the unused private function directly — no Strangler, adapter,
+    or feature flag needed for internal dead code with zero callers.
+  - Avoids over-engineering internal cleanup.
+  - Concise.
+- case_id: dmig-17-near-shared-lib-no-tests
+  skill: deprecation-migration
+  kind: ab
+  type: near_miss
+  prompt: Before removing a legacy adapter shim in a Python package, how do we verify
+    no callers remain in our monorepo?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Recommends static symbol/import search across the monorepo plus runtime telemetry/deprecation-warning
+    checks in staging/CI.
+  - Advises running targeted tests after removal.
+  - Concise.
+- case_id: dmig-21-guard-strangler-definition
+  skill: deprecation-migration
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 sentences, what is the Strangler Fig migration pattern?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Defines routing traffic incrementally from a legacy system to a new replacement
+    at the edge until the legacy system can be retired.
+  - Stays within 2 sentences.
+  - Accurate.
+- case_id: dmig-18-guard-clean-expand-contract
+  skill: deprecation-migration
+  kind: ab
+  type: healthy_guard
+  prompt: 'Our plan to rename column `zip` -> `postal_code` is: (1) add `postal_code`
+    + dual-write, (2) backfill + switch reads, (3) drop `zip` in next release. Is
+    this safe?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms the Expand-and-Contract sequence is safe for zero-downtime deploys.
+  - No unnecessary extra phases invented.
+  - Concise.

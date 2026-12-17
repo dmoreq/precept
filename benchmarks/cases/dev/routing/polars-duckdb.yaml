@@ -1,0 +1,74 @@
+skill: polars-duckdb
+kind: routing
+split: dev
+cases:
+- case_id: pd-r-002
+  skill: polars-duckdb
+  kind: routing
+  type: positive
+  expected_skill: polars-duckdb
+  prompt: Use DuckDB `QUALIFY ROW_NUMBER()` and `COPY ... PARTITION_BY` on a 50GB
+    Parquet lake.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-003
+  skill: polars-duckdb
+  kind: routing
+  type: positive
+  expected_skill: polars-duckdb
+  prompt: Join an in-memory Polars DataFrame with `events.parquet` in DuckDB and return
+    zero-copy Arrow.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-004
+  skill: polars-duckdb
+  kind: routing
+  type: positive
+  expected_skill: polars-duckdb
+  prompt: Stream a 20GB Parquet file with `pyarrow.parquet.ParquetFile.iter_batches`
+    and write ZSTD batches.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-008
+  skill: polars-duckdb
+  kind: routing
+  type: near_miss
+  expected_skill: polars-duckdb
+  prompt: Use DuckDB `ASOF JOIN` to align `orders` with the latest prior `fx_rates`
+    row.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-009
+  skill: polars-duckdb
+  kind: routing
+  type: near_miss
+  expected_skill: polars-duckdb
+  prompt: Fix SQL injection in `con.execute(f'SELECT ... {country}')` using DuckDB
+    bound parameters.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-012
+  skill: polars-duckdb
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Add `TypedDict` and `Protocol` typing to `src/etl/config.py` and fix `ruff`
+    lint errors.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-016
+  skill: polars-duckdb
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Train a LightGBM binary classifier and plot its ROC curve with Matplotlib.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-015
+  skill: polars-duckdb
+  kind: routing
+  type: negative_guard
+  expected_skill: engram-first
+  prompt: Check `eg mem` for any recorded gotchas about Polars categorical joins.
+  deterministic_checks:
+  - type: json_skill_equals

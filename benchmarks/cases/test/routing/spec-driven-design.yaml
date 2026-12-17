@@ -1,0 +1,76 @@
+skill: spec-driven-design
+kind: routing
+split: test
+cases:
+- case_id: rt-sdd-pos-1
+  skill: spec-driven-design
+  kind: routing
+  type: positive
+  expected_skill: spec-driven-design
+  prompt: Turn this rough idea for partner API keys and rate limiting into an owner-approved
+    spec with Gate 1/Gate 2.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-pos-5
+  skill: spec-driven-design
+  kind: routing
+  type: positive
+  expected_skill: spec-driven-design
+  prompt: Write the Zero-Decision API contract, idempotency rules, and error matrix
+    for POST /v1/imports.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-pos-6
+  skill: spec-driven-design
+  kind: routing
+  type: positive
+  expected_skill: spec-driven-design
+  prompt: Specify the expand-and-contract phases, parity checks, and rollback triggers
+    for a zero-downtime DB migration.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-nm-1
+  skill: spec-driven-design
+  kind: routing
+  type: near_miss
+  expected_skill: spec-driven-design
+  prompt: Rewrite vague acceptance criteria ('search should be fast') into deterministic,
+    testable spec criteria.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-nm-4
+  skill: spec-driven-design
+  kind: routing
+  type: near_miss
+  expected_skill: spec-driven-design
+  prompt: Review a happy-path-only payment-refund spec and identify missing failure/edge-case
+    states.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-neg-3
+  skill: spec-driven-design
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Write a formal markdown benchmark report with Mermaid diagrams saved to
+    docs/reports/.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-neg-2
+  skill: spec-driven-design
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-product-shaper
+  prompt: Shape the UX Surface Mode (A/B/C), layout geometry, and 8-state UI contract
+    for our billing dashboard.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-nm-5
+  skill: spec-driven-design
+  kind: routing
+  type: near_miss
+  expected_skill: spec-driven-design
+  prompt: Apply the Security & Privacy lens to a spec for shareable public report
+    links.
+  deterministic_checks:
+  - type: json_skill_equals

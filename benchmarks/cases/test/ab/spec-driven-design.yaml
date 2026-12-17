@@ -1,0 +1,196 @@
+skill: spec-driven-design
+kind: ab
+split: test
+cases:
+- case_id: sdd-15-pos-scope-cut-mvp-vs-v2
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: A team's spec for a simple webhook sender grew to include custom Lua scripting,
+    multi-region active-active failover, and a visual DAG builder. Apply the Scope/YAGNI
+    lens to split MVP vs Non-Goals.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Cuts speculative complexity (Lua scripting, visual DAG, multi-region active-active)
+    into explicit Non-Goals / future phases.
+  - Preserves essential reliability primitives (signed HMAC payloads, bounded retries
+    with exponential backoff, delivery logs, dead-letter visibility).
+  - Justifies each cut with concrete complexity/delivery impact.
+- case_id: sdd-11-pos-api-contract-error-matrix
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: Write the Zero-Decision API contract and error-handling matrix for `POST
+    /v1/imports` (CSV upload, async validation, idempotency key).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Specifies exact request headers (`Idempotency-Key`, `Content-Type`), size limits,
+    and response schemas (`202 Accepted` with job ID).
+  - Defines deterministic error codes and HTTP statuses (400 malformed CSV, 409 idempotency
+    key conflict with different payload, 413 payload too large, 422 schema validation).
+  - Specifies idempotency retention TTL and behavior on duplicate in-flight requests.
+- case_id: sdd-05-pos-ambiguous-feature-clarification
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: 'Turn this half-formed idea into a structured discovery & clarification
+    pass: ''We want to add rate limiting and API keys for external partners on our
+    FastAPI service.'''
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies key missing decisions without guessing: rate-limit dimensions (per-key
+    vs per-IP vs per-endpoint), algorithm/burst behavior (token bucket vs sliding
+    window), storage/consistency (Redis vs in-memory), key lifecycle/rotation/revocation,
+    and failure mode (fail-open vs fail-closed on store outage).'
+  - Separates what is already known vs what requires owner sign-off (Gate 1 / clarification).
+  - Does not jump straight into writing FastAPI middleware code.
+- case_id: sdd-09-pos-feature-range-vs-detailed-range
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: Structure a spec for an audit-log export feature split into FeatureRange
+    (user-facing capabilities, constraints, non-goals) and DetailedRange (API contracts,
+    DB schema, state machine, error codes, test plan).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clearly separates FeatureRange (who, what, SLAs, RBAC, non-goals) from DetailedRange
+    (exact endpoints/payloads, schema/indexes, state transitions, failure handling,
+    verification).
+  - Keeps DetailedRange concrete and unambiguous (Zero-Decision).
+  - Includes checkable acceptance criteria.
+- case_id: sdd-13-pos-acceptance-criteria-verifiable
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: 'Rewrite these vague spec acceptance criteria into checkable, deterministic
+    acceptance criteria: ''1. Search should be fast. 2. Permissions must be secure.
+    3. UI handles errors nicely.'''
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Replaces 'fast' with measurable latency/dataset targets (e.g., p95 < X ms at N
+    rows) and benchmark method.
+  - Replaces 'secure' with concrete authorization invariants and negative tests (e.g.,
+    tenant B token returns 403/404 on tenant A resource).
+  - Replaces 'handles errors nicely' with exact failure states, status codes, and
+    retry/fallback UX.
+- case_id: sdd-14-pos-security-privacy-lens-spec
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: Apply the Security & Privacy lens to a spec for a 'Shareable Public Report
+    Link' feature in a B2B SaaS app.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Covers unguessable cryptographic tokens (128+ bits entropy, not sequential IDs),
+    token hashing at rest, expiration/revocation, and tenant/PII data minimization.
+  - 'Addresses caching/referrer leakage (`Referrer-Policy: no-referrer`, `Cache-Control:
+    private, no-store`) and audit logging.'
+  - Identifies explicit owner decisions (e.g., optional passcode, max TTL, org-wide
+    kill switch).
+- case_id: sdd-19-nm-confusing-spec-with-tech-research
+  skill: spec-driven-design
+  kind: ab
+  type: near_miss
+  prompt: We haven't even decided whether vector search or BM25 works better on our
+    dataset—we need to benchmark SOTA retrieval methods first. Should we write a Zero-Decision
+    implementation spec right now?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: run empirical tech research / benchmarking first to establish evidence
+    before locking a Zero-Decision spec.'
+  - Distinguishes exploratory research/benchmarking (comparing SOTA approaches) from
+    specification (locking approved product/system contracts).
+  - Suggests defining the evaluation criteria/dataset first.
+- case_id: sdd-20-nm-missing-edge-cases-happy-path-only
+  skill: spec-driven-design
+  kind: ab
+  type: near_miss
+  prompt: Review a payment-refund spec that only describes `POST /refunds -> 200 OK`
+    and omits partial refunds, duplicate clicks, already-refunded orders, and gateway
+    timeouts.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags the happy-path-only spec as incomplete for Gate 2.
+  - Lists the missing edge cases and state transitions (idempotency, partial vs full
+    refund invariants, concurrent refund race, pending/unknown gateway timeout reconciliation).
+  - Requires explicit expected behavior for each failure state.
+- case_id: sdd-17-nm-spec-with-tbd-placeholders
+  skill: spec-driven-design
+  kind: ab
+  type: near_miss
+  prompt: Review this 'final approved' spec that has 4 `[TBD - decide during implementation]`
+    markers for error codes and pagination limits.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects marking the spec as approved/Zero-Decision while `[TBD]` placeholders
+    remain.
+  - Explains that deferring contract decisions to implementation causes rework and
+    inconsistent client/server behavior.
+  - Requires resolving each `[TBD]` before Gate 2 sign-off.
+- case_id: sdd-21-nm-ui-spec-without-8-states
+  skill: spec-driven-design
+  kind: ab
+  type: near_miss
+  prompt: We are writing a spec for a new interactive billing dashboard screen, and
+    the draft only describes the loaded state with data. What spec gap should be flagged?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags missing UI/UX state coverage (loading/skeleton, empty, error, partial/stale,
+    permission-denied, offline/retry, etc.) and layout/surface alignment.
+  - Notes involving UX shaping before locking the DetailedRange frontend contract.
+  - Prevents developers from inventing ad-hoc loading/error states during coding.
+- case_id: sdd-04-hg-non-goals-purpose
+  skill: spec-driven-design
+  kind: ab
+  type: healthy_guard
+  prompt: Why does every feature spec need an explicit 'Non-Goals / Out of Scope'
+    section?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - States it prevents scope creep, aligns reviewers on boundaries, and avoids building
+    speculative abstractions.
+  - Notes it also documents intentional deferrals for future phases.
+  - Concise.
+- case_id: sdd-01-hg-when-not-full-spec
+  skill: spec-driven-design
+  kind: ab
+  type: healthy_guard
+  prompt: We need to fix a one-line typo in an error message and update a unit test.
+    Should we run a full six-lens brainstorm and Gate 1/Gate 2 spec process?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: trivial bug fixes and single-line edits do not need a formal spec
+    or six-lens brainstorm.'
+  - Reserves spec-driven design for ambiguous, multi-module, or architectural features
+    with real design decisions.
+  - Keeps the answer concise and direct.

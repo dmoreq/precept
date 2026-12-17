@@ -22,9 +22,9 @@ Plan and execute safe replacement, consolidation, or removal of legacy APIs, mod
 - Auditing whether "unused" symbols, shims, or data artifacts have hidden consumers
 
 ## When Not to Use
-- Trivial local dead-code cleanup inside a single private function (`code-simplification`)
-- Pure readability refactoring with no contract or import change (`code-simplification`)
-- Initial greenfield architecture selection (`python-patterns`)
+- Trivial local dead-code cleanup inside a single private function (`code-minimalism`)
+- Pure readability refactoring with no contract or import change (`code-minimalism`)
+- Initial greenfield architecture selection (`python-pro`)
 
 ## Related Skills
 - Use **design-system** when retiring tokens or components that still have consumers.
@@ -32,8 +32,8 @@ Plan and execute safe replacement, consolidation, or removal of legacy APIs, mod
 - Use **doubt-driven-development** to stress-test high-risk cutover plans.
 - Use **codebase-contracts** to record the legacy contract and the replacement contract.
 - Use **python-testing** to lock parity and compatibility before deleting legacy paths.
-- Use **verify-and-stop** to group import-consistent commits and verify clean-archive builds.
-- Use **dart-modern-idioms** when migrating legacy Dart 2 patterns to Dart 3.x sealed classes, switch expressions, or class modifiers.
+- Use **debugging-and-error-recovery** to group import-consistent commits and verify clean-archive builds.
+- Use **flutter-pro** when migrating legacy Dart 2 patterns to Dart 3.x sealed classes, switch expressions, or class modifiers.
 
 ## 1. Decision Checklist
 1. Does the legacy path still perform unique work that the replacement cannot express?

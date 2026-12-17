@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-12-17
+
+### Changed
+- **Skill Catalog Consolidation (44 -> 28 Skills)**:
+  - Merged `python-concurrency` and `python-patterns` into `python-pro` (`references/concurrency-and-batch.md`, `references/architecture-and-patterns.md`, `references/parser-generalization.md`), and removed the duplicate `.pre-commit-config.yaml` block from `python-pro`.
+  - Merged `code-simplification` into `code-minimalism`.
+  - Merged `code-smells` into `codebase-minimalism` (`scripts/smell_scan.py`, `references/fowler-catalog.md`).
+  - Merged `verify-and-stop` into `debugging-and-error-recovery` (`references/verification-and-git-gates.md`, `references/subagent-verification.md`, `references/definition-of-done.md`).
+  - Merged `context7-mcp` into `tech-research` (`references/context7-docs-lookup.md`).
+  - Merged `data-storytelling` into `technical-reporting` (`references/stakeholder-narrative.md`).
+  - Merged `rust-async-patterns` and `pyo3-maturin` into `rust-pro` (`references/async-tokio.md`, `references/pyo3-maturin.md`).
+  - Consolidated all 8 Dart/Flutter skills into `flutter-pro` with all 8 modules in `references/`.
+- **Global Rules Compression (`rules/AGENTS.md`)**: Compressed from 24,695 bytes to ~12.8 KB (below Antigravity's ~23.9 KB truncation cap) while preserving all quantitative thresholds, safety gates, and negations, and expanded Section 5 into a 28-skill Kernel Dispatch Map.
+- **Skill Sync & Quality Fixes**:
+  - Synced `engram-first` with the live Pillar 0–3 + Stop-and-Answer Budget policy and removed broken relative doc links.
+  - Added Adaptive Depth output formatting to `code-review` (`SKILL.md`).
+  - Standardized `precommit-initialization` (`source: local`, `id: ruff-check`, `.gitignore` bloat catalog in `references/hygiene-gate-scripts.md`).
+  - Added contrastive `Not for ...` boundaries to all 28 skill descriptions.
+- **Installer Defaults (`setup.sh`)**: Enabled `WITH_RUST=true` and `WITH_FLUTTER=true` by default (installing all 28 skills; `--without-rust` and `--without-flutter` remain supported).
+
 ## [4.5.3] - 2026-12-16
 
 ### Added

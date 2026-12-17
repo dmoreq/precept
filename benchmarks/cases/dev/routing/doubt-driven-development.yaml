@@ -1,0 +1,74 @@
+skill: doubt-driven-development
+kind: routing
+split: dev
+cases:
+- case_id: rt-ddd-pos-2
+  skill: doubt-driven-development
+  kind: routing
+  type: positive
+  expected_skill: doubt-driven-development
+  prompt: Challenge unstated assumptions in our multi-tenant Redis cache key `dash:{user_id}:{date_range}`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-pos-3
+  skill: doubt-driven-development
+  kind: routing
+  type: positive
+  expected_skill: doubt-driven-development
+  prompt: Stress-test our plan to run `ALTER TABLE events ADD COLUMN tenant_id NOT
+    NULL` on 400M rows during peak traffic.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-pos-4
+  skill: doubt-driven-development
+  kind: routing
+  type: positive
+  expected_skill: doubt-driven-development
+  prompt: Uncover failure modes in our 24h stateless JWT auth + DB `user.active =
+    false` revocation assumption.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-near-2
+  skill: doubt-driven-development
+  kind: routing
+  type: near_miss
+  expected_skill: doubt-driven-development
+  prompt: Challenge our blue-green rollback assumption when v2 dropped a database
+    column.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-near-3
+  skill: doubt-driven-development
+  kind: routing
+  type: near_miss
+  expected_skill: doubt-driven-development
+  prompt: Stress-test consuming Stripe webhooks with 8 parallel workers overwriting
+    `user.plan`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-neg-1
+  skill: doubt-driven-development
+  kind: routing
+  type: negative_guard
+  expected_skill: code-review
+  prompt: Review this 40-line Python PR diff for PEP8 style, missing unit tests, and
+    unused imports.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-neg-5
+  skill: doubt-driven-development
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What does HTTP 502 Bad Gateway mean?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ddd-neg-4
+  skill: doubt-driven-development
+  kind: routing
+  type: negative_guard
+  expected_skill: deprecation-migration
+  prompt: Plan a Strangler Fig migration from `/v1/orders` to `/v2/orders` with canary
+    traffic.
+  deterministic_checks:
+  - type: json_skill_equals

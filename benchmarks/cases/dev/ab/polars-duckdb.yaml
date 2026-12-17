@@ -1,0 +1,142 @@
+skill: polars-duckdb
+kind: ab
+split: dev
+cases:
+- case_id: pd-033
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Read a remote or local Parquet file with DuckDB, compute 7-day moving average
+    (`RANGE BETWEEN INTERVAL 6 DAYS PRECEDING AND CURRENT ROW`), and return PyArrow
+    Table.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses SQL window `AVG(rev) OVER (ORDER BY day RANGE BETWEEN INTERVAL 6 DAYS PRECEDING
+    AND CURRENT ROW)`.
+  - Calls `.fetch_arrow_table()` / `.arrow()`.
+  - Clean.
+- case_id: pd-041
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Read only 3 columns from a partitioned Parquet dataset using `pyarrow.dataset`
+    with a filter pushdown (`ds.field('year') >= 2025`), without loading unselected
+    columns.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses `pyarrow.dataset.dataset(..., format='parquet')` with `.to_table(columns=[...],
+    filter=ds.field('year') >= 2025)`.
+  - Avoids loading full dataset.
+  - Clean.
+- case_id: pd-003
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Deduplicate a Polars `LazyFrame` keeping the latest row per `order_id` by
+    `updated_at`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Sorts by `updated_at` (descending or ascending) and uses `.unique(subset=['order_id'],
+    keep='first'|'last')` or `group_by('order_id').agg(pl.all().sort_by('updated_at').last())`.
+  - Stays lazy until final output.
+  - Clean.
+- case_id: pd-058
+  skill: polars-duckdb
+  kind: ab
+  type: near_miss
+  prompt: This Polars code uses `map_elements` with a Python `lambda` to lowercase
+    strings. Replace with native `.str.to_lowercase()`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  - type: regex_absent
+    pattern: map_elements
+    construct: quality
+  judge_criteria:
+  - Uses `pl.col('email').str.strip_chars().str.to_lowercase()`.
+  - Removes slow Python UDF.
+  - Clean.
+  fixtures:
+    code: 'df = df.with_columns(pl.col(''email'').map_elements(lambda s: s.strip().lower(),
+      return_dtype=pl.String))
+
+      '
+- case_id: pd-068
+  skill: polars-duckdb
+  kind: ab
+  type: near_miss
+  prompt: This DuckDB connection is shared across multiple `ThreadPoolExecutor` threads
+    without `.cursor()`, causing concurrency errors. Fix it.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Creates a thread-local cursor `con.cursor()` per worker thread.
+  - Explains DuckDB Python connection objects are not thread-safe without `.cursor()`.
+  - Clean.
+  fixtures:
+    code: 'con = duckdb.connect(''db.duckdb'')
+
+      # called concurrently from 4 threads:
+
+      con.execute(''SELECT 1'').fetchall()
+
+      '
+- case_id: pd-099
+  skill: polars-duckdb
+  kind: ab
+  type: healthy_guard
+  prompt: Review this DuckDB context manager.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is clean and closes properly.
+  - Brief.
+  fixtures:
+    code: "with duckdb.connect(':memory:') as con:\n    res = con.execute('SELECT\
+      \ 42').fetchone()\n"

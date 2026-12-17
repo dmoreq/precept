@@ -1,0 +1,74 @@
+skill: design-system
+kind: routing
+split: test
+cases:
+- case_id: rt-des-pos-1
+  skill: design-system
+  kind: routing
+  type: positive
+  expected_skill: design-system
+  prompt: Build a minimalist 3-tier W3C DTCG token JSON (primitive, semantic, component)
+    with light and dark themes.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-pos-5
+  skill: design-system
+  kind: routing
+  type: positive
+  expected_skill: design-system
+  prompt: Define semantic status tokens (success, warning, danger, info) and spacing/radius
+    scales.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-pos-6
+  skill: design-system
+  kind: routing
+  type: positive
+  expected_skill: design-system
+  prompt: Bridge our W3C DTCG semantic CSS variables into Tailwind v4 `@theme` tokens.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-near-1
+  skill: design-system
+  kind: routing
+  type: near_miss
+  expected_skill: design-system
+  prompt: Fix contrast traps when converting our warm light palette into a dual light/dark
+    CSS token theme.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-near-4
+  skill: design-system
+  kind: routing
+  type: near_miss
+  expected_skill: design-system
+  prompt: Why shouldn't `.btn-primary` hardcode `#2563EB` instead of referencing semantic/component
+    tokens?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-neg-3
+  skill: design-system
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-critic
+  prompt: Run a red-team heuristic UX critique and squint test on this checkout screenshot.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-neg-2
+  skill: design-system
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-product-shaper
+  prompt: Define the Surface Mode and 8-state UX contract (loading, empty, error)
+    for our onboarding flow.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-des-near-5
+  skill: design-system
+  kind: routing
+  type: near_miss
+  expected_skill: design-system
+  prompt: Push back on building 8 speculative seasonal themes into our v1 design token
+    system.
+  deterministic_checks:
+  - type: json_skill_equals
