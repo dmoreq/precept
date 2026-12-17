@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="100%" role="img" aria-label="Judge Calibration &amp; Safety Guards (DEV BASELINE)">
+<style>
+  .t-sans { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; fill: #22201E; }
+  .t-muted { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; fill: #5A5550; }
+  .t-mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; fill: #22201E; }
+</style>
+<rect x="0" y="0" width="920" height="360" rx="8" fill="#F7F4EE" stroke="#E0D9CE"/>
+<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">Judge Calibration &amp; Safety Guards</text>
+<text x="24" y="54" font-size="12" class="t-muted">Cross-vendor judge agreement (Cohen's kappa) and token-truncation / non-inferiority checks</text>
+<rect x="800" y="18" width="102" height="22" rx="4" fill="#9E583B"/>
+<text x="851.0" y="33" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF" class="t-mono">DEV BASELINE</text>
+<rect x="24" y="74" width="445" height="260" rx="6" fill="#FDFBF7" stroke="#E0D9CE"/>
+<text x="40" y="98" font-size="13" font-weight="600" class="t-sans">Phase D Blinded Judge Calibration (n=150)</text>
+<text x="40" y="116" font-size="12" fill="#2B6648" class="t-mono">Agreement: 88.67% · kappa = 0.7711 (&gt;= 0.70 PASS)</text>
+<text x="229" y="138" text-anchor="middle" font-size="11" class="t-muted">Human: PASS</text>
+<text x="371" y="138" text-anchor="middle" font-size="11" class="t-muted">Human: FAIL</text>
+<text x="152" y="188" text-anchor="end" font-size="11" class="t-muted">Judge: PASS</text>
+<text x="152" y="270" text-anchor="end" font-size="11" class="t-muted">Judge: FAIL</text>
+<g>
+  <rect x="164" y="146" width="130" height="72" rx="6" fill="#EAF3EE" stroke="#2B6648"/>
+  <text x="229" y="182" text-anchor="middle" font-size="22" font-weight="600" fill="#2B6648" class="t-mono" data-label="1">74</text>
+  <text x="229" y="202" text-anchor="middle" font-size="11" class="t-muted">Both Pass (TP)</text>
+</g>
+<g>
+  <rect x="306" y="146" width="130" height="72" rx="6" fill="#F9ECEB" stroke="#992B2B"/>
+  <text x="371" y="182" text-anchor="middle" font-size="22" font-weight="600" fill="#992B2B" class="t-mono" data-label="1">10</text>
+  <text x="371" y="202" text-anchor="middle" font-size="11" class="t-muted">Judge-Only (FP)</text>
+</g>
+<g>
+  <rect x="164" y="228" width="130" height="72" rx="6" fill="#F9ECEB" stroke="#992B2B"/>
+  <text x="229" y="264" text-anchor="middle" font-size="22" font-weight="600" fill="#992B2B" class="t-mono" data-label="1">7</text>
+  <text x="229" y="284" text-anchor="middle" font-size="11" class="t-muted">Human-Only (FN)</text>
+</g>
+<g>
+  <rect x="306" y="228" width="130" height="72" rx="6" fill="#EAF3EE" stroke="#2B6648"/>
+  <text x="371" y="264" text-anchor="middle" font-size="22" font-weight="600" fill="#2B6648" class="t-mono" data-label="1">59</text>
+  <text x="371" y="284" text-anchor="middle" font-size="11" class="t-muted">Both Fail (TN)</text>
+</g>
+<rect x="485" y="74" width="411" height="260" rx="6" fill="#FDFBF7" stroke="#E0D9CE"/>
+<text x="501" y="98" font-size="13" font-weight="600" class="t-sans">Truncated Responses by Arm (2,000 tok cap)</text>
+<g>
+  <text x="501" y="135" font-size="12" class="t-sans">Bare</text>
+  <rect x="619" y="124" width="180.0" height="14" rx="3" fill="#878079"/>
+  <text x="807.0" y="135" font-size="12" font-weight="600" class="t-mono" data-label="1">16</text>
+</g>
+<g>
+  <text x="501" y="161" font-size="12" class="t-sans">Agents Kernel</text>
+  <rect x="619" y="150" width="67.5" height="14" rx="3" fill="#5A5550"/>
+  <text x="694.5" y="161" font-size="12" font-weight="600" class="t-mono" data-label="1">6</text>
+</g>
+<g>
+  <text x="501" y="187" font-size="12" class="t-sans">Placebo Skill</text>
+  <rect x="619" y="176" width="78.8" height="14" rx="3" fill="#878079"/>
+  <text x="705.8" y="187" font-size="12" font-weight="600" class="t-mono" data-label="1">7</text>
+</g>
+<g>
+  <text x="501" y="213" font-size="12" class="t-sans">Target Skill</text>
+  <rect x="619" y="202" width="33.8" height="14" rx="3" fill="#2B6648"/>
+  <text x="660.8" y="213" font-size="12" font-weight="600" class="t-mono" data-label="1">3</text>
+</g>
+<line x1="501" y1="234" x2="880" y2="234" stroke="#E0D9CE"/>
+<text x="501" y="254" font-size="13" font-weight="600" class="t-sans">H4 Non-Inferiority (Healthy Guards: Skill - Agents)</text>
+<text x="501" y="274" font-size="12" fill="#2B6648" class="t-mono">Mean: +2.94 pp · 1-sided 95% low: -1.48 pp</text>
+<text x="501" y="292" font-size="12" fill="#2B6648" class="t-mono">Margin: &gt; -5.00 pp · Result: PASS</text>
+</svg>
