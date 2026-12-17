@@ -37,3 +37,24 @@ jobs:
 
       - name: Check shell syntax
         run: bash -n setup.sh package.sh tests/*.sh
+
+  benchmarks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: benchmarks
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install benchmark dependencies
+        run: uv sync --frozen
+
+      - name: Lint benchmark harness
+        run: uv run --with ruff==0.15.12 ruff check precept_bench tests
+
+      - name: Run offline benchmark tests
+        run: uv run pytest -n 4 -q

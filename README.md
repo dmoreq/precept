@@ -2,12 +2,18 @@
   <img src="assets/brand/cover.svg" alt="Precept — Portable Rules Kernel &amp; Skill Catalog" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://github.com/dmoreq/precept/actions/workflows/ci.yml"><img src="https://github.com/dmoreq/precept/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/dmoreq/precept/releases/latest"><img src="https://img.shields.io/github/v/release/dmoreq/precept?color=D95D39" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1C1C1E" alt="MIT License"></a>
+</p>
+
 Precept is a portable rules kernel (`13.1 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, Grok, OpenCode, Zed, and ZCode with zero runtime dependencies.
 
 | Pillar | Verified Metric | Source |
 | :--- | :--- | :--- |
 | **Micro-Kernel Size** | `13,145` B (`94` lines, `-46.8%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
-| **Empirical Skill Pack** | `28` skills (`59` references, `4` scripts), consolidated from `44` via `2,247` real sessions | [`skills/`](skills/) |
+| **Empirical Skill Pack** | `28` skills (`64` references, `4` scripts), consolidated from `44` via `2,247` real sessions | [`skills/`](skills/) |
 | **Automated Invariants** | `79` repository pytest invariants + `14` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
 | **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
@@ -387,4 +393,10 @@ Packages are built from `git archive HEAD`, so untracked and ignored files (`.zc
 
 Packages generated in `dist/`:
 - **`dist/skills.tar.gz` & `dist/skills.zip`**: Standalone skills package.
-- **`dist/precept.tar.gz` & `dist/precept.zip`**: Complete offline bundle (`skills/`, `rules/`, `assets/`, `tests/`, `setup.sh`, `README.md`, `COMPARISON.md`, `CHANGELOG.md`).
+- **`dist/precept.tar.gz` & `dist/precept.zip`**: Complete offline bundle (`skills/`, `rules/`, `assets/`, `tests/`, `setup.sh`, `LICENSE`, `README.md`, `COMPARISON.md`, `CHANGELOG.md`).
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
