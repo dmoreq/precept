@@ -177,7 +177,7 @@ def compute_h1_to_h4(records: list[dict[str, Any]]) -> dict[str, Any]:
     guard_diffs = [r["diff"] for rows in guard_pairs.values() for r in rows if r["type"] == "healthy_guard"]
     h4 = noninferiority(guard_diffs) if guard_diffs else None
 
-    # Exploratory: 34 non-core skills (BH q=0.10)
+    # Exploratory: 18 non-core skills (BH q=0.10)
     non_core_raw: list[dict[str, Any]] = []
     core_set = set(CORE_10_SKILLS)
     for m in models:

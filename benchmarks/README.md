@@ -1,6 +1,54 @@
 # Precept Skill Benchmarks
 
-Local-first benchmark harness for `precept` skills using the `kaggle-benchmarks` SDK and Kaggle Model Proxy.
+Local-first, preregistered 4-arm benchmark harness for `precept` using the `kaggle-benchmarks` SDK and Kaggle Model Proxy. Protocol lock and statistical hypotheses live in [`PREREGISTRATION.md`](PREREGISTRATION.md).
+
+> **Data Status (`2026-12-17`)**: Charts below reflect the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs + Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing) is **SHA-256 locked** in [`cases/LOCK.json`](cases/LOCK.json) and awaits Phase F execution.
+
+---
+
+## Visual Summary (`DEV BASELINE`)
+
+<p align="center">
+  <img src="../assets/benchmarks/ab_arms_trajectory.svg" alt="4-Arm Accuracy and Case-Type Breakdown" width="100%">
+</p>
+
+<p align="center">
+  <img src="../assets/benchmarks/skill_lift_forest.svg" alt="Per-Skill Lift vs Length-Matched Placebo" width="100%">
+</p>
+
+<p align="center">
+  <img src="../assets/benchmarks/routing_breakdown.svg" alt="Skill Routing Top-1 Breakdown and Confusions" width="100%">
+</p>
+
+<p align="center">
+  <img src="../assets/benchmarks/calibration_and_safety.svg" alt="Judge Calibration and Safety Guards" width="100%">
+</p>
+
+---
+
+## Pipeline Architecture
+
+```text
+mine_real_cases ──► cases lock (LOCK.json) ──► leakage check ──► run (4 arms / routing)
+                                                                       │
+visualize (4 SVGs + HTML Explorer) ◄── report (H1-H4) ◄── judge (cross-vendor) ◄──┘
+```
+
+| Module | Purpose |
+| :--- | :--- |
+| `precept_bench.probe` | Probe working subject & judge models on Kaggle Model Proxy |
+| `precept_bench.smoke` | Run minimal end-to-end smoke check on `legacy` cases |
+| `precept_bench.mine_real_cases` | Sample & sanitize real-world prompts (`dev`/`test` Core 10) |
+| `precept_bench.cases` | Lock (`LOCK.json`) and verify SHA-256 hashes of all case files |
+| `precept_bench.leakage` | Measure n-gram prompt overlap against `skills/` and `rules/` |
+| `precept_bench.run` | Execute budget-guarded `routing` or 4-arm `ab` runs (`ledger.sqlite` cache) |
+| `precept_bench.judge` | Run single shuffled cross-vendor judge pass (`google/gemini-3.6-flash`) |
+| `precept_bench.labeling` | Export Phase D calibration sheet and compute `Cohen's kappa` |
+| `precept_bench.reviewer_html` | Generate offline single-file labeling studio (`reviewer.html`) |
+| `precept_bench.report` | Compute H1–H4 + exploratory stats with blinding guard |
+| `precept_bench.visualize` | Generate 4 Zen Minimalism SVGs + single-file HTML Benchmark Explorer |
+
+---
 
 ## Setup & Auth
 
@@ -9,33 +57,47 @@ cd benchmarks
 uv sync
 uv run kaggle benchmarks init   # or: uv run kaggle benchmarks auth
 uv run kaggle benchmarks quota --format json
-uv run kaggle benchmarks tasks models
 ```
 
-## Usage
+## CLI Usage
 
-1. Review draft cases in `benchmarks/cases/`.
-2. Lock approved cases (generates `benchmarks/cases/LOCK.json`):
+1. Verify locked cases and prompt leakage:
    ```bash
-   uv run python -m precept_bench.cases lock
+   uv run python -m precept_bench.cases verify
+   uv run python -m precept_bench.leakage --split test
    ```
-3. Estimate cost before calling any paid API:
+2. Estimate API cost before spending quota:
    ```bash
-   uv run python -m precept_bench.run --suite routing --models fast --dry-run
+   uv run python -m precept_bench.run --suite routing --split test --models fast --dry-run
+   uv run python -m precept_bench.run --suite ab --split test --models fast --dry-run
    ```
-4. Run evaluation (budget-guarded at 70% of remaining daily quota, cached in `.tmp/benchmarks/ledger.sqlite`):
+3. Run evaluation (budget-guarded at `70%` of remaining daily quota, cached in `.tmp/benchmarks/ledger.sqlite`):
    ```bash
-   uv run python -m precept_bench.run --suite routing --models fast,frontier
-   uv run python -m precept_bench.run --suite pilot --models fast,frontier
+   uv run python -m precept_bench.run --suite routing --split dev --models fast
+   uv run python -m precept_bench.run --suite ab --split dev --models fast
    ```
-5. Generate Markdown report:
+4. Judge AB responses in one shuffled batch and generate Markdown report:
    ```bash
-   uv run python -m precept_bench.report .tmp/benchmarks/runs/<timestamp>/results.jsonl
+   uv run python -m precept_bench.judge ../.tmp/benchmarks/runs/<timestamp>/results.jsonl
+   uv run python -m precept_bench.report ../.tmp/benchmarks/runs/<timestamp>/results.judged.jsonl
    ```
+5. Generate static SVGs and interactive offline HTML Explorer (`.tmp/benchmarks/report.html`):
+   ```bash
+   uv run python -m precept_bench.visualize \
+     --ab ../.tmp/benchmarks/runs/<timestamp>/results.judged.jsonl \
+     --routing ../.tmp/benchmarks/runs/<routing_timestamp>/results.jsonl \
+     --calibration ../.tmp/benchmarks/labeling/calibration_result.json \
+     --svg-dir ../assets/benchmarks \
+     --html ../.tmp/benchmarks/report.html
+   ```
+   For `split=test`, pass `--unblind` only after all planned calls complete; otherwise `visualize` emits a blinded progress view only.
 
-## Offline Tests
+---
+
+## Offline Tests & Lint
 
 ```bash
 cd benchmarks
+uv run ruff check precept_bench tests
 uv run pytest -n 4 -q
 ```

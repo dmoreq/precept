@@ -89,7 +89,7 @@ done
 if $BUILD_BUNDLE; then
     TAR_LIST="$(tar -tzf "$STAGE/$BUNDLE_PREFIX.tar.gz")"
     ZIP_LIST="$(unzip -Z1 "$STAGE/$BUNDLE_PREFIX.zip")"
-    for forbidden in '/.zcode/' '/docs/' '/.git/' '/.env' '/.tmp/' '/dist/' '/benchmarks/'; do
+    for forbidden in '/.zcode/' '/docs/' '/.git/' '/.env' '/.tmp/' '/dist/'; do
         if [[ "$TAR_LIST" == *"$forbidden"* ]]; then
             matches="$(printf '%s\n' "$TAR_LIST" | grep -F "$forbidden" | head -3 | tr '\n' ' ')"
             echo "ERROR: bundle contains forbidden path: $forbidden ($matches)" >&2
@@ -100,6 +100,10 @@ if $BUILD_BUNDLE; then
             exit 1
         fi
     done
+    if printf '%s\n' "$TAR_LIST" "$ZIP_LIST" | grep -qE "^${BUNDLE_PREFIX}/benchmarks/"; then
+        echo "ERROR: bundle contains forbidden top-level path: ${BUNDLE_PREFIX}/benchmarks/" >&2
+        exit 1
+    fi
     for required in "$BUNDLE_PREFIX/skills/html-report/SKILL.md" "$BUNDLE_PREFIX/rules/AGENTS.md" "$BUNDLE_PREFIX/setup.sh" "$BUNDLE_PREFIX/README.md"; do
         if ! grep -Fqx "$required" <<< "$TAR_LIST"; then
             echo "ERROR: bundle is missing required path: $required" >&2

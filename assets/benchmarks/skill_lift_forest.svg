@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 856" width="100%" role="img" aria-label="Per-Skill Lift vs Placebo (DEV BASELINE)">
+<style>
+  .t-sans { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; fill: #22201E; }
+  .t-muted { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; fill: #5A5550; }
+  .t-mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; fill: #22201E; }
+</style>
+<rect x="0" y="0" width="920" height="856" rx="8" fill="#F7F4EE" stroke="#E0D9CE"/>
+<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">Per-Skill Lift vs Length-Matched Placebo (pp)</text>
+<text x="24" y="54" font-size="12" class="t-muted">Point estimate (skill - placebo) and 95% bootstrap CI; dashed threshold at +10.00 pp</text>
+<rect x="800" y="18" width="102" height="22" rx="4" fill="#9E583B"/>
+<text x="851.0" y="33" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF" class="t-mono">DEV BASELINE</text>
+<line x1="341.6" y1="72" x2="341.6" y2="814" stroke="#E0D9CE" stroke-width="1"/>
+<text x="341.6" y="66" text-anchor="middle" font-size="11" class="t-mono">-20</text>
+<line x1="400.9" y1="72" x2="400.9" y2="814" stroke="#E0D9CE" stroke-width="1"/>
+<text x="400.9" y="66" text-anchor="middle" font-size="11" class="t-mono">-10</text>
+<line x1="460.2" y1="72" x2="460.2" y2="814" stroke="#22201E" stroke-width="1"/>
+<text x="460.2" y="66" text-anchor="middle" font-size="11" class="t-mono">+0</text>
+<line x1="519.5" y1="72" x2="519.5" y2="814" stroke="#9E583B" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="519.5" y="66" text-anchor="middle" font-size="11" class="t-mono">+10</text>
+<line x1="578.8" y1="72" x2="578.8" y2="814" stroke="#E0D9CE" stroke-width="1"/>
+<text x="578.8" y="66" text-anchor="middle" font-size="11" class="t-mono">+20</text>
+<line x1="638.1" y1="72" x2="638.1" y2="814" stroke="#E0D9CE" stroke-width="1"/>
+<text x="638.1" y="66" text-anchor="middle" font-size="11" class="t-mono">+30</text>
+<line x1="697.4" y1="72" x2="697.4" y2="814" stroke="#E0D9CE" stroke-width="1"/>
+<text x="697.4" y="66" text-anchor="middle" font-size="11" class="t-mono">+40</text>
+<text x="748" y="66" font-size="11" font-weight="600" class="t-mono">LIFT (95% CI)</text>
+<text x="896" y="66" text-anchor="end" font-size="11" font-weight="600" class="t-mono">N</text>
+<rect x="18" y="84" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="100" font-size="12" font-weight="600" class="t-mono">algorithm-optimization</text>
+<text x="268" y="100" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="608.4" y1="96" x2="608.4" y2="96" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="608.4" cy="96" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="100" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+25.00 [+25.0, +25.0]</text>
+  <text x="896" y="100" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<text x="26" y="126" font-size="12" font-weight="600" class="t-mono">codebase-minimalism</text>
+<text x="268" y="126" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="608.4" y1="122" x2="608.4" y2="122" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="608.4" cy="122" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="126" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+25.00 [+25.0, +25.0]</text>
+  <text x="896" y="126" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<rect x="18" y="136" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="152" font-size="12" font-weight="600" class="t-mono">engram-first</text>
+<text x="268" y="152" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="455.3" y1="148" x2="598.5" y2="148" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="524.4" cy="148" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="152" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+10.83 [-0.8, +23.3]</text>
+  <text x="896" y="152" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<text x="26" y="178" font-size="12" font-weight="600" class="t-mono">python-testing</text>
+<text x="268" y="178" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="449.7" y1="174" x2="533.6" y2="174" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="489.4" cy="174" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="178" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+4.93 [-1.8, +12.4]</text>
+  <text x="896" y="178" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<rect x="18" y="188" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="204" font-size="12" font-weight="600" class="t-mono">code-minimalism</text>
+<text x="268" y="204" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="450.6" y1="200" x2="515.6" y2="200" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="480.9" cy="200" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="204" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+3.49 [-1.6, +9.3]</text>
+  <text x="896" y="204" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<text x="26" y="230" font-size="12" font-weight="600" class="t-mono">python-pro</text>
+<text x="268" y="230" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="432.0" y1="226" x2="521.5" y2="226" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="474.6" cy="226" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="230" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+2.43 [-4.8, +10.3]</text>
+  <text x="896" y="230" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<rect x="18" y="240" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="256" font-size="12" font-weight="600" class="t-mono">technical-reporting</text>
+<text x="268" y="256" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="460.2" y1="252" x2="460.2" y2="252" stroke="#878079" stroke-width="2"/>
+  <circle cx="460.2" cy="252" r="4.5" fill="#878079" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="256" font-size="11" fill="#878079" class="t-mono" data-label="1">+0.00 [+0.0, +0.0]</text>
+  <text x="896" y="256" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<text x="26" y="282" font-size="12" font-weight="600" class="t-mono">code-review</text>
+<text x="268" y="282" font-size="11" font-weight="600" fill="#9E583B" class="t-mono">C10</text>
+<g>
+  <line x1="393.0" y1="278" x2="491.8" y2="278" stroke="#992B2B" stroke-width="2"/>
+  <circle cx="444.4" cy="278" r="4.5" fill="#992B2B" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="282" font-size="11" fill="#992B2B" class="t-mono" data-label="1">-2.67 [-11.3, +5.3]</text>
+  <text x="896" y="282" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<rect x="18" y="292" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="308" font-size="12" font-weight="600" class="t-mono">python-performance</text>
+<text x="268" y="308" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="697.4" y1="304" x2="697.4" y2="304" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="697.4" cy="304" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="308" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+40.00 [+40.0, +40.0]</text>
+  <text x="896" y="308" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<text x="26" y="334" font-size="12" font-weight="600" class="t-mono">dashboard-design</text>
+<text x="268" y="334" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="330" x2="727.0" y2="330" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="608.4" cy="330" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="334" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+25.00 [+0.0, +50.0]</text>
+  <text x="896" y="334" text-anchor="end" font-size="11" class="t-mono">2</text>
+</g>
+<rect x="18" y="344" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="360" font-size="12" font-weight="600" class="t-mono">flutter-performance-optimizat…</text>
+<text x="268" y="360" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="608.4" y1="356" x2="608.4" y2="356" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="608.4" cy="356" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="360" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+25.00 [+25.0, +25.0]</text>
+  <text x="896" y="360" text-anchor="end" font-size="11" class="t-mono">2</text>
+</g>
+<text x="26" y="386" font-size="12" font-weight="600" class="t-mono">context7-mcp</text>
+<text x="268" y="386" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="578.8" y1="382" x2="608.4" y2="382" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="593.6" cy="382" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="386" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+22.50 [+20.0, +25.0]</text>
+  <text x="896" y="386" text-anchor="end" font-size="11" class="t-mono">2</text>
+</g>
+<rect x="18" y="396" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="412" font-size="12" font-weight="600" class="t-mono">rust-pro</text>
+<text x="268" y="412" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="408" x2="697.4" y2="408" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="578.8" cy="408" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="412" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+20.00 [+0.0, +40.0]</text>
+  <text x="896" y="412" text-anchor="end" font-size="11" class="t-mono">4</text>
+</g>
+<text x="26" y="438" font-size="12" font-weight="600" class="t-mono">precommit-initialization</text>
+<text x="268" y="438" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="578.8" y1="434" x2="578.8" y2="434" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="578.8" cy="434" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="438" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+20.00 [+20.0, +20.0]</text>
+  <text x="896" y="438" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<rect x="18" y="448" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="464" font-size="12" font-weight="600" class="t-mono">flutter-testing-verification</text>
+<text x="268" y="464" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="460" x2="578.8" y2="460" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="519.5" cy="460" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="464" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+10.00 [+0.0, +20.0]</text>
+  <text x="896" y="464" text-anchor="end" font-size="11" class="t-mono">2</text>
+</g>
+<text x="26" y="490" font-size="12" font-weight="600" class="t-mono">design-system</text>
+<text x="268" y="490" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="486" x2="608.4" y2="486" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="509.6" cy="486" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="490" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+8.33 [+0.0, +25.0]</text>
+  <text x="896" y="490" text-anchor="end" font-size="11" class="t-mono">3</text>
+</g>
+<rect x="18" y="500" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="516" font-size="12" font-weight="600" class="t-mono">debugging-and-error-recovery</text>
+<text x="268" y="516" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="459.6" y1="512" x2="523.5" y2="512" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="491.8" cy="512" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="516" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+5.33 [-0.1, +10.7]</text>
+  <text x="896" y="516" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<text x="26" y="542" font-size="12" font-weight="600" class="t-mono">verify-and-stop</text>
+<text x="268" y="542" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="448.4" y1="538" x2="535.3" y2="538" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="487.9" cy="538" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="542" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+4.67 [-2.0, +12.7]</text>
+  <text x="896" y="542" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<rect x="18" y="552" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="568" font-size="12" font-weight="600" class="t-mono">python-concurrency</text>
+<text x="268" y="568" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="451.7" y1="564" x2="493.4" y2="564" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="472.6" cy="564" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="568" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+2.08 [-1.4, +5.6]</text>
+  <text x="896" y="568" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<text x="26" y="594" font-size="12" font-weight="600" class="t-mono">polars-duckdb</text>
+<text x="268" y="594" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="425.5" y1="590" x2="513.5" y2="590" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="469.3" cy="590" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="594" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+1.54 [-5.9, +9.0]</text>
+  <text x="896" y="594" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<rect x="18" y="604" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="620" font-size="12" font-weight="600" class="t-mono">code-simplification</text>
+<text x="268" y="620" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="438.8" y1="616" x2="498.1" y2="616" stroke="#2B6648" stroke-width="2"/>
+  <circle cx="466.4" cy="616" r="4.5" fill="#2B6648" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="620" font-size="11" fill="#2B6648" class="t-mono" data-label="1">+1.05 [-3.6, +6.4]</text>
+  <text x="896" y="620" text-anchor="end" font-size="11" class="t-mono">30</text>
+</g>
+<text x="26" y="646" font-size="12" font-weight="600" class="t-mono">deprecation-migration</text>
+<text x="268" y="646" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="642" x2="460.2" y2="642" stroke="#878079" stroke-width="2"/>
+  <circle cx="460.2" cy="642" r="4.5" fill="#878079" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="646" font-size="11" fill="#878079" class="t-mono" data-label="1">+0.00 [+0.0, +0.0]</text>
+  <text x="896" y="646" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<rect x="18" y="656" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="672" font-size="12" font-weight="600" class="t-mono">flutter-state-management</text>
+<text x="268" y="672" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="668" x2="460.2" y2="668" stroke="#878079" stroke-width="2"/>
+  <circle cx="460.2" cy="668" r="4.5" fill="#878079" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="672" font-size="11" fill="#878079" class="t-mono" data-label="1">+0.00 [+0.0, +0.0]</text>
+  <text x="896" y="672" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<text x="26" y="698" font-size="12" font-weight="600" class="t-mono">pyo3-maturin</text>
+<text x="268" y="698" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="694" x2="460.2" y2="694" stroke="#878079" stroke-width="2"/>
+  <circle cx="460.2" cy="694" r="4.5" fill="#878079" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="698" font-size="11" fill="#878079" class="t-mono" data-label="1">+0.00 [+0.0, +0.0]</text>
+  <text x="896" y="698" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<rect x="18" y="708" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="724" font-size="12" font-weight="600" class="t-mono">python-patterns</text>
+<text x="268" y="724" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="720" x2="460.2" y2="720" stroke="#878079" stroke-width="2"/>
+  <circle cx="460.2" cy="720" r="4.5" fill="#878079" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="724" font-size="11" fill="#878079" class="t-mono" data-label="1">+0.00 [+0.0, +0.0]</text>
+  <text x="896" y="724" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<text x="26" y="750" font-size="12" font-weight="600" class="t-mono">ui-accessibility</text>
+<text x="268" y="750" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="460.2" y1="746" x2="460.2" y2="746" stroke="#878079" stroke-width="2"/>
+  <circle cx="460.2" cy="746" r="4.5" fill="#878079" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="750" font-size="11" fill="#878079" class="t-mono" data-label="1">+0.00 [+0.0, +0.0]</text>
+  <text x="896" y="750" text-anchor="end" font-size="11" class="t-mono">1</text>
+</g>
+<rect x="18" y="760" width="884" height="24" rx="3" fill="#FDFBF7"/>
+<text x="26" y="776" font-size="12" font-weight="600" class="t-mono">flutter-codegen-release</text>
+<text x="268" y="776" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="312.0" y1="772" x2="460.2" y2="772" stroke="#992B2B" stroke-width="2"/>
+  <circle cx="386.1" cy="772" r="4.5" fill="#992B2B" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="776" font-size="11" fill="#992B2B" class="t-mono" data-label="1">-12.50 [-25.0, +0.0]</text>
+  <text x="896" y="776" text-anchor="end" font-size="11" class="t-mono">2</text>
+</g>
+<text x="26" y="802" font-size="12" font-weight="600" class="t-mono">flutter-navigation-routing</text>
+<text x="268" y="802" font-size="11" font-weight="600" fill="#878079" class="t-mono">EXP</text>
+<g>
+  <line x1="312.0" y1="798" x2="460.2" y2="798" stroke="#992B2B" stroke-width="2"/>
+  <circle cx="386.1" cy="798" r="4.5" fill="#992B2B" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="748" y="802" font-size="11" fill="#992B2B" class="t-mono" data-label="1">-12.50 [-25.0, +0.0]</text>
+  <text x="896" y="802" text-anchor="end" font-size="11" class="t-mono">2</text>
+</g>
+</svg>
