@@ -1,2 +1,2 @@
-benchmarks export-ignore
-benchmarks/** export-ignore
+/benchmarks export-ignore
+/benchmarks/** export-ignore
