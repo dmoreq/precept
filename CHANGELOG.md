@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [5.0.0] - 2026-12-17
 
+### Added
+- **MIT License (`LICENSE`)**: Added MIT License at repository root and enforced its inclusion in offline bundles (`package.sh`).
+- **Preregistered Benchmark Harness & Visualizer (`benchmarks/`, `assets/benchmarks/`, `COMPARISON.md`)**: Added the 4-arm placebo-controlled benchmark harness (`prereg-v1`, `LOCK.json`), static Zen Minimalism benchmark SVGs, 10-repo competitive comparison matrix, README overhaul with CI/Release/License badges, and root-anchored `benchmarks/` exclusion in `.gitattributes` / `package.sh`.
+- **Benchmark CI Job (`.github/workflows/ci.yml`)**: Added `benchmarks` workflow job running `ruff` and offline `pytest` (`14` tests) via `uv`.
+
 ### Changed
 - **Skill Catalog Consolidation (44 -> 28 Skills)**:
   - Merged `python-concurrency` and `python-patterns` into `python-pro` (`references/concurrency-and-batch.md`, `references/architecture-and-patterns.md`, `references/parser-generalization.md`), and removed the duplicate `.pre-commit-config.yaml` block from `python-pro`.
@@ -17,12 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Merged `data-storytelling` into `technical-reporting` (`references/stakeholder-narrative.md`).
   - Merged `rust-async-patterns` and `pyo3-maturin` into `rust-pro` (`references/async-tokio.md`, `references/pyo3-maturin.md`).
   - Consolidated all 8 Dart/Flutter skills into `flutter-pro` with all 8 modules in `references/`.
-- **Global Rules Compression (`rules/AGENTS.md`)**: Compressed from 24,695 bytes to ~12.8 KB (below Antigravity's ~23.9 KB truncation cap) while preserving all quantitative thresholds, safety gates, and negations, and expanded Section 5 into a 28-skill Kernel Dispatch Map.
+- **Global Rules Compression (`rules/AGENTS.md`)**: Compressed from 24,695 bytes to 13,145 bytes (13.1 KB, below Antigravity's ~23.9 KB truncation cap) while preserving all quantitative thresholds, safety gates, and negations, and expanded Section 5 into a 28-skill Kernel Dispatch Map.
 - **Skill Sync & Quality Fixes**:
   - Synced `engram-first` with the live Pillar 0–3 + Stop-and-Answer Budget policy and removed broken relative doc links.
   - Added Adaptive Depth output formatting to `code-review` (`SKILL.md`).
   - Standardized `precommit-initialization` (`source: local`, `id: ruff-check`, `.gitignore` bloat catalog in `references/hygiene-gate-scripts.md`).
   - Added contrastive `Not for ...` boundaries to all 28 skill descriptions.
+  - Removed internal template attribution from `skills/precommit-initialization/references/python-stack.yaml`.
 - **Installer Defaults (`setup.sh`)**: Enabled `WITH_RUST=true` and `WITH_FLUTTER=true` by default (installing all 28 skills; `--without-rust` and `--without-flutter` remain supported).
 
 ## [4.5.3] - 2026-12-16

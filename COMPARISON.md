@@ -8,7 +8,7 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 | Repository | Stars (API 2026-12-17) | License | Core Scope & Scale | Compressed Kernel (`< 18 KB`) | Automated Invariant Tests | Preregistered 4-Arm Placebo Benchmark | Multi-Host & Air-Gapped Bundle |
 | :--- | ---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | MIT | `13.1 KB` micro-kernel (`94` lines) + `28` graph-linked skills (`59` refs, `4` scripts) | **Yes** (`13.1 KB`) | **Yes** (`79` pytest + shell + `14` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| **Precept** | — | MIT | `13.1 KB` micro-kernel (`94` lines) + `28` graph-linked skills (`64` refs, `4` scripts) | **Yes** (`13.1 KB`) | **Yes** (`79` pytest + shell + `14` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | MIT | Agentic engineering methodology (`15` skills: TDD, debugging, worktrees) | No (plugin shims) | Yes (`tests/` sync, smoke, layout) | No | Multi-host plugins (no air-gapped bash bundle) |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | MIT | Harness optimization ecosystem (`328` skills, hooks, instincts, agents) | No (broad catalog) | Yes (`tests/` hooks, config, integration) | No | Multi-host (Node/plugin ecosystem) |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | — | Official reference `SKILL.md` catalog (`19` skills) + spec | No | No | No | Claude / open `agentskills.io` format |
@@ -36,7 +36,7 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
    `engram-first` routes static navigation (`callers`, `callees`, `impact`, `reuse`) through `eg` before broad file reads. Downstream reporting skills (`data-science`, `data-visualization`, `technical-reporting`, `html-report`, `ui-accessibility`, `ux-critic`) share one 3-tier token system and blocking structural validator (`check_html_report.py`).
 
 5. **Zero-Dependency Multi-Host Bash Installer & Air-Gapped Packaging**
-   `setup.sh` installs atomically with timestamped backups across 7 host ecosystems (`portable`, `antigravity`, `grok`, `opencode`, `codex`, `zed`, `zcode`, plus Claude Code and `--project`) without Node.js or Python runtime dependencies. `package.sh` builds deterministic `tar.gz` and `zip` bundles directly from `git archive HEAD`.
+   `setup.sh` installs atomically with timestamped backups across 7 host ecosystems (`antigravity`, `claude`, `codex`, `grok`, `opencode`, `zed`, `zcode`, plus the `portable` `~/.agents/skills` root and `--project`) without Node.js or Python runtime dependencies. `package.sh` builds deterministic `tar.gz` and `zip` bundles directly from `git archive HEAD`.
 
 ---
 

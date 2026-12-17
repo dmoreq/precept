@@ -1,6 +1,6 @@
 # Modern Python .pre-commit-config.yaml
 # Production quality stack: Ruff, Bandit, validate-pyproject, and git hygiene.
-# Adapted from mapkit/mskit standard configuration.
+# Reference template for production Python repositories.
 
 minimum_pre_commit_version: "3.2.0"
 default_install_hook_types:
