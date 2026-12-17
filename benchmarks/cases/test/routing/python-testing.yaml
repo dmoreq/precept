@@ -1,0 +1,73 @@
+skill: python-testing
+kind: routing
+split: test
+cases:
+- case_id: pt-r-001
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: Write parametrized pytest tests and `tmp_path` fixtures for `ConfigLoader.load`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-005
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: Refactor this `unittest.TestCase` class into idiomatic pytest functions
+    using `pytest.raises`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-006
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: Design a unit vs integration pytest marker strategy and minimal `conftest.py`
+    layout.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-007
+  skill: python-testing
+  kind: routing
+  type: near_miss
+  expected_skill: python-testing
+  prompt: Test a CLI `main(argv)` function using `capsys` and `monkeypatch.setenv`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-010
+  skill: python-testing
+  kind: routing
+  type: near_miss
+  expected_skill: python-testing
+  prompt: Use `caplog` to assert a `WARNING` log is emitted when discount exceeds
+    50%.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-014
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: polars-duckdb
+  prompt: Compute 7-day rolling revenue per customer on a 30M-row Parquet dataset
+    using Polars.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-013
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Convert this blocking `requests.get` loop to `asyncio` with `httpx.AsyncClient`
+    and a `Semaphore`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-011
+  skill: python-testing
+  kind: routing
+  type: near_miss
+  expected_skill: python-testing
+  prompt: Replace `mock_open` on `builtins.open` with a clean `tmp_path` test.
+  deterministic_checks:
+  - type: json_skill_equals

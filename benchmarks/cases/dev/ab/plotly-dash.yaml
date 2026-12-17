@@ -1,0 +1,119 @@
+skill: plotly-dash
+kind: ab
+split: dev
+cases:
+- case_id: pd-10-pos-background-callback-long-job
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: A Dash report export callback runs for 45 seconds and hits Gunicorn/proxy
+    HTTP timeouts. Convert it to a Dash `background=True` callback with progress and
+    cancel support.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: background=True
+    construct: quality
+  judge_criteria:
+  - Uses `@callback(..., background=True, manager=..., running=[...], cancel=[...],
+    progress=[...])` with `DiskcacheManager` (dev) or `CeleryManager` (prod).
+  - Disables the trigger button and enables the Cancel button via `running=[...]`
+    while in flight.
+  - Updates progress bar via `set_progress(...)` without blocking HTTP worker threads.
+- case_id: pd-06-pos-global-df-mutation-state-hygiene
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: Fix the multi-user race condition and state-hygiene bug in this Dash app
+    that mutates a module-level DataFrame.
+  fixtures:
+    app.py: "df = pd.read_parquet('sales.parquet')\n@app.callback(Output('chart',\
+      \ 'figure'), Input('region', 'value'))\ndef update(region):\n    global df\n\
+      \    df = df[df['region'] == region]\n    return px.bar(df, x='month', y='rev')\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_absent
+    pattern: global df
+    construct: quality
+  judge_criteria:
+  - Identifies that mutating module-level `df` corrupts data across concurrent users
+    and permanently discards other regions after the first filter.
+  - Treats `df` as read-only (filtering into a local `filtered = df[df['region'] ==
+    region]` without `global df`) and keeps per-session state in `dcc.Store` / URL
+    query params.
+  - Notes Gunicorn multi-worker behavior (module globals are per-process, never shared
+    state).
+- case_id: pd-12-pos-url-sync-shareable-filters
+  skill: plotly-dash
+  kind: ab
+  type: positive
+  prompt: Design a clean pattern to sync Dash filter dropdowns with `dcc.Location`
+    URL query parameters (`?region=EMEA&days=30`) without creating an infinite callback
+    loop.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: Location
+    construct: quality
+  judge_criteria:
+  - Reads initial query params from `dcc.Location(id='url', refresh=False)` (or page
+    `layout(**kwargs)` in Dash Pages) and writes updates back cleanly.
+  - Prevents circular callback loops using `prevent_initial_call`, `dash.no_update`
+    when values already match, or `ctx.triggered_id`.
+  - Validates/sanitizes untrusted URL query params against allowed values before querying
+    data.
+- case_id: pd-16-nm-duplicate-callback-output-error
+  skill: plotly-dash
+  kind: ab
+  type: near_miss
+  prompt: Dash raises `Duplicate callback outputs` for `Output('main-chart', 'figure')`
+    across a Reset button and an Apply button. What are the two clean fixes?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Gives both valid solutions: (1) combine into one callback with both `Input`s
+    using `ctx.triggered_id`, or (2) use `allow_duplicate=True` on `Output(...)` paired
+    with `prevent_initial_call=True` (Dash 2.9+).'
+  - Notes `allow_duplicate=True` requires `prevent_initial_call=True` (or `'initial_duplicate'`)
+    to avoid ambiguous startup races.
+  - Recommends combining into a single callback when both buttons share logic to avoid
+    drift.
+- case_id: pd-18-nm-suppress-callback-exceptions-blindly
+  skill: plotly-dash
+  kind: ab
+  type: near_miss
+  prompt: A developer set `suppress_callback_exceptions=True` globally on `Dash(__name__)`
+    to silence an ID-not-found warning on a single-page app. Why is that risky?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `suppress_callback_exceptions=True` silences real typos in component
+    IDs/properties across the entire app, turning startup errors into silent dead
+    callbacks.
+  - Recommends keeping it `False` for single-page apps (or using `validation_layout`
+    / Dash Pages) so ID mismatches fail loudly.
+  - Notes that dynamic components can be validated via `app.validation_layout` without
+    disabling checks globally.
+- case_id: pd-03-hg-state-vs-input
+  skill: plotly-dash
+  kind: ab
+  type: healthy_guard
+  prompt: In Dash `@callback`, when should an argument use `State(...)` instead of
+    `Input(...)`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Explains `Input` triggers the callback on change, whereas `State` reads the current
+    value without triggering the callback (e.g., reading text inputs when a Submit
+    button `Input` is clicked).
+  - Notes `State` arguments must follow `Input` arguments in the callback signature.
+  - Concise.

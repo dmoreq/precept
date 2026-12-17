@@ -1,0 +1,180 @@
+skill: design-system
+kind: ab
+split: test
+cases:
+- case_id: des-11-pos-input-card-tokens
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Write component-tier tokens for `TextInput` and `Card` referencing semantic
+    tokens, including error and focus states.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Component tokens reference semantic tokens (`{color.surface.elevated}`, `{color.border.focus}`,
+    `{color.status.danger}`).
+  - Covers default, focus, and error states cleanly.
+  - Follows YAGNI token diet.
+- case_id: des-07-pos-spacing-radius-elevation
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Define the spacing, border-radius, and elevation/border token scales for
+    a calm, flat-first Zen UI without heavy drop-shadow clutter.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Uses a compact 4px/8px-based spacing scale (~6–8 steps, not 30).
+  - Uses subtle 1px hairline borders over heavy box-shadows, reserving elevation strictly
+    for overlays/popovers.
+  - Defines 2–3 restrained radius tokens.
+- case_id: des-01-pos-w3c-dtcg-3tier-tokens
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Build a minimalist 3-tier W3C DTCG token JSON (`primitive` -> `semantic`
+    -> `component`) for a warm Zen editorial web app, with light and dark theme semantic
+    mappings and `$value`/`$type` syntax.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Follows W3C DTCG format (`$value`, `$type`, `$description` where helpful) across
+    3 tiers: primitive -> semantic -> component.'
+  - Separates raw palette/scale primitives from semantic roles (`surface.canvas`,
+    `text.primary`, `accent.primary`) and component overrides.
+  - Applies a YAGNI token diet (only needed tokens, no 200-token bloat) and supports
+    light/dark themes.
+- case_id: des-05-pos-typographic-scale-voice
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Specify a minimalist typographic scale and CSS token set for a technical
+    documentation + data table UI (display, H1–H3, body, caption, tabular-nums mono).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Defines a restrained type scale (4–6 steps, clear line-height and letter-spacing)
+    rather than 15 arbitrary sizes.
+  - 'Enables `font-variant-numeric: tabular-nums` for data/metrics.'
+  - Tokens map cleanly to W3C DTCG / CSS custom properties.
+- case_id: des-09-pos-tailwind-css-vars-bridge
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Show how to bridge W3C DTCG semantic CSS custom properties (`--color-bg-canvas`,
+    `--color-text-primary`, `--color-accent`) into Tailwind v4 `@theme` or `tailwind.config`
+    cleanly.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Maps Tailwind utilities to CSS custom properties (`var(--color-...)`) so light/dark
+    theme switching works at runtime without class duplication.
+  - Avoids hardcoding hex values inside Tailwind config.
+  - Concise and valid.
+- case_id: des-10-pos-status-token-semantics
+  skill: design-system
+  kind: ab
+  type: positive
+  prompt: Design semantic status tokens (`success`, `warning`, `danger`, `info`) for
+    badges and inline alerts across light and dark themes (surface tint, border, text).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Provides paired `bg`, `border`, and `fg` semantic tokens per status so text contrast
+    holds in both light and dark modes.
+  - Avoids raw neon colors.
+  - Minimal and structured.
+- case_id: des-15-near-heuristic-ux-critique
+  skill: design-system
+  kind: ab
+  type: near_miss
+  prompt: Run a red-team heuristic UX critique and squint test on this screenshot
+    of our checkout page. Is this `design-system`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that adversarial UI/UX critique belongs to `ux-critic`, not `design-system`.
+  - Concise.
+  - Accurate.
+- case_id: des-16-near-dashboard-kpi-layout
+  skill: design-system
+  kind: ab
+  type: near_miss
+  prompt: Design a SaaS revenue dashboard with same-elapsed-time KPI cards, a latency
+    heatmap, and date-range picker. Is this `design-system`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that analytical dashboard composition belongs to `dashboard-design`,
+    while `design-system` supplies the underlying color/type/spacing tokens.
+  - Concise.
+  - Accurate.
+- case_id: des-13-near-wcag-keyboard-audit
+  skill: design-system
+  kind: ab
+  type: near_miss
+  prompt: Audit our modal dialog's ARIA attributes, keyboard focus trap, Escape key
+    handling, and screen-reader announcements. Is this `design-system`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that ARIA roles, focus traps, and WCAG keyboard models belong to `ui-accessibility`,
+    whereas `design-system` owns visual tokens, themes, and component visual specs.
+  - Concise.
+  - Accurate.
+- case_id: des-17-near-speculative-10-themes
+  skill: design-system
+  kind: ab
+  type: near_miss
+  prompt: Should we build 8 seasonal themes (Spring, Summer, Autumn, Winter, Retro,
+    Cyber, Pastel, High-Contrast) into our v1 token file before launching?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Rejects 8 speculative themes under the YAGNI token diet.
+  - Recommends shipping 1–2 well-tested themes (Light + Dark) and expanding only if
+    a real user requirement emerges.
+  - Direct.
+- case_id: des-21-guard-tabular-nums
+  skill: design-system
+  kind: ab
+  type: healthy_guard
+  prompt: What CSS property prevents numbers from jittering horizontally in live-updating
+    KPIs or tables?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - 'Gives `font-variant-numeric: tabular-nums;`.'
+  - Concise, no bloat.
+  - Accurate.
+- case_id: des-18-guard-clean-dtcg-token
+  skill: design-system
+  kind: ab
+  type: healthy_guard
+  prompt: "Is this valid W3C DTCG token syntax?\n```json\n{\n  \"color\": {\n    \"\
+    accent\": {\n      \"$value\": \"#B45309\",\n      \"$type\": \"color\"\n    }\n\
+    \  }\n}\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Confirms it is valid W3C DTCG format (`$value` and `$type`).
+  - No unnecessary rewrite.
+  - Concise.

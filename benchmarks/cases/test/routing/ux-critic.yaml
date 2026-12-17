@@ -1,0 +1,76 @@
+skill: ux-critic
+kind: routing
+split: test
+cases:
+- case_id: rt-uxc-pos-1
+  skill: ux-critic
+  kind: routing
+  type: positive
+  expected_skill: ux-critic
+  prompt: Red-team this noisy SaaS dashboard screenshot with Dieter Rams principles
+    and an intentional subtraction pass.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-pos-5
+  skill: ux-critic
+  kind: routing
+  type: positive
+  expected_skill: ux-critic
+  prompt: Red-team a subscription cancellation modal for dark patterns and dishonest
+    visual hierarchy.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-pos-6
+  skill: ux-critic
+  kind: routing
+  type: positive
+  expected_skill: ux-critic
+  prompt: Critique a web IDE that stacks 4 colored banners at the top of the viewport
+    simultaneously.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-nm-1
+  skill: ux-critic
+  kind: routing
+  type: near_miss
+  expected_skill: ux-critic
+  prompt: Run a squint-test typographic hierarchy critique on a settings page where
+    every heading is 16px bold.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-nm-4
+  skill: ux-critic
+  kind: routing
+  type: near_miss
+  expected_skill: ux-critic
+  prompt: Critique a mobile inspection screen where the primary CTA is in the top-left
+    corner.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-neg-3
+  skill: ux-critic
+  kind: routing
+  type: negative_guard
+  expected_skill: flutter-pro
+  prompt: Fix a RenderFlex overflow and add Material 3 ColorScheme tokens in our Flutter
+    widget.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-neg-2
+  skill: ux-critic
+  kind: routing
+  type: negative_guard
+  expected_skill: ui-accessibility
+  prompt: Audit our React modal and tabs for WCAG 2.2 AA ARIA roles, roving tabindex,
+    and 4.5:1 contrast.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uxc-nm-5
+  skill: ux-critic
+  kind: routing
+  type: near_miss
+  expected_skill: ux-critic
+  prompt: Critique a workspace screen that shows a blank 10-column 'No data' table
+    to first-time users.
+  deterministic_checks:
+  - type: json_skill_equals

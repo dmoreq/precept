@@ -1,0 +1,75 @@
+skill: deprecation-migration
+kind: routing
+split: test
+cases:
+- case_id: rt-dmig-pos-1
+  skill: deprecation-migration
+  kind: routing
+  type: positive
+  expected_skill: deprecation-migration
+  prompt: Design a zero-downtime Strangler Fig migration from `/v1/orders` to `/v2/orders`
+    with canary routing and sunset criteria.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-pos-5
+  skill: deprecation-migration
+  kind: routing
+  type: positive
+  expected_skill: deprecation-migration
+  prompt: Add RFC Deprecation and Sunset headers to `GET /api/v1/invoices` and plan
+    a brownout scream test.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-pos-6
+  skill: deprecation-migration
+  kind: routing
+  type: positive
+  expected_skill: deprecation-migration
+  prompt: Create a thin namespace re-export shim in `acme_utils/auth.py` pointing
+    to `acme_core.security`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-near-1
+  skill: deprecation-migration
+  kind: routing
+  type: near_miss
+  expected_skill: deprecation-migration
+  prompt: Handle partial failures and delete propagation while dual-writing sessions
+    to Redis and Postgres.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-near-4
+  skill: deprecation-migration
+  kind: routing
+  type: near_miss
+  expected_skill: deprecation-migration
+  prompt: 'Migrate a Kafka `OrderPlaced` event field from `amount: float` to `amount_cents:
+    int` without breaking consumers.'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-neg-3
+  skill: deprecation-migration
+  kind: routing
+  type: negative_guard
+  expected_skill: release-workflow
+  prompt: Rebase local commits onto origin/master, update CHANGELOG.md, and create
+    a release MR.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-neg-2
+  skill: deprecation-migration
+  kind: routing
+  type: negative_guard
+  expected_skill: codebase-minimalism
+  prompt: Audit 15 modules in `src/` for duplicate helper functions and DTO clones.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dmig-near-5
+  skill: deprecation-migration
+  kind: routing
+  type: near_miss
+  expected_skill: deprecation-migration
+  prompt: Clean up our stale `use_v2` feature flag and legacy v1 branches after 100%
+    rollout.
+  deterministic_checks:
+  - type: json_skill_equals

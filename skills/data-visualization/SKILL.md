@@ -32,7 +32,7 @@ Create clear, accurate, readable charts with Plotly (default for interactive/HTM
 - Use **html-report** when exported SVG or Plotly figures must be assembled into one offline HTML deliverable. Follow the locked composition.
 - Use **plotly-dash** when the figure becomes an interactive application.
 - Use **technical-reporting** when embedding exported SVG figures into a saved markdown report.
-- Use **data-storytelling** when the chart supports an executive business recommendation.
+- Use **technical-reporting** when the chart supports an executive business recommendation.
 
 ## 1. Form Before Chart Library (Is It Even a Chart?)
 Before writing plotting code, match the data cardinality to the right representation:

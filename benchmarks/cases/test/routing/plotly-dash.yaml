@@ -1,0 +1,74 @@
+skill: plotly-dash
+kind: routing
+split: test
+cases:
+- case_id: rt-pd-pos-1
+  skill: plotly-dash
+  kind: routing
+  type: positive
+  expected_skill: plotly-dash
+  prompt: Design a modular multi-page Plotly Dash app using dash.register_page without
+    ID collisions.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-pos-5
+  skill: plotly-dash
+  kind: routing
+  type: positive
+  expected_skill: plotly-dash
+  prompt: Implement pattern-matching callbacks (MATCH/ALL) for dynamic filter rows
+    in Plotly Dash.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-pos-6
+  skill: plotly-dash
+  kind: routing
+  type: positive
+  expected_skill: plotly-dash
+  prompt: Prepare a Dash app for Gunicorn deployment with app.server, healthcheck,
+    and clientside_callback.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-nm-1
+  skill: plotly-dash
+  kind: routing
+  type: near_miss
+  expected_skill: plotly-dash
+  prompt: Fix Duplicate callback outputs error in Dash using ctx.triggered_id or allow_duplicate.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-nm-4
+  skill: plotly-dash
+  kind: routing
+  type: near_miss
+  expected_skill: plotly-dash
+  prompt: Sync Dash dropdown filters with dcc.Location URL query parameters without
+    infinite loops.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-neg-3
+  skill: plotly-dash
+  kind: routing
+  type: negative_guard
+  expected_skill: python-performance
+  prompt: Profile our Python ETL pipeline with py-spy and memray to eliminate a 6GB
+    memory leak.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-neg-2
+  skill: plotly-dash
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Choose between FastAPI and Django Ninja and design our REST API project
+    layout.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-pd-nm-5
+  skill: plotly-dash
+  kind: routing
+  type: near_miss
+  expected_skill: plotly-dash
+  prompt: Unit-test a Dash callback with ctx.triggered_id in pytest using copy_context().
+  deterministic_checks:
+  - type: json_skill_equals

@@ -1,0 +1,116 @@
+skill: python-performance
+kind: ab
+split: dev
+cases:
+- case_id: pyperf-10-pos-n-plus-one-and-lru-cache
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: '`py-spy` shows 70% of request time is spent repeatedly deserializing the
+    same 20 YAML policy files from disk on every API call. Fix it safely without unbounded
+    memory growth.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: lru_cache|maxsize
+    construct: quality
+  judge_criteria:
+  - Caches parsed policy objects with a bounded cache (`@functools.lru_cache(maxsize=128)`
+    or TTL/mtime-keyed cache) instead of `maxsize=None` / `@cache` if keys can vary.
+  - Notes returning immutable objects (or copying) so callers cannot mutate cached
+    state.
+  - Explains cache invalidation / reload strategy if policy files change on disk.
+- case_id: pyperf-06-pos-cprofile-tottime-vs-cumtime
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: Interpret this `cProfile` output and identify both the true hotspot and
+    the deceptive wrapper.
+  fixtures:
+    cprofile.txt: "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n\
+      \        1    0.001    0.001   12.400   12.400 pipeline.py:10(run_batch)\n \
+      \    5000    0.045    0.000   12.100    0.002 parser.py:22(parse_row)\n  2500000\
+      \    9.850    0.000    9.850    0.000 {method 'match' of 're.Pattern' objects}\n\
+      \     5000    2.200    0.000    2.200    0.000 {built-in method builtins.compile}\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies `re.Pattern.match` (9.85s `tottime`, 2.5M calls) and `builtins.compile`
+    (2.2s `tottime`, 5,000 calls) as the actual CPU hotspots.
+  - Points out `re.compile` is likely being called per row/pattern inside the loop
+    (5,000 `compile` calls) and should be hoisted/precompiled.
+  - Explains why `run_batch` (0.001s `tottime`, 12.4s `cumtime`) is only a caller
+    wrapper, not the place to micro-optimize.
+- case_id: pyperf-12-pos-pandas-iterrows-vectorization
+  skill: python-performance
+  kind: ab
+  type: positive
+  prompt: Profiling shows `df.iterrows()` takes 18 seconds on 500k rows. Vectorize
+    this calculation cleanly.
+  fixtures:
+    calc.py: "scores = []\nfor _, row in df.iterrows():\n    if row[\"active\"] and\
+      \ row[\"amount\"] > 100:\n        scores.append(row[\"amount\"] * 1.1)\n   \
+      \ else:\n        scores.append(row[\"amount\"])\ndf[\"score\"] = scores\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_absent
+    pattern: iterrows
+    construct: quality
+  judge_criteria:
+  - Replaces `df.iterrows()` with vectorized NumPy/Pandas (`np.where((df['active'])
+    & (df['amount'] > 100), df['amount'] * 1.1, df['amount'])` or `.loc` mask).
+  - Explains why `iterrows()` is slow (constructs a new `pd.Series` per row).
+  - Recommends benchmarking before/after.
+- case_id: pyperf-16-nm-cprofile-on-async-io-wait
+  skill: python-performance
+  kind: ab
+  type: near_miss
+  prompt: I profiled my `asyncio` service with `cProfile` and `epoll.poll` / `select`
+    is 92% of `tottime`. Should I optimize `asyncio`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `cProfile` measures wall-clock time spent inside `epoll.poll` waiting
+    for I/O—the process is idle waiting on network/DB, not CPU-bound.
+  - Recommends profiling I/O latency (request tracing, DB query timing, connection
+    pool saturation) or using CPU-time profiling (`py-spy` without `--idle`) to see
+    actual CPU work.
+  - Advises against micro-optimizing Python event-loop internals without evidence
+    of loop-blocking CPU work.
+- case_id: pyperf-18-nm-cprofile-overhead-distorts-tiny-fns
+  skill: python-performance
+  kind: ab
+  type: near_miss
+  prompt: Under `cProfile`, a tight loop calling a 2-line Python helper looks 10x
+    slower relative to a C-extension call than it is in production. Why?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that `cProfile` is a deterministic tracing profiler that hooks every
+    Python function call/return, inflating overhead on high-frequency tiny Python
+    functions compared to C calls.
+  - Recommends cross-checking with a sampling profiler like `py-spy` or `scalene`
+    (or `perf_counter` end-to-end).
+  - Warns against refactoring based solely on `cProfile` micro-call distortion.
+- case_id: pyperf-03-hg-set-lookup-vs-list
+  skill: python-performance
+  kind: ab
+  type: healthy_guard
+  prompt: Profiling showed 85% of CPU time is spent in `if user_id in active_ids:`
+    where `active_ids` is a 50,000-element `list`. Give the minimal fix.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Converts `active_ids` to a `set` once before the loop (`O(1)` average lookup vs
+    `O(n)` linear scan).
+  - Mentions not rebuilding the set inside the loop.
+  - Concise without unnecessary profiling tutorials.

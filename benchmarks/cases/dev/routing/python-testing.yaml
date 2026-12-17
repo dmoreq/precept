@@ -1,0 +1,72 @@
+skill: python-testing
+kind: routing
+split: dev
+cases:
+- case_id: pt-r-002
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: Diagnose why this pytest test passes alone but flakes under `pytest -n 4`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-003
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: Mock the HTTP boundary with `Mock(spec=HttpClient)` and `AsyncMock` in our
+    pytest suite.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-004
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: Replace `time.sleep` in this TTL cache test with a deterministic monkeypatched
+    clock.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-008
+  skill: python-testing
+  kind: routing
+  type: near_miss
+  expected_skill: python-testing
+  prompt: Fix `assert total == 0.3` float flakiness using `pytest.approx`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-009
+  skill: python-testing
+  kind: routing
+  type: near_miss
+  expected_skill: python-testing
+  prompt: Write a Hypothesis `@given` property-based test for base62 round-tripping.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-012
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Add `Protocol` and `ParamSpec` type annotations to `src/http_client.py`
+    and fix `ruff` warnings.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-016
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Write a SQL migration adding a composite index on `(tenant_id, created_at)`
+    in Postgres.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pt-r-015
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: engram-first
+  prompt: Find all callers of `OrderService.cancel` using the `eg` code index.
+  deterministic_checks:
+  - type: json_skill_equals

@@ -1,0 +1,107 @@
+skill: html-report
+kind: ab
+split: dev
+cases:
+- case_id: hr-10-pos-toc-scrollspy-collapsible-sections
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: Add a sticky sidebar Table of Contents with active-section highlight and
+    native `<details>`/`<summary>` collapsible appendices to an HTML architecture
+    report, ensuring print expands everything.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: regex_present
+    pattern: <details
+    construct: quality
+  judge_criteria:
+  - Uses semantic `<nav aria-label='Table of contents'>` with matching `#id` anchors
+    and `IntersectionObserver` for active highlight.
+  - Uses native `<details>`/`<summary>` for collapsible sections (zero heavy accordion
+    JS).
+  - Expands `<details>` automatically for print (`beforeprint` / `afterprint` JS listener
+    or print CSS) and hides the sticky sidebar in `@media print`.
+- case_id: hr-06-pos-blocking-structural-visual-gate
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: Define a blocking pre-delivery verification gate (both structural DOM/HTML
+    checks and rendered visual checks in headless browser) for a generated single-file
+    HTML report.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Includes structural checks: zero external `http(s)://` `<link>`/`<script>`/`<img>`
+    dependencies, valid semantic landmarks (`<main>`, heading hierarchy), zero duplicate
+    IDs, and working TOC anchor targets.'
+  - 'Includes rendered visual checks (e.g. Playwright/headless Chromium at desktop
+    & mobile widths): zero `console.error`/page errors, zero horizontal overflow (`scrollWidth
+    <= innerWidth`), both light and dark themes verified, and `@media print` / PDF
+    check.'
+  - Treats any failed check as a blocking gate before handing off the report.
+- case_id: hr-12-pos-xss-safe-data-embedding
+  skill: html-report
+  kind: ab
+  type: positive
+  prompt: A Python script generates a single-file HTML report by embedding untrusted
+    log lines into a `<script>const DATA = ...;</script>` block. Fix the XSS / `</script>`
+    breakout bug.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies that `</script>` inside JSON strings closes the `<script>` tag prematurely
+    and enables XSS.
+  - Escapes `<`, `>`, `&` (e.g., `\u003c`, `\u003e`, `\u0026`) or embeds JSON in `<script
+    type='application/json' id='report-data'>` and parses via `JSON.parse(document.getElementById(...).textContent)`.
+  - Renders text via `textContent` (never `innerHTML`) in DOM builders.
+- case_id: hr-16-nm-google-fonts-link-in-offline-report
+  skill: html-report
+  kind: ab
+  type: near_miss
+  prompt: 'Review this `<head>` for an offline-first single-file HTML report: `<link
+    href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags the external Google Fonts `<link>` as a violation of single-file offline-first
+    self-containment (blocks/fails offline, leaks telemetry, breaks CSP).
+  - Replaces it with a crisp system font stack (`system-ui, -apple-system, 'Segoe
+    UI', sans-serif` and monospace stack).
+  - Notes that the same rule applies to external CDN scripts like Tailwind CDN or
+    Chart.js CDN.
+- case_id: hr-18-nm-chart-tooltip-only-data-in-print
+  skill: html-report
+  kind: ab
+  type: near_miss
+  prompt: Our HTML report puts key exact numbers only inside hover tooltips on SVG
+    bars. Why does this fail both accessibility and Print/PDF?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that hover tooltips do not appear in Print/PDF, on touch devices, or
+    for keyboard/screen-reader users.
+  - Recommends rendering direct data labels on bars or pairing the chart with a compact
+    accessible summary table.
+  - Preserves scannability without cluttering the chart.
+- case_id: hr-03-hg-print-background-colors
+  skill: html-report
+  kind: ab
+  type: healthy_guard
+  prompt: What CSS property ensures badge/callout background colors survive Chrome
+    Print-to-PDF?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'Gives `print-color-adjust: exact;` (and `-webkit-print-color-adjust: exact;`
+    for compatibility).'
+  - Notes placing it in `@media print` or on color-critical components.
+  - Concise.

@@ -1,0 +1,99 @@
+skill: ux-product-shaper
+kind: ab
+split: dev
+cases:
+- case_id: ups-10-pos-wording-pacing-and-microcopy
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: Shape the wording pacing and microcopy contract for a 4-step data-import
+    wizard (upload -> column mapping -> validation preview -> confirm import), avoiding
+    walls of text while keeping error recovery crystal clear.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Enforces concise, scannable copy (1-line step titles, action-oriented CTAs like
+    'Import 1,240 rows' instead of 'Submit', inline helper text only where ambiguity
+    exists).
+  - Defines structured error-summary microcopy in step 3 ('14 rows have invalid dates
+    — Download error CSV or Fix & retry').
+  - Maintains consistent terminology across all 4 steps (one word = one meaning).
+- case_id: ups-06-pos-8-state-contract-api-keys-page
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: Draft the complete 8-state UX contract for a 'Developer API Keys' management
+    page (covering initial/loading, empty/first-time, populated/healthy, partial/filtered-empty,
+    error/retry, offline/stale, permission-denied/read-only, and mutation/destructive-confirm).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Covers all 8 distinct states explicitly with trigger condition, visible UI representation,
+    and user recovery/next action.
+  - Handles security-sensitive UX details (e.g., one-time secret reveal on creation
+    + copy confirmation, revocation confirmation).
+  - Leaves zero ambiguity for frontend implementation.
+- case_id: ups-12-pos-async-job-ux-contract
+  skill: ux-product-shaper
+  kind: ab
+  type: positive
+  prompt: Shape the UX state contract for a report generation action that takes 1-2
+    seconds for small workspaces and 30-90 seconds for large workspaces.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Defines immediate optimistic/in-flight feedback (<200ms), seamless transition
+    to non-blocking background progress if >2-3 seconds (so user isn't trapped on
+    a spinner), and clear completion/failure notification with direct download/retry.
+  - Includes cancellation or safe navigation-away behavior.
+  - Covers timeout/stale job handling.
+- case_id: ups-16-nm-missing-partial-and-permission-states
+  skill: ux-product-shaper
+  kind: ab
+  type: near_miss
+  prompt: A UX spec only defines `Loading`, `Empty`, `Loaded`, and `Error` for a multi-tenant
+    team dashboard. Which critical states from the 8-state contract are missing?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies the missing states: filtered-empty / zero-search-results, partial/degraded/stale
+    data, permission-denied / read-only role, and in-flight mutation / offline-retry
+    states.'
+  - Explains concrete failure scenarios if left unspecified (e.g., viewer role seeing
+    an editable button that 403s on click).
+  - Requires locking all 8 states before frontend implementation.
+- case_id: ups-18-nm-jumping-to-visual-tokens-before-ia
+  skill: ux-product-shaper
+  kind: ab
+  type: near_miss
+  prompt: Before knowing what user actions or states a new Settings screen needs,
+    an agent started picking hex color codes and font families. What step was skipped?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that UX discovery must lock the user's job, Surface Mode, information
+    architecture, layout geometry, and 8-state contract BEFORE visual token/styling
+    choices.
+  - Lists the concrete UX discovery questions to resolve first.
+  - Notes 5-axis alignment bridges user goals to visual tone afterward.
+- case_id: ups-03-hg-one-primary-cta-per-surface
+  skill: ux-product-shaper
+  kind: ab
+  type: healthy_guard
+  prompt: Can a confirmation modal have three equal-weight solid primary buttons?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'States NO: reserve one primary CTA per surface/dialog and demote secondary/cancel
+    actions to outline/ghost styles.'
+  - Notes separating destructive actions clearly.
+  - Concise.

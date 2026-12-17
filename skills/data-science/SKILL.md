@@ -24,14 +24,14 @@ Load `references/ab-testing-and-causal.md` when designing or analyzing A/B exper
 - High-volume CSV/Parquet ETL or Polars/DuckDB query mechanics (`polars-duckdb`)
 - Plotly chart styling and anti-overlap layout (`data-visualization`)
 - Interactive Dash web applications (`plotly-dash`)
-- Executive stakeholder narrative after numbers are locked (`data-storytelling`)
+- Executive stakeholder narrative after numbers are locked (`technical-reporting`)
 - Iterative quality KPI / search-ranking ablation loops (`algorithm-optimization`)
 
 ## Related Skills
 - Use **polars-duckdb** for fast, memory-safe tabular ingestion, joins, and aggregations.
 - Use **data-visualization** when findings require charts.
 - Use **plotly-dash** when the analysis needs an interactive app rather than a static chart.
-- Use **data-storytelling** when translating validated metrics into an executive decision narrative.
+- Use **technical-reporting** when translating validated metrics into an executive decision narrative.
 - Use **algorithm-optimization** when running multi-arm KPI or search-ranking evaluations.
 
 ## 1. Automated EDA & Data Quality Protocol

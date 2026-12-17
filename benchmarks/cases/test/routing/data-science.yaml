@@ -1,0 +1,75 @@
+skill: data-science
+kind: routing
+split: test
+cases:
+- case_id: rt-ds-pos-1
+  skill: data-science
+  kind: routing
+  type: positive
+  expected_skill: data-science
+  prompt: Compute required sample size per arm for our checkout A/B test (4.0% ->
+    4.4%, power=0.80, alpha=0.05).
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-pos-5
+  skill: data-science
+  kind: routing
+  type: positive
+  expected_skill: data-science
+  prompt: Apply Benjamini-Hochberg FDR correction across 100 segmented hypothesis
+    tests in Python.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-pos-6
+  skill: data-science
+  kind: routing
+  type: positive
+  expected_skill: data-science
+  prompt: Implement CUPED variance reduction in Python using pre-experiment spend.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-near-1
+  skill: data-science
+  kind: routing
+  type: near_miss
+  expected_skill: data-science
+  prompt: Why did shuffled KFold inflate our demand forecasting accuracy, and how
+    do we switch to TimeSeriesSplit?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-near-4
+  skill: data-science
+  kind: routing
+  type: near_miss
+  expected_skill: data-science
+  prompt: Diagnose extreme IPTW weights (propensity score 0.002) and covariate balance
+    in observational data.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-neg-3
+  skill: data-science
+  kind: routing
+  type: negative_guard
+  expected_skill: polars-duckdb
+  prompt: Write a Polars lazy ETL pipeline to join two 50GB Parquet files and sink
+    to Parquet.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-neg-2
+  skill: data-science
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Turn these already-validated A/B test metrics into an executive decision
+    narrative.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-near-5
+  skill: data-science
+  kind: routing
+  type: near_miss
+  expected_skill: data-science
+  prompt: Our fraud dataset has 0.4% positives; set up stratified CV with PR-AUC instead
+    of accuracy.
+  deterministic_checks:
+  - type: json_skill_equals

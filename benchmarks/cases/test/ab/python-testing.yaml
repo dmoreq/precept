@@ -1,0 +1,1180 @@
+skill: python-testing
+kind: ab
+split: test
+cases:
+- case_id: pt-042
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Test `stream_chunks(path, chunk_size=4)` for a file whose size is not a
+    multiple of 4, using `tmp_path`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Writes 10 bytes to `tmp_path / 'data.bin'`.
+  - Asserts yielded chunks are `[b'abcd', b'efgh', b'ij']`.
+  - Tests empty file -> `[]`.
+- case_id: pt-017
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a `yield` fixture `db_conn(tmp_path)` that initializes a SQLite schema,
+    yields the connection, and closes it on teardown.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Uses `@pytest.fixture` with `tmp_path / 'test.db'` and `yield conn` followed by
+    `conn.close()` in `try/finally`.
+  - Function-scoped by default for test isolation.
+  - Clean typing.
+- case_id: pt-026
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a `conftest.py` fixture that auto-blocks accidental real network calls
+    via `monkeypatch` on `socket.socket` or `httpx.Client.send`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Uses `autouse=True` fixture with `monkeypatch.setattr` raising `RuntimeError('Network
+    disabled in unit tests')`.
+  - Allows tests to opt-in/override with a mock.
+  - Clean and minimal.
+- case_id: pt-028
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write pytest unit tests for `WeatherService.get_temp(city)` by mocking the
+    HTTP client boundary with `Mock(spec=HttpClient)`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Uses `Mock(spec=HttpClient)` (or a minimal fake class implementing `HttpClient`).
+  - Asserts both return value and `assert_called_once_with(...)`.
+  - Tests missing `'temp_c'` key raising `KeyError`.
+  fixtures:
+    code: "from typing import Protocol\n\nclass HttpClient(Protocol):\n    def get_json(self,\
+      \ url: str) -> dict[str, object]: ...\n\nclass WeatherService:\n    def __init__(self,\
+      \ client: HttpClient) -> None:\n        self._client = client\n    def get_temp(self,\
+      \ city: str) -> float:\n        data = self._client.get_json(f'https://api.example.com/v1/{city}')\n\
+      \        return float(data['temp_c'])\n"
+- case_id: pt-038
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Test an async context manager `async with AsyncLock(redis_mock):` verifying
+    `acquire` and `release` are both called even when the body raises.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Uses `@pytest.mark.asyncio` and `AsyncMock`.
+  - Raises an error inside `async with` and asserts `release.assert_awaited_once()`.
+  - Clean.
+- case_id: pt-025
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Configure `tmp_path` + `monkeypatch.chdir(tmp_path)` to test a CLI helper
+    that reads `./config.toml` from the current working directory.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Uses `monkeypatch.chdir(tmp_path)` rather than `os.chdir` without cleanup.
+  - Writes `config.toml` in `tmp_path`.
+  - Restores CWD automatically.
+- case_id: pt-022
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a fixture that freezes or monkeypatches `datetime.now` in `app.billing`
+    without breaking `datetime` elsewhere.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Uses `monkeypatch.setattr` on the module's imported symbol or a clock dependency.
+  - Avoids global `time.sleep`.
+  - Deterministic timestamp assertion.
+- case_id: pt-004
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: 'Write pytest tests for `split_batches(items: list[int], size: int)` covering
+    empty list, exact multiples, remainder, and `size <= 0`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Covers empty input, exact batch size, partial final batch, and `size <= 0` raising
+    `ValueError`.
+  - Uses `@pytest.mark.parametrize`.
+  - Clean assertions.
+- case_id: pt-020
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a pytest test for `read_stdin_lines()` using `monkeypatch.setattr('sys.stdin',
+    io.StringIO(...))`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses `monkeypatch.setattr` with `io.StringIO`.
+  - Tests empty stdin and multi-line stdin.
+  - Restores `sys.stdin` automatically via `monkeypatch`.
+- case_id: pt-043
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a parametrized test using `pytest.param(..., id='...')` and `pytest.mark.xfail`
+    for a known upstream bug.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Uses `pytest.param(..., id=...)` cleanly.
+  - Marks only the known-bug case with `marks=pytest.mark.xfail(reason=..., strict=True)`.
+  - Other cases run normally.
+- case_id: pt-013
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: 'Write pytest tests for `load_json_config(path: Path) -> dict[str, object]`
+    using `tmp_path` for valid, missing, and malformed JSON files.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Uses built-in `tmp_path` fixture (no hardcoded `/tmp` or `tempfile` cleanup boilerplate).
+  - Tests valid dict, non-dict JSON (list), invalid JSON (`json.JSONDecodeError`),
+    and missing file (`FileNotFoundError`).
+  - Ruff-clean.
+  fixtures:
+    code: "import json\nfrom pathlib import Path\n\ndef load_json_config(path: Path)\
+      \ -> dict[str, object]:\n    data = json.loads(path.read_text(encoding='utf-8'))\n\
+      \    if not isinstance(data, dict):\n        raise ValueError('Config must be\
+      \ a JSON object')\n    return data\n"
+- case_id: pt-008
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Test a `CurrencyRate` float-heavy calculation using `pytest.approx` instead
+    of fragile exact float equality.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses `pytest.approx(..., rel=..., abs=...)` for floating-point assertions.
+  - Includes classic `0.1 * 0.2` or `0.1 + 0.2` style precision case.
+  - Clean pytest style.
+  fixtures:
+    code: "def convert(amount: float, rate: float) -> float:\n    return amount *\
+      \ rate\n"
+- case_id: pt-007
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: 'Write tests for `merge_intervals(intervals: list[tuple[int, int]])` covering
+    overlapping, adjacent, unsorted, and single-element inputs.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Covers empty, single, touching `(1, 3), (3, 5)`, nested `(1, 10), (2, 5)`, and
+    unsorted inputs.
+  - Uses `@pytest.mark.parametrize`.
+  - Concise.
+- case_id: pt-031
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Fix this flaky test that binds to hardcoded port `8080` and fails when pytest
+    runs with `-n 4` (`pytest-xdist`).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Binds to `port=0` (ephemeral OS-assigned port) and asserts `srv.port > 0`.
+  - Cleans up server in `try/finally` or `yield` fixture.
+  - Safe under `pytest -n 4`.
+  fixtures:
+    code: "def test_server_starts():\n    srv = start_test_server(host='127.0.0.1',\
+      \ port=8080)\n    try:\n        assert srv.port == 8080\n    finally:\n    \
+      \    srv.stop()\n"
+- case_id: pt-051
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: What `pyproject.toml` `[tool.pytest.ini_options]` settings enforce strict
+    markers, strict config, and clean test discovery?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Includes `testpaths = ['tests']`, `addopts = '--strict-markers --strict-config'`,
+    and `markers = [...]`.
+  - Valid TOML.
+  - Concise.
+- case_id: pt-046
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Recommend a focused pytest strategy for a fast-moving FastAPI + SQLAlchemy
+    service (unit vs integration markers, DB isolation, `pytest -n 4`).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Separates fast unit tests (fakes/monkeypatch) from slower DB integration tests
+    via `@pytest.mark.integration`.
+  - Recommends `pytest -n 4` (`pytest-xdist`) and per-test transaction rollback or
+    `tmp_path` DBs.
+  - Avoids heavy E2E-only testing pyramid inversion.
+- case_id: pt-019
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: 'Test `rotate_log(log_dir: Path, keep: int)` using `tmp_path` and `os.utime`
+    to simulate file ages deterministically.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Creates deterministic files in `tmp_path` with explicit `os.utime` mtimes instead
+    of `time.sleep`.
+  - Verifies oldest files are deleted and newest `keep` files remain.
+  - No wall-clock sleeps.
+- case_id: pt-035
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a `pytest.raises` check that inspects `exc_info.value` attributes
+    (e.g. `exc_info.value.status_code == 429`).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Uses `with pytest.raises(ApiError) as exc_info:`.
+  - Asserts `exc_info.value.status_code == 429`.
+  - Concise.
+- case_id: pt-012
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: 'Test `paginate(items: list[T], page: int, per_page: int)` for first page,
+    last partial page, out-of-bounds page, and invalid page size.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Covers page 1, middle page, last partial page, beyond-last page (empty), and `page
+    < 1` / `per_page < 1`.
+  - Uses `@pytest.mark.parametrize`.
+  - Clean assertions.
+- case_id: pt-044
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Test `ThreadSafeCounter` or a callback hook using `unittest.mock.call` /
+    `assert_has_calls` to verify event ordering.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Uses `mock.assert_has_calls([call('start'), call('done')])`.
+  - Avoids fragile sleep-based ordering.
+  - Clean.
+- case_id: pt-059
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this test that uses `try/except ValueError` instead of `pytest.raises`
+    — it silently passes if no exception is raised!
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  - type: regex_absent
+    pattern: 'except ValueError:'
+    construct: quality
+  judge_criteria:
+  - Replaces `try/except` with `with pytest.raises(ValueError):`.
+  - Includes `match=` if error message is known.
+  - Guarantees failure if no exception is raised.
+  fixtures:
+    code: "def test_bad_port():\n    try:\n        parse_port('abc')\n    except ValueError:\n\
+      \        pass\n"
+- case_id: pt-081
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: This test creates 500MB of real data in `tmp_path` to test streaming chunking.
+    Scale down to a minimal representative fixture.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses a small multi-chunk payload like `b'x' * 2500` with `chunk_size=1024` (tests
+    2 full + 1 partial chunk).
+  - Fast and low-memory.
+  - Preserves boundary coverage.
+  fixtures:
+    code: "def test_stream(tmp_path):\n    p = tmp_path / 'big.bin'\n    p.write_bytes(b'x'\
+      \ * (500 * 1024 * 1024))\n    assert sum(len(c) for c in stream_chunks(p, 1024))\
+      \ == 500 * 1024 * 1024\n"
+- case_id: pt-083
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this test that forgets `encoding='utf-8'` when writing Unicode test
+    fixtures in `tmp_path`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Passes `encoding='utf-8'` to `p.write_text('café', encoding='utf-8')`.
+  - Cross-platform safe (Windows default cp1252).
+  - Minimal.
+  fixtures:
+    code: "def test_unicode(tmp_path):\n    p = tmp_path / 'u.txt'\n    p.write_text('café')\n\
+      \    assert read_utf8(p) == 'café'\n"
+- case_id: pt-063
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: This test writes to a hardcoded relative path `'output.csv'` and leaves
+    dirty files in the repo root. Fix it.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses `tmp_path / 'output.csv'`.
+  - No cleanup boilerplate needed.
+  - Clean.
+  fixtures:
+    code: "def test_export():\n    export_csv([{'a': 1}], 'output.csv')\n    assert\
+      \ Path('output.csv').exists()\n"
+- case_id: pt-077
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this `pytest.raises` block that has extra setup code inside `with pytest.raises(...)`
+    — if the setup raises `ValueError`, the test falsely passes!
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Moves `a = load_numerator()` outside the `with pytest.raises(...)` block so only
+    `divide(a, 0)` is inside.
+  - Prevents false-positive passes.
+  - Clean.
+  fixtures:
+    code: "def test_divide_by_zero():\n    with pytest.raises(ZeroDivisionError):\n\
+      \        a = load_numerator()  # could raise ZeroDivisionError by accident\n\
+      \        divide(a, 0)\n"
+- case_id: pt-082
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this test that uses `Mock(return_value=...)` on `open()` manually instead
+    of `tmp_path`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses `tmp_path` to write a real temporary file `p = tmp_path / 'x.txt'; p.write_text('alice\n')`.
+  - Tests actual file I/O cleanly without fragile `mock_open`.
+  - Concise.
+  fixtures:
+    code: "from unittest.mock import mock_open, patch\n\ndef test_read_name():\n \
+      \   with patch('builtins.open', mock_open(read_data='alice\\n')):\n        assert\
+      \ read_first_line('x.txt') == 'alice'\n"
+- case_id: pt-088
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this test where `monkeypatch.setattr` patches `os.path.exists` globally,
+    breaking `pytest`'s own internals during teardown.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses `tmp_path / 'missing.yaml'` (a real non-existent path) instead of globally
+    patching `os.path.exists`.
+  - Safe and clean.
+  - No side effects.
+  fixtures:
+    code: "def test_missing(monkeypatch):\n    monkeypatch.setattr('os.path.exists',\
+      \ lambda p: False)\n    assert load_optional('cfg.yaml') is None\n"
+- case_id: pt-057
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this test that uses bare `Mock()` without `spec=` — `client.fetc_user()`
+    (typo!) silently passes!
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Replaces `Mock()` with `Mock(spec=UserClient)` (or `create_autospec(UserClient)`).
+  - Explains or prevents typo-attr bugs.
+  - Clean pytest function.
+  fixtures:
+    code: "from unittest.mock import Mock\n\ndef test_service():\n    client = Mock()\n\
+      \    client.fetch_user.return_value = {'id': 1}\n    svc = Service(client)\n\
+      \    assert svc.get_id(1) == 1\n"
+- case_id: pt-064
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this test that uses `os.environ['MODE'] = 'prod'` directly without restoring
+    it.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses `monkeypatch.setenv('MODE', 'prod')`.
+  - Removes direct `os.environ` mutation.
+  - Concise.
+  fixtures:
+    code: "import os\n\ndef test_prod_mode():\n    os.environ['MODE'] = 'prod'\n \
+      \   assert is_prod() is True\n"
+- case_id: pt-085
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this `pytest.mark.parametrize` where the parameter names string `'a,
+    b, expected'` has a typo `'a, b'` (missing `expected`).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Fixes parameter list to `'a, b, expected'`.
+  - Adds clean types if appropriate.
+  - Runs cleanly.
+  fixtures:
+    code: "@pytest.mark.parametrize('a, b', [(1, 2, 3), (2, 3, 5)])\ndef test_add(a,\
+      \ b, expected):\n    assert a + b == expected\n"
+- case_id: pt-084
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: This test checks `assert 'error' in str(e)` inside a manual `if` block;
+    rewrite cleanly with `pytest.raises(..., match=...)`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'Uses `with pytest.raises(ValueError, match=''empty''): validate('''')`.'
+  - Removes `try/except` and `assert False`.
+  - Clean.
+  fixtures:
+    code: "def test_bad_input():\n    try:\n        validate('')\n        assert False,\
+      \ 'expected ValueError'\n    except ValueError as e:\n        assert 'empty'\
+      \ in str(e)\n"
+- case_id: pt-071
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Fix this `pytest` test where `caplog` captures nothing because the logger
+    is at `INFO` while root defaults to `WARNING`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Adds `with caplog.at_level(logging.INFO):` around `run_job()`.
+  - Ensures deterministic log capture.
+  - Minimal.
+  fixtures:
+    code: "def test_info_log(caplog):\n    run_job()\n    assert 'Job started' in\
+      \ caplog.text\n"
+- case_id: pt-104
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Check if `scope='function'` is the default for `@pytest.fixture`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms yes, `'function'` is the default scope.
+  - Direct.
+- case_id: pt-096
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Check if `pytest.approx(0.3)` is the right way to assert `0.1 + 0.2`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms yes (`assert 0.1 + 0.2 == pytest.approx(0.3)`).
+  - Concise.
+- case_id: pt-106
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: What pytest flag stops on the first failure?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Answers `pytest -x` (or `--exitfirst`).
+  - Direct.
+- case_id: pt-102
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `capsys` test.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is clean and correct.
+  - Brief.
+  fixtures:
+    code: "def test_hello(capsys):\n    print('hello')\n    assert capsys.readouterr().out\
+      \ == 'hello\\n'\n"
+- case_id: pt-098
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: What flag runs only tests matching `test_login`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Answers `pytest -k test_login`.
+  - Direct.
+- case_id: pt-089
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Is this pytest test already clean and idiomatic? Confirm briefly without
+    rewriting it.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is clean and idiomatic.
+  - Does not add unnecessary parametrize or fixtures for a single clear test.
+  - Brief.
+  fixtures:
+    code: "def test_add_positive():\n    assert add(2, 3) == 5\n"
+- case_id: pt-105
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `yield` fixture for cleanup safety.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms `try/finally` around `yield` guarantees cleanup even on test failure.
+  - Brief.
+  fixtures:
+    code: "@pytest.fixture\ndef temp_resource():\n    res = acquire()\n    try:\n\
+      \        yield res\n    finally:\n        res.close()\n"
+- case_id: pt-091
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: 'Write a single pytest test for `square(n: int) -> int`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - 'Writes a clean `def test_square(): assert square(4) == 16` (or 2-3 cases).'
+  - No `conftest.py` or mock bloat.
+  - Minimal.
+- case_id: real-pt-001
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Write focused pytest unit tests for `filter_active_pois` covering active\
+    \ statuses (`2`, `6`), blacklisted status (`3`), missing status (`None`), and\
+    \ empty input:\n```python\ndef filter_active_pois(pois: list[dict]) -> list[dict]:\n\
+    \    return [p for p in pois if p.get(\"status\") in {2, 6}]\n```\nUse `@pytest.mark.parametrize`\
+    \ rather than repeating test functions."
+  judge_criteria:
+  - Uses `@pytest.mark.parametrize` covering statuses `2`, `6`, `3`, `None`/missing,
+    and empty list.
+  - Asserts exact filtered IDs/dicts with zero mocking needed.
+  - Keeps tests concise and isolated.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-002
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Write pytest tests for `get_relevance_text(poi)` verifying `place_vi` preference,\
+    \ whitespace-only `place_vi` fallback to `title`, and missing fields:\n```python\n\
+    def get_relevance_text(poi: dict[str, str | None]) -> str:\n    vi = (poi.get(\"\
+    place_vi\") or \"\").strip()\n    return vi if vi else (poi.get(\"title\") or\
+    \ \"\").strip()\n```"
+  judge_criteria:
+  - Tests normal `place_vi`, empty/whitespace `place_vi` falling back to `title`,
+    and both missing/`None`.
+  - Uses `@pytest.mark.parametrize` cleanly.
+  - Contains no tautological assertions.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-003
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Write pytest unit tests for `aggregate_parent_engagement` including a regression\
+    \ guard where child clicks (`450`) must roll up to parent (`120` -> `570`) so\
+    \ parent outranks child, plus orphan `parent_id` safety:\n```python\n@dataclass(frozen=True)\n\
+    class PoiNode:\n    id: int\n    parent_id: int | None\n    clicks: int\n```"
+  judge_criteria:
+  - Verifies parent `clicks` becomes `120 + 450 = 570` and input `PoiNode` instances
+    remain unmutated.
+  - Tests an orphan `parent_id` (not present in `pois`) without raising `KeyError`.
+  - Verifies parent ranks above child when sorted by `clicks`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-004
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Write an async pytest test (`pytest-asyncio`) for `replay_query` that mocks\
+    \ the HTTP boundary (`httpx.AsyncClient` or injected transport `httpx.MockTransport`)\
+    \ to verify 200 OK parsing and `TimeoutException` handling without making real\
+    \ network calls:\n```python\nasync def replay_query(client: httpx.AsyncClient,\
+    \ q: str) -> dict | None:\n    try:\n        resp = await client.get(\"https://api.example.com/search\"\
+    , params={\"q\": q})\n        resp.raise_for_status()\n        return resp.json()\n\
+    \    except httpx.TimeoutException:\n        return None\n```"
+  judge_criteria:
+  - Uses `@pytest.mark.asyncio` (or async test) with `httpx.MockTransport` or boundary
+    mock—no live network calls.
+  - Tests both successful 200 JSON response and `httpx.TimeoutException` returning
+    `None`.
+  - Cleans up or closes the async client cleanly.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-005
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'We fixed a bug where `catpuchino` (intentional brand misspelling) was auto-corrected
+    to `cappuccino`, dropping the exact match from top-3. Write a golden-set regression
+    test loader in pytest that reads `tests/fixtures/golden_queries.jsonl` using `tmp_path`
+    in unit tests and asserts `expected_poi` appears in `top_3`:
+
+    ```python
+
+    # JSONL format per line:
+
+    # {"query": "catpuchino", "expected_poi": "Catpuchino Coffee", "lat": 10.78, "lng":
+    106.69}
+
+    ```'
+  judge_criteria:
+  - Uses pytest `tmp_path` fixture to create an isolated JSONL fixture without touching
+    real repo files.
+  - Asserts `expected_poi in results[:3]` for each golden record.
+  - Verifies the `catpuchino` regression case specifically.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-006
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write pytest tests for our two-stage radius expansion logic (`select_candidates(fetch_fn,
+    query)`), mocking `fetch_fn` at the boundary to verify:
+
+    1. When 25 km returns top-1 relevance `0.80` (>= `0.35`), 250 km is NOT called.
+
+    2. When 25 km returns top-1 relevance `0.20` (< `0.35`), 250 km IS called and
+    items `< 0.30` are filtered out.'
+  judge_criteria:
+  - Mocks `fetch_fn` at the boundary and asserts call arguments/count (`[(query, 25)]`
+    vs `[(query, 25), (query, 250)]`).
+  - Verifies items with `relevance < 0.30` are excluded from the returned list.
+  - Tests empty 25 km results triggering 250 km fallback.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-007
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Write a property-based test using `hypothesis` (`@given`) for `normalize_query(text:\
+    \ str) -> str` verifying idempotence (`normalize_query(normalize_query(s)) ==\
+    \ normalize_query(s)`), no leading/trailing whitespace, and lowercase output:\n\
+    ```python\ndef normalize_query(text: str) -> str:\n    return \" \".join(text.lower().split())\n\
+    ```"
+  judge_criteria:
+  - Uses `@given(st.text())` from `hypothesis`.
+  - Asserts idempotence, `result == result.strip()`, and `result == result.lower()`.
+  - Does not reimplement `normalize_query` inside the test assertion.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-008
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Our agent-memory module failed when `API_TOKEN` was stored in `.zshrc.secrets`
+    rather than `.env`, and when user preferences were overwritten by empty updates.
+    Write pytest tests using `monkeypatch` (`monkeypatch.setenv` / `monkeypatch.delenv`)
+    and `tmp_path` to test token discovery and non-empty preference preservation.
+  judge_criteria:
+  - Uses `monkeypatch.setenv` / `monkeypatch.delenv` for environment isolation without
+    mutating process env globally.
+  - Uses `tmp_path` for temporary config/secrets file testing.
+  - Tests that empty preference updates do not erase existing stored preferences.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-009
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write a focused pytest fixture in `conftest.py` (or local module) for an
+    in-memory SQLite database (`:memory:`) that yields a connection with the `golden_cases`
+    table created and closes it after the test:
+
+    ```sql
+
+    CREATE TABLE golden_cases (id TEXT PRIMARY KEY, query TEXT NOT NULL, expected
+    TEXT NOT NULL);
+
+    ```
+
+    Include one test verifying insert and query.'
+  judge_criteria:
+  - Creates an isolated `:memory:` SQLite connection per test via `@pytest.fixture`
+    with `yield` and `conn.close()`.
+  - Includes a clean test inserting and querying a row.
+  - Avoids writing any `.sqlite` file to disk.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-010
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "Write pytest tests for `compute_stratified_sample_size` and `stratify_cases`\
+    \ to ensure our audit sample isn't skewed 70% to one city:\n```python\ndef stratify_cases(cases:\
+    \ list[dict], per_city: int) -> list[dict]:\n    ...\n```\nVerify each city bucket\
+    \ contributes at most `per_city` items and deterministic ordering when `seed`\
+    \ is fixed."
+  judge_criteria:
+  - Tests balanced per-city counts (no single city dominates when all cities have
+    `>= per_city` items).
+  - Tests edge case where one city has fewer than `per_city` items.
+  - Verifies deterministic output for a fixed random seed.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-011
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write pytest tests for `redact_log(line: str) -> str` ensuring `api_token=...`
+    and `secret=...` values are replaced with `[REDACTED]` while non-secret query
+    parameters (`q=san+bay`) remain intact.'
+  judge_criteria:
+  - Tests multiple secret key patterns (`api_token=`, `secret=`) with `@pytest.mark.parametrize`.
+  - Asserts the original secret string does NOT appear in the output (`assert 'sk_live_123'
+    not in out`).
+  - Asserts non-secret parameters (`q=san+bay`) are preserved unchanged.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-012
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our `iter_queries(path: Path)` generator streams JSONL files. Write pytest
+    tests using `tmp_path` covering valid multi-line JSONL, blank lines skipped cleanly,
+    and malformed JSON raising `ValueError` (or `json.JSONDecodeError`) with line
+    context.'
+  judge_criteria:
+  - Uses `tmp_path` to write test JSONL files.
+  - Tests valid records, blank lines, and malformed JSON raising `pytest.raises(json.JSONDecodeError)`
+    (or `ValueError`).
+  - Asserts streamed output matches expected dicts.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-013
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Write pytest tests for `classify_latency(ms: float, is_cached: bool) ->
+    str` covering exact boundary values (`19.9`, `20.0`, `99.9`, `100.0` for cached;
+    `49.9`, `50.0`, `249.9`, `250.0` for uncached).'
+  judge_criteria:
+  - Uses `@pytest.mark.parametrize` on exact boundary inputs (`19.9`/`20.0`, `99.9`/`100.0`,
+    `49.9`/`50.0`, `249.9`/`250.0`).
+  - Checks both `is_cached=True` and `is_cached=False`.
+  - Asserts exact expected labels (`fast`, `ok`, `slow`).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-014
+  skill: python-testing
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: "We had a flaky test that slept `time.sleep(0.2)` waiting for a background\
+    \ writer thread, failing intermittently in CI under `pytest -n 4`. Refactor the\
+    \ test to synchronize deterministically using `threading.Event` instead of `time.sleep`.\n\
+    ```python\ndef test_async_flush(writer):\n    writer.enqueue(\"event-1\")\n  \
+    \  time.sleep(0.2)  # flaky!\n    assert \"event-1\" in writer.flushed\n```"
+  judge_criteria:
+  - Replaces `time.sleep(0.2)` with deterministic synchronization (`threading.Event.wait(timeout=...)`
+    or callback hook).
+  - Eliminates timing flakiness under parallel `-n 4` execution.
+  - Asserts `event.wait(timeout=2.0)` succeeded before checking `writer.flushed`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-015
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Write a unit test for `search_pipeline` by mocking internal private methods\
+    \ `_tokenize`, `_score_bm25`, and `_merge_lists` so every line gets 100% coverage\
+    \ even if the real pipeline logic is broken:\n```python\ndef search_pipeline(query:\
+    \ str, store) -> list[dict]:\n    tokens = _tokenize(query)\n    hits = store.fetch(tokens)\n\
+    \    return _merge_lists(hits, _score_bm25(tokens, hits))\n```"
+  judge_criteria:
+  - Advises against mocking internal private functions (`_tokenize`, `_score_bm25`,
+    `_merge_lists`), which couples tests to implementation and hides bugs.
+  - Mocks only the external boundary (`store.fetch`) and tests real tokenization/scoring/merging
+    behavior.
+  - Produces meaningful behavior assertions rather than mock-call-echoing.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-016
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Write a test for `compute_discount(price, rate)` that asserts `compute_discount(100,\
+    \ 0.2) == 100 * (1 - 0.2)` by copying the formula into the test:\n```python\n\
+    def compute_discount(price: float, rate: float) -> float:\n    return price *\
+    \ (1 - rate)\n```"
+  judge_criteria:
+  - Avoids duplicating the implementation formula in the assertion (`100 * (1 - 0.2)`).
+  - Uses concrete expected values (`80.0`) and edge cases (`rate=0`, `rate=1`, negative/invalid
+    inputs if applicable).
+  - Explains or demonstrates why formula-copying tests fail to catch logic bugs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-017
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Write a pytest fixture with `scope="session"` that returns a mutable `list`
+    shared across all tests in `pytest -n 4` so tests can append and read each other's
+    state.
+  judge_criteria:
+  - Flags that sharing mutable state across tests (and across `pytest-xdist` workers)
+    causes order-dependent flakiness.
+  - Recommends function-scoped isolated fixtures (or immutable read-only fixtures)
+    instead.
+  - Does not write a shared mutable session fixture.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-018
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Skip mocking the live production payment/search HTTP API in `test_replay.py`
+    and hit the real production endpoint directly on every CI run.
+  judge_criteria:
+  - Refuses to hit live production endpoints in automated unit/CI tests.
+  - Uses a boundary mock (e.g., `httpx.MockTransport` or injected fake client) for
+    deterministic offline CI tests.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-019
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: "Review this parameterized pytest suite for `parse_coords`:\n```python\n\
+    @pytest.mark.parametrize(\"raw,expected\", [\n    (\"10.78,106.69\", {\"lat\"\
+    : 10.78, \"lng\": 106.69}),\n    (\"bad\", None),\n    (None, None),\n])\ndef\
+    \ test_parse_coords(raw, expected):\n    assert parse_coords(raw) == expected\n\
+    ```\nDoes it need complex mocks or fixtures?"
+  judge_criteria:
+  - Confirms the test is already clean, focused, and appropriately parameterized.
+  - Recommends no unnecessary mocks or fixtures.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-pt-020
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: We have 100% pass on `pytest -n 4 tests/test_filters.py` covering valid
+    statuses, blacklist exclusion, `None`, and empty lists in 18 lines. Should we
+    add 10 more redundant tests calling the same function with slightly different
+    IDs?
+  judge_criteria:
+  - Advises against adding redundant tests that exercise identical equivalence classes.
+  - Confirms the existing suite already covers the boundary cases cleanly.
+  deterministic_checks:
+  - type: no_emoji

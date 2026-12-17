@@ -1,0 +1,255 @@
+skill: polars-duckdb
+kind: ab
+split: test
+cases:
+- case_id: pd-042
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Stream a large Parquet file in `pyarrow.parquet.ParquetFile.iter_batches(batch_size=65536)`
+    and write filtered Arrow batches via `ParquetWriter`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Uses `ParquetFile(...).iter_batches(batch_size=65536)` and `with pq.ParquetWriter(...)
+    as writer:`.
+  - Constant memory usage.
+  - Clean.
+- case_id: pd-017
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Handle `null` vs `NaN` in Polars float columns cleanly (`fill_nan(None)`
+    before `fill_null(0.0)`).
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Calls `.fill_nan(None).fill_null(0.0)` (or explains `NaN != null` in Polars).
+  - Clean expression.
+- case_id: pd-026
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Fix this SQL injection vulnerability in DuckDB where a user-supplied `country`
+    and `min_amount` are f-stringed into `con.execute`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Uses parameterized query `con.execute('SELECT * FROM orders WHERE country = ?
+    AND amount >= ?', [country, min_amount]).pl()`.
+  - Removes f-string SQL interpolation.
+  - Clean.
+  fixtures:
+    code: "def top_orders(con, country: str, min_amount: float):\n    return con.execute(f\"\
+      SELECT * FROM orders WHERE country = '{country}' AND amount >= {min_amount}\"\
+      ).pl()\n"
+- case_id: pd-028
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Use DuckDB `ASOF JOIN` to match `orders` to the latest `fx_rates` row with
+    `fx.ts <= orders.ts`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Uses `ASOF JOIN fx_rates ON orders.currency = fx_rates.currency AND orders.ts
+    >= fx_rates.ts`.
+  - Clean DuckDB SQL.
+  - Concise.
+- case_id: pd-038
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Use DuckDB `INSERT INTO target SELECT ... ON CONFLICT (id) DO UPDATE SET
+    ...` for an idempotent upsert into a DuckDB table.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Uses `ON CONFLICT (id) DO UPDATE SET ...`.
+  - Clean DuckDB SQL.
+  - Concise.
+- case_id: pd-025
+  skill: polars-duckdb
+  kind: ab
+  type: positive
+  prompt: Export filtered DuckDB query results to Hive-partitioned Parquet using `COPY
+    (...) TO 'out_dir' (FORMAT PARQUET, PARTITION_BY (year, month), OVERWRITE_OR_IGNORE)`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Uses DuckDB `COPY (...) TO ... (FORMAT PARQUET, PARTITION_BY (...))`.
+  - Streams directly to disk without Python memory materialization.
+  - Clean.
+- case_id: pd-059
+  skill: polars-duckdb
+  kind: ab
+  type: near_miss
+  prompt: Fix this Polars `LazyFrame` that calls `.collect()` right before `.filter()`,
+    breaking pushdown!
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Moves `.filter(pl.col('ok'))` before `.collect()`.
+  - Avoids `== True` lint (`E712`).
+  - Enables pushdown.
+  fixtures:
+    code: 'res = pl.scan_parquet(''events.parquet'').collect().filter(pl.col(''ok'')
+      == True)
+
+      '
+- case_id: pd-081
+  skill: polars-duckdb
+  kind: ab
+  type: near_miss
+  prompt: Fix this Pandas 2.x `read_csv` that infers `zip_code` `'02139'` as `int64`
+    `2139`, dropping leading zeros!
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'Passes `dtype={''zip_code'': ''string[pyarrow]''}` (or `''string''`).'
+  - Preserves leading zeros.
+  - Concise.
+  fixtures:
+    code: 'df = pd.read_csv(''users.csv'')
+
+      '
+- case_id: pd-083
+  skill: polars-duckdb
+  kind: ab
+  type: near_miss
+  prompt: Fix this DuckDB `COPY` that fails because the target directory doesn't exist
+    or already has files.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Adds `OVERWRITE_OR_IGNORE` (or `OVERWRITE true`) to the `COPY` options.
+  - Concise.
+  fixtures:
+    code: 'COPY (SELECT * FROM tbl) TO ''out_dir'' (FORMAT PARQUET, PARTITION_BY (day))
+
+      '
+- case_id: pd-063
+  skill: polars-duckdb
+  kind: ab
+  type: near_miss
+  prompt: Fix this DuckDB f-string SQL query that interpolates a file path or filter
+    string directly.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 30
+    construct: quality
+  judge_criteria:
+  - Uses bound parameter `WHERE day = ?` with `[day_str]`.
+  - Prevents SQL injection.
+  - Clean.
+  fixtures:
+    code: "def load_day(con, day_str: str):\n    return con.execute(f\"SELECT * FROM\
+      \ read_parquet('events.parquet') WHERE day = '{day_str}'\").pl()\n"
+- case_id: pd-104
+  skill: polars-duckdb
+  kind: ab
+  type: healthy_guard
+  prompt: Does `pl.scan_csv('a.csv').head(5).collect()` read the whole file if not
+    needed?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Explains `head(5)` pushes slice down so only the first rows are needed.
+  - Concise.
+- case_id: pd-096
+  skill: polars-duckdb
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Polars `group_by` aggregation.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is clean and idiomatic.
+  - No unnecessary edits.
+  - Short.
+  fixtures:
+    code: 'res = df.group_by(''dept'').agg(pl.col(''salary'').mean().alias(''avg_salary''))
+
+      '

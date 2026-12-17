@@ -1,0 +1,74 @@
+skill: tech-research
+kind: routing
+split: dev
+cases:
+- case_id: rt-tr-pos-2
+  skill: tech-research
+  kind: routing
+  type: positive
+  expected_skill: tech-research
+  prompt: Evaluate HNSW vs IVF-PQ vs DiskANN for 100M 768-dim embeddings in 32GB RAM
+    with conditional recommendations.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-tr-pos-3
+  skill: tech-research
+  kind: routing
+  type: positive
+  expected_skill: tech-research
+  prompt: Critique a vendor's '15x faster' time-series DB benchmark claim before we
+    adopt it.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-c7-pos-2
+  skill: tech-research
+  kind: routing
+  type: positive
+  expected_skill: tech-research
+  prompt: Fetch the current Pydantic v2 `field_validator` and `model_dump` documentation
+    via Context7.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-tr-nm-3
+  skill: tech-research
+  kind: routing
+  type: near_miss
+  expected_skill: tech-research
+  prompt: Evaluate Temporal vs Celery vs Postgres-backed queues before building a
+    workflow scheduler.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-c7-near-2
+  skill: tech-research
+  kind: routing
+  type: near_miss
+  expected_skill: tech-research
+  prompt: Fetch the current `go_router` `StatefulShellRoute.indexedStack` API docs
+    for Flutter.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-tr-neg-1
+  skill: tech-research
+  kind: routing
+  type: negative_guard
+  expected_skill: spec-driven-design
+  prompt: Turn our chosen architecture into a Zero-Decision detailed spec with Gate
+    1/Gate 2 sign-off.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-c7-neg-4
+  skill: tech-research
+  kind: routing
+  type: negative_guard
+  expected_skill: code-review
+  prompt: Review this PR diff for SQL injection and missing unit tests.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-c7-neg-5
+  skill: tech-research
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What is the time complexity of binary search?
+  deterministic_checks:
+  - type: json_skill_equals

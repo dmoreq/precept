@@ -1,0 +1,200 @@
+placebo_map:
+  algorithm-optimization:
+    placebo: ui-accessibility
+    skill_cluster: process
+    placebo_cluster: ui
+    skill_chars: 8295
+    placebo_chars: 8375
+    rel_len_diff: 0.0096
+  code-minimalism:
+    placebo: polars-duckdb
+    skill_cluster: review-refactor
+    placebo_cluster: python-core
+    skill_chars: 6167
+    placebo_chars: 7006
+    rel_len_diff: 0.136
+  code-review:
+    placebo: ux-product-shaper
+    skill_cluster: review-refactor
+    placebo_cluster: ui
+    skill_chars: 11893
+    placebo_chars: 11580
+    rel_len_diff: 0.0263
+  codebase-contracts:
+    placebo: python-testing
+    skill_cluster: review-refactor
+    placebo_cluster: python-core
+    skill_chars: 5509
+    placebo_chars: 5510
+    rel_len_diff: 0.0002
+  codebase-minimalism:
+    placebo: python-pro
+    skill_cluster: review-refactor
+    placebo_cluster: python-core
+    skill_chars: 4690
+    placebo_chars: 5454
+    rel_len_diff: 0.1629
+  dashboard-design:
+    placebo: spec-driven-design
+    skill_cluster: ui
+    placebo_cluster: process
+    skill_chars: 7719
+    placebo_chars: 7814
+    rel_len_diff: 0.0123
+  data-science:
+    placebo: precommit-initialization
+    skill_cluster: data
+    placebo_cluster: review-refactor
+    skill_chars: 7613
+    placebo_chars: 7589
+    rel_len_diff: 0.0032
+  data-visualization:
+    placebo: doubt-driven-development
+    skill_cluster: data
+    placebo_cluster: process
+    skill_chars: 8784
+    placebo_chars: 9258
+    rel_len_diff: 0.054
+  debugging-and-error-recovery:
+    placebo: polars-duckdb
+    skill_cluster: process
+    placebo_cluster: python-core
+    skill_chars: 3281
+    placebo_chars: 7006
+    rel_len_diff: 1.1353
+    warning: length diff 113.5% exceeds 25%
+  deprecation-migration:
+    placebo: polars-duckdb
+    skill_cluster: review-refactor
+    placebo_cluster: python-core
+    skill_chars: 5897
+    placebo_chars: 7006
+    rel_len_diff: 0.1881
+  design-system:
+    placebo: code-review
+    skill_cluster: ui
+    placebo_cluster: review-refactor
+    skill_chars: 11520
+    placebo_chars: 11893
+    rel_len_diff: 0.0324
+  doubt-driven-development:
+    placebo: data-visualization
+    skill_cluster: process
+    placebo_cluster: data
+    skill_chars: 9258
+    placebo_chars: 8784
+    rel_len_diff: 0.0512
+  engram-first:
+    placebo: precommit-initialization
+    skill_cluster: process
+    placebo_cluster: review-refactor
+    skill_chars: 7539
+    placebo_chars: 7589
+    rel_len_diff: 0.0066
+  flutter-pro:
+    placebo: codebase-minimalism
+    skill_cluster: polyglot
+    placebo_cluster: review-refactor
+    skill_chars: 3603
+    placebo_chars: 4690
+    rel_len_diff: 0.3017
+    warning: length diff 30.2% exceeds 25%
+  html-report:
+    placebo: tech-research
+    skill_cluster: data
+    placebo_cluster: process
+    skill_chars: 11460
+    placebo_chars: 10804
+    rel_len_diff: 0.0572
+  plotly-dash:
+    placebo: ui-accessibility
+    skill_cluster: data
+    placebo_cluster: ui
+    skill_chars: 8747
+    placebo_chars: 8375
+    rel_len_diff: 0.0425
+  polars-duckdb:
+    placebo: engram-first
+    skill_cluster: python-core
+    placebo_cluster: process
+    skill_chars: 7006
+    placebo_chars: 7539
+    rel_len_diff: 0.0761
+  precommit-initialization:
+    placebo: data-science
+    skill_cluster: review-refactor
+    placebo_cluster: data
+    skill_chars: 7589
+    placebo_chars: 7613
+    rel_len_diff: 0.0032
+  python-performance:
+    placebo: spec-driven-design
+    skill_cluster: python-core
+    placebo_cluster: process
+    skill_chars: 7889
+    placebo_chars: 7814
+    rel_len_diff: 0.0095
+  python-pro:
+    placebo: codebase-minimalism
+    skill_cluster: python-core
+    placebo_cluster: review-refactor
+    skill_chars: 5454
+    placebo_chars: 4690
+    rel_len_diff: 0.1401
+  python-testing:
+    placebo: codebase-contracts
+    skill_cluster: python-core
+    placebo_cluster: review-refactor
+    skill_chars: 5510
+    placebo_chars: 5509
+    rel_len_diff: 0.0002
+  rust-pro:
+    placebo: codebase-minimalism
+    skill_cluster: polyglot
+    placebo_cluster: review-refactor
+    skill_chars: 2958
+    placebo_chars: 4690
+    rel_len_diff: 0.5855
+    warning: length diff 58.6% exceeds 25%
+  spec-driven-design:
+    placebo: python-performance
+    skill_cluster: process
+    placebo_cluster: python-core
+    skill_chars: 7814
+    placebo_chars: 7889
+    rel_len_diff: 0.0096
+  tech-research:
+    placebo: html-report
+    skill_cluster: process
+    placebo_cluster: data
+    skill_chars: 10804
+    placebo_chars: 11460
+    rel_len_diff: 0.0607
+  technical-reporting:
+    placebo: ux-critic
+    skill_cluster: data
+    placebo_cluster: ui
+    skill_chars: 10095
+    placebo_chars: 10019
+    rel_len_diff: 0.0075
+  ui-accessibility:
+    placebo: algorithm-optimization
+    skill_cluster: ui
+    placebo_cluster: process
+    skill_chars: 8375
+    placebo_chars: 8295
+    rel_len_diff: 0.0096
+  ux-critic:
+    placebo: technical-reporting
+    skill_cluster: ui
+    placebo_cluster: data
+    skill_chars: 10019
+    placebo_chars: 10095
+    rel_len_diff: 0.0076
+  ux-product-shaper:
+    placebo: code-review
+    skill_cluster: ui
+    placebo_cluster: review-refactor
+    skill_chars: 11580
+    placebo_chars: 11893
+    rel_len_diff: 0.027

@@ -175,7 +175,7 @@ what it returned.
 - Use **spec-driven-design** to produce the spec that this review audits.
 - Use **tech-research** when alternatives or evidence are missing; hand off here only when a decision is being locked.
 - Use **code-minimalism** when a finding is over-engineering rather than a defect.
-- Use **python-patterns** when the doubt is a framework, layout, or boundary decision.
+- Use **python-pro** when the doubt is a framework, layout, or boundary decision.
 - Use **python-testing** (or crate tests) to turn important doubts into regression tests.
 - Use **deprecation-migration** when the decision is a sunset or cutover.
 - Use **code-review** for the final diff and merge-quality gate.

@@ -29,7 +29,7 @@ Load `references/pandas-to-polars-migration.md` when translating Pandas code to 
 ## Related Skills
 - Use **data-science** when wrangled features or tables feed into EDA, statistical inference, or ML models.
 - Use **python-performance** when profiling memory RSS or CPU bottlenecks outside tabular engines.
-- Use **context7-mcp** when checking version-specific Polars or DuckDB APIs.
+- Use **tech-research** when checking version-specific Polars or DuckDB APIs.
 
 ## 1. Engine Selection by Dataset Scale
 

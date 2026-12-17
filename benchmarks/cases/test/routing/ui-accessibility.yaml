@@ -1,0 +1,73 @@
+skill: ui-accessibility
+kind: routing
+split: test
+cases:
+- case_id: rt-uia-pos-1
+  skill: ui-accessibility
+  kind: routing
+  type: positive
+  expected_skill: ui-accessibility
+  prompt: Audit this React modal dialog for WCAG 2.2 AA ARIA roles, focus trapping,
+    Escape key, and inert background.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-pos-5
+  skill: ui-accessibility
+  kind: routing
+  type: positive
+  expected_skill: ui-accessibility
+  prompt: Add accessible aria-live status/alert announcements for toast notifications
+    and form errors.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-pos-6
+  skill: ui-accessibility
+  kind: routing
+  type: positive
+  expected_skill: ui-accessibility
+  prompt: Audit a Kanban board for WCAG 2.2 Dragging Movements (2.5.7) and prefers-reduced-motion.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-nm-1
+  skill: ui-accessibility
+  kind: routing
+  type: near_miss
+  expected_skill: ui-accessibility
+  prompt: 'Replace global outline: none with an accessible :focus-visible ring.'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-nm-4
+  skill: ui-accessibility
+  kind: routing
+  type: near_miss
+  expected_skill: ui-accessibility
+  prompt: Fix an icon-only Trash button missing an accessible name for screen readers.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-neg-3
+  skill: ui-accessibility
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-product-shaper
+  prompt: Define the Surface Mode (A/B/C), layout geometry, and 8-state UX contract
+    for a new settings page.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-neg-2
+  skill: ui-accessibility
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-critic
+  prompt: Red-team our rendered dashboard screenshot using Dieter Rams principles
+    and heuristic critique.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-nm-5
+  skill: ui-accessibility
+  kind: routing
+  type: near_miss
+  expected_skill: ui-accessibility
+  prompt: Fix a web toolbar that clips horizontally at 320px / 400% zoom (WCAG 1.4.10
+    Reflow).
+  deterministic_checks:
+  - type: json_skill_equals

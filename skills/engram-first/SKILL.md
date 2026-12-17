@@ -2,104 +2,70 @@
 name: engram-first
 description: >-
   Routing policy for code agents with the eg code index available. Query eg
-  (CLI or MCP engram) first for callers, callees, impact, call paths,
-  symbol surroundings, imports, helper search, duplicate detection, and memory.
+  (CLI or MCP engram) first for callers, callees, impact, call paths, symbol
+  context, imports, helper search, and memory. Not for pure semantic/non-repo
+  questions or cross-module DTO/enum duplication or Fowler smell refactor plans
+  (codebase-minimalism).
 risk: safe
 source: local
-date_added: "2026-11-08"
+date_added: "2026-12-17"
 ---
 
 # engram-first Routing Policy
 
-`eg` indexes supported source files' symbols and static relationships into `.engram/index.db`. Results describe the indexed, resolved subset rather than every dynamic runtime relationship. Query `eg` (CLI or MCP `engram`) before reading entire files or running broad codebase greps.
+Prefer `engram` MCP tools over shell CLI when configured (run `eg --help` for full CLI flag reference).
 
-## When to Use
-- Locating callers, callees, or transitive reverse call closures for a symbol.
-- Tracing shortest static call paths between two functions or methods.
-- Inspecting a symbol's definition range, signature, and surroundings (`eg context`).
-- Mapping blast radius and dependency impacts of a changed file (`eg impact`).
-- Discovering existing canonical helpers before writing new code (`eg search`).
-- Detecting duplicate functions, client bypasses, and 1-caller wrappers (`eg reuse`).
-- Querying durable project memories, architectural decisions, and developer preferences (`eg mem query`).
+## Pillar 0: Contrastive Directives & Env Reminders (Durable Memory)
+When the user corrects agent behavior, states a lasting preference, or reminds where workstation auth/env/config lives, persist it immediately via `mem_write` (`eg mem write <key> --kind directive|gotcha --tags ... --body ... [--global]`):
+- **Tags**: `always` for universal rules, or domain tags (`report`, `design`, `ui`, `code`, `test`, `benchmark`, `schema`, `docs`, `git`) for scoped rules.
+- **Body**: Write concise contrastive clauses using `DO: ...` and `AVOID: ...` lines for `directive`, or `source <file>` + var names only for `gotcha` (never write raw secret values).
+- **Scope**: Pass `global: true` (`--global`) for cross-project habits and workstation env/auth locations; omit for repository-specific rules.
 
-## When Not to Use
-- Pure semantic questions without known identifiers or syntax terms (use grep/source reads).
-- Resolving dynamic runtime dispatch, untyped monkey-patching, or external untyped libraries.
-- Investigating code located outside the current indexed workspace repository.
-- Replacing required source line reads when establishing behavioral correctness or safety.
+## Pillar 1: Graph Navigation First (Pre-Read)
+Query `eg` before reading whole files or running repo-wide greps; read only pointed `path:line` ranges.
+
+| Intent | Command / Tool | Notes |
+|---|---|---|
+| Index currency | `eg build` | Rebuild after source edits (carries forward existing `symbol_embeddings`). |
+| Inbound callers | `eg callers <name> [--depth N]` | `path:line qualname`; `--depth N` for transitive callers. |
+| Outbound calls | `eg callees <name> --depth N` | Outgoing resolved call closure (CLI fallback on `--compact` MCP). |
+| Traceback / stack frame | `eg context <path:line...> --body --max-lines 60` | Batch every traceback frame in one call; returns def, signature, bounded body, callers/callees. |
+| Symbol context | `eg context <name...> [--body] [--max-lines N] [--max-bytes N]` | Definition, signature, optional bounded body, callers/callees, and guarding notes (batch up to 20 symbols). |
+| Symbol blast radius | `eg impact <file> --symbol <name> --split-tests` | Callers of one symbol, split into `production:` and `tests:` rows. |
+| File blast radius / diff | `eg impact <file> [--co-change]` / `eg impact --diff [--staged \| --base <ref>] [--co-change]` | Caller files; `--diff` classifies modified/added symbols and lists affected tests; `--co-change` (`co_change: true` in `mcp --compact`) appends git co-change pairs. |
+| File imports | `eg imports <file>` | Outbound resolved imports (CLI fallback on `--compact` MCP). |
+| File/dir inventory | `eg symbols <path> [--outline]` | Definition inventory and signatures (`--outline`). |
+
+- **Bootstrap & Worktrees**: A missing-index answer (exit `1`, "run eg build") means run `eg build` once, then repeat the query. Agent shells (or `EG_AUTO_BUILD=1`) automatically build missing indexes and refresh stale ones once per query (`EG_AUTO_BUILD=0` to disable). In linked git worktrees, always pass `root=<worktree_path>` to `engram` MCP tools; `.engram/memory.db` is shared automatically with the main repository. Background embedding (`bg_embed`) runs in-process inside `eg mcp` ONLY for the main git repository (`is_main_git_repo`); linked git worktrees stay on pure-Rust Layer 1 (unless `--deep` is explicitly passed).
+
+**Command Boundaries (do not cross):**
+- `search` / `mem_query`: pass `terms` (never `query`). `search '<terms>'` is fuzzy/keyword discovery only.
+- `context` / `callers` / `callees <name>`: exact symbol/qualname (or `path:line` pointer) — never a file path or sentence.
+- `symbols <path>`: file or directory path — never a symbol name.
+- `impact <file>`: a file path; add `--symbol <name>` when only one definition matters.
+
+## Stop-and-Answer Budget
+- **Budget**: run `1–2` targeted graph queries per question, verify exact lines only when the answer depends on them, then answer.
+- **No chains**: never chain `eg impact` + `eg callers` + `grep_search` for one question. Pick the narrowest query (`--symbol`, `path:line` batch) and stop.
+- **Stop**: once the question is answered, stop querying. Do not re-run identical lookups or re-read already-verified ranges.
+
+## Pillar 2: Anti-Reinvention
+- **Pre-Write**: Run `eg search '<terms>' [--max-bytes 2048]` before authoring helpers; reuse high-`[callers=N]` canonicals.
+- **Post-Edit**: Run `eg reuse [edited_files] [--deep]` (`eg reuse` runs diff-scoped YAGNI + structural checks automatically whether `paths` are omitted or scoped to edited files; `--deep` lazily populates `symbol_embeddings` and runs Layer 2 `D5` + gray-zone arbitration). Record intentional duplicates via `mem_write` key `reuse-allow/<target>-><canonical>` with `--refs` and `confirm: true` (`--confirm`).
+
+## Pillar 3: Project Memory Lifecycle
+- **Pre-Task**: Run `eg mem query "<terms>" --limit 5 --max-bytes 2048 [--compact]` (or `--ref <path_or_symbol>`, `--stale`, `--limit 10` for orientation), including before claiming missing auth, env vars, or tool setup. Cite matching decisions/gotchas/directives. `mem_get`, `compact`, and `max_bytes` are all available in `eg mcp --compact`; for `mem_touch` on `--compact` MCP hosts, use CLI `eg mem touch <key>`.
+- **`[stale-ref]` Refresh**: Verify `[stale-ref]` (`[modified-ref]` / `[broken-ref]`) against source. If still accurate, run `eg mem touch <key>` (`mem_touch`) to clear `[stale-ref]` without revision churn; if outdated, update in place with `eg mem write <key> ...` (`mem_write`) using the exact `key=` value.
+- **Memory Key verbatim**: row headers print `key=<bare-key> r<rev> ...`. Copy the exact `key=` value into `mem_write`, `mem_touch`, or `mem_get`; never retype or rephrase it.
+- **Post-Fix**: Capture non-obvious bugs/decisions/directives via `eg mem write <key> --kind decision|gotcha|fact|procedure|directive --body <prose> [--tags ...] [--refs ...] [--global]`. Bounded JIT self-heal: `<= 1` stale-note repair per turn.
+
+## Trust Contract & Verify-Once-and-Stop
+- **Candidates, Not Proof**: Resolved rows (`callers`, `callees`, `context`, `imports`, `impact`, `symbols`, `search`) and candidate outputs (`reuse`, `unresolved`, `mem query`, `mem get`) cover only the indexed, resolved subset.
+- **Empty / Stale Fallback**: On `not indexed` or stale warnings (when `EG_AUTO_BUILD=1` is off or auto-build fails/hits the file cap), run `eg build` once and retry. If `eg` still returns empty (dynamic dispatch, untyped attributes, external libraries, non-code/generated files), fall back to `rg`/`fd`/`ast-grep` and bounded reads and state the reason concisely.
+- **When to Verify Source**: Verify against source or grep when output is candidate-only, capped (`showing N of M`), ambiguous (exit 2: re-query with full qualname), conflicting with source, or requires behavioral/safety/edit evidence.
+- **Staleness**: Rebuild immediately (`eg build`) after edits or when warned of changed files.
+- **Verify-Once-and-Stop**: Do not repeat identical `eg` lookups or re-verify already-checked source lines. Once acceptance criteria and verification pass, stop immediately.
 
 ## Related Skills
-- Use **code-minimalism** to search canonical existing helpers (`eg search`) before creating new types.
-- Use **codebase-minimalism** to detect semantic duplicates, callee footprints, and 1-caller wrappers (`eg reuse`).
-- Use **code-review** to audit blast radius and reverse call closures (`eg callers`, `eg impact`).
-- Use **algorithm-optimization** to trace execution paths and call hierarchies (`eg path`, `eg callers`).
-- Use **python-performance** to inspect callers and surroundings around profiled hotspots (`eg context`).
-- Use **python-pro** or **rust-pro** to implement verified modifications after navigation.
-- Use **verify-and-stop** to verify criteria on pointed source lines and terminate cleanly.
-
-## Binding Routing
-
-For these questions, **query eg first** before running general grep searches or dumping full source files. Read pointed source lines before making behavioral claims or edits; the index points to lines but does not replace source evidence.
-
-| Question / Intent | Command / Tool | Purpose & Usage |
-|---|---|---|
-| Index currency | `eg build` | Rebuild after source edits before trusting pointers (~0.02s incremental rebuild). |
-| Who calls this symbol | `eg callers <name>` | Pointer list `path:line qualname`; add `--depth N` for transitive reverse call closure. |
-| What does this call (transitive) | `eg callees <name> --depth N` | Outgoing call closure over resolved static edges. |
-| Does A reach B, via which call sites | `eg path <from> <to>` | Shortest route over resolved call edges. Swap arguments for reverse query. |
-| Symbol surroundings | `eg context <name>` | Definition range + signature + direct callers + direct callees in one call. |
-| Which files depend on a file | `eg impact <file>` | Files that call into target; add `--edges calls,imports,inherits --depth N`. |
-| What does this file import | `eg imports <file>` | Outbound resolved imports for an indexed file. |
-| Discover canonical helper (Pre-Write) | `eg search '<terms>'` | Concise Interface Cards (`path:line kind qualname signature [callers=N]`). Prioritize high caller counts. |
-| Detect duplicate functions (Post-Edit) | `eg reuse [paths...]` | Four calibrated detectors: callee footprint, interface similarity, client bypass, 1-caller wrappers. |
-| Session handoff & developer preferences | `eg mem query [terms]` | Retrieve prior decisions, handoffs, and developer preferences from `.engram/memory.db`. |
-| Session & global telemetry | `eg usage [--global] [--quality]` | Review query counts, p50/p95 latency, error rates, and token savings. |
-
-Avoid repeating a complete lookup with grep when a current, unambiguous `eg` result already answers it. Use source reads or targeted grep for focused verification, missing relationships, or conflicting evidence.
-
-## Trust Contract
-
-Treat resolved navigation rows as candidates. Static resolution can produce both false positives and missing relationships.
-Verify with source reads or grep when:
-- The output is explicitly marked as candidates only (`eg reuse`, `eg unresolved`).
-- The result is capped (`showing N of M`), stale, ambiguous, or empty.
-- The question asks for a behavioral field the static index does not carry.
-- You require behavioral, safety, or review evidence.
-- A row conflicts with the current source file on disk.
-
-Commands returning resolved navigation rows: `callers`, `callees`, `context`, `imports`, `impact`, `path`, `symbols`, `search`.
-Commands whose output is candidates: `reuse`, `unresolved`, `mem query`, `mem get`.
-
-## Secondary & Maintenance Tools
-
-- `eg symbols <file> [--outline]`: Deterministic definition inventory and signatures of one indexed file.
-- `eg symbols <dir> --outline`: Definition inventory across a directory prefix.
-- `eg unresolved`: Summaries of unindexed or ambiguous resolution sites (`eg unresolved --names`).
-- `eg stats [--path <dir>]`: Build-time index summary.
-
-## Project Memory Operations
-
-`eg` persists agent-authored notes in `.engram/memory.db` (local) and developer preferences in `~/.engram/memory.db` (global):
-- **Write**: `eg mem write <key> --body <prose> --kind decision|gotcha|fact|task [--tags ...] [--refs ...] [--global]`. Record settled decisions, gotchas, or task summaries.
-- **Query**: `eg mem query <terms>`. Queries seamlessly search both local and global stores; local notes take precedence.
-- **Maintain**: Rewrite under the same key to update revisions; use `--supersedes <key>` for cross-key replacement; use `--scope session` for transient scratch.
-
-## Contract Behaviors & Staleness Discipline
-
-1. **Exit 2 (Ambiguous Name)**: A bare name matched multiple symbols. Re-query with the fully qualified name (`Class.method` or `module.function`).
-2. **Result Caps**: When `showing N of M` appears (N < M), re-run with `--limit <M>` (max 10000) or narrow file filters.
-3. **Staleness Check**: After editing code, run `eg build` before further navigation queries. If `eg: K of N result files changed since build` appears, rebuild immediately.
-
-## Context Hygiene
-
-- Pointers lead with `path:line`; open only the targeted line range via editor tools, never dumping whole files into context.
-- `eg symbols <file> --outline` replaces reading whole source files when you only need definition inventories and signatures.
-
-## Fallback When eg is Unavailable
-
-When neither `eg` CLI nor MCP `engram` is available in the environment:
-- **File Discovery**: Run `fd` (`fd -e py <dir>`) instead of `find` for fast `.gitignore`-aware file listing.
-- **Callers & References**: Run targeted regex searches (`rg -n --column "\b<symbol>\b"` or `git grep -n "\b<symbol>\b"`) constrained to relevant directories and file extensions, or `sg` (`ast-grep`) for multi-line AST pattern matching.
-- **Bounded Line Reads**: Read only target line intervals (`read_file` with `StartLine`/`EndLine` or `sed -n 'L1,L2p'`). Never dump unbounded source files into context.
-- **Surroundings & Signatures**: Use compiler diagnostics, language servers, or focused grep for signatures rather than loading full modules.
-- **Dependency Impact**: Inspect top-of-file `import` / `use` statements and module manifests directly instead of crawling arbitrary directories.
+- Use **codebase-minimalism** when the goal is a read-only repo excess-LOC or Fowler smell refactor plan.
+- Use **debugging-and-error-recovery** for failure triage or decisive final check termination.

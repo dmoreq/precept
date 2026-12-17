@@ -65,6 +65,14 @@ if [ "$$ERRORS" -gt 0 ]; then
 fi
 ```
 
+## 1b. Stack-Matched `.gitignore` Bloat Classes
+Prune heavy directories with trailing slashes (`dir/`) for `O(1)` language-server/watcher/index exclusion (avoid root-wide `/*` + `!/*/` negations):
+1. **Environments & tool caches**: `.venv/`, `venv/`, `node_modules/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `.cache/`, `.dart_tool/`, `.gradle/`, `Pods/`.
+2. **Build & package outputs**: `dist/`, `build/`, `target/`, `out/`, `.next/`, `.nuxt/`, `.turbo/`, `*.whl`, `*.tar.gz`, `*.zip`, `*.min.js`, `*.map`.
+3. **Datasets, databases & ML artifacts**: `data/raw/`, `data/interim/`, `data/processed/`, `models/`, `checkpoints/`, `mlruns/`, `wandb/`, `runs/`, `*.parquet`, `*.feather`, `*.arrow`, `*.jsonl`, `*.sqlite*`, `*.duckdb*`, `*.h5`, `*.npz`, `*.npy`, `*.pkl`, `*.pt`, `*.pth`, `*.onnx`, `*.safetensors`, `*.gguf`, `*.bin`.
+4. **Logs, coverage, scratch & backups**: `.tmp/`, `.scratch/`, `logs/`, `*.log`, `htmlcov/`, `.coverage`, `*.prof`, `*.bak`, `*.bak.*`.
+5. **Local indexes, agent state & secrets**: `.engram/`, `.worktrees/`, `.env`, `.env.*`, `!.env.example`.
+
 ## 2. Dependency Allowlist Check (`tests/scripts/allowlist_check.sh`)
 
 Ensures lockfiles (`Cargo.lock`, `uv.lock`, `package-lock.json`) only introduce pre-approved dependencies:

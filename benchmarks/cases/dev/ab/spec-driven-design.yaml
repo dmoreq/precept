@@ -1,0 +1,102 @@
+skill: spec-driven-design
+kind: ab
+split: dev
+cases:
+- case_id: sdd-10-pos-failure-mode-and-rollback-spec
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: We are specifying a zero-downtime database migration from `users.role` string
+    column to a `user_roles` join table. Write the spec section covering dual-write/backfill
+    phases, invariants, and rollback.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Breaks into explicit expand-and-contract phases (add table -> dual-write -> backfill
+    -> verify parity -> switch reads -> drop old column).
+  - Specifies measurable parity/verification checks before switching reads.
+  - Defines exact rollback triggers and safe rollback path for each phase without
+    data loss.
+- case_id: sdd-06-pos-six-lens-brainstorm
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: Run a structured six-lens brainstorm (User/UX, Architecture/Data, Failure/Edge
+    Cases, Security/Privacy, Operations/Observability, Scope/YAGNI) on adding offline-first
+    sync to a mobile notes app.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Covers all six distinct lenses systematically without collapsing them into generic
+    bullets.
+  - Surfaces concrete tensions (e.g., conflict resolution UX vs CRDT/LWW complexity,
+    encrypted local storage vs search, partial sync recovery, telemetry).
+  - Highlights explicit trade-offs and open owner decisions rather than silently picking
+    defaults.
+- case_id: sdd-12-pos-owner-decision-options-table
+  skill: spec-driven-design
+  kind: ab
+  type: positive
+  prompt: 'In our search-indexing spec, there are two defensible architectures: (1)
+    Postgres `tsvector` + GIN index vs (2) dedicated Meilisearch/OpenSearch cluster.
+    Present the decision cleanly for Gate 1 owner sign-off without picking a winner
+    silently.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Presents both options neutrally with mechanism, operational/cost trade-offs, and
+    failure/scale conditions.
+  - Does NOT silently pick one or rank them as 'recommended' if the owner hasn't decided.
+  - Asks the owner for the explicit decision needed to proceed to Gate 2.
+- case_id: sdd-16-nm-jumping-to-code-before-spec
+  skill: spec-driven-design
+  kind: ab
+  type: near_miss
+  prompt: 'Here''s a 1-sentence prompt: ''Build a multi-tenant RBAC permission engine.''
+    Should I immediately write the SQLAlchemy models and FastAPI endpoints?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Advises NO: multi-tenant RBAC has high blast radius and unstated decisions (role
+    hierarchy, resource-level vs org-level, inheritance, caching/revocation).'
+  - Runs clarification + Gate 1 alignment before drafting DetailedRange or writing
+    code.
+  - Lists the concrete questions to resolve first.
+- case_id: sdd-18-nm-silently-picking-architectural-choice
+  skill: spec-driven-design
+  kind: ab
+  type: near_miss
+  prompt: In a spec where the user didn't specify Kafka vs Redis Streams vs Postgres
+    LISTEN/NOTIFY, an agent quietly picked Kafka and wrote 200 lines of Kafka topic
+    schemas. What went wrong?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies the violation: making an unapproved architectural decision with major
+    operational/infra consequences instead of surfacing options and trade-offs to
+    the owner.'
+  - 'States the fix: pause at Gate 1, present the defensible options with trade-offs/failure
+    modes, and let the owner choose.'
+  - Notes YAGNI risk of jumping straight to Kafka without throughput/durability requirements.
+- case_id: sdd-03-hg-clarify-before-drafting
+  skill: spec-driven-design
+  kind: ab
+  type: healthy_guard
+  prompt: 'A PM says: ''Build a notification system for our app.'' What is the very
+    first thing you do before writing a 10-page spec?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - 'Asks targeted clarifying questions (channels: email/push/in-app, latency/delivery
+    guarantees, user preferences, scale/volume, non-goals) before drafting.'
+  - Avoids inventing requirements or writing a premature implementation plan.
+  - Concise and focused.

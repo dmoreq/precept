@@ -23,7 +23,7 @@ Turn an ambiguous UI/UX request or feature intent into an owner-approved, Zero-D
 ## When Not to Use
 - Generating 3-tier W3C DTCG CSS/JSON token files and component specs after the brief is approved (`design-system`).
 - WCAG conformance audit and keyboard testing (`ui-accessibility`).
-- Implementation in HTML, React, Vue, Svelte, Flutter, or a Python UI stack (`html-report`, `plotly-dash`, `python-pro`, `flutter-ui-responsive-a11y`).
+- Implementation in HTML, React, Vue, Svelte, Flutter, or a Python UI stack (`html-report`, `plotly-dash`, `python-pro`, `flutter-pro`).
 - Adversarial critique of an already rendered screen (`ux-critic`).
 - Backend or CLI feature scoping without a user interface (`spec-driven-design`).
 

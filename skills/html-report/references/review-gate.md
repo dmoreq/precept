@@ -64,10 +64,10 @@ Every profile runs these gates in order:
 
 ## 4. Profile Gates
 
-- **Internal**: universal gates plus `verify-and-stop`.
-- **Shared**: universal gates, then `ui-accessibility`, then `verify-and-stop`. Require a `Pass` verdict with measured contrast, keyboard order, visible focus, `<details>` disclosure, table headers, 24x24px targets, 320px reflow, and print layout. A `Fail`, `Not tested`, or missing verdict blocks delivery.
+- **Internal**: universal gates plus `debugging-and-error-recovery`.
+- **Shared**: universal gates, then `ui-accessibility`, then `debugging-and-error-recovery`. Require a `Pass` verdict with measured contrast, keyboard order, visible focus, `<details>` disclosure, table headers, 24x24px targets, 320px reflow, and print layout. A `Fail`, `Not tested`, or missing verdict blocks delivery.
 - **Print**: same as Shared, with the print/PDF layout check explicitly required.
-- **Executive**: universal gates, then `ui-accessibility`, then `ux-critic`, then `verify-and-stop`. Require `Ship` or `Ship with fixes` and zero Critical findings. `Do not ship` blocks delivery.
+- **Executive**: universal gates, then `ui-accessibility`, then `ux-critic`, then `debugging-and-error-recovery`. Require `Ship` or `Ship with fixes` and zero Critical findings. `Do not ship` blocks delivery.
 
 ## 5. Blocking Rules
 
@@ -77,7 +77,7 @@ Every profile runs these gates in order:
 - Do not deliver while a gate is `Fail` or blocked. State the blocker and the exact evidence needed.
 - Never publish or upload the file to an external service without explicit confirmation.
 - Save the `.html` file, give the path, and return a concise executive summary in chat. Do not dump raw HTML.
-- `verify-and-stop` remains the final decisive check: one file, one preset, no request outside the Google Fonts stylesheet or approved Chart.js exception, both themes render, print preview expands details. It does not replace the visual gate.
+- `debugging-and-error-recovery` remains the final decisive check: one file, one preset, no request outside the Google Fonts stylesheet or approved Chart.js exception, both themes render, print preview expands details. It does not replace the visual gate.
 
 ## 6. Review Record Template
 
@@ -98,7 +98,7 @@ Write the record beside the report, or in the host artifact directory for a sess
 | Visual Quality Bar | screenshot paths | Pass |
 | `ui-accessibility` | `docs/reports/YYYY-MM-DD_a11y-audit_<topic>.md` | Pass |
 | `ux-critic` | `docs/reports/YYYY-MM-DD_ux-critique_<topic>.md` | Ship |
-| `verify-and-stop` | decisive command output | Pass |
+| `debugging-and-error-recovery` | decisive command output | Pass |
 
 ## Findings
 

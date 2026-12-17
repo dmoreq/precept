@@ -1,0 +1,73 @@
+skill: ux-product-shaper
+kind: routing
+split: dev
+cases:
+- case_id: rt-ups-pos-2
+  skill: ux-product-shaper
+  kind: routing
+  type: positive
+  expected_skill: ux-product-shaper
+  prompt: Draft the complete 8-state UX contract (loading, empty, error, partial,
+    offline, permission-denied) for API Keys.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-pos-3
+  skill: ux-product-shaper
+  kind: routing
+  type: positive
+  expected_skill: ux-product-shaper
+  prompt: Run a 5-axis UX discovery alignment pass for our new Audit Log Explorer
+    before we lock the spec.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-pos-4
+  skill: ux-product-shaper
+  kind: routing
+  type: positive
+  expected_skill: ux-product-shaper
+  prompt: Reorganize 14 flat settings pages into a clean information architecture
+    with 3-4 buckets and progressive disclosure.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-nm-2
+  skill: ux-product-shaper
+  kind: routing
+  type: near_miss
+  expected_skill: ux-product-shaper
+  prompt: Design the UX flow for Archive vs Permanent Delete so users don't lose data
+    accidentally.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-nm-3
+  skill: ux-product-shaper
+  kind: routing
+  type: near_miss
+  expected_skill: ux-product-shaper
+  prompt: Shape the async job UX contract for a report export that takes 1s to 90s.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-neg-1
+  skill: ux-product-shaper
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-critic
+  prompt: Red-team this rendered dashboard screenshot using Dieter Rams principles
+    and an intentional subtraction pass.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-neg-5
+  skill: ux-product-shaper
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Write a Python script to parse Apache access logs with regex.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ups-neg-4
+  skill: ux-product-shaper
+  kind: routing
+  type: negative_guard
+  expected_skill: flutter-pro
+  prompt: Fix a RenderFlex overflow and add Material 3 ColorScheme tokens in Flutter.
+  deterministic_checks:
+  - type: json_skill_equals

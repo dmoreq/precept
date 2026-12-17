@@ -91,7 +91,7 @@ Write the audit report with:
 - A `Fail` verdict blocks UI delivery until the Critical and Important findings are fixed or explicitly accepted.
 - Hand implementation fixes to the owning implementation skill or `python-pro`.
 - Hand the merge gate to `code-review`.
-- Use `verify-and-stop` for the decisive final check.
+- Use `debugging-and-error-recovery` for the decisive final check.
 
 ## WCAG 2.2 AA Checklist
 
@@ -156,6 +156,6 @@ Minimalism removes decoration, never access. Fail the audit when any of these ar
 - Use **ux-critic** for heuristic and visual critique after accessibility passes.
 - Use **data-visualization** for chart form and palette; audit the accessible alternative here.
 - Use **code-review** for the merge gate and regression review.
-- Use **verify-and-stop** for the decisive final check.
+- Use **debugging-and-error-recovery** for the decisive final check.
 - Use **code-review** for the merge gate and regression review.
-- Use **flutter-ui-responsive-a11y** when the target platform is Flutter; implement Semantics, responsive breakpoints, and Material 3 theming there, then audit here.
+- Use **flutter-pro** when the target platform is Flutter; implement Semantics, responsive breakpoints, and Material 3 theming there, then audit here.

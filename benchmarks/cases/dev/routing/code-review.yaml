@@ -1,0 +1,82 @@
+skill: code-review
+kind: routing
+split: dev
+cases:
+- case_id: cr-r-002
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: Audit this Rust `unsafe` block and its error handling for memory safety
+    and panics.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-003
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: Check this Python database module for SQL injection, N+1 queries, and style
+    issues.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-004
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: Do a full code review of `auth_handler.py` across safety, performance, and
+    YAGNI.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-008
+  skill: code-review
+  kind: routing
+  type: near_miss
+  expected_skill: code-review
+  prompt: Spot any subtle bugs in this `itertools.groupby` usage.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-009
+  skill: code-review
+  kind: routing
+  type: near_miss
+  expected_skill: code-review
+  prompt: Before I open a PR, is there anything wrong with this Rust slice indexing
+    code?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-012
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: This working Python function has 5 levels of nested `if/else`. Refactor
+    it to use guard clauses without changing behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-016
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Explain the difference between TCP and UDP in two sentences.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: cr-r-015
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: debugging-and-error-recovery
+  prompt: I applied the fix. Run one decisive pytest command to prove it passes and
+    stop.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality

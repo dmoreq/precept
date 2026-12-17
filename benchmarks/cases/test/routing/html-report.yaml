@@ -1,0 +1,73 @@
+skill: html-report
+kind: routing
+split: test
+cases:
+- case_id: rt-hr-pos-1
+  skill: html-report
+  kind: routing
+  type: positive
+  expected_skill: html-report
+  prompt: Generate a single-file, self-contained HTML audit report with light/dark
+    theme tokens and print PDF fidelity.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-pos-5
+  skill: html-report
+  kind: routing
+  type: positive
+  expected_skill: html-report
+  prompt: Fix XSS risk when embedding JSON data into a standalone HTML report's <script>
+    block.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-pos-6
+  skill: html-report
+  kind: routing
+  type: positive
+  expected_skill: html-report
+  prompt: Apply a single Zen preset and dual-theme CSS variables to our executive
+    HTML postmortem.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-nm-1
+  skill: html-report
+  kind: routing
+  type: near_miss
+  expected_skill: html-report
+  prompt: Remove external Google Fonts CDN links from our offline HTML report.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-nm-4
+  skill: html-report
+  kind: routing
+  type: near_miss
+  expected_skill: html-report
+  prompt: 'Why does overflow-x: hidden on body cut off table columns in our HTML report?'
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-neg-3
+  skill: html-report
+  kind: routing
+  type: negative_guard
+  expected_skill: ui-accessibility
+  prompt: Audit our React SaaS checkout page against WCAG 2.2 AA focus and ARIA requirements.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-neg-2
+  skill: html-report
+  kind: routing
+  type: negative_guard
+  expected_skill: plotly-dash
+  prompt: Build an interactive multi-page Plotly Dash web app with dcc.Store and chained
+    callbacks.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-nm-5
+  skill: html-report
+  kind: routing
+  type: near_miss
+  expected_skill: html-report
+  prompt: 'Add print-color-adjust: exact so severity badges keep their colors in Chrome
+    PDF export.'
+  deterministic_checks:
+  - type: json_skill_equals

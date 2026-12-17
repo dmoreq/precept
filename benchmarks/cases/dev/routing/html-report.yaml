@@ -1,0 +1,73 @@
+skill: html-report
+kind: routing
+split: dev
+cases:
+- case_id: rt-hr-pos-2
+  skill: html-report
+  kind: routing
+  type: positive
+  expected_skill: html-report
+  prompt: Fix Print-to-PDF pagination issues (mid-row table splits, orphaned headings,
+    dark background) in our HTML report.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-pos-3
+  skill: html-report
+  kind: routing
+  type: positive
+  expected_skill: html-report
+  prompt: Write a Playwright structural and rendered visual gate script for our standalone
+    report.html.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-pos-4
+  skill: html-report
+  kind: routing
+  type: positive
+  expected_skill: html-report
+  prompt: Embed an inline SVG chart and comparison matrix in an offline-first HTML
+    decision memo.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-nm-2
+  skill: html-report
+  kind: routing
+  type: near_miss
+  expected_skill: html-report
+  prompt: Fix a 4-card KPI row in report.html that overflows at 375px mobile width.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-nm-3
+  skill: html-report
+  kind: routing
+  type: near_miss
+  expected_skill: html-report
+  prompt: Auto-expand <details> sections when printing an HTML report to PDF.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-neg-1
+  skill: html-report
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Write a formal markdown ADR and benchmark report with Mermaid diagrams saved
+    to docs/reports/.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-neg-5
+  skill: html-report
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Convert a CSV file to Parquet using DuckDB CLI.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-hr-neg-4
+  skill: html-report
+  kind: routing
+  type: negative_guard
+  expected_skill: ux-critic
+  prompt: Red-team this rendered dashboard screenshot using Dieter Rams principles
+    and heuristic critique.
+  deterministic_checks:
+  - type: json_skill_equals

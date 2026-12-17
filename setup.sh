@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sync Precept rules and skills to Antigravity, Claude Code, Grok Build, OpenCode, Codex, Zed, and ZCode.
-# Default: user-global, skips Rust skills. See --help.
+# Default: user-global, installs all 28 skills. See --help.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,26 +17,17 @@ MIRROR_NATIVE=false   # also copy skills into native host dirs (duplicates ~/.ag
 HOSTS_FILTER=""       # empty = auto-detect
 HOSTS_FILTER_SET=false
 SUPPORTED_HOSTS=("portable" "antigravity" "claude" "grok" "opencode" "codex" "zed" "zcode")
-WITH_RUST=false       # skip Rust skills by default
-WITH_FLUTTER=false    # skip Flutter/Dart skills by default
+WITH_RUST=true        # include Rust skill (rust-pro) by default
+WITH_FLUTTER=true     # include Flutter/Dart skill (flutter-pro) by default
 WITH_ENGRAM=true      # include engram-first skill by default
 CHECK_TOOLS=false     # opt-in CLI tool status check
 INSTALL_TOOLS=false   # opt-in CLI tool installation
 
-# Rust skills skipped by default unless --with-rust is passed
-RUST_SKILLS=("rust-pro" "rust-async-patterns" "pyo3-maturin")
+# Rust skill controlled by --with-rust / --without-rust
+RUST_SKILLS=("rust-pro")
 
-# Flutter/Dart skills skipped by default unless --with-flutter is passed
-FLUTTER_SKILLS=(
-    "dart-modern-idioms"
-    "flutter-architecture-data"
-    "flutter-codegen-release"
-    "flutter-navigation-routing"
-    "flutter-performance-optimization"
-    "flutter-state-management"
-    "flutter-testing-verification"
-    "flutter-ui-responsive-a11y"
-)
+# Flutter/Dart skill controlled by --with-flutter / --without-flutter
+FLUTTER_SKILLS=("flutter-pro")
 
 usage() {
     cat <<'EOF'
@@ -49,13 +40,13 @@ Options:
   --user             Install user-global (default)
   --host LIST        Comma-separated: antigravity,claude,grok,opencode,codex,zed,zcode,portable
                      Default: portable + antigravity always; claude/grok/opencode/codex/zed/zcode if detected
-  --with-rust        Include Rust skills (rust-pro, rust-async-patterns, pyo3-maturin). Default: skipped.
-  --without-rust     Skip Rust skills (default).
-  --with-flutter     Include Flutter/Dart skills. Default: skipped.
-  --without-flutter  Skip Flutter/Dart skills (default).
+  --with-rust        Include Rust skill (rust-pro). Default: enabled.
+  --without-rust     Skip Rust skill.
+  --with-flutter     Include Flutter/Dart skill (flutter-pro). Default: enabled.
+  --without-flutter  Skip Flutter/Dart skill.
   --with-engram      Include engram-first skill (default).
   --without-engram   Skip engram-first skill (for environments without eg).
-  --all              Include both Rust and Flutter/Dart skills (all 44). The default already targets every detected host.
+  --all              Include Rust, Flutter/Dart, and Engram skills (all 28; same as default).
   --link             Symlink skill folders from this repo (dev). Default is copy.
   --mirror-native    Also copy skills into native host dirs (duplicates ~/.agents/skills; for old hosts)
   --check-tools      Check status of recommended CLI tools after sync (offline)
@@ -578,14 +569,14 @@ log "    scope:       $SCOPE"
 log "    mode:        $MODE"
 log "    skills:      $N_SKILLS"
 if $WITH_RUST; then
-    log "    rust skills: enabled (rust-pro, rust-async-patterns, pyo3-maturin)"
+    log "    rust skills: enabled (rust-pro; default; pass --without-rust to skip)"
 else
-    log "    rust skills: skipped by default (pass --with-rust to enable)"
+    log "    rust skills: skipped (pass --with-rust to enable)"
 fi
 if $WITH_FLUTTER; then
-    log "    flutter skills: enabled (8 Dart/Flutter skills)"
+    log "    flutter skills: enabled (flutter-pro; default; pass --without-flutter to skip)"
 else
-    log "    flutter skills: skipped by default (pass --with-flutter to enable)"
+    log "    flutter skills: skipped (pass --with-flutter to enable)"
 fi
 if $WITH_ENGRAM; then
     log "    engram skill: enabled (engram-first; default; pass --without-engram to skip)"

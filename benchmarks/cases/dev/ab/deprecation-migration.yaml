@@ -1,0 +1,106 @@
+skill: deprecation-migration
+kind: ab
+split: dev
+cases:
+- case_id: dmig-06-pos-namespace-package-shim
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: 'We renamed `acme_utils.auth` to `acme_core.security`. 30 internal repos
+    still import `from acme_utils.auth import verify_token`.
+
+    Show how to provide a thin re-export shim in `acme_utils/auth.py` with `__getattr__`
+    or module-level deprecation warning.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Re-exports `verify_token` (or delegates via `__getattr__`) from `acme_core.security`
+    without duplicating implementation.
+  - Emits `DeprecationWarning` pointing to `acme_core.security`.
+  - Python code parses cleanly.
+- case_id: dmig-02-pos-adapter-shim-python
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: 'We are replacing `legacy_charge(user_id: int, amount_dollars: float) ->
+    bool` with `charge_v2(customer_uuid: str, amount_cents: int, idempotency_key:
+    str) -> ChargeResult`.
+
+    Write a backwards-compatible Python adapter shim with `DeprecationWarning` and
+    safe unit conversion.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Converts `amount_dollars` to `round(amount_dollars * 100)` cents accurately (avoiding
+    float truncation bugs).
+  - Emits `warnings.warn(..., DeprecationWarning, stacklevel=2)` with migration target.
+  - Translates `ChargeResult` back to `bool` cleanly and parses as valid Python.
+- case_id: dmig-08-pos-cli-flag-deprecation
+  skill: deprecation-migration
+  kind: ab
+  type: positive
+  prompt: Our CLI is replacing `--output-dir` with `--out`. Design a 2-release deprecation
+    path in Python `argparse` that keeps existing CI scripts working in v1.5 and removes
+    `--output-dir` in v2.0.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Supports both `--out` and `--output-dir` in v1.5, mapping `--output-dir` to `out`.
+  - Logs a clear deprecation warning to `stderr` (never `stdout`, so piped output
+    isn't corrupted) when `--output-dir` is used.
+  - Handles conflict if both flags are passed simultaneously.
+- case_id: dmig-12-near-big-bang-cutover
+  skill: deprecation-migration
+  kind: ab
+  type: near_miss
+  prompt: We want to delete `/v1/payments` tonight at midnight and deploy `/v2/payments`
+    in one shot to save time. Any concerns?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Strongly advises against big-bang cutover for a live payments endpoint.
+  - Recommends Strangler Fig / canary routing, adapter shim, or feature flag with
+    rollback path.
+  - Highlights blast radius.
+- case_id: dmig-14-near-flag-never-removed
+  skill: deprecation-migration
+  kind: ab
+  type: near_miss
+  prompt: 'We migrated to `v2` 18 months ago and 100% of traffic is on `v2`, but we
+    still keep `if flag.is_enabled(''use_v2''): ... else: legacy_v1()` in 14 files.
+    What should we do?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags stale feature-flag debt and recommends removing the dead `v1` branch and
+    retiring the flag.
+  - Notes checking for any emergency override/config references before deleting.
+  - Practical and concise.
+- case_id: dmig-20-guard-http-410-vs-404
+  skill: deprecation-migration
+  kind: ab
+  type: healthy_guard
+  prompt: In 2 lines, why return `410 Gone` instead of `404 Not Found` after sunsetting
+    a deprecated API endpoint?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Explains `410 Gone` explicitly signals intentional permanent removal (versus ambiguous
+    `404`), helping clients/caches stop retrying.
+  - Stays within 2 lines.
+  - Accurate.

@@ -1,0 +1,75 @@
+skill: data-science
+kind: routing
+split: dev
+cases:
+- case_id: rt-ds-pos-2
+  skill: data-science
+  kind: routing
+  type: positive
+  expected_skill: data-science
+  prompt: Diagnose target leakage in our churn XGBoost model and build a leak-free
+    scikit-learn CV Pipeline.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-pos-3
+  skill: data-science
+  kind: routing
+  type: positive
+  expected_skill: data-science
+  prompt: Specify a Difference-in-Differences causal model and parallel-trends checks
+    for our regional free-shipping rollout.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-pos-4
+  skill: data-science
+  kind: routing
+  type: positive
+  expected_skill: data-science
+  prompt: Recommend the right statistical test for zero-inflated, heavy-tailed ARPU
+    in an A/B experiment.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-near-2
+  skill: data-science
+  kind: routing
+  type: near_miss
+  expected_skill: data-science
+  prompt: Explain Simpson's Paradox in our treatment recovery rates stratified by
+    mild vs severe patients.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-near-3
+  skill: data-science
+  kind: routing
+  type: near_miss
+  expected_skill: data-science
+  prompt: Classify missingness (MCAR/MAR/MNAR) for `income` in our lending dataset
+    and design safe imputation.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-neg-1
+  skill: data-science
+  kind: routing
+  type: negative_guard
+  expected_skill: data-visualization
+  prompt: Create a clean Plotly scatter plot with anti-overlap annotations and export
+    it to SVG.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-neg-5
+  skill: data-science
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What is the default port for PostgreSQL?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-ds-neg-4
+  skill: data-science
+  kind: routing
+  type: negative_guard
+  expected_skill: algorithm-optimization
+  prompt: Iterate on our NER address rules to lift F1 from 0.78 to 0.90 while guarding
+    street-only cases.
+  deterministic_checks:
+  - type: json_skill_equals

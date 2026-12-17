@@ -1,0 +1,73 @@
+skill: codebase-contracts
+kind: routing
+split: test
+cases:
+- case_id: rt-cc-pos-1
+  skill: codebase-contracts
+  kind: routing
+  type: positive
+  expected_skill: codebase-contracts
+  prompt: Generate a Peanuts/Hay directory README.md contract from the code in `src/auth/`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-pos-5
+  skill: codebase-contracts
+  kind: routing
+  type: positive
+  expected_skill: codebase-contracts
+  prompt: Compare our `SPEC.md` rate-limit rules against the directory README and
+    `limiter.py` to surface any contract drift.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-pos-6
+  skill: codebase-contracts
+  kind: routing
+  type: positive
+  expected_skill: codebase-contracts
+  prompt: Audit our directory READMEs for dependency-direction invariant violations
+    and stale CLI flags.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-near-1
+  skill: codebase-contracts
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-contracts
+  prompt: Update `src/worker/README.md` because our env vars and test commands changed
+    and no longer match the code.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-near-4
+  skill: codebase-contracts
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-contracts
+  prompt: Create a concise module contract README documenting public surface, invariants,
+    and env vars for `src/ingest/`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-neg-3
+  skill: codebase-contracts
+  kind: routing
+  type: negative_guard
+  expected_skill: tech-research
+  prompt: Fetch the latest FastAPI lifespan documentation using Context7.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-neg-2
+  skill: codebase-contracts
+  kind: routing
+  type: negative_guard
+  expected_skill: codebase-minimalism
+  prompt: Scan `src/` to find duplicate helper functions and DTO clones across modules.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-cc-near-5
+  skill: codebase-contracts
+  kind: routing
+  type: near_miss
+  expected_skill: codebase-contracts
+  prompt: Our API error status code changed from 400 to 422; audit spec vs code drift
+    and align them.
+  deterministic_checks:
+  - type: json_skill_equals

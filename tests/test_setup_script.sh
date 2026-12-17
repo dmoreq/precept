@@ -25,39 +25,33 @@ assert_not_contains() {
     fi
 }
 
-# Test 1: Default dry-run must skip Rust skills and include core skills.
+# Test 1: Default dry-run installs all 28 skills (including rust-pro, flutter-pro, engram-first).
 OUT_DEFAULT="$("$REPO_DIR/setup.sh" --dry-run)"
-assert_not_contains "$OUT_DEFAULT" "skill rust-pro ->" "rust-pro was synced by default"
-assert_not_contains "$OUT_DEFAULT" "skill rust-async-patterns ->" "rust-async-patterns was synced by default"
-assert_not_contains "$OUT_DEFAULT" "skill pyo3-maturin ->" "pyo3-maturin was synced by default"
-assert_not_contains "$OUT_DEFAULT" "skill flutter-architecture-data ->" "flutter-architecture-data was synced by default"
-assert_not_contains "$OUT_DEFAULT" "skill dart-modern-idioms ->" "dart-modern-idioms was synced by default"
+assert_contains "$OUT_DEFAULT" "skill rust-pro ->" "rust-pro was not synced by default"
+assert_contains "$OUT_DEFAULT" "skill flutter-pro ->" "flutter-pro was not synced by default"
 assert_contains "$OUT_DEFAULT" "skill code-minimalism ->" "code-minimalism was not synced"
-assert_contains "$OUT_DEFAULT" "skill verify-and-stop ->" "verify-and-stop was not synced"
+assert_contains "$OUT_DEFAULT" "skill debugging-and-error-recovery ->" "debugging-and-error-recovery was not synced"
 assert_contains "$OUT_DEFAULT" "skill ux-product-shaper ->" "ux-product-shaper was not synced"
 assert_contains "$OUT_DEFAULT" "skill design-system ->" "design-system was not synced"
-echo "  Default dry-run skips Rust and includes core skills"
+echo "  Default dry-run includes all 28 skills"
 
-# Test 2: --with-rust includes all Rust skills.
-OUT_RUST="$("$REPO_DIR/setup.sh" --dry-run --with-rust)"
-assert_contains "$OUT_RUST" "skill rust-pro ->" "rust-pro was not synced with --with-rust"
-assert_contains "$OUT_RUST" "skill rust-async-patterns ->" "rust-async-patterns was not synced with --with-rust"
-assert_contains "$OUT_RUST" "skill pyo3-maturin ->" "pyo3-maturin was not synced with --with-rust"
-assert_not_contains "$OUT_RUST" "skill flutter-architecture-data ->" "flutter skill was synced with --with-rust"
-echo "  --with-rust syncs Rust skills"
+# Test 2: --without-rust skips rust-pro while keeping flutter-pro.
+OUT_NO_RUST="$("$REPO_DIR/setup.sh" --dry-run --without-rust)"
+assert_not_contains "$OUT_NO_RUST" "skill rust-pro ->" "rust-pro was synced with --without-rust"
+assert_contains "$OUT_NO_RUST" "skill flutter-pro ->" "flutter-pro was skipped with --without-rust"
+echo "  --without-rust skips Rust skill"
 
-# Test 2b: --with-flutter includes Dart/Flutter skills and not Rust.
-OUT_FLUTTER="$("$REPO_DIR/setup.sh" --dry-run --with-flutter)"
-assert_contains "$OUT_FLUTTER" "skill dart-modern-idioms ->" "dart-modern-idioms was not synced with --with-flutter"
-assert_contains "$OUT_FLUTTER" "skill flutter-architecture-data ->" "flutter-architecture-data was not synced with --with-flutter"
-assert_not_contains "$OUT_FLUTTER" "skill rust-pro ->" "rust-pro was synced with --with-flutter"
-echo "  --with-flutter syncs Dart/Flutter skills"
+# Test 2b: --without-flutter skips flutter-pro while keeping rust-pro.
+OUT_NO_FLUTTER="$("$REPO_DIR/setup.sh" --dry-run --without-flutter)"
+assert_not_contains "$OUT_NO_FLUTTER" "skill flutter-pro ->" "flutter-pro was synced with --without-flutter"
+assert_contains "$OUT_NO_FLUTTER" "skill rust-pro ->" "rust-pro was skipped with --without-flutter"
+echo "  --without-flutter skips Flutter skill"
 
-# Test 2c: --all includes both optional groups.
+# Test 2c: --all includes all 28 skills.
 OUT_ALL="$("$REPO_DIR/setup.sh" --dry-run --all)"
 assert_contains "$OUT_ALL" "skill rust-pro ->" "--all did not include Rust"
-assert_contains "$OUT_ALL" "skill flutter-ui-responsive-a11y ->" "--all did not include Flutter"
-echo "  --all syncs both optional groups"
+assert_contains "$OUT_ALL" "skill flutter-pro ->" "--all did not include Flutter"
+echo "  --all syncs all 28 skills"
 
 # Test 2d: --without-engram skips engram-first; default includes engram-first.
 assert_contains "$OUT_DEFAULT" "skill engram-first ->" "engram-first was not synced by default"
@@ -113,13 +107,13 @@ echo "  Invalid host values are rejected"
 INSTALL_HOME="$TEST_HOME/install"
 HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
 SKILL_COUNT="$(find "$INSTALL_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$SKILL_COUNT" == "33" ]] || fail "portable install wrote $SKILL_COUNT skills, expected 33"
+[[ "$SKILL_COUNT" == "28" ]] || fail "portable install wrote $SKILL_COUNT skills, expected 28"
 [[ -f "$INSTALL_HOME/.agents/skills/.precept-managed" ]] || fail "portable install did not write a manifest"
 [[ ! -e "$INSTALL_HOME/.agents/skills/.agent-grimoire-managed" ]] || fail "portable install wrote the grimoire manifest"
 [[ ! -e "$INSTALL_HOME/.agents/skills/.agent-skills-managed" ]] || fail "portable install wrote the legacy manifest"
-[[ ! -d "$INSTALL_HOME/.agents/skills/rust-pro" ]] || fail "portable install included rust-pro"
-[[ ! -d "$INSTALL_HOME/.agents/skills/flutter-architecture-data" ]] || fail "portable install included Flutter by default"
-echo "  Non-dry portable install writes 33 base skills and a manifest"
+[[ -d "$INSTALL_HOME/.agents/skills/rust-pro" ]] || fail "portable install missing rust-pro"
+[[ -d "$INSTALL_HOME/.agents/skills/flutter-pro" ]] || fail "portable install missing flutter-pro"
+echo "  Non-dry portable install writes 28 skills and a manifest"
 
 # Test 5a: a pre-rename .agent-skills-managed manifest authorizes an update, then is replaced.
 LEGACY_HOME="$TEST_HOME/legacy"
@@ -149,24 +143,21 @@ grep -qxF "code-review" "$GRIMOIRE_DEST/.precept-managed" || fail "grimoire inst
 grep -Fq "name: code-review" "$GRIMOIRE_DEST/code-review/SKILL.md" || fail "grimoire manifest did not authorize the skill update"
 echo "  .agent-grimoire-managed migrates into .precept-managed and is removed"
 
-# Test 5b: --with-flutter installs 41 skills including Dart/Flutter.
+# Test 5b: --without-flutter installs 27 skills without flutter-pro.
 FLUTTER_HOME="$TEST_HOME/flutter"
-HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable --with-flutter >/dev/null
-FLUTTER_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$FLUTTER_COUNT" == "41" ]] || fail "flutter install wrote $FLUTTER_COUNT skills, expected 41"
-[[ -f "$FLUTTER_HOME/.agents/skills/flutter-architecture-data/SKILL.md" ]] || fail "flutter install missing flutter-architecture-data"
-[[ -f "$FLUTTER_HOME/.agents/skills/dart-modern-idioms/SKILL.md" ]] || fail "flutter install missing dart-modern-idioms"
-[[ ! -d "$FLUTTER_HOME/.agents/skills/rust-pro" ]] || fail "flutter install included rust-pro"
-echo "  --with-flutter installs 41 skills including Dart/Flutter"
-
-# Test 5c: running without Flutter removes previously installed Flutter skills.
 HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
+FLUTTER_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+[[ "$FLUTTER_COUNT" == "28" ]] || fail "default install wrote $FLUTTER_COUNT skills, expected 28"
+[[ -f "$FLUTTER_HOME/.agents/skills/flutter-pro/SKILL.md" ]] || fail "default install missing flutter-pro"
+[[ -f "$FLUTTER_HOME/.agents/skills/rust-pro/SKILL.md" ]] || fail "default install missing rust-pro"
+
+# Test 5c: running with --without-flutter revokes flutter-pro cleanly.
+HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable --without-flutter >/dev/null
 REVOKED_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$REVOKED_COUNT" == "33" ]] || fail "revoke left $REVOKED_COUNT skills, expected 33"
-[[ ! -e "$FLUTTER_HOME/.agents/skills/flutter-architecture-data" ]] || fail "revoke kept flutter-architecture-data"
-[[ ! -e "$FLUTTER_HOME/.agents/skills/dart-modern-idioms" ]] || fail "revoke kept dart-modern-idioms"
+[[ "$REVOKED_COUNT" == "27" ]] || fail "revoke left $REVOKED_COUNT skills, expected 27"
+[[ ! -e "$FLUTTER_HOME/.agents/skills/flutter-pro" ]] || fail "revoke kept flutter-pro"
 [[ -f "$FLUTTER_HOME/.agents/skills/code-review/SKILL.md" ]] || fail "revoke removed a base skill"
-echo "  Running without Flutter revokes Dart/Flutter skills"
+echo "  Running with --without-flutter revokes flutter-pro"
 
 # Test 6: --host codex installs portable skills and does not create native skills.
 CODEX_HOME="$TEST_HOME/codex"
@@ -307,7 +298,7 @@ Keep this custom Claude section.
 MD
 HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
 CLAUDE_SKILL_COUNT="$(find "$CLAUDE_HOME/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$CLAUDE_SKILL_COUNT" == "33" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 33"
+[[ "$CLAUDE_SKILL_COUNT" == "28" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 28"
 [[ -f "$CLAUDE_HOME/.claude/skills/.precept-managed" ]] || fail "claude install did not write a manifest"
 [[ ! -e "$CLAUDE_HOME/.agents/skills" ]] || fail "--host claude unexpectedly wrote portable skills"
 grep -Fq "# Global Agent Rules" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install did not write Global Agent Rules"

@@ -14,10 +14,10 @@ One bounded context per table. Stop after one context unless the user asked for 
 
 1. Lock inputs and outputs with tests before any edit (`python-testing`).
 2. If the canonical symbol is a public or facade name, migrate with `deprecation-migration`.
-3. After callers point at the canonical symbol, local nesting cleanup is `code-simplification`.
+3. After callers point at the canonical symbol, local nesting cleanup is `code-minimalism`.
 4. If two live symbols both look canonical, lock the choice with `doubt-driven-development`.
 5. Claimed hot-path cost needs a measured profile (`python-performance`). Do not invent latency numbers.
-6. Merge through `code-review`. Stop with `verify-and-stop`.
+6. Merge through `code-review`. Stop with `debugging-and-error-recovery`.
 
 ## Greedy DRY
 

@@ -1,0 +1,75 @@
+skill: data-visualization
+kind: routing
+split: test
+cases:
+- case_id: rt-dv-pos-1
+  skill: data-visualization
+  kind: routing
+  type: positive
+  expected_skill: data-visualization
+  prompt: Write Python Plotly code for a clean quarterly revenue bar chart with direct
+    labels and SVG export.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-pos-5
+  skill: data-visualization
+  kind: routing
+  type: positive
+  expected_skill: data-visualization
+  prompt: Replace a red-green Plotly chart with a colorblind-safe palette and end-of-line
+    labels.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-pos-6
+  skill: data-visualization
+  kind: routing
+  type: positive
+  expected_skill: data-visualization
+  prompt: Plot a forecast line with 95% confidence band shading in Plotly and export
+    to SVG.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-near-1
+  skill: data-visualization
+  kind: routing
+  type: near_miss
+  expected_skill: data-visualization
+  prompt: Build a Plotly cohort retention heatmap with adaptive cell text contrast
+    and sequential colors.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-near-4
+  skill: data-visualization
+  kind: routing
+  type: near_miss
+  expected_skill: data-visualization
+  prompt: Fix `fig.write_image('out.svg')` kaleido error and clean up title/subtitle
+    margins in Plotly.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-neg-3
+  skill: data-visualization
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Turn these validated retention numbers into a 1-page executive decision
+    memo.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-neg-2
+  skill: data-visualization
+  kind: routing
+  type: negative_guard
+  expected_skill: plotly-dash
+  prompt: Build a multi-page Plotly Dash web app with dcc.Store and interactive callbacks.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dv-near-5
+  skill: data-visualization
+  kind: routing
+  type: near_miss
+  expected_skill: data-visualization
+  prompt: Why should we avoid the Rainbow/Jet colorscale and 3D pie charts in our
+    report figures?
+  deterministic_checks:
+  - type: json_skill_equals

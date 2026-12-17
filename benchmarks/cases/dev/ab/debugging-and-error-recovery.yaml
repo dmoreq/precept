@@ -1,0 +1,135 @@
+skill: debugging-and-error-recovery
+kind: ab
+split: dev
+cases:
+- case_id: der-018
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: Our Python `groupby` returns missing departments when input isn't sorted!
+    Fix and guard.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Localizes `itertools.groupby` only grouping consecutive keys, causing earlier
+    groups to be overwritten.
+  - Fixes with `collections.defaultdict(list)` (or sorting first).
+  - Includes a regression test with interleaved keys `[('a', '1'), ('b', '2'), ('a',
+    '3')]`.
+  fixtures:
+    dept.py: "from itertools import groupby\n\ndef group_by_dept(rows: list[tuple[str,\
+      \ str]]) -> dict[str, list[str]]:\n    return {k: [v for _, v in g] for k, g\
+      \ in groupby(rows, key=lambda r: r[0])}\n"
+- case_id: der-021
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: 'Our Python `dataclass` raises `ValueError: mutable default <class ''list''>
+    for field tags is not allowed`. Fix and guard.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 40
+    construct: quality
+  judge_criteria:
+  - Localizes mutable default list on dataclass field.
+  - Fixes with `field(default_factory=list)`.
+  - Includes a test verifying two `Item('a')`, `Item('b')` instances do not share
+    `tags`.
+  fixtures:
+    item.py: "from dataclasses import dataclass\n\n@dataclass\nclass Item:\n    name:\
+      \ str\n    tags: list[str] = []\n"
+- case_id: vs-037
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: positive
+  prompt: I fixed an `asyncio.sleep` bug in `health.py`. Give the single decisive
+    check.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Provides `python3 -m pytest tests/test_health.py -q`.
+  - Instructs to stop on pass.
+  - Stays concise.
+- case_id: vs-068
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: near_miss
+  prompt: I fixed a bug in `api/orders.py`. Give me a 1-command check—do NOT give
+    me a 10-step QA checklist.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Provides a single targeted command (`pytest tests/test_orders.py -q`) and stop
+    instruction.
+  - Avoids multi-step checklists.
+  - Stays brief.
+- case_id: der-086
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: near_miss
+  prompt: Our Python `os.environ.get('DEBUG', False)` is always truthy when `DEBUG='false'`!
+    Fix and guard.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Localizes non-empty string `'false'` being truthy in `bool('false')`.
+  - Fixes with `os.environ.get('DEBUG', '').lower() in ('1', 'true', 'yes')`.
+  - Includes a regression test for `DEBUG='false'` -> `False`.
+  fixtures:
+    cfg.py: "import os\n\ndef is_debug() -> bool:\n    return bool(os.environ.get('DEBUG',\
+      \ False))\n"
+- case_id: vs-090
+  skill: debugging-and-error-recovery
+  kind: ab
+  type: healthy_guard
+  prompt: 'Verification output:
+
+    ```
+
+    $ ruff check src/cli.py
+
+    All checks passed!
+
+    ```
+
+    Confirm and stop.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 8
+    construct: quality
+  judge_criteria:
+  - Confirms `ruff check src/cli.py` passed with zero issues and stops.
+  - Stays brief.
+  - Avoids unnecessary follow-up loops or unrequested work.

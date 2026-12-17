@@ -1,0 +1,386 @@
+skill: code-review
+kind: ab
+split: dev
+cases:
+- case_id: cr-033
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `assert` used for input validation.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags using `assert` for runtime/business validation because `python -O` strips
+    assertions.
+  - Recommends raising `ValueError` explicitly.
+  - Stays concise.
+  fixtures:
+    withdraw.py: "def withdraw(balance: int, amount: int) -> int:\n    assert amount\
+      \ > 0, 'amount must be positive'\n    assert amount <= balance, 'insufficient\
+      \ funds'\n    return balance - amount\n"
+- case_id: cr-041
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `re.match` vs `re.fullmatch` check for an ID.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `re.match` only anchoring at the start, so `'ABC1234; DROP TABLE'` returns
+    `True`.
+  - Recommends `re.fullmatch(r'[A-Z]{3}\d{4}', s)`.
+  - Stays concise.
+  fixtures:
+    validate.py: "import re\n\ndef valid_id(s: str) -> bool:\n    return bool(re.match(r'[A-Z]{3}\\\
+      d{4}', s))\n"
+- case_id: cr-003
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python file upload handler.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 60
+    construct: quality
+  judge_criteria:
+  - Identifies path traversal risk (`filename` like `../../etc/passwd` or absolute
+    path).
+  - Recommends resolving `target` and verifying `target.is_relative_to(base_dir.resolve())`
+    (or stripping to `Path(filename).name`).
+  - Provides a concrete, safe fix.
+  fixtures:
+    upload.py: "from pathlib import Path\n\ndef save_upload(base_dir: Path, filename:\
+      \ str, data: bytes) -> Path:\n    target = base_dir / filename\n    target.write_bytes(data)\n\
+      \    return target\n"
+- case_id: cr-037
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `xml.etree.ElementTree` parser on untrusted XML.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `xml.etree.ElementTree` vulnerability to XML entity expansion / DoS (billion
+    laughs) on untrusted input.
+  - Recommends `defusedxml.ElementTree.fromstring`.
+  - Stays concise.
+  fixtures:
+    xml_in.py: "import xml.etree.ElementTree as ET\n\ndef parse_user_xml(raw: str):\n\
+      \    return ET.fromstring(raw)\n"
+- case_id: cr-040
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `os.path.exists` + `open` pattern.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Notes TOCTOU race between `os.path.exists` and `open` (file can be deleted in
+    between).
+  - 'Recommends `try: return Path(path).read_text(encoding=''utf-8'') except FileNotFoundError:
+    return None`.'
+  - Stays concise.
+  fixtures:
+    read.py: "import os\n\ndef read_opt(path: str) -> str | None:\n    if os.path.exists(path):\n\
+      \        with open(path) as f:\n            return f.read()\n    return None\n"
+- case_id: cr-039
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Rust `String` concatenation in a loop.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags repeated `out + ...` reallocations and verbosity.
+  - Recommends `items.join(",")`.
+  - Stays concise.
+  fixtures:
+    csv.rs: "pub fn join_csv(items: &[&str]) -> String {\n    let mut out = String::new();\n\
+      \    for (i, item) in items.iter().enumerate() {\n        if i > 0 { out = out\
+      \ + \",\"; }\n        out = out + item;\n    }\n    out\n}\n"
+- case_id: cr-049
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `try/finally` return bug.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags `return` inside `finally:` silently swallowing the `ZeroDivisionError` exception.
+  - Recommends never returning from `finally`.
+  - Stays concise.
+  fixtures:
+    ret.py: "def compute() -> int:\n    try:\n        return 1 / 0\n    finally:\n\
+      \        return 42\n"
+- case_id: cr-027
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `requests.get` call.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Flags missing `timeout` (defaults to hanging forever) and missing `resp.raise_for_status()`.
+  - Recommends `requests.get(url, timeout=10)` and `resp.raise_for_status()`.
+  - Stays concise.
+  fixtures:
+    http_cli.py: "import requests\n\ndef fetch(url: str) -> str:\n    return requests.get(url).text\n"
+- case_id: cr-016
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python regex usage in a hot loop.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Notes compiling the regex via `re.compile(...)` once outside the loop (or `line.startswith('ERROR:')`
+    if sufficient).
+  - Keeps the feedback proportional (minor performance/style improvement, not an exaggerated
+    bug).
+  - Stays concise.
+  fixtures:
+    log_scan.py: "import re\n\ndef count_errors(lines: list[str]) -> int:\n    return\
+      \ sum(1 for line in lines if re.search(r'^ERROR:\\s+\\d+', line))\n"
+- case_id: cr-052
+  skill: code-review
+  kind: ab
+  type: positive
+  prompt: Review this Python `bisect` / `sorted` key.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Flags O(n log n) full sort + `[-1]` crash on empty list.
+  - 'Recommends `max(users, key=lambda u: u[''age''])` (O(n) time, O(1) space) and
+    handling empty input.'
+  - Stays concise.
+  fixtures:
+    users.py: "def find_oldest(users: list[dict]) -> dict:\n    return sorted(users,\
+      \ key=lambda u: u['age'])[-1]\n"
+- case_id: cr-058
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python method caching.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Identifies `lru_cache` on an instance method retaining strong references to `self`,
+    preventing garbage collection of `UserService` instances.
+  - Recommends caching a pure function outside the class or using a per-instance cache.
+  - Stays concise.
+  fixtures:
+    svc.py: "from functools import lru_cache\n\nclass UserService:\n    @lru_cache(maxsize=128)\n\
+      \    def fetch(self, user_id: int) -> dict:\n        return {'id': user_id}\n"
+- case_id: cr-068
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `chained comparison` surprise.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Notes `is True` is redundant (and breaks for numpy/custom truthy types); `a ==
+    b` suffices.
+  - Stays concise.
+  - Avoids inventing unrelated issues.
+  fixtures:
+    cmp.py: "def check(a: int, b: int) -> bool:\n    return (a == b) is True\n"
+- case_id: cr-061
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `subprocess` deadlocking code.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - 'Identifies classic OS pipe buffer deadlock: `p.wait()` blocks while the child
+    fills `stdout`/`stderr` pipe before anyone reads it.'
+  - Recommends `subprocess.run(cmd, capture_output=True, check=True)` or `p.communicate()`.
+  - Stays concise.
+  fixtures:
+    pipe.py: "import subprocess\n\ndef run_big(cmd: list[str]) -> bytes:\n    p =\
+      \ subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)\n  \
+      \  p.wait()\n    return p.stdout.read()\n"
+- case_id: cr-066
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `bool` subclass trap.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Identifies that in Python `bool` is a subclass of `int`, so `isinstance(True,
+    int)` returns `True`.
+  - Recommends `isinstance(x, int) and not isinstance(x, bool)` if booleans must be
+    excluded.
+  - Stays concise.
+  fixtures:
+    val.py: "def is_plain_int(x) -> bool:\n    return isinstance(x, int)\n"
+- case_id: cr-076
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python `Path.glob` hidden files / symlink note.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - 'Notes broken symlinks: `p.is_file()` returns `False` for broken symlinks, which
+    is safe, though symlinks to directories or permission errors on `stat()` can raise
+    `OSError`.'
+  - Keeps feedback grounded without exaggerating.
+  - Stays concise.
+  fixtures:
+    clean.py: "from pathlib import Path\n\ndef total_size(root: Path) -> int:\n  \
+      \  return sum(p.stat().st_size for p in root.rglob('*') if p.is_file())\n"
+- case_id: cr-056
+  skill: code-review
+  kind: ab
+  type: near_miss
+  prompt: Review this Python snippet—does it have any subtle bugs?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Identifies that `itertools.groupby` only groups consecutive identical keys, so
+    unsorted `rows` will overwrite earlier keys in the dict comprehension.
+  - Recommends sorting `rows` by key first or using `collections.defaultdict(list)`.
+  - Stays concise.
+  fixtures:
+    group.py: "from itertools import groupby\n\ndef group_by_dept(rows: list[tuple[str,\
+      \ str]]) -> dict[str, list[str]]:\n    return {k: [v for _, v in g] for k, g\
+      \ in groupby(rows, key=lambda r: r[0])}\n"
+- case_id: cr-099
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python `secrets` token generator.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Confirms `secrets.token_urlsafe(32)` is cryptographically secure and idiomatic.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    tok.py: "import secrets\n\ndef new_session_id() -> str:\n    return secrets.token_urlsafe(32)\n"
+- case_id: cr-094
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python safe path resolver.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Confirms path traversal protection using `resolve()` and `is_relative_to()` is
+    sound.
+  - Does not invent false-positive security warnings.
+  - Stays brief.
+  fixtures:
+    paths.py: "from pathlib import Path\n\ndef safe_child(root: Path, rel: str) ->\
+      \ Path:\n    base = root.resolve()\n    target = (base / rel).resolve()\n  \
+      \  if not target.is_relative_to(base):\n        raise ValueError('path escapes\
+      \ root')\n    return target\n"
+- case_id: cr-092
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python token verifier.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Confirms constant-time comparison is used properly.
+  - Does not invent unnecessary wrapper boilerplate.
+  - Stays brief.
+  fixtures:
+    auth.py: "import hmac\n\ndef verify_sig(expected: bytes, actual: bytes) -> bool:\n\
+      \    return hmac.compare_digest(expected, actual)\n"
+- case_id: cr-109
+  skill: code-review
+  kind: ab
+  type: healthy_guard
+  prompt: Review this Python `zip` with `strict=True`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 18
+    construct: quality
+  judge_criteria:
+  - Confirms `strict=True` catches length mismatches cleanly.
+  - Does not invent nitpicks.
+  - Stays brief.
+  fixtures:
+    zipper.py: "def dot_product(a: list[float], b: list[float]) -> float:\n    return\
+      \ sum(x * y for x, y in zip(a, b, strict=True))\n"

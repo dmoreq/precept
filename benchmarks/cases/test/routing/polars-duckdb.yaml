@@ -1,0 +1,74 @@
+skill: polars-duckdb
+kind: routing
+split: test
+cases:
+- case_id: pd-r-001
+  skill: polars-duckdb
+  kind: routing
+  type: positive
+  expected_skill: polars-duckdb
+  prompt: Rewrite this slow Pandas `iterrows` ETL script using Polars `scan_parquet`
+    and `sink_parquet`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-005
+  skill: polars-duckdb
+  kind: routing
+  type: positive
+  expected_skill: polars-duckdb
+  prompt: Modernize this Pandas 1.x script to Pandas 2.x with `dtype_backend='pyarrow'`
+    and Copy-on-Write.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-006
+  skill: polars-duckdb
+  kind: routing
+  type: positive
+  expected_skill: polars-duckdb
+  prompt: Fix this Polars `read_parquet().filter()` pipeline to use lazy predicate
+    and projection pushdown.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-007
+  skill: polars-duckdb
+  kind: routing
+  type: near_miss
+  expected_skill: polars-duckdb
+  prompt: Replace `map_elements` Python UDF in Polars with native `.str` and `.when/.then`
+    expressions.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-010
+  skill: polars-duckdb
+  kind: routing
+  type: near_miss
+  expected_skill: polars-duckdb
+  prompt: Preserve leading zeros on `zip_code` when reading CSVs in Polars and Pandas
+    2.x.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-014
+  skill: polars-duckdb
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Download 300 Parquet files from S3 in parallel using `ThreadPoolExecutor`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-013
+  skill: polars-duckdb
+  kind: routing
+  type: negative_guard
+  expected_skill: python-testing
+  prompt: Write `pytest` tests using `tmp_path` for `export_csv(rows, out_path)`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pd-r-011
+  skill: polars-duckdb
+  kind: routing
+  type: near_miss
+  expected_skill: polars-duckdb
+  prompt: Use `polars.selectors` and `.over('user_id')` window functions for 7-day
+    rolling spend.
+  deterministic_checks:
+  - type: json_skill_equals

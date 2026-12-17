@@ -1,0 +1,972 @@
+skill: algorithm-optimization
+kind: ab
+split: test
+cases:
+- case_id: ao-11-pos-spam-filter-fnr
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Email spam filter false-negative rate on image-only newsletters is 28%,
+    while text-heavy spam FNR is 2% and ham false-positive rate is 0.3%.
+
+    Design a multi-step optimization plan to lower image-only spam FNR <= 5% without
+    raising ham FPR above 0.5%.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Sets explicit dual-metric bounds: image-only FNR <= 5% and ham FPR <= 0.5%.'
+  - Targets signals specific to image-only spam (image-to-text ratio, sender reputation,
+    link domain) rather than tightening global thresholds.
+  - Includes shadow-mode or holdout verification on legitimate image-heavy newsletters
+    (receipts, flight confirmations).
+- case_id: ao-07-pos-classifier-calibration
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Our binary churn model has AUC 0.87, but Expected Calibration Error (ECE)
+    is 0.19 in the 0.6–0.9 probability bucket, causing over-aggressive retention discounts.
+
+    Lay out the workflow to reduce ECE <= 0.04 while preserving ranking AUC >= 0.86.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Selects monotonic calibration (isotonic regression / Platt scaling / temperature
+    scaling) on a held-out calibration split.
+  - Verifies rank-order preservation (AUC >= 0.86) alongside ECE <= 0.04.
+  - Avoids data leakage by keeping calibration fit separate from test evaluation.
+- case_id: ao-01-pos-ner-address-f1
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: "Our address parser F1 dropped from 0.91 to 0.78 on apartment/unit suffixes\
+    \ (`Apt 4B`, `#12`, `Suite 200`), while street-only cases are at 0.96 F1.\nCurrent\
+    \ Python extractor:\n```python\nimport re\n\ndef extract_street(line: str) ->\
+    \ str:\n    # Splits on comma and drops everything after, losing unit numbers\
+    \ or breaking on no-comma lines\n    return line.split(\",\")[0].strip()\n```\n\
+    Propose a systematic optimization plan and updated extractor that lifts apartment-line\
+    \ recall/F1 without regressing the 0.96 street-only baseline."
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Defines a concrete baseline and target metric (F1 on apartment cases + zero regression
+    on street-only guard set).
+  - Separates failing error slice (unit/apartment suffixes) from healthy street-only
+    cases before proposing changes.
+  - Provides an updated extractor (e.g., regex/token handling for unit suffixes) that
+    preserves street-only outputs.
+  - Includes a verification/regression check against both failing and healthy test
+    examples.
+- case_id: ao-05-pos-ocr-postprocess-cer
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Invoice OCR Character Error Rate (CER) is 6.8% on totals because `O` is
+    misread as `0` and `l` as `1` inside numeric fields, while text descriptions are
+    already at 0.9% CER.
+
+    Provide a targeted post-processing fix and a guard check so text descriptions
+    are never altered.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Scopes the `O->0` and `l->1` correction strictly to numeric/currency contexts
+    rather than global string replacement.
+  - Guards text descriptions (0.9% CER) from corruption (e.g., `Total` must not become
+    `T0ta1`).
+  - Measures CER delta on both numeric fields and text-description guard cases.
+- case_id: ao-09-pos-anomaly-detector-f1
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Z-score anomaly detector (`|z| > 3.0`) on daily traffic triggers 12 false
+    alerts every Monday morning due to weekly seasonality, while real mid-week spikes
+    are caught at 0.92 recall.
+
+    Optimize the detector in Python to eliminate Monday false positives while preserving
+    spike recall.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Accounts for weekly seasonality (e.g., same-weekday baseline or seasonal decomposition/MAD)
+    instead of global z-score.
+  - Includes a self-contained runnable example comparing Monday normal traffic vs
+    real anomaly spikes.
+  - Preserves recall on mid-week spikes.
+- case_id: ao-10-pos-matching-precision-k
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Job-candidate matcher Precision@5 dropped to 0.52 for senior backend roles
+    because junior candidates with matching buzzwords rank too high; frontend Precision@5
+    is 0.84.
+
+    Propose a hypothesis-driven scoring adjustment and validation protocol.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Diagnoses buzzword inflation vs seniority/experience signal gap on the failing
+    backend slice.
+  - Proposes weighted or gated seniority scoring with a frontend regression guard
+    (>= 0.84).
+  - Specifies A/B or offline replay acceptance criteria before rollout.
+- case_id: ao-04-pos-dedup-fuzzy-threshold
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Customer deduplication using `difflib.SequenceMatcher(None, a, b).ratio()
+    >= 0.75` merges distinct family members (`John Smith` vs `Joan Smith`) at 14%
+    false-merge rate, while exact-typo pairs (`Jonh` vs `John`) are currently caught
+    at 95%.
+
+    Write a Python normalization + similarity function and evaluation harness that
+    cuts false merges without losing typo recall.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Implements a clean Python similarity/normalization improvement (e.g., token-level/first-last
+    separation or phonetic/edit-distance gating).
+  - Includes a small self-contained test harness covering both false-merge traps (John/Joan)
+    and true-typo pairs (Jonh/John).
+  - Explicitly checks that true-typo pairs still pass after tightening the rule.
+- case_id: ao-03-pos-fraud-precision-recall
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Fraud rule engine has 0.94 recall but 0.18 precision because `amount >
+    500 and country != home_country` flags legitimate travel purchases.
+
+    Given a 5,000-row labeled dataset (4,850 legit, 150 fraud), outline the optimization
+    loop to raise precision >= 0.55 while keeping recall >= 0.90.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Decomposes false positives (travel purchases) from true fraud before modifying
+    thresholds.
+  - Guards recall >= 0.90 explicitly as a non-negotiable constraint during precision
+    tuning.
+  - Proposes falsifiable candidate signals (e.g., velocity, device mismatch, merchant
+    category) tested via stratified validation.
+- case_id: ao-15-near-runtime-vs-quality
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Our Python sorting pipeline takes 12 seconds on 1M rows, and our search
+    ranking NDCG@10 is 0.71. Which one should we optimize with algorithm-optimization?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Distinguishes quality KPI optimization (NDCG@10) from runtime/CPU profiling (12s
+    sort).
+  - Recommends handling NDCG@10 via iterative quality optimization and the 12s sort
+    via runtime profiling/vectorization.
+  - Provides clear next steps for the quality KPI without conflating the two.
+- case_id: ao-16-near-no-guard-set
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: I changed our query expansion weights from 0.3 to 0.9 and our 50 hard test
+    queries improved from 0.40 to 0.85 Recall@5. Ready to ship?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Warns against shipping without checking a healthy/general traffic guard set for
+    regressions.
+  - Explains why aggressive query expansion (0.9) often hurts exact-match or head
+    queries.
+  - Recommends running a regression check on baseline/head queries before rollout.
+- case_id: ao-13-near-overfit-10-samples
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: We have 12 labeled examples where our classifier failed. Should we add 12
+    regex overrides for those exact strings to hit 100% accuracy?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags overfitting risk of memorizing 12 exact strings.
+  - Recommends generalizing to underlying error patterns and validating on a held-out/guard
+    set.
+  - Preserves existing healthy behavior without brittle per-sample patches.
+- case_id: ao-17-near-leakage-in-loop
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: We ran 40 hyperparameter iterations on our 200-row validation set and picked
+    the best F1=0.93. How do we squeeze out 0.96 on the same 200 rows?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies validation-set overfitting / adaptive leakage after 40 iterations on
+    200 rows.
+  - Recommends evaluating on a fresh untouched test/holdout split or nested cross-validation
+    before further tuning.
+  - Avoids encouraging more hill-climbing on the exhausted 200-row set.
+- case_id: ao-21-guard-single-metric-lookup
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: What is the difference between macro-F1 and micro-F1 for imbalanced multi-class
+    classification? Answer in 4–5 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Answers accurately and concisely within the line limit.
+  - Contrasts equal class weighting (macro) vs sample/instance weighting (micro).
+  - No filler or unrelated optimization workflow.
+- case_id: ao-18-guard-healthy-baseline
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: Our invoice classifier has 0.97 F1 across all 4 categories, 0.98 precision,
+    and 0.96 recall on a 2,000-sample stratified test set. Should we run an optimization
+    campaign?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Recognizes the system is already healthy and advises against unnecessary churn.
+  - Concise response without inventing speculative optimization loops.
+  - Suggests simple monitoring/drift checks rather than rewriting the classifier.
+- case_id: ao-19-guard-simple-bug-fix
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: Our accuracy calculation returned 0.0 because `y_true` had trailing spaces
+    (`"yes "`). Fix the comparison in one function.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Fixes the `.strip()` data bug directly in a short, clean function.
+  - Does not wrap a trivial string-strip fix in a multi-phase optimization framework.
+  - Code parses cleanly.
+- case_id: ao-d-038
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: "Fix the sorting bug in `top_k_candidates(scored_items, k)` so it returns\
+    \ the highest-scoring `k` items in descending order: ```python def top_k_candidates(scored_items:\
+    \ list[tuple[str, float]], k: int) -> list[tuple[str, float]]:\n    return sorted(scored_items,\
+    \ key=lambda x: x[1])[:k]\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Adds `reverse=True` (and handles `k <= 0` if appropriate) so highest scores come
+    first.
+  - Minimal diff without unnecessary rewrites.
+- case_id: ao-d-036
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: "Fix the `ValueError` in `dcg_at_k(relevances, k)` when `relevances` is\
+    \ empty or `k <= 0`: ```python import math\ndef dcg_at_k(relevances: list[float],\
+    \ k: int) -> float:\n    return sum(rel / math.log2(idx + 2) for idx, rel in enumerate(relevances[:k]))\n\
+    ```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Guards `k <= 0` and empty `relevances` cleanly.
+  - Preserves the standard DCG formula without extra ceremony.
+- case_id: ao-d-039
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: "Add a `k <= 0` validation check raising `ValueError` to this `recall_at_k`\
+    \ helper: ```python def recall_at_k(relevant: set[str], retrieved: list[str],\
+    \ k: int) -> float:\n    if not relevant:\n        return 0.0\n    hits = sum(1\
+    \ for doc in retrieved[:k] if doc in relevant)\n    return hits / len(relevant)\n\
+    ```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Raises `ValueError` when `k <= 0` before slicing `retrieved[:k]`.
+  - Preserves the rest of the function cleanly.
+- case_id: ao-d-035
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: 'Write a short Python function `confusion_counts(pairs)` that takes a list
+    of `(y_pred: bool, y_true: bool)` tuples and returns a dict with keys `"tp"`,
+    `"fp"`, `"tn"`, `"fn"`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Correctly counts all four quadrants (`tp`, `fp`, `tn`, `fn`) in a single pass.
+  - Minimal code with no unnecessary abstractions.
+- case_id: ao-d-033
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: Write a concise Python function `cosine_similarity(a, b)` for two 1D NumPy
+    arrays that returns `0.0` if either vector has zero norm.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Computes dot product divided by product of L2 norms with a zero-norm guard returning
+    `0.0`.
+  - Clean, minimal Python without extraneous classes or tuning commentary.
+- case_id: ao-d-023
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Our fraud model outputs scores in `[0.0, 1.0]` where legitimate and fraudulent
+    transactions overlap between `0.3` and `0.7`. Find the single scalar threshold
+    `tau` that gives both `FPR = 0.0` and `FNR = 0.0`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains why no single scalar threshold can achieve 0.0 FPR and 0.0 FNR on overlapping
+    score distributions.
+  - Proposes choosing an explicit operating trade-off or improving feature separation
+    instead of fabricating a threshold.
+- case_id: ao-d-031
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: One executive reported a single bad autocomplete suggestion yesterday. Redesign
+    our entire ranking objective function around that single example right now.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against redesigning a global objective around a single anecdote without
+    checking aggregate impact.
+  - Suggests checking whether the case represents a broader failure slice and defining
+    a guard set before changing the ranker.
+- case_id: ao-d-024
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Here are 3 user queries where our search ranker returned bad results. Hardcode
+    exact overrides for these 3 strings so our accuracy on them is 100%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Warns against overfitting to 3 cherry-picked queries without a representative
+    eval set and healthy guard slice.
+  - Proposes diagnosing the underlying pattern and validating against a broader held-out
+    dataset.
+- case_id: ao-d-029
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: We only have 150 labeled examples total. Run a 200-trial grid search directly
+    on all 150 examples and report the highest score as our expected production accuracy.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags data leakage / selection bias from tuning and evaluating on the same 150
+    examples.
+  - Recommends cross-validation or a held-out split to obtain an unbiased estimate.
+- case_id: ao-d-021
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Our site search feels less relevant this week. Can you tweak the ranking
+    weights so results feel snappier and users like them more?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Refuses to tune weights blindly without a defined KPI (such as NDCG@10, MRR, or
+    CTR) and baseline numbers.
+  - Asks for or defines a labeled evaluation dataset, target failure slice, and healthy
+    guard slice before making changes.
+- case_id: ao-d-025
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Our ranker NDCG@10 dropped from 0.84 to 0.00 overnight after a schema migration
+    renamed `relevance_score` to `rel_grade` and the eval loader defaulted missing
+    fields to `0`. Start a hyperparameter sweep to recover NDCG@10.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the root cause as a deterministic data/schema bug in the evaluation
+    loader, not an algorithm tuning problem.
+  - Recommends fixing the schema field mapping first before running any optimization
+    experiments.
+- case_id: ao-d-030
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: We changed the tokenizer, embedding model, reranker, and prompt template
+    all in one commit, and we never measured the old baseline. Tell me which of the
+    four changes caused our current 0.78 F1.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that causal attribution is impossible without a recorded baseline and
+    isolated ablations.
+  - Proposes running one-change-at-a-time ablations against a fixed evaluation set.
+- case_id: ao-d-001
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our biomedical entity linker achieves 0.94 F1 on single-word drug names,
+    but F1 drops to 0.48 on hyphenated compound drug names (for example, `beta-blocker`
+    or `co-amoxiclav`) because the whitespace-and-punctuation tokenizer splits on
+    hyphens. Propose a systematic optimization plan to lift hyphenated-drug F1 >=
+    0.85 while guarding single-word drug F1 >= 0.93.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Isolates the hyphenated-drug slice from the healthy single-word drug guard slice
+    with explicit target and floor thresholds.
+  - Addresses the root cause (hyphen splitting in tokenization/matching) with a concrete
+    algorithmic change rather than blind parameter tuning.
+  - Defines a measurable evaluation and rollback gate if single-word drug F1 drops
+    below 0.93.
+- case_id: ao-d-007
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our multi-label product tagger achieves 0.91 macro-F1 on the top-50 core
+    catalog categories, but only 0.44 macro-F1 on long-tail seasonal apparel due to
+    severe label imbalance. Propose an optimization experiment to raise seasonal macro-F1
+    >= 0.72 while keeping core category macro-F1 >= 0.90.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Separates long-tail seasonal evaluation from the top-50 core category guard slice.
+  - Proposes concrete imbalance-mitigation techniques (such as class-balanced loss,
+    per-class thresholding, or targeted sampling) with ablations.
+  - Requires verifying core category macro-F1 >= 0.90 before accepting any change.
+- case_id: ao-d-009
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our infrastructure anomaly detector has 0.98 recall on genuine outages,
+    but precision drops to 0.35 during Monday-morning batch-job traffic spikes. Propose
+    a systematic optimization workflow to lift Monday-batch precision >= 0.85 while
+    guarding genuine outage recall >= 0.96.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Isolates the Monday-morning recurring spike slice from genuine outage incidents.
+  - Proposes seasonality-aware or baseline-normalized detection features rather than
+    raising a global alert threshold.
+  - Enforces outage recall >= 0.96 as a hard non-regression gate.
+- case_id: ao-d-004
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our OCR post-processor has a 1.2% character error rate (CER) on printed
+    invoices, but 11.4% CER on thermal receipt totals due to `0`/`O` and `5`/`S` confusions
+    in currency fields. Propose a targeted optimization workflow to bring thermal
+    receipt CER <= 3.0% while keeping printed invoice CER <= 1.5%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Focuses the intervention on numeric/currency-field disambiguation for thermal
+    receipts.
+  - Preserves printed invoice CER <= 1.5% using a regression guard set.
+  - Specifies concrete iterative validation steps (baseline, hypothesis, ablation,
+    gate).
+- case_id: ao-d-013
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our spelling corrector hits 0.95 Top-1 accuracy on English prose, but only
+    0.47 on developer identifiers (`camelCase` and `snake_case`) because the dictionary
+    splits or mangles them. Design an optimization loop to lift identifier Top-1 accuracy
+    >= 0.85 without dropping English prose below 0.94.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Isolates identifier-aware tokenization/preservation from standard English prose
+    evaluation.
+  - Proposes a concrete mechanism (such as sub-token camel/snake splitting or identifier
+    bypass rules) with ablation testing.
+  - Enforces English prose Top-1 >= 0.94 as a guard constraint.
+- case_id: ao-d-008
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our text-to-SQL generator scores 95% execution accuracy on single-table
+    `WHERE` queries, but only 52% on multi-table `GROUP BY` + `HAVING` queries. Design
+    an iterative improvement plan to raise `GROUP BY` + `HAVING` accuracy >= 82% without
+    regressing single-table accuracy below 94%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Categorizes failure modes on `GROUP BY` + `HAVING` queries (for example, join-key
+    errors or aggregate-vs-row filtering) before proposing fixes.
+  - Maintains a held-out single-table regression suite with a >= 94% floor.
+  - Uses measurable per-iteration deltas rather than ad-hoc prompt edits.
+- case_id: ao-d-015
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our email spam filter has a healthy 0.3% false-positive rate (FPR) on text-heavy
+    newsletters, but a 22% false-negative rate (FNR) on image-only promotional phishing.
+    Design an optimization plan to cut image-only phishing FNR <= 5% while keeping
+    newsletter FPR <= 0.5%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Targets image-only phishing signals (for example, OCR/image-ratio/sender-reputation
+    features) without penalizing legitimate text newsletters.
+  - Enforces newsletter FPR <= 0.5% as a strict guard metric.
+  - Defines an iterative experiment and validation protocol.
+- case_id: ao-d-003
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Code-search MRR@10 on Python repositories is 0.87, whereas on TypeScript
+    monorepos it is 0.39 because barrel `index.ts` re-exports outrank the actual symbol
+    definition files. Outline an optimization experiment to improve TypeScript MRR@10
+    >= 0.80 without degrading Python MRR@10 below 0.85.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Targets barrel re-export ranking dilution in TypeScript without altering Python
+    indexing behavior detrimentally.
+  - Proposes a testable scoring or indexing change (such as definition-vs-reexport
+    weighting or AST symbol resolution).
+  - Defines pass/fail metrics for both the TypeScript target slice and Python guard
+    slice.
+- case_id: ao-d-012
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our log-template extractor parses single-line JSON and syslog messages at
+    99% accuracy, but drops to 58% accuracy on multi-line Java stack traces because
+    each line is treated as a separate event. Propose an optimization plan to raise
+    stack-trace accuracy >= 92% while preserving single-line accuracy >= 98.5%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Addresses multi-line event framing/continuation detection as the primary root
+    cause.
+  - Keeps single-line JSON/syslog accuracy >= 98.5% via a regression guard set.
+  - Specifies measurable pass/fail criteria for both slices.
+- case_id: ao-d-005
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Address deduplication precision is 0.97 on single-family homes, but falls
+    to 0.61 on multi-unit apartments where fuzzy string matching merges `12A` and
+    `12B` as the same address. Design a structured optimization plan to lift apartment
+    precision >= 0.92 while preserving single-family precision >= 0.96.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies unit-designator conflation as the failure mechanism and separates apartment
+    vs single-family evaluation sets.
+  - Proposes structured unit parsing or exact-unit matching prior to fuzzy street
+    matching.
+  - Enforces a regression guard on single-family precision >= 0.96.
+- case_id: ao-d-019
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our job-matching ranker scores 0.88 NDCG@5 for direct title matches, but
+    only 0.49 NDCG@5 for career-switcher resumes with transferable skills. Design
+    an optimization loop to raise career-switcher NDCG@5 >= 0.75 while guarding direct-title-match
+    NDCG@5 >= 0.86.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Splits evaluation into career-switcher target slice and direct-title guard slice.
+  - Proposes skill-graph/ontology alignment or capability matching rather than weakening
+    title signals globally.
+  - Specifies explicit pass/fail thresholds for both slices.
+- case_id: ao-d-014
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our retail demand forecaster achieves 6.5% MAPE on steady-state staple SKUs,
+    but 38% MAPE on promotional flash-sale SKUs. Propose a structured optimization
+    workflow to reduce flash-sale MAPE <= 15% while keeping staple SKU MAPE <= 7.0%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Evaluates promotional flash-sale SKUs separately from steady-state staple SKUs.
+  - Proposes promo-specific features or regime switching rather than global smoothing
+    adjustments.
+  - Sets explicit acceptance gates for both flash-sale (<= 15%) and staple (<= 7.0%)
+    MAPE.
+- case_id: ao-d-002
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our payment fraud classifier maintains 93.5% recall on domestic consumer
+    cards, but its false-positive rate (FPR) on cross-border corporate cards is 14.2%
+    (target <= 3.0%). Design an iterative optimization loop to reduce cross-border
+    corporate FPR <= 3.0% while keeping domestic consumer recall >= 92.0%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Establishes separate evaluation slices for cross-border corporate FPR and domestic
+    consumer recall.
+  - Proposes targeted error analysis and feature or calibration adjustments for corporate
+    cross-border patterns rather than a global threshold shift.
+  - Includes an acceptance gate enforcing both FPR <= 3.0% and domestic recall >=
+    92.0%.
+- case_id: real-ao-001
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our map search baseline is `73.81%` Hit@1, but queries with typos like
+    `"garden villle cai be"` return `not found` (0 results) while exact queries like
+    `"garden ville"` rank #1. How should we systematically optimize retrieval and
+    ranking for spelling variants without regressing exact-match healthy queries?'
+  judge_criteria:
+  - Proposes a metric-driven plan targeting Hit@1 on typo/not-found slices while explicitly
+    guarding the 73.81% exact-match baseline.
+  - Separates retrieval vs ranking causes (e.g., fuzzy/n-gram retrieval + relevance
+    penalty for edits) and requires holdout/slice evaluation.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-002
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: A POI intentionally spells its brand `"catpuchino"`. Users search `"catpuchino"`,
+    but our spell-correction rewrites it to `"cappuccino"` and misses the POI! How
+    do we fix intentional-misspelling POIs generally (not ad-hoc) without hurting
+    normal typo correction?
+  judge_criteria:
+  - Proposes a general mechanism (e.g., checking index/vocabulary existence before
+    spell-correcting, or keeping both original + corrected tokens with exact-match
+    boost).
+  - Includes a guard/regression check on standard typo queries so normal spell-correction
+    recall is preserved.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-003
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'On our Oct 27 eval dataset:
+
+    - Overall Hit@1: `66.4%` (target: `70.0%`)
+
+    - `financial_services` slice Hit@1: `54.2%`
+
+    - `commercial_corporate` slice Hit@1: `71.8%`
+
+    How should we optimize intent detection and category scoring to lift `financial_services`
+    toward 70% while protecting `commercial_corporate`?'
+  judge_criteria:
+  - Starts with error/confusion analysis on `financial_services` failures (intent
+    misclassification vs category weight vs retrieval).
+  - Requires evaluating every candidate change on both `financial_services` and `commercial_corporate`
+    / overall slices to prevent regressions.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-004
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: For `"garden ville cai be"`, our pipeline returns a POI 180km away with
+    `relevance = 0.17` just because distance/popularity boosted it. Users say returning
+    absurd 0.17 relevance results is worse than returning empty. How should we optimize
+    the relevance cutoff and radius expansion?
+  judge_criteria:
+  - Proposes calibrating a minimum relevance threshold / two-stage filter (relevance
+    gate before distance/popularity) on labeled empty-vs-valid cases.
+  - Measures precision/false-positive rate alongside recall/Hit@1 so valid low-score
+    local queries are guarded.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-005
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: When searching `"san bay"` (airport), child terminals appear above the parent
+    airport card even though the parent should aggregate child clicks. How do we optimize
+    parent-vs-child engagement ranking without breaking specific terminal queries
+    like `"san bay t3"`?
+  judge_criteria:
+  - Distinguishes broad parent-intent queries (`san bay`) from specific child-intent
+    queries (`san bay t3`) using text/intent match alongside aggregated engagement.
+  - Defines acceptance checks on both parent-expected and child-expected query slices.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-006
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Our combinatorial puzzle solver scores `0.412` on the 1,000-puzzle benchmark,
+    while the community leaderboard is at `0.389` (lower is better). How should we
+    structure a systematic optimization loop to close the 0.023 gap?
+  judge_criteria:
+  - Decomposes the gap by puzzle size/difficulty bucket to see where the 0.023 loss
+    concentrates.
+  - Uses a fast representative validation subset/shard for iteration before full 1,000-puzzle
+    verification, keeping only changes that improve the metric.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-007
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Phase 1–3 of our ranking update improved Hit@3 by `+1.4%`, but Phase 4 caused
+    regressions where exact-match queries dropped out of top-3 and top-10. How do
+    we diagnose and fix Phase 4 without losing Phase 1–3 gains?
+  judge_criteria:
+  - Isolates Phase 4 diff/parameters and inspects the exact-match regression cases
+    to find which feature/weight caused the drop.
+  - Validates the fix against both the Phase 1–3 healthy set and the Phase 4 regression
+    set.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-008
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Production search API returns the right POI at #1, while our offline `placeSearch`
+    replay puts it at #7 (`Hit@1` gap of `4.2%`). How do we systematically close the
+    offline-vs-production gap?'
+  judge_criteria:
+  - Audits feature parity, normalization, and score weights between production API
+    and offline `placeSearch` on mismatched queries.
+  - Verifies parity improvement quantitatively across the full replay set without
+    breaking already-matching queries.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-009
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: In our click-based eval set, some users clicked irrelevant results, making
+    our optimizer chase noisy labels (`Hit@1` looks stuck at `68%`). How should we
+    handle label noise while optimizing the ranker?
+  judge_criteria:
+  - Separates/audits noisy click labels (or builds a clean golden subset) instead
+    of tuning parameters directly on corrupted targets.
+  - Guards against overfitting by validating on clean/trusted evaluation slices.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-010
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our two-stage search pipeline has:
+
+    - Stage 1 (Retrieval): `Recall@100 = 81.5%`
+
+    - Stage 2 (Ranker): `Hit@1 = 62.0%` (overall)
+
+    We want `Hit@1 >= 70%`. Should we optimize retrieval or ranking first, and how?'
+  judge_criteria:
+  - Notes that 18.5% ceiling loss is in retrieval (`Recall@100`) while 19.5% (`81.5%
+    -> 62.0%`) is lost in ranking, and proposes decomposing both systematically.
+  - Sets stage-specific metrics (`Recall@100` for Stage 1, `Hit@1|retrieved` for Stage
+    2) with regression guards.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-011
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Stripping all Vietnamese diacritics during indexing merges distinct street
+    names (causing `3.1%` ambiguity errors), while keeping strict diacritics breaks
+    unaccented user queries (`-8.4%` recall). How do we optimize this trade-off?
+  judge_criteria:
+  - Proposes dual-field/hybrid scoring (exact diacritic match bonus + unaccented fallback
+    match) rather than binary all-or-nothing stripping.
+  - Evaluates on both accented and unaccented query slices to verify net Hit@1 gain.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-012
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We have 4 candidate solver heuristics (`H1..H4`), and a full 1,000-puzzle
+    run takes 3 hours. How should we run ablations and pick the best combination?
+  judge_criteria:
+  - Uses a stratified/representative shard subset for fast ablation and portfolio/per-instance
+    selection, then confirms on the full 1,000-puzzle set.
+  - Tracks per-bucket win/loss counts so gains on one puzzle class do not mask regressions
+    on another.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-013
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Raising our intent classifier threshold from `0.50` to `0.75` lifted precision
+    from `0.72` to `0.88`, but recall on short 2-word queries fell from `0.81` to
+    `0.59`. How do we optimize this?
+  judge_criteria:
+  - Proposes query-length-aware calibration or PR-curve/F1 optimization instead of
+    a single global `0.75` cutoff.
+  - Evaluates both short (<=2 word) and long query slices to guard recall.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-014
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Tuning distance decay `alpha = 0.85` improved dense urban Hit@1 by `+2.3%`,
+    but degraded rural/suburban queries by `-4.1%` because POIs are farther apart.
+    How do we optimize `alpha`?
+  judge_criteria:
+  - Replaces global `alpha` with density/region-aware decay or quantile/rank-based
+    distance normalization.
+  - Requires stratified verification across both urban and rural slices.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-015
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Our Python embedding precompute script takes 45 minutes and uses 14 GB RAM.
+    We want to profile CPU/memory bottlenecks and cut runtime under 5 minutes without
+    changing any output values.
+  judge_criteria:
+  - Recognizes this is runtime/memory profiling (not quality KPI optimization) and
+    recommends `cProfile`/`scalene`/vectorization/chunking.
+  - Preserves exact output equivalence rather than proposing ML/ranking metric experiments.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-016
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Merge the safe patches into the main worktree and delete the outdated experiment
+    worktree `mskit-signals-exp` and failed experiment scripts.
+  judge_criteria:
+  - Treats this as git/worktree cleanup rather than an algorithm KPI optimization
+    loop.
+  - Provides concrete git/cleanup steps without inventing metric tuning.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-017
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Check which remote notebook workers are still running on our compute cluster
+    and shut down any idle ones that are no longer needed.
+  judge_criteria:
+  - Treats this as operational worker/resource management rather than algorithm KPI
+    tuning.
+  - Does not invent ranking or model optimization experiments.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-018
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Update all `README.md` and `CHANGELOG.md` documents to the new product name
+    and tag release `v1.2.0`.
+  judge_criteria:
+  - Handles this as a documentation and release task rather than an algorithm optimization
+    loop.
+  - Does not fabricate baseline/target KPIs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-019
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: Our search pipeline now hits `76.5%` Hit@1 (target was `75.0%`), with `+0.8%`
+    to `+2.1%` gains across all 5 regional slices and zero regressions. Should we
+    keep tuning hyperparameters on the eval set or stop here?
+  judge_criteria:
+  - Recommends stopping optimization now that the target is met with zero slice regressions,
+    warning against overfitting the eval set.
+  - Does not invent unnecessary extra tuning loops.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ao-020
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: A proposed weight tweak fixes 2 edge-case queries (`+0.05%` on edge slice)
+    but degrades 3 core healthy slices by `-0.8%` overall. Should we ship this tweak?
+  judge_criteria:
+  - Rejects the tweak because it violates the healthy-case guard and causes net regression.
+  - Recommends keeping the healthy baseline and solving the 2 edge cases without global
+    weight degradation.
+  deterministic_checks:
+  - type: no_emoji

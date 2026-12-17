@@ -1,0 +1,74 @@
+skill: ui-accessibility
+kind: routing
+split: dev
+cases:
+- case_id: rt-uia-pos-2
+  skill: ui-accessibility
+  kind: routing
+  type: positive
+  expected_skill: ui-accessibility
+  prompt: Fix false minimalism in our login form (placeholder-only inputs, outline:none,
+    2.5:1 muted text).
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-pos-3
+  skill: ui-accessibility
+  kind: routing
+  type: positive
+  expected_skill: ui-accessibility
+  prompt: Implement roving tabindex and ArrowLeft/ArrowRight keyboard navigation for
+    a WAI-ARIA tablist.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-pos-4
+  skill: ui-accessibility
+  kind: routing
+  type: positive
+  expected_skill: ui-accessibility
+  prompt: Fix WCAG 2.2 Focus Not Obscured when focused inputs scroll under our 72px
+    sticky header.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-nm-2
+  skill: ui-accessibility
+  kind: routing
+  type: near_miss
+  expected_skill: ui-accessibility
+  prompt: Why does keyboard Tab still enter our closed drawer that has aria-hidden='true'?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-nm-3
+  skill: ui-accessibility
+  kind: routing
+  type: near_miss
+  expected_skill: ui-accessibility
+  prompt: Make a sortable HTML table accessible with aria-sort, scope, and keyboard-scrollable
+    wrapper.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-neg-1
+  skill: ui-accessibility
+  kind: routing
+  type: negative_guard
+  expected_skill: flutter-pro
+  prompt: Add Semantics labels, EdgeInsetsDirectional RTL, and fix RenderFlex overflow
+    in our Flutter widget.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-neg-5
+  skill: ui-accessibility
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Optimize a PostgreSQL JOIN query using EXPLAIN ANALYZE.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-uia-neg-4
+  skill: ui-accessibility
+  kind: routing
+  type: negative_guard
+  expected_skill: html-report
+  prompt: Generate a single-file offline HTML report with dark/light theme toggle
+    and Print-to-PDF CSS.
+  deterministic_checks:
+  - type: json_skill_equals

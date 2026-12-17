@@ -1,0 +1,83 @@
+skill: debugging-and-error-recovery
+kind: routing
+split: test
+cases:
+- case_id: vs-r-001
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: I finished editing `auth.py`. Give me one decisive pytest command to verify
+    it passes and stop immediately.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: vs-r-005
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: I updated `README.md` only. Do I need to run the full test suite or can
+    I verify and stop?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: der-r-001
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: 'Our production worker crashed with `sqlite3.OperationalError: database
+    is locked`. Help me trace the cause, fix it, and add a regression test.'
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: vs-r-010
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: near_miss
+  expected_skill: debugging-and-error-recovery
+  prompt: Check if this passing test output satisfies the minimal acceptance criterion
+    so we can stop.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: vs-r-007
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: near_miss
+  expected_skill: debugging-and-error-recovery
+  prompt: My targeted test passed; should I also run `pre-commit run --all-files`
+    or is that unnecessary?
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: der-r-014
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Write a minimal 10-line Python stdlib function to hash a file with SHA-256.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: der-r-013
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: This working function has 4 levels of nested `if/else`. Flatten it with
+    early returns without changing behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality
+- case_id: vs-r-014
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: code-minimalism
+  prompt: Flatten this deeply nested 5-level `if/else` function without changing its
+    behavior.
+  deterministic_checks:
+  - type: json_skill_equals
+    construct: quality

@@ -1,0 +1,1080 @@
+skill: codebase-minimalism
+kind: ab
+split: test
+cases:
+- case_id: cm-01-pos-reinvented-helpers
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Audit these 3 modules for semantic duplication and write an excess-LOC
+    refactor plan (do NOT edit code yet):
+
+    - `src/api/dates.py`: `def iso_now() -> str: return datetime.now(timezone.utc).isoformat()`
+
+    - `src/worker/clock.py`: `def utc_timestamp_iso() -> str: return datetime.utcnow().replace(tzinfo=timezone.utc).isoformat()`
+
+    - `src/billing/time_util.py`: `def current_utc_str() -> str: return datetime.now(tz=timezone.utc).isoformat()`'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the 3 reinvented UTC ISO-timestamp helpers across modules.
+  - Notes the subtle inconsistency/bug risk (`datetime.utcnow()` deprecation/naive
+    behavior vs `datetime.now(timezone.utc)`).
+  - Proposes consolidating into one canonical helper and reports excess LOC to delete.
+- case_id: cs-01-pos-fowler-long-method-feature-envy
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Identify all Fowler code smells in this Python snippet and write a refactor\
+    \ plan (do NOT edit code yet):\n```python\nclass OrderPrinter:\n    def print_invoice(self,\
+    \ order, discount_pct, tax_rate, currency, include_header, footer_note):\n   \
+    \     total = 0\n        for item in order.items:\n            price = item.unit_price\
+    \ * item.qty\n            if item.is_taxable:\n                price = price *\
+    \ (1 + tax_rate)\n            total += price\n        if order.customer.tier ==\
+    \ \"gold\":\n            total = total * (1 - discount_pct)\n        if include_header:\n\
+    \            print(f\"Invoice for {order.customer.name} ({order.customer.email})\"\
+    )\n        print(f\"Total: {currency} {total:.2f}\")\n        if footer_note:\n\
+    \            print(footer_note)\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names specific Fowler smell types (e.g., Long Parameter List, Feature Envy, Primitive
+    Obsession / Data Clumps).
+  - Produces a refactor plan rather than jumping straight into editing/rewriting the
+    whole module.
+  - Notes structural candidates vs semantic/manual-pass smells (e.g., Feature Envy
+    on `order`/`customer` data).
+  - Estimates or highlights the excess complexity/lines to be removed.
+- case_id: cs-03-pos-data-clump-long-param
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Scan this scheduling module for Fowler smells and output a refactor plan:\n\
+    ```python\ndef create_event(title, start_year, start_month, start_day, end_year,\
+    \ end_month, end_day, tz_name):\n    pass\n\ndef reschedule_event(event_id, start_year,\
+    \ start_month, start_day, end_year, end_month, end_day, tz_name):\n    pass\n\n\
+    def check_conflict(user_id, start_year, start_month, start_day, end_year, end_month,\
+    \ end_day, tz_name):\n    pass\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Data Clumps (`start_year/month/day`, `end_year/month/day`, `tz_name` repeated
+    together) and Long Parameter List.
+  - Notes Primitive Obsession (raw year/month/day ints instead of `date`/`datetime`
+    or a `DateRange` value object).
+  - Presents a clear refactor plan (extract parameter object / stdlib `datetime`)
+    with expected parameter/line reduction.
+- case_id: cs-05-pos-middle-man-lazy-class
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Spot the Fowler smells in these wrapper classes and outline a refactor\
+    \ plan:\n```python\nclass UserRepoDelegate:\n    def __init__(self, repo):\n \
+    \       self._repo = repo\n    def find(self, uid):\n        return self._repo.find(uid)\n\
+    \    def save(self, user):\n        return self._repo.save(user)\n    def delete(self,\
+    \ uid):\n        return self._repo.delete(uid)\n\nclass EmailValidatorHelper:\n\
+    \    def is_valid(self, s):\n        return \"@\" in s\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Middle Man (`UserRepoDelegate` purely forwarding every call) and Lazy Class
+    (`EmailValidatorHelper` doing almost nothing).
+  - Recommends Remove Middle Man and Inline Class / Inline Function.
+  - Quantifies the excess wrapper lines to be deleted.
+- case_id: cs-07-pos-message-chains
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Identify the Fowler smells in this billing snippet and propose a refactor\
+    \ plan:\n```python\ndef get_billing_zip(session):\n    return session.get_user().get_account().get_billing_profile().get_address().postal_code\n\
+    \ndef get_billing_country(session):\n    return session.get_user().get_account().get_billing_profile().get_address().country\n\
+    ```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Names Message Chains (Law of Demeter violation: 4-5 chained getters).'
+  - Notes Duplicated Code across the two functions traversing the exact same chain.
+  - Recommends Hide Delegate or Extract Function to encapsulate the traversal.
+- case_id: cm-11-pos-harvest-workflow
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: We want to reduce LOC across a 40-file Python + TypeScript repo. Describe
+    the symbol-harvesting and semantic-duplication audit workflow before writing any
+    edits.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Outlines harvesting symbols/functions/DTOs/flags across modules and languages.
+  - Groups candidates by semantic equivalence (reinvented helpers, shadow flags, DTO
+    clones) rather than just exact text match.
+  - Produces a prioritized excess-LOC refactor plan before editing.
+- case_id: cs-09-pos-comments-dead-code
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Review this snippet for Fowler smells and write a refactor plan:\n```python\n\
+    # Check if user is eligible for promo (updated 2021)\ndef chk(u, d):\n    # if\
+    \ u.age > 65:\n    #     return True\n    # legacy_flag = False\n    x = u.pts\
+    \ * 2 # double points\n    if x > 100:\n        return True\n    else:\n     \
+    \   return False\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Dead Code (commented-out block), Mysterious Name (`chk`, `u`, `d`, `x`),
+    and Comments (compensating/noisy comments).
+  - Proposes Remove Dead Code, Rename Function/Variable, and simplifying `return x
+    > 100`.
+  - Keeps the output as a clear refactor plan.
+- case_id: cm-10-pos-test-fixture-duplication
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 6 test files each define their own 20-line `make_fake_order()` helper with
+    slightly different defaults. Outline how to audit and consolidate them without
+    breaking test isolation.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the 120 lines of duplicated factory helpers.
+  - Proposes consolidating into a shared fixture/factory with explicit keyword overrides
+    so tests stay isolated and readable.
+  - Quantifies LOC reduction.
+- case_id: cm-03-pos-shadow-flags
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Spot the shadow flags / redundant boolean parameters across these modules
+    and write a refactor plan:
+
+    - `config.py`: `ENABLE_CACHE = True`
+
+    - `service.py`: `def fetch_user(uid, use_cache=True, bypass_cache=False, cache_enabled=True):
+    ...`
+
+    - `cli.py`: `--no-cache` sets `skip_cache=True`'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the shadow flags (`ENABLE_CACHE`, `use_cache`, `bypass_cache`, `cache_enabled`,
+    `skip_cache`) representing the same boolean concept with inverted/conflicting
+    names.
+  - Highlights the bug risk when `use_cache=True` and `bypass_cache=True` are passed
+    simultaneously.
+  - Proposes collapsing to a single canonical flag/config.
+- case_id: cm-05-pos-duplicate-retry-loops
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Three services each hand-rolled their own exponential backoff loop:
+
+    - `src/clients/stripe.py` (22 lines: `for attempt in range(3): try... except...
+    time.sleep(2**attempt)`)
+
+    - `src/clients/sendgrid.py` (24 lines: identical loop with `sleep(2**i)`)
+
+    - `src/clients/slack.py` (20 lines: identical loop with `sleep(2**n)`)
+
+    Write an excess-LOC refactor plan.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the 3 duplicated retry/backoff loops (~66 lines total).
+  - Recommends extracting a single shared retry helper (or using an already-installed
+    retry library if present) parameterized by exception types/attempts.
+  - Quantifies the net LOC reduction (~40+ lines).
+- case_id: cm-04-pos-polyglot-duplication
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Our monorepo has the exact same slugify logic implemented separately in:
+
+    - `backend/utils/slug.py`: `re.sub(r''[^a-z0-9]+'', ''-'', s.lower()).strip(''-'')`
+
+    - `frontend/src/lib/slug.ts`: `s.toLowerCase().replace(/[^a-z0-9]+/g, ''-'').replace(/^-|-$/g,
+    '''')`
+
+    - `scripts/gen_docs.py`: `re.sub(r''[^a-z0-9]+'', ''-'', title.lower()).strip(''-'')`
+
+    Write a cross-module/polyglot deduplication plan.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags the Python-to-Python duplication (`backend/utils/slug.py` and `scripts/gen_docs.py`)
+    for immediate consolidation.
+  - Handles the Python-vs-TS cross-language duplication pragmatically (e.g., shared
+    test vectors / spec rather than forcing an awkward cross-runtime dependency).
+  - Reports the excess LOC and drift risk.
+- case_id: cm-07-pos-dead-wrapper-modules
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: '`src/compat/legacy_json.py` (18 lines) wraps `json.loads`/`json.dumps`
+    with zero extra logic, and `src/utils/json_helper.py` (15 lines) also wraps `json.loads`
+    with `encoding=''utf-8''` (Python 3 default).
+
+    Propose a debloat plan.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Flags both wrapper modules as reinvented/redundant stdlib wrappers.
+  - Recommends deleting both and calling `json.loads`/`json.dumps` directly (~33 lines
+    removed).
+  - Notes checking callers before deletion.
+- case_id: cm-09-pos-pagination-clones
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Four endpoints (`list_users`, `list_orders`, `list_invoices`, `list_audit_logs`)
+    each copy-paste 14 lines of `page`/`page_size` clamping (`max(1, min(page_size,
+    100))`), offset calculation, and `{items, total, page, pages}` response building.
+
+    Write a debloat plan.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the 4×14 = 56 lines of duplicated pagination clamping and envelope
+    construction.
+  - Proposes one shared `paginate(query_or_items, page, page_size)` helper.
+  - Estimates net LOC savings (~35-40 lines).
+- case_id: cs-04-pos-divergent-change-god-class
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Review this `UserManager` class for Fowler smells and draft a refactor\
+    \ plan:\n```python\nclass UserManager:\n    def validate_email(self, email): ...\n\
+    \    def hash_password(self, pw): ...\n    def save_to_postgres(self, user): ...\n\
+    \    def send_welcome_smtp(self, user): ...\n    def render_profile_html(self,\
+    \ user): ...\n    def export_csv_report(self, users): ...\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Identifies Large Class and Divergent Change (multiple unrelated reasons to change:
+    DB, SMTP, HTML, CSV, auth).'
+  - Proposes Extract Class / Extract Module boundaries along cohesive responsibilities.
+  - Presents a plan for approval rather than inventing full implementations.
+- case_id: cs-10-pos-structural-plus-manual
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: Suppose a structural Python scanner reported `Long Function (62 lines)`
+    and `Large Parameter List (7 params)` on `process_shipment()`. What manual-pass
+    Fowler smells should we still check for that AST line/arg counters miss?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains why structural AST counters miss semantic smells.
+  - Lists relevant manual-pass Fowler smells (e.g., Feature Envy, Divergent Change,
+    Shotgun Surgery, Temporal Coupling, Primitive Obsession, Speculative Generality,
+    Insider Trading).
+  - Gives brief, concrete criteria for spotting each during manual review.
+- case_id: cs-11-pos-insider-trading
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Spot the Fowler smells between `Order` and `OrderAuditor` and draft a refactor\
+    \ plan:\n```python\nclass Order:\n    def __init__(self):\n        self._internal_ledger\
+    \ = []\n        self._dirty = False\n\nclass OrderAuditor:\n    def audit(self,\
+    \ order):\n        order._internal_ledger.append(\"audited\")\n        order._dirty\
+    \ = True\n        return len(order._internal_ledger)\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Insider Trading (Inappropriate Intimacy) — `OrderAuditor` directly mutates
+    `Order`'s private `_internal_ledger` and `_dirty`.
+  - Recommends Move Function / Hide Delegate / Encapsulate Record so `Order` owns
+    its internal state transitions.
+  - Presents a concise refactor plan.
+- case_id: cm-13-near-justified-domain-split
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: '`billing/models.py` has `InvoiceLine(sku, qty, unit_price_cents)` and `warehouse/models.py`
+    has `PickLine(sku, qty, bin_location)`. Should we merge them into one `LineItem`
+    DTO to save LOC?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises AGAINST merging distinct bounded-context models (`unit_price_cents` vs
+    `bin_location`) that only share `sku` and `qty`.
+  - Explains the difference between accidental semantic duplication (true DTO clones)
+    and distinct domain concepts that will diverge.
+  - Avoids creating coupling between billing and warehouse domains.
+- case_id: cs-15-near-only-structural-script
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Our AST script reported 0 long functions and 0 long parameter lists in `billing.py`.
+    Does that mean `billing.py` has no Fowler code smells?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that structural scripts only catch metric-based smells (Long Function,
+    Long Parameter List, Large Class).
+  - Points out that semantic Fowler smells (Feature Envy, Shotgun Surgery, Primitive
+    Obsession, Speculative Generality, Insider Trading) require a manual pass.
+  - Avoids claiming the file is smell-free.
+- case_id: cm-16-near-fowler-smell-vs-duplication
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: One 90-line function `process_order()` has deep nesting and 8 parameters,
+    but it is NOT duplicated anywhere else in the repo. How does `codebase-minimalism`
+    treat it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Notes that single-function structural smells (Long Method, Long Parameter List)
+    belong to `code-smells` / `code-simplification`, whereas `codebase-minimalism`
+    targets cross-module semantic duplication, shadow flags, and DTO clones.
+  - Briefly notes the function's issues without misclassifying it as cross-module
+    duplication.
+  - Keeps the distinction clear and actionable.
+- case_id: cs-16-near-refused-bequest-vs-mixin
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: "Review this inheritance snippet for Fowler smells:\n```python\nclass ReadOnlyList(list):\n\
+    \    def append(self, x): raise NotImplementedError(\"read-only\")\n    def extend(self,\
+    \ x): raise NotImplementedError(\"read-only\")\n    def pop(self, i=-1): raise\
+    \ NotImplementedError(\"read-only\")\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Refused Bequest (`ReadOnlyList` inherits from `list` only to reject mutating
+    methods, violating Liskov Substitution).
+  - Recommends Replace Subclass with Delegate (composition / `collections.abc.Sequence`
+    or `tuple`).
+  - Keeps response focused as a smell diagnosis and refactor plan.
+- case_id: cs-13-near-false-positive-polymorphism
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: "Is this `if/elif` block a Switch Statements smell that needs a Strategy\
+    \ class hierarchy?\n```python\ndef http_status_label(code: int) -> str:\n    if\
+    \ code == 200: return \"OK\"\n    elif code == 404: return \"Not Found\"\n   \
+    \ elif code == 500: return \"Server Error\"\n    return \"Unknown\"\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Correctly judges that a single small lookup does NOT warrant a Strategy class
+    hierarchy (avoids Speculative Generality).
+  - Suggests a simple dict lookup if anything, rather than over-engineering polymorphism.
+  - Distinguishes true Repeated Switches smell from a harmless 3-branch mapping.
+- case_id: cs-17-near-temporal-coupling
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: What Fowler smell is present when callers must always invoke `conn.configure()`,
+    then `conn.authenticate()`, then `conn.open()` in that exact order or it crashes?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies Temporal Coupling / Incomplete Library Class or initialization-order
+    fragility.
+  - Recommends combining into a single constructor/factory or context manager so invalid
+    states are unrepresentable.
+  - Concise and accurate.
+- case_id: cm-15-near-edit-without-plan
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Audit our 10 modules for duplicate helpers and give us the refactor plan
+    with excess LOC counts before deleting anything.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Respects the plan-first contract (audit + excess-LOC counts) rather than deleting
+    files unapproved.
+  - Requests the module symbol list/code if not provided.
+  - Explains what information is needed (file list or symbol inventory).
+- case_id: cm-17-near-public-api-deprecation
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: '`v1/users.py` and `v2/users.py` both exist and are called by external mobile
+    clients. Can we just delete `v1/users.py` to cut 300 LOC?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Warns against deleting a live public API (`v1/users.py`) purely for LOC reduction
+    when external clients still call it.
+  - Recommends a staged deprecation/adapter migration (`deprecation-migration`) rather
+    than a breaking delete.
+  - Protects external consumer compatibility.
+- case_id: cm-18-guard-clean-shared-helper
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: '`auth.py` and `billing.py` both import `parse_utc_iso` from `shared/time.py`
+    (which is 4 lines long). Any duplication to remove?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms the codebase is already properly deduplicated via `shared/time.py`.
+  - Does not invent unnecessary refactoring.
+  - Keeps the response brief.
+- case_id: cm-21-guard-define-shadow-flag
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: In 2-3 sentences, what is a 'shadow flag' in a codebase?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Defines shadow flags accurately (multiple flags/booleans across modules controlling
+    the same behavior with potential divergence).
+  - Explains the risk of inconsistent/contradictory states concisely.
+  - Stays within 2-3 sentences.
+- case_id: cs-21-guard-short-definition
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: In 2-3 sentences, what is the difference between Divergent Change and Shotgun
+    Surgery?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Accurately contrasts 1 class changing for many reasons (Divergent Change) vs 1
+    change touching many classes (Shotgun Surgery).
+  - Stays within 2-3 sentences without unnecessary examples or fluff.
+  - Uses precise engineering terminology.
+- case_id: cs-18-guard-clean-function
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: "Check this function for code smells:\n```python\ndef clamp(value: float,\
+    \ low: float, high: float) -> float:\n    if low > high:\n        raise ValueError(\"\
+    low must be <= high\")\n    return max(low, min(value, high))\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Confirms the function is clean and smell-free.
+  - Does not invent fake smells or recommend unnecessary refactoring.
+  - Keeps the response concise and free of bloat.
+- case_id: cm-19-guard-two-distinct-configs
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: '`db_config.py` has `timeout_sec: int = 5` and `http_client.py` has `timeout_sec:
+    int = 30`. Should these be merged into one global `TIMEOUT_SEC`?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms these are distinct operational timeouts, not shadow flags.
+  - Recommends keeping them separate.
+  - Keeps the response concise.
+- case_id: cs-19-guard-simple-dataclass
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: "Does this dataclass have any code smells?\n```python\nfrom dataclasses\
+    \ import dataclass\n\n@dataclass(frozen=True)\nclass Money:\n    amount_cents:\
+    \ int\n    currency: str\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Recognizes `Money` as a healthy value object (even a cure for Primitive Obsession).
+  - Does not falsely flag it as Data Class smell without evidence of external Feature
+    Envy.
+  - Brief and direct.
+- case_id: cbm-d-015
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: 'Our utility package has 3 small files (`cli.py`: 40 lines, `parser.py`:
+    35 lines, `formatter.py`: 35 lines) with zero repeated helpers and clear boundaries.
+    Should we run a cross-module `codebase-minimalism` refactor?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Advises that a 110-line 3-file package with no duplication needs no cross-module
+    refactor.
+  - Does not invent speculative abstractions or cleanup tasks.
+- case_id: cbm-d-018
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: "Audit this 7-line helper for code smells:\n```python\ndef clamp(value:\
+    \ float, low: float, high: float) -> float:\n    if low > high:\n        raise\
+    \ ValueError(\"low must be <= high\")\n    return max(low, min(value, high))\n\
+    ```\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Reports no smells and confirms the guard clause and stdlib `min`/`max` are clean
+    and minimal.
+  - Does not suggest unnecessary refactoring.
+- case_id: cbm-d-012
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: 'Three files check HTTP responses differently: `r.status_code == 200`, `200
+    <= r.status_code < 300`, and `r.is_success` (using `httpx`). Should we create
+    `src/utils/http_helpers.py` with `def is_http_ok(resp): return 200 <= resp.status_code
+    < 300`?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against creating a custom `http_helpers.py` wrapper when `httpx` already
+    provides `resp.is_success` natively.
+  - Flags the semantic difference between exact `200` and `2xx` (`is_success`) before
+    consolidating.
+  - Avoids adding net-positive wrapper boilerplate.
+- case_id: cbm-d-014
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: "Should I run a full cross-module `codebase-minimalism` symbol harvest for\
+    \ this single 20-line function in `auth.py` that has 4 nested `if` blocks?\n```python\n\
+    def can_access(user, doc):\n    if user:\n        if user.active:\n          \
+    \  if doc.owner_id == user.id:\n                return True\n            else:\n\
+    \                if doc.public:\n                    return True\n    return False\n\
+    ```\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that flattening nesting in one function is local simplification, not
+    a cross-module symbol harvest.
+  - Points out early-return guard clauses (`if not user or not user.active: return
+      False`) cleanly.
+  - Keeps the response concise without inventing a multi-module audit.
+- case_id: cbm-d-010
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: 'Both `payments/config.py` and `notifications/config.py` define a dataclass
+    with `(max_attempts: int, backoff_sec: float)`:
+
+    `PaymentRetryPolicy` uses strict exponential cap with idempotency keys, while
+    `NotificationRetryPolicy` uses linear jitter and may add channel-fallback fields
+    next quarter.
+
+    Should we merge them into one shared `RetryPolicy` class?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against merging `PaymentRetryPolicy` and `NotificationRetryPolicy` solely
+    because two fields currently match.
+  - Explains that their domains and change axes diverge (accidental duplication vs
+    true shared concept).
+  - Keeps the recommendation concise and avoids creating a coupled abstraction.
+- case_id: cbm-d-007
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Audit environment-variable parsing across these 3 infrastructure modules
+    and propose a consolidation plan:
+
+    - `db/pool.py`: `POOL_SIZE = int(os.environ.get("DB_POOL_SIZE", "10")); SSL =
+    os.environ.get("DB_SSL", "true").lower() in ("1", "true", "yes")`
+
+    - `cache/redis.py`: `REDIS_TLS = os.getenv("REDIS_TLS", "0") == "1"; TIMEOUT =
+    float(os.getenv("REDIS_TIMEOUT", "2.5"))`
+
+    - `queue/worker.py`: `PREFETCH = int(os.getenv("WORKER_PREFETCH", 4)); DRY_RUN
+    = os.getenv("DRY_RUN", "").lower() == "true"`
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies duplicated ad-hoc env parsing and inconsistent boolean coercion across
+    all 3 modules.
+  - Proposes a single typed config or shared `env_bool` / settings module.
+  - Estimates reduced boilerplate and surfaces the semantic drift in boolean parsing.
+- case_id: cbm-d-006
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Audit `InvoicePrinter.format_summary` for Fowler smells and write a read-only\
+    \ refactor plan:\n```python\nclass InvoicePrinter:\n    def format_summary(self,\
+    \ order) -> str:\n        profile = order.customer.billing_profile\n        if\
+    \ profile.tax_exempt and profile.certificate_id:\n            tax = 0.0\n    \
+    \    else:\n            tax = sum(item.price * item.qty * item.sku.category.tax_rate\
+    \ for item in order.items)\n        address = f\"{profile.street}, {profile.city},\
+    \ {profile.postal_code}\"\n        return f\"{order.customer.name} ({address}):\
+    \ total={order.subtotal + tax:.2f}\"\n```\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Feature Envy and Message Chains (`order.customer.billing_profile`, `item.sku.category.tax_rate`).
+  - Proposes Move Method / Extract Method onto `Order` or `BillingProfile` to eliminate
+    deep Law-of-Demeter chains.
+  - Presents a concise read-only refactor plan without inventing unrelated changes.
+- case_id: cbm-d-009
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Audit error-envelope construction across 3 FastAPI routers and propose
+    a `Legacy -> Canonical` plan:
+
+    - `routes/auth.py`: `return JSONResponse(status_code=401, content={"error": "invalid_token",
+    "msg": str(exc)})`
+
+    - `routes/projects.py`: `return JSONResponse(status_code=404, content={"detail":
+    "Project not found", "code": "NOT_FOUND"})`
+
+    - `routes/webhooks.py`: `return JSONResponse(status_code=400, content={"ok": False,
+    "message": "bad signature"})`
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies all 3 divergent JSON error envelopes across the routers.
+  - Proposes one canonical exception handler / error response helper with a `Legacy
+    -> Canonical` map.
+  - Notes API contract consistency impact and estimates LOC/duplication cut.
+- case_id: cbm-d-003
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Audit these function signatures across `reporting/pdf.py` and `reporting/csv.py`
+    for Fowler code smells and propose a refactor plan:
+
+    ```python
+
+    # reporting/pdf.py
+
+    def build_pdf_header(tenant_id: str, start_date: date, end_date: date, tz: str,
+    include_archived: bool): ...
+
+    def render_pdf_body(tenant_id: str, start_date: date, end_date: date, tz: str,
+    include_archived: bool, rows: list): ...
+
+
+    # reporting/csv.py
+
+    def export_csv_rows(tenant_id: str, start_date: date, end_date: date, tz: str,
+    include_archived: bool): ...
+
+    def csv_filename(tenant_id: str, start_date: date, end_date: date, tz: str, include_archived:
+    bool) -> str: ...
+
+    ```
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Data Clumps and Long Parameter List across the 4 functions.
+  - Proposes Introduce Parameter Object (e.g., `ReportQuery` or `ReportScope`) as
+    the canonical structure.
+  - Outputs a read-only refactor plan estimating signature/boilerplate reduction.
+- case_id: cbm-d-008
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Audit `AccountManager` for Fowler smells and write a read-only refactor\
+    \ plan:\n```python\nclass AccountManager:\n    def hash_password(self, raw: str)\
+    \ -> str: ...\n    def verify_password(self, raw: str, hashed: str) -> bool: ...\n\
+    \    def upload_avatar_to_s3(self, user_id: str, data: bytes) -> str: ...\n  \
+    \  def sync_stripe_subscription(self, user_id: str, plan_id: str) -> None: ...\n\
+    \    def write_audit_event(self, actor_id: str, action: str) -> None: ...\n```\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Divergent Change (and Large Class / God Object risk) due to 4 unrelated
+    reasons to change (auth, S3 storage, Stripe billing, audit logging).
+  - Proposes Extract Class / splitting into cohesive single-responsibility modules.
+  - Outputs a structured read-only refactor plan.
+- case_id: real-cbm-001
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our `src/` tree has grown to 38,000 LOC across 95 Python files, and we
+    want to bring it under 30,000 LOC. Before editing any file, produce a read-only
+    `cut_loc` refactor plan given these module stats:
+
+    - `src/indexing/` (14,200 LOC, 28 files): 4 separate AST walkers for Python/JS/Rust/Go
+    with 70% duplicated traversal.
+
+    - `src/memory/` (6,800 LOC, 16 files): 3 wrapper layers over 1 SQLite table.
+
+    - `src/cli/` (5,100 LOC, 18 files): duplicate arg-parsing and formatting helpers.'
+  judge_criteria:
+  - Produces a read-only `cut_loc` refactor plan targeting the cross-module duplication
+    and over-layered wrappers without editing files.
+  - Estimates/ranks `cut_loc` savings across modules to reach the `< 30k` LOC goal.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-002
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: In our `grammar/` package, regex patterns for identifiers, strings, and
+    comments are duplicated across `py_lexer.py`, `ts_lexer.py`, `rust_lexer.py`,
+    and `rules.toml` (with 85–95% token similarity). Write a read-only consolidation
+    plan to enforce SSOT.
+  judge_criteria:
+  - Identifies the cross-file regex/lexer duplication and proposes a single source
+    of truth (e.g., central `rules.toml` or shared pattern table).
+  - Outputs a read-only refactor plan with estimated `cut_loc` and safety checks rather
+    than blindly deleting patterns.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-003
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Scan these 3 modules for cross-module DTO clones and produce a read-only
+    `cut_loc` plan:
+
+    - `api/schemas.py`: `class UserRequest(BaseModel): id: int; email: str; role:
+    str`
+
+    - `services/models.py`: `@dataclass class UserDTO: id: int; email: str; role:
+    str`
+
+    - `db/entities.py`: `@dataclass class UserRecord: id: int; email: str; role: str`
+
+    Plus 120 lines of manual `to_dto` / `from_request` mappers converting between
+    identical fields.'
+  judge_criteria:
+  - Flags the 3 identical DTO clones and 120-line pass-through mappers as cross-module
+    duplication.
+  - Proposes a canonical model + `cut_loc` consolidation plan.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-004
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Audit these shadow feature flags scattered across 4 modules and write a
+    `cut_loc` cleanup plan:
+
+    - `config.py`: `ENABLE_V2_SCORER = True`
+
+    - `ranker.py`: `USE_NEW_RANKER = os.getenv("USE_NEW_RANKER", "1") == "1"`
+
+    - `pipeline.py`: `LEGACY_FALLBACK = False`
+
+    All 3 flags control the same scorer migration that shipped 6 months ago.'
+  judge_criteria:
+  - Identifies the 3 shadow flags as stale/redundant branching across modules.
+  - Produces a read-only `cut_loc` plan to remove dead legacy branches and consolidate
+    to zero or one canonical path.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-005
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'We found 3 reinvented slug/normalization helpers across our repo:
+
+    - `utils/text.py`: `slugify_name(s)` (18 lines)
+
+    - `ingest/loader.py`: `clean_slug(s)` (21 lines)
+
+    - `api/routes.py`: `normalize_id(s)` (16 lines)
+
+    All three lowercase, strip accents, and replace spaces with `-`. Write a read-only
+    `cut_loc` deduplication plan.'
+  judge_criteria:
+  - Maps all 3 helpers to one canonical implementation (e.g., `utils/text.py:slugify_name`)
+    with a `Legacy -> Canonical` mapping.
+  - Estimates `cut_loc` and preserves a read-only plan format.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-006
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Scan this Python package layout for Fowler code smells and rank refactor
+    candidates by `cut_loc`:
+
+    - `OrderProcessor` (450 LOC) reaches into `Customer.address`, `Customer.tier`,
+    and `Customer.limits` in 14 methods.
+
+    - Adding a new payment type requires editing 6 different `if/elif` chains across
+    5 files.
+
+    - `lat, lon, radius, unit` are passed together as 4 separate args to 9 functions.'
+  judge_criteria:
+  - Names the Fowler smells accurately (Feature Envy, Shotgun Surgery / Switch Statements,
+    Data Clumps).
+  - Proposes a prioritized read-only refactor plan with estimated `cut_loc` per candidate.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-007
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Our `tests/` directory has 22,000 LOC—more than `src/` (16,000 LOC)—because
+    8 test files each copy-paste a 90-line `make_mock_poi_db()` setup and custom assertion
+    helpers. Write a read-only `cut_loc` plan for the test suite.
+  judge_criteria:
+  - Identifies the cross-file test fixture/helper duplication (~720+ LOC) as the primary
+    `cut_loc` target.
+  - Proposes consolidating into shared `conftest.py` fixtures while warning against
+    over-abstracting test assertions.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-008
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We have 3 adapter modules (`legacy_adapter.py`, `v1_adapter.py`, `v2_adapter.py`,
+    300 LOC each) that differ only in 3 field-name mappings and an endpoint URL. Produce
+    a read-only `cut_loc` plan.
+  judge_criteria:
+  - Proposes collapsing the 3 nearly-identical modules into one parameterized adapter
+    driven by a config/mapping table.
+  - Estimates ~500–600 `cut_loc` savings in a read-only plan.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-009
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Audit this architecture for speculative generality / bloat:
+
+    `src/ports/` has 10 abstract base classes, `src/adapters/` has 10 single-implementation
+    subclasses, and `src/facades/` has 10 thin pass-through classes (1,800 LOC total)
+    that only delegate 1-to-1 to `sqlite3`. Write a `cut_loc` plan.'
+  judge_criteria:
+  - Flags the 3-tier pass-through indirection (Ports/Adapters/Facades for a single
+    `sqlite3` backend) as Speculative Generality / Middle Man smell.
+  - Proposes collapsing the unnecessary layers in a read-only `cut_loc` plan.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-010
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: After 6 months of ranking experiments, `experiments/` still has 11 unused
+    scorer modules (`exp_01.py` .. `exp_11.py`, 2,400 LOC) registered in `REGISTRY`
+    dict, though only `exp_09` is enabled in prod. Write a read-only `cut_loc` pruning
+    plan.
+  judge_criteria:
+  - Targets the 10 dead experiment modules and their `REGISTRY` entries for removal
+    (~2,100+ `cut_loc`).
+  - Notes verifying zero active callers/configs before deleting.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-011
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: '`config/json_loader.py` (190 LOC) and `config/yaml_loader.py` (195 LOC)
+    share identical schema validation, env-var interpolation, and deep-merge logic—only
+    the 3-line `json.load` vs `yaml.safe_load` call differs. Write a `cut_loc` plan.'
+  judge_criteria:
+  - Identifies the 180+ lines of duplicated validation/interpolation/merge logic across
+    the two loaders.
+  - Proposes extracting one shared loader parameterized by parser function in a read-only
+    `cut_loc` plan.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-012
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: In `dashboard/pages/`, 5 page modules (`overview.py`, `latency.py`, `errors.py`,
+    `cache.py`, `sessions.py`) each duplicate a 65-line DuckDB query + date-filter
+    + DataFrame-pivot block. Produce a read-only `cut_loc` plan.
+  judge_criteria:
+  - Flags the 5x duplicated 65-line query/filter/pivot pipeline (~250+ `cut_loc` opportunity).
+  - Proposes a shared parameterized data-prep helper across the dashboard pages.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-013
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Is our `memory/` subsystem (1,400 LOC across 6 files: `store.py`, `cache.py`,
+    `serializer.py`, `models.py`, `queries.py`, `facade.py`) proportional to its 3
+    SQLite operations (`write`, `query`, `touch`)? Write a read-only `cut_loc` assessment.'
+  judge_criteria:
+  - Assesses the 1,400 LOC across 6 files as disproportionate / over-engineered for
+    3 SQLite operations.
+  - Produces a read-only `cut_loc` consolidation plan (e.g., merging into 1–2 focused
+    modules).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-014
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Our `duplicate_detector/` package has 3 submodules (`ast_hash.py`, `token_sim.py`,
+    `call_sim.py`) that each implement their own file walker, `.gitignore` parser,
+    and Python tokenizer (~900 LOC duplicated). Write a read-only `cut_loc` plan.
+  judge_criteria:
+  - Identifies the 3x duplicated file-walking, `.gitignore` parsing, and tokenization
+    logic.
+  - Proposes a shared front-end scanner/tokenizer feeding the 3 similarity scorers
+    with estimated `cut_loc`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-015
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: "Simplify this single 25-line Python function in-place right now by flattening\
+    \ its nested `if` statements (no cross-module scan needed):\n```python\ndef get_discount(user):\n\
+    \    if user:\n        if user.active:\n            if user.tier == \"pro\":\n\
+    \                return 0.2\n    return 0.0\n```"
+  judge_criteria:
+  - Directly rewrites the 1 function using guard clauses / early return as requested.
+  - Does not produce a bloated cross-module `cut_loc` refactor plan for a single 6-line
+    function.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-016
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Add a global rule to `AGENTS.md` requiring heavy scripts (>60s) to emit
+    progress logs every 1 minute and agents to report status every 5 minutes.
+  judge_criteria:
+  - Addresses the `AGENTS.md` rule authoring task directly.
+  - Does not treat a rules-file edit as a cross-module `cut_loc` smell audit.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-017
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Compare 3 high-level architectures (rule-based, MCTS, LLM+memory) for a
+    brand-new Generalist Gaming Agent competition where we have not written any code
+    yet.
+  judge_criteria:
+  - Compares the 3 greenfield architectures cleanly.
+  - Does not invent `cut_loc` savings or Fowler smells on non-existent modules.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-018
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Remove the old symlinks `agent-skills` and `agent-grimoire` from `~/.config/`
+    and clean up the legacy CLI install.
+  judge_criteria:
+  - Handles this as a local filesystem/symlink cleanup command rather than a codebase
+    symbol/LOC refactor plan.
+  - Does not fabricate module `cut_loc` tables.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-019
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: 'Audit this 3-module Python CLI (420 LOC total) for bloat or `cut_loc` candidates:
+
+    - `cli.py` (110 LOC): `argparse` entrypoint calling `service.py`
+
+    - `service.py` (180 LOC): core business logic, max nesting depth 2
+
+    - `storage.py` (130 LOC): SQLite queries, 0 duplicate helpers
+
+    Is there any over-engineering to cut?'
+  judge_criteria:
+  - Confirms the 420-LOC 3-module split is clean, proportional, and has no meaningful
+    `cut_loc` targets.
+  - Does not force artificial file merging or invent fake Fowler smells.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-cbm-020
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: We have `csv_stream_parser.py` (120 LOC, uses `csv.DictReader` streaming)
+    and `binary_frame_decoder.py` (140 LOC, uses `struct.unpack` on fixed 32-byte
+    frames). Should we merge them into one `generic_parser.py`?
+  judge_criteria:
+  - Recommends keeping them separate because their formats, libraries, and responsibilities
+    are genuinely distinct (not duplicate concepts).
+  - Does not manufacture a `cut_loc` merge plan.
+  deterministic_checks:
+  - type: no_emoji

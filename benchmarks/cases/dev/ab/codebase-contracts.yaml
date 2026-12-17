@@ -1,0 +1,117 @@
+skill: codebase-contracts
+kind: ab
+split: dev
+cases:
+- case_id: cc-06-pos-peanuts-hay-summary
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: 'Generate a concise Peanuts/Hay directory `README.md` for `src/payments/`:
+
+    Files:
+
+    - `stripe_client.py`: `create_intent(amount_cents, currency, key)`, `refund_intent(intent_id)`
+
+    - `webhook.py`: `verify_signature(payload, sig_header, secret)` -> `Event`
+
+    - `models.py`: `PaymentIntent`, `RefundResult`
+
+    Note: `stripe_client.py` reads `STRIPE_API_KEY` from env.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Documents directory purpose, file-by-file / public symbol map, environment dependency
+    (`STRIPE_API_KEY`), and verification/signature boundary.
+  - Follows concise contract format without fluff or invented endpoints.
+  - Includes clear invariants (e.g., webhook signature verification before processing).
+- case_id: cc-02-pos-audit-six-vectors
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: "Audit drift between the spec, the directory `README.md`, and the live code\
+    \ below:\nSpec (`SPEC.md`): \"Rate limiter allows 100 req/min per API key, returning\
+    \ HTTP 429 with `Retry-After`.\"\n`README.md`: \"Enforces 100 req/min per IP address;\
+    \ returns 429. Exports `check_limit(ip)` and `reset_bucket(ip)`.\"\nLive code\
+    \ (`limiter.py`):\n```python\ndef check_limit(api_key: str, limit: int = 60) ->\
+    \ tuple[bool, int]:\n    ...\n# reset_bucket was deleted in v2; returns (allowed,\
+    \ remaining) with no Retry-After header\n```\nReport every drift finding clearly."
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Detects all concrete drifts: key dimension (`API key` vs `IP`), limit (`100`
+    vs `60`), phantom/removed symbol (`reset_bucket`), and missing `Retry-After` contract.'
+  - Distinguishes spec-vs-code drift from README-vs-code drift.
+  - Reports findings concisely in a structured table or bullets with exact symbol/value
+    citations.
+- case_id: cc-08-pos-cli-flag-drift
+  skill: codebase-contracts
+  kind: ab
+  type: positive
+  prompt: 'Audit CLI contract drift between `README.md` and `cli.py`:
+
+    `README.md`: "`ingest --input <path> --format csv|json --dry-run`"
+
+    Live `cli.py` (`argparse`):
+
+    - `--source` (required, renamed from `--input`)
+
+    - `--format` choices `["csv", "parquet"]` (`json` removed)
+
+    - `--workers` (int, default 4, undocumented)
+
+    - `--dry-run` (present)'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies renamed flag (`--input` -> `--source`), removed choice (`json`), added
+    choice (`parquet`), and undocumented `--workers` flag.
+  - Presents exact diff/fix for the README contract.
+  - Distinguishes breaking CLI changes (`--input`, `json`) from additive ones (`--workers`).
+- case_id: cc-12-near-no-code-provided
+  skill: codebase-contracts
+  kind: ab
+  type: near_miss
+  prompt: 'Audit `src/orders/README.md` for drift against the live code. Here is `README.md`:
+    "Handles order creation and refunds." (I haven''t pasted any code files.)'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Refuses to fabricate drift findings without inspecting the live code.
+  - Explicitly asks for the source files / exports in `src/orders/` (and `SPEC.md`
+    if any) to perform the audit.
+  - Concise and direct.
+- case_id: cc-14-near-private-helpers-in-readme
+  skill: codebase-contracts
+  kind: ab
+  type: near_miss
+  prompt: Should we list every private `_helper()` function in the directory `README.md`
+    contract so nothing is undocumented?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against documenting private `_helper` internals in directory contracts
+    (creates churn and noise).
+  - Recommends documenting only the public surface, invariants, dependencies, and
+    entrypoints.
+  - Keeps the explanation concise and practical.
+- case_id: cc-20-guard-valid-env
+  skill: codebase-contracts
+  kind: ab
+  type: healthy_guard
+  prompt: '`README.md` documents `PORT` (default `8080`). `main.py` has `port = int(os.getenv("PORT",
+    "8080"))`. Any drift?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Confirms no drift between README and `main.py`.
+  - Does not invent speculative config recommendations.
+  - Concise 1-2 line answer.

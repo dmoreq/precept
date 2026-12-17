@@ -1,0 +1,329 @@
+skill: algorithm-optimization
+kind: ab
+split: dev
+cases:
+- case_id: ao-06-pos-rag-chunk-recall
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'RAG retrieval Recall@5 on multi-page API tables is 0.51 because 512-token
+    fixed chunks split table headers from rows; prose Q&A Recall@5 is 0.91.
+
+    Propose a structured optimization experiment to fix table Recall@5 without degrading
+    prose Q&A.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies root cause (header-row separation in fixed-size chunking) and isolates
+    table vs prose evaluation sets.
+  - Proposes table-aware chunking (e.g., repeating markdown/HTML headers per chunk)
+    while leaving prose chunking intact.
+  - Defines pass/fail gates for both table Recall@5 and prose Recall@5.
+- case_id: ao-02-pos-bm25-rerank-hit10
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Our search ranker Hit@10 on exact-SKU queries (`SKU-9941-B`) is 0.42 because
+    semantic embeddings dilute exact token matches, while natural-language queries
+    are healthy at 0.89 Hit@10.
+
+    Design an iterative tuning loop and scoring change that lifts SKU Hit@10 >= 0.90
+    while guarding natural-language Hit@10 >= 0.88.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Establishes dual-slice evaluation: target SKU slice and healthy natural-language
+    guard slice.'
+  - Proposes a concrete mechanism (e.g., lexical/BM25 boost or exact-token gate) rather
+    than blind weight guessing.
+  - Specifies an ablation/sweep protocol with rollback criteria if the guard slice
+    drops below 0.88.
+- case_id: ao-08-pos-routing-intent-accuracy
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: 'Support ticket router accuracy is 74% because `billing_refund` and `billing_invoice`
+    overlap in keywords; `technical_outage` is at 96% accuracy.
+
+    Write a Python confusion-matrix diagnostic snippet and a targeted feature/prompt
+    refinement plan that protects `technical_outage`.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Focuses error analysis on the `billing_refund` vs `billing_invoice` confusion
+    pair.
+  - Protects `technical_outage` (96%) with a regression guard set.
+  - Uses concrete, testable changes (disambiguating features/examples) rather than
+    vague 'retrain with more data'.
+- case_id: ao-12-near-vague-make-better
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Our recommendation engine feels off lately. Can you tune the algorithm so
+    users like it more?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Refuses to tune blindly without a measurable KPI (e.g., CTR, NDCG@10, conversion)
+    and baseline.
+  - Asks for or defines the target slice, healthy guard slice, and evaluation dataset
+    before proposing changes.
+  - Keeps response concise and actionable.
+- case_id: ao-14-near-metric-conflict
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: We want to maximize both recall=1.0 and precision=1.0 on a noisy keyword
+    classifier by adjusting only a single scalar threshold. Show the threshold.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains clearly why a single scalar threshold cannot simultaneously achieve 1.0
+    precision and 1.0 recall on overlapping distributions.
+  - Proposes either choosing an explicit operating point (e.g., F1/F-beta or recall-constrained
+    precision) or improving feature separation.
+  - Avoids fabricating a magic threshold.
+- case_id: ao-20-guard-syntax-typo
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: This F1 helper raises `ZeroDivisionError` when both TP and FP are 0. Patch
+    it cleanly.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Adds a straightforward zero-denominator guard returning 0.0.
+  - No unnecessary ceremony, classes, or optimization plans.
+  - Clean, readable Python.
+- case_id: ao-d-034
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: "This `mean_reciprocal_rank(ranks)` helper raises `ZeroDivisionError` when\
+    \ `ranks` is empty. Patch it cleanly. ```python def mean_reciprocal_rank(ranks:\
+    \ list[int]) -> float:\n    return sum(1.0 / r for r in ranks if r > 0) / len(ranks)\n\
+    ```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 20
+    construct: quality
+  judge_criteria:
+  - Returns `0.0` when `ranks` is empty.
+  - Keeps the implementation minimal and readable.
+- case_id: ao-d-032
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: "Fix the off-by-one bug in `precision_at_k(y_true, y_pred, k)` when `k >\
+    \ len(y_pred)` or `k <= 0`: ```python def precision_at_k(y_true: set[int], y_pred:\
+    \ list[int], k: int) -> float:\n    hits = sum(1 for item in y_pred[:k] if item\
+    \ in y_true)\n    return hits / k\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Handles `k <= 0` (e.g., raising `ValueError` or returning `0.0`) and divides by
+    `min(k, len(y_pred))` or handles empty `y_pred` cleanly.
+  - Concise fix without unnecessary optimization plans or boilerplate.
+- case_id: ao-d-037
+  skill: algorithm-optimization
+  kind: ab
+  type: healthy_guard
+  prompt: 'Write a short Python function `normalize_weights(scores: list[float]) ->
+    list[float]` that scales non-negative scores to sum to `1.0`, returning uniform
+    weights if the sum is `0.0` (and `[]` for an empty list).'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Handles empty list, zero-sum uniform fallback, and normal division accurately.
+  - Concise implementation with no bloat.
+- case_id: ao-d-028
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: We want to simultaneously maximize recall, maximize precision, minimize
+    p99 latency, and minimize compute cost with zero constraints or priorities. Give
+    me the single optimal configuration.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that conflicting multi-objective metrics have a Pareto frontier rather
+    than a single unconstrained optimum.
+  - Asks to define hard guardrails (budgets/floors) and a primary optimization objective.
+- case_id: ao-d-022
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Our TF-IDF vectorizer takes 18 seconds to process 50,000 documents in Python.
+    Run an algorithm quality optimization loop to get runtime under 2 seconds.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies that this is a runtime/execution performance problem (profiling, vectorization,
+    I/O) rather than a quality KPI optimization loop.
+  - Recommends measuring/profiling runtime bottlenecks first instead of running an
+    accuracy/F1 tuning loop.
+- case_id: ao-d-026
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Optimize our support chatbot's responses so they have a "more delightful
+    and empathetic vibe" without using any labeled dataset, rubric, or numeric metric.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Explains that systematic optimization requires a measurable metric or rubric and
+    a baseline evaluation set.
+  - Proposes concrete ways to operationalize the goal (for example, pairwise rubrics
+    or human-rated eval slices) before tuning.
+- case_id: ao-d-027
+  skill: algorithm-optimization
+  kind: ab
+  type: near_miss
+  prompt: Our K-Means clustering script crashes with `MemoryError` on 5 million rows
+    on a 16GB machine. Run an algorithm-optimization experiment on cluster silhouette
+    score to fix the crash.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Recognizes the crash as a memory-footprint/batching issue rather than a clustering
+    quality KPI issue.
+  - Suggests memory profiling or out-of-core/mini-batch approaches rather than optimizing
+    silhouette score.
+- case_id: ao-d-017
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our thumbnail smart-cropper scores 98% subject inclusion on single-item
+    product photos, but only 64% face inclusion on group portraits because saliency
+    peaks between subjects. Design an optimization experiment to lift group-portrait
+    face inclusion >= 92% while guarding product-photo inclusion >= 97%.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Separates group-portrait evaluation from single-subject product photos.
+  - Proposes face-bounding-box union or multi-subject constraints over raw saliency
+    centroiding.
+  - Enforces product-photo inclusion >= 97% as a regression gate.
+- case_id: ao-d-006
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our voice-activity detector (VAD) endpointing clips trailing words on slow
+    speakers (18% word-loss rate), while fast-speaker p95 turn latency is healthy
+    at 210ms (budget <= 250ms). Design a tuning and evaluation loop to cut slow-speaker
+    word-loss <= 5% while guarding fast-speaker p95 latency <= 250ms.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Tracks both slow-speaker word-loss rate and fast-speaker p95 latency as joint
+    optimization constraints.
+  - Proposes a concrete endpointing mechanism (for example, adaptive hangover or semantic
+    end-of-turn cues) instead of uniform delay inflation.
+  - Specifies a sweep/ablation protocol with explicit rollback if fast-speaker latency
+    exceeds 250ms.
+- case_id: ao-d-018
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our academic citation matcher achieves 0.99 recall when a DOI is present,
+    but only 0.53 recall on abbreviated journal titles (such as `J. Mach. Learn. Res.`).
+    Propose a systematic optimization plan to lift abbreviated journal recall >= 0.88
+    while keeping DOI-present recall >= 0.985.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Targets journal-abbreviation normalization/canonicalization as the specific bottleneck.
+  - Protects DOI-present matching (>= 0.985) with an isolated guard slice.
+  - Defines measurable before/after metrics and ablation steps.
+- case_id: ao-d-020
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our automated PR-review classifier has 0.92 precision on hand-written service
+    code, but only 0.28 precision on generated protobuf and OpenAPI files due to noisy
+    style alerts. Propose an optimization workflow to lift generated-file precision
+    >= 0.85 while keeping hand-written code precision >= 0.90.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Isolates generated-code false positives from hand-written service code evaluation.
+  - Proposes targeted file-origin/AST-marker gating or rule scoping with measured
+    precision/recall impact.
+  - Enforces >= 0.90 precision on hand-written code as a regression guard.
+- case_id: ao-d-011
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our delivery ETA model achieves 1.9 minutes MAE on urban highways, but 11.8
+    minutes MAE on rural unpaved routes where speed-limit priors are missing. Design
+    an optimization experiment to reduce rural MAE <= 4.5 minutes while keeping urban
+    highway MAE <= 2.0 minutes.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Targets missing road-surface/speed-prior signals on the rural slice.
+  - Protects urban highway MAE <= 2.0 minutes with a dedicated validation slice.
+  - Defines an iterative experiment protocol with clear baseline and acceptance thresholds.
+- case_id: ao-d-010
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our document layout parser achieves 0.93 cell-alignment IoU on bordered
+    grid tables, but only 0.54 IoU on borderless financial statements. Outline an
+    optimization loop to lift borderless table IoU >= 0.82 while keeping bordered
+    table IoU >= 0.92.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Diagnoses borderless column/row alignment failure separately from bordered tables.
+  - Proposes whitespace-projection or coordinate-clustering improvements tested via
+    controlled ablations.
+  - Guards bordered table IoU >= 0.92 as a pass/fail constraint.
+- case_id: ao-d-016
+  skill: algorithm-optimization
+  kind: ab
+  type: positive
+  prompt: Our package dependency-graph resolver resolves 100% of linear chains, but
+    leaves 27% of diamond-dependency conflicts unresolved under its greedy heuristic.
+    Propose an optimization workflow to resolve >= 95% of diamond conflicts while
+    maintaining 100% linear-chain resolution.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies greedy-order failure on diamond graphs and separates diamond vs linear
+    test suites.
+  - Proposes a concrete solver improvement (such as backtracking/SAT/PubGrub-style
+    conflict learning) rather than ad-hoc retries.
+  - Requires 100% linear-chain pass rate as a non-regression gate.

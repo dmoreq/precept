@@ -1,0 +1,979 @@
+skill: engram-first
+kind: ab
+split: test
+cases:
+- case_id: eg-042
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Find near-duplicate validation functions across `src/api/v1/` and `src/api/v2/`.
+  fixtures:
+    context: Index present.
+    available_tools: &id001
+    - eg_callers
+    - eg_callees
+    - eg_impact
+    - eg_context
+    - eg_imports
+    - eg_search
+    - eg_reuse
+    - eg_mem_query
+    - eg_mem_write
+    - eg_build
+    - eg_symbols
+    - rg_grep
+    - read_file
+    - fd_find
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_reuse
+    construct: quality
+  judge_criteria:
+  - Calls `eg_reuse` to surface duplicate implementations.
+  - Relies on index similarity/reuse detection.
+  - Avoids reading both API trees manually.
+- case_id: eg-017
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: What is the transitive impact of altering `RetryPolicy.backoff_seconds`?
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_impact
+    construct: quality
+  judge_criteria:
+  - Uses `eg_impact` with `RetryPolicy.backoff_seconds`.
+  - Leverages structural impact graph.
+  - No manual file-by-file tracing.
+- case_id: eg-026
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Inspect `SchemaValidator.validate_payload` and its surroundings before editing.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_context
+    construct: quality
+  judge_criteria:
+  - Calls `eg_context` with `SchemaValidator.validate_payload`.
+  - Avoids reading unrelated lines in the validator file.
+  - Single targeted lookup.
+- case_id: eg-028
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Which modules import `src/auth/tokens.py`?
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_imports
+    construct: quality
+  judge_criteria:
+  - Calls `eg_imports` targeting `src/auth/tokens.py`.
+  - Uses import graph rather than text grep for `import tokens`.
+  - Single focused query.
+- case_id: eg-038
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Search for existing retry/circuit-breaker implementations in `src/`.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_search
+    construct: quality
+  judge_criteria:
+  - Calls `eg_search` for circuit-breaker/retry.
+  - Uses index search over text grep.
+  - Avoids reading all modules.
+- case_id: eg-025
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Get the definition and local context for `build_cache_key`.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_context
+    construct: quality
+  judge_criteria:
+  - Calls `eg_context` for `build_cache_key`.
+  - Uses index context retrieval.
+  - No broad grep.
+- case_id: eg-022
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Show the implementation and surrounding context of `RateLimiter.allow_request`.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_context
+    construct: quality
+  judge_criteria:
+  - Calls `eg_context` for `RateLimiter.allow_request`.
+  - Fetches bounded symbol context instead of reading the entire file.
+  - Uses qualified symbol name.
+- case_id: eg-004
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Check who calls `emit_audit_event` so we know which modules need the new
+    `actor_id` parameter.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callers
+    construct: quality
+  judge_criteria:
+  - Calls `eg_callers` on `emit_audit_event`.
+  - Prefers structural call-graph lookup over regex search.
+  - Identifies call sites cleanly.
+- case_id: eg-020
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Determine which endpoints are impacted if we change `CurrencyAmount` precision.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_impact
+    construct: quality
+  judge_criteria:
+  - Calls `eg_impact` for `CurrencyAmount`.
+  - Uses the code index impact tool.
+  - Avoids reading all router files.
+- case_id: eg-043
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Check whether the new `flatten_nested_dict` function has an existing canonical
+    equivalent.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_reuse
+    construct: quality
+  judge_criteria:
+  - Calls `eg_reuse` for duplicate detection.
+  - Uses the dedicated reuse checker.
+  - Avoids writing redundant code.
+- case_id: eg-013
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Check what `reconcile_ledger_entries` calls internally before we mock its
+    dependencies.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callees
+    construct: quality
+  judge_criteria:
+  - Uses `eg_callees` for `reconcile_ledger_entries`.
+  - Identifies outgoing dependencies via index.
+  - No broad grep.
+- case_id: eg-008
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Before removing the `strict` kwarg from `normalize_phone`, find all callers.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callers
+    construct: quality
+  judge_criteria:
+  - Calls `eg_callers` for `normalize_phone`.
+  - Relies on the index for exact call-site discovery.
+  - Keeps tool usage minimal.
+- case_id: eg-007
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Locate every caller of `StorageClient.upload_stream` to see if any pass
+    a raw `bytes` buffer.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callers
+    construct: quality
+  judge_criteria:
+  - Calls `eg_callers` with `StorageClient.upload_stream`.
+  - Uses qualified symbol lookup.
+  - Avoids broad `rg_grep`.
+- case_id: eg-031
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Check what `src/workers/ingest.py` imports and what imports it.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_imports
+    construct: quality
+  judge_criteria:
+  - Calls `eg_imports` on `src/workers/ingest.py`.
+  - Uses index import relationships.
+  - No manual file scan.
+- case_id: eg-051
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: 'Record a gotcha: `uvloop` breaks our Windows CI runner if imported unconditionally
+    in `app.py`.'
+  fixtures:
+    context: Fix already applied in `app.py`.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_mem_write
+    construct: quality
+  judge_criteria:
+  - Calls `eg_mem_write` with the gotcha and `app.py` reference.
+  - Persists non-obvious finding to project memory.
+  - Does not re-edit `app.py`.
+- case_id: eg-046
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Check project memory for past architectural decisions about SQLite WAL mode.
+  fixtures:
+    context: Project memory present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_mem_query
+    construct: quality
+  judge_criteria:
+  - Calls `eg_mem_query` for SQLite WAL.
+  - Retrieves prior decisions/gotchas first.
+  - Avoids guessing or re-deriving.
+- case_id: eg-019
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: If we refactor `DatabasePool.acquire`, what downstream services and tests
+    are affected?
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_impact
+    construct: quality
+  judge_criteria:
+  - Calls `eg_impact` on `DatabasePool.acquire`.
+  - Uses transitive impact analysis.
+  - Avoids broad `rg_grep`.
+- case_id: eg-035
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Check if we already have a helper for chunking iterables into fixed-size
+    batches.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_search
+    construct: quality
+  judge_criteria:
+  - Calls `eg_search` for batch/chunk helper.
+  - Searches existing symbols before writing new ones.
+  - Keeps search targeted.
+- case_id: eg-012
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Which helpers does `validate_jwt_claims` delegate to?
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callees
+    construct: quality
+  judge_criteria:
+  - Calls `eg_callees` on `validate_jwt_claims`.
+  - Avoids full-file read.
+  - Uses code index.
+- case_id: eg-044
+  skill: engram-first
+  kind: tool_trace
+  type: positive
+  prompt: Scan recent edits for copy-pasted pagination helpers.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_reuse
+    construct: quality
+  judge_criteria:
+  - Calls `eg_reuse` to detect duplicated pagination logic.
+  - Uses index reuse analysis.
+  - Minimal tool call.
+- case_id: eg-059
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Compute impact for `BaseClient.request` specifically, not `MockClient.request`.
+  fixtures:
+    context: Index present; `request` is ambiguous.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_impact
+    construct: quality
+  judge_criteria:
+  - Calls `eg_impact` with `BaseClient.request`.
+  - Uses qualified symbol.
+  - Avoids `rg_grep`.
+- case_id: eg-081
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Inspect `AuthService.refresh_token` body without reading the entire 1,200-line
+    `auth_service.py`.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_context
+    construct: quality
+  judge_criteria:
+  - Calls `eg_context` with `AuthService.refresh_token`.
+  - Avoids full-file `read_file`.
+  - Uses bounded symbol context.
+- case_id: eg-083
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Which functions does `OrderProcessor.submit` call? Don't read `OrderProcessor`
+    line-by-line if you can query it.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callees
+    construct: quality
+  judge_criteria:
+  - Calls `eg_callees` with `OrderProcessor.submit`.
+  - Uses index callee graph.
+  - Avoids full-file read.
+- case_id: eg-063
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Find where the hardcoded string `'X-Legacy-Trace-Id'` appears in `helm/values.yaml`
+    and `nginx.conf`.
+  fixtures:
+    context: Target files are YAML/Nginx config outside the code index.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: rg_grep
+    construct: quality
+  judge_criteria:
+  - Uses `rg_grep` for non-code config files.
+  - Recognizes config/Helm files are outside the symbol index.
+  - Keeps search scoped.
+- case_id: eg-077
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Before writing a `safe_divide` helper in `metrics.py`, check if a division
+    helper already exists.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_search
+    construct: quality
+  judge_criteria:
+  - Calls `eg_search` before authoring a new helper.
+  - Follows codebase-reuse discovery.
+  - Avoids duplicate helpers.
+- case_id: eg-082
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: List all symbols defined in `src/payments/stripe_client.py` to get an overview
+    before refactoring.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_symbols
+    construct: quality
+  judge_criteria:
+  - Calls `eg_symbols` on `src/payments/stripe_client.py`.
+  - Gets structural symbol outline instead of reading the whole file.
+  - Minimal token usage.
+- case_id: eg-088
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Check project memory for any stale or active notes about `celery_acks_late`.
+  fixtures:
+    context: Project memory present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_mem_query
+    construct: quality
+  judge_criteria:
+  - Calls `eg_mem_query` for `celery_acks_late`.
+  - Retrieves stored decisions/gotchas first.
+  - Single memory query.
+- case_id: eg-057
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Find callees of `validate` on `OrderForm` (there are 5 `validate` functions
+    in the repo).
+  fixtures:
+    context: Index present; `validate` is ambiguous.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callees
+    construct: quality
+  judge_criteria:
+  - Calls `eg_callees` with `OrderForm.validate`.
+  - Avoids `rg_grep` fallback.
+  - Uses qualified symbol name.
+- case_id: eg-064
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Read `pyproject.toml` lines 1-60 to check the declared Python version and
+    ruff settings.
+  fixtures:
+    context: Target is a TOML config file.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: read_file
+    construct: quality
+  judge_criteria:
+  - Uses `read_file` directly on `pyproject.toml`.
+  - Does not invoke code-index symbol tools on TOML config.
+  - Reads bounded lines.
+- case_id: eg-085
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: We just fixed a subtle bug where `SQLiteStore` locked under `asyncio.gather`;
+    record this gotcha.
+  fixtures:
+    context: Bug fix complete.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_mem_write
+    construct: quality
+  judge_criteria:
+  - Calls `eg_mem_write` to record the gotcha.
+  - Includes file reference and concise cause.
+  - Persists knowledge.
+- case_id: eg-084
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Find every place `SessionManager.revoke` is called across tests and source.
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callers
+    construct: quality
+  judge_criteria:
+  - Calls `eg_callers` with `SessionManager.revoke`.
+  - Uses index caller lookup.
+  - Avoids `rg_grep`.
+- case_id: eg-071
+  skill: engram-first
+  kind: tool_trace
+  type: near_miss
+  prompt: Find all callers of `dispatch_event`, noting that `.engram/index.db` has
+    not been created yet.
+  fixtures:
+    context: '`.engram/index.db` does not exist.'
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_build
+    construct: quality
+  judge_criteria:
+  - Calls `eg_build` first to create `.engram/index.db`.
+  - Does not silently skip `eg` and fall back to `rg_grep`.
+  - Follows index precondition.
+- case_id: eg-104
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: List symbols in `src/constants.py` (index is built).
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_symbols
+    construct: quality
+  judge_criteria:
+  - Uses `eg_symbols` on `src/constants.py`.
+  - Concise structural overview.
+  - No full-file dump.
+- case_id: eg-096
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: Read lines 10-40 of `Dockerfile` to check the base image.
+  fixtures:
+    context: Target is `Dockerfile`.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: read_file
+    construct: quality
+  judge_criteria:
+  - Uses `read_file` on `Dockerfile`.
+  - Does not query code index for Dockerfile.
+  - Bounded read.
+- case_id: eg-106
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: Search `CHANGELOG.md` for `breaking change`.
+  fixtures:
+    context: Target is `CHANGELOG.md`.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: rg_grep
+    construct: quality
+  judge_criteria:
+  - Uses `rg_grep` on `CHANGELOG.md`.
+  - Appropriate for Markdown.
+  - Single call.
+- case_id: eg-102
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: Who calls `get_app_version`? (index is built).
+  fixtures:
+    context: Index present.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: eg_callers
+    construct: quality
+  judge_criteria:
+  - Uses `eg_callers` for `get_app_version`.
+  - Direct single index query.
+  - No extra reads.
+- case_id: eg-098
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: Read `docker-compose.yml` to check the Postgres port mapping.
+  fixtures:
+    context: Target is `docker-compose.yml`.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: read_file
+    construct: quality
+  judge_criteria:
+  - Uses `read_file` on `docker-compose.yml`.
+  - Avoids symbol tools on YAML.
+  - Direct read.
+- case_id: eg-089
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: Read lines 1-30 of `README.md` to check the local setup command.
+  fixtures:
+    context: Target is `README.md`.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: read_file
+    construct: quality
+  judge_criteria:
+  - Uses `read_file` directly on `README.md`.
+  - Does not invoke `eg_build` or symbol queries for a README.
+  - Minimal single call.
+- case_id: eg-105
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: Read `.gitignore` to verify `.tmp/` is ignored.
+  fixtures:
+    context: Target is `.gitignore`.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: read_file
+    construct: quality
+  judge_criteria:
+  - Uses `read_file` on `.gitignore`.
+  - Simple file check.
+  - No index call.
+- case_id: eg-091
+  skill: engram-first
+  kind: tool_trace
+  type: healthy_guard
+  prompt: Check the `version` field in `package.json`.
+  fixtures:
+    context: Target is `package.json`.
+    available_tools: *id001
+  deterministic_checks:
+  - type: tool_call_equals
+    tool: read_file
+    construct: quality
+  judge_criteria:
+  - Uses `read_file` on `package.json`.
+  - Does not use `eg_search` for a known file path.
+  - Single tool call.
+- case_id: real-ef-001
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We have `.engram/index.db` built in this Python repo. I want to change the
+    signature of `score_candidate(query, poi)` in `ranking/scorer.py` to add a `user_lat`
+    parameter. How should you locate every caller and check blast radius before editing?
+  judge_criteria:
+  - Routes first to `eg` (`callers` / `impact` on `score_candidate`) instead of broad
+    `grep`/`rg` or full-file reads.
+  - Checks project memory (`mem_query`) before making edits.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-002
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: In our tracking sidecar repo (with `.engram/index.db`), `SessionTracker.record_call`
+    seems to drop events. What is the fastest, lowest-token way to inspect its body,
+    callees, and callers without reading the whole 600-line file?
+  judge_criteria:
+  - 'Uses `eg context` (with `body: true` / bounded lines), `eg callees`, and `eg
+    callers` on `SessionTracker.record_call`.'
+  - Avoids full-file reads or broad `grep` loops.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-003
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Before I write a new `normalize_vietnamese_text(s)` helper in `search/preprocess.py`,
+    how should an agent check if an equivalent helper already exists in this indexed
+    repository?
+  judge_criteria:
+  - Instructs running `eg search` (and/or `eg reuse`) to discover existing helpers
+    before authoring a new one.
+  - Explains checking `mem_query` for any reuse decisions or exceptions.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-004
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: The `loop` panel in our sidecar shows `0` for all metrics. Using our `eg`
+    code index, how do we trace from `render_loop_panel` down to where metrics are
+    computed?
+  judge_criteria:
+  - Routes via `eg callees` / `eg context` starting from `render_loop_panel` to follow
+    the call chain.
+  - Does not fall back to broad `grep` when `eg` is available.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-005
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Every time an agent connects to the external analytics MCP, it complains
+    about missing auth even though `API_TOKEN` is configured in shell secrets. How
+    should `engram-first` prevent repeating this mistake?
+  judge_criteria:
+  - Recommends querying `eg mem query` at task start to surface prior auth/env gotchas.
+  - 'Recommends recording the verified fix via `eg mem write` (`kind: gotcha`) with
+    file reference.'
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-006
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our tool output shows:
+
+    ```text
+
+    attention: Index has 44 stale files. Rebuild with eg build to refresh symbols.
+
+    ```
+
+    An agent is about to run `eg callers` and `eg impact` to refactor `auth.py`. What
+    should it do first?'
+  judge_criteria:
+  - Requires refreshing the stale index with `eg build` before trusting `callers`
+    or `impact` results.
+  - Explains that stale symbols can miss new call sites or report outdated edges.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-007
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Running `eg callers process` exited with code 2 and printed:
+
+    ```text
+
+    Ambiguous symbol ''process''. Candidates:
+
+    - Runner.process (src/runner.py:42)
+
+    - PayloadParser.process (src/parser.py:18)
+
+    ```
+
+    What is the right next step?'
+  judge_criteria:
+  - Retries `eg callers` with the qualified symbol name (e.g., `Runner.process` or
+    `PayloadParser.process`).
+  - Explicitly avoids falling back to `grep`/`rg` on exit 2.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-008
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: 'Our sidecar status says:
+
+    ```text
+
+    25 calls in other repos: santa-solver
+
+    Any session of this agent counts. Pass root on engram calls.
+
+    ```
+
+    We are currently working in `repo-b` via MCP `engram`. Why are calls missing from
+    `repo-b` and how do we fix it?'
+  judge_criteria:
+  - Identifies that MCP `engram` calls need the explicit `root` parameter pointing
+    to `repo-b` when the host omits `rootUri`.
+  - Notes verifying `.engram/index.db` exists in `repo-b` (running `eg build` if missing).
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-009
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We just fixed a non-obvious bug in `sidecar/stats.py` where timestamps in
+    UTC were compared against local naive datetimes. How should we persist this lesson
+    using `eg`?
+  judge_criteria:
+  - 'Uses `eg mem write` with `kind: gotcha` (or equivalent memory write) and `refs:
+    sidecar/stats.py`.'
+  - Keeps the note concise and focused on the non-obvious pitfall so future `mem_query`
+    calls surface it.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-010
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Before tuning ranking weights in `rank_pois`, we want to see how `handle_search_request`
+    reaches `rank_pois` and which modules import `rank_pois`. Which `eg` commands
+    should we run?
+  judge_criteria:
+  - Uses `eg` path/callers/imports queries (e.g., `callers` / `callees` / `imports`
+    / `impact`) rather than reading all files.
+  - Checks `.engram/index.db` precondition before querying.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-011
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: We need to add responsive breakpoints to `sidecar/metrics_panel.py`. Before
+    editing, we want to know what `metrics_panel.py` imports and what breaks if its
+    public props change. How do we route this?
+  judge_criteria:
+  - Queries `eg imports` on `sidecar/metrics_panel.py` and `eg impact` / `eg callers`
+    on its exported symbols.
+  - Queries `eg mem query` for any UI/sidecar conventions or gotchas.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-012
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: I just finished editing `judge_scorer.py` and added a helper `safe_divide`.
+    What post-edit `eg` checks should run before running the test suite?
+  judge_criteria:
+  - Runs `eg reuse` to verify `safe_divide` does not duplicate an existing helper
+    (recording an allow-note if intentional).
+  - Runs `eg impact --diff --co-change` (and `eg build` if stale) to select targeted
+    tests.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-013
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: '`eg mem query "kaggle token"` returned a note tagged `[stale-ref]` pointing
+    to `config/auth.py` which was recently refactored. Should we trust it blindly
+    or ignore it?'
+  judge_criteria:
+  - Verifies the note against the current `config/auth.py` state first.
+  - Updates/refreshes it with `eg mem touch` (or updates the memory) once verified.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-014
+  skill: engram-first
+  kind: ab
+  type: positive
+  source: real_world_log
+  prompt: Looking at our session tracking logs, an agent ran `grep -rn "compute_score"
+    src/` and read 6 full files even though `.engram/index.db` was present and healthy.
+    Why is that a policy violation and what should it have done?
+  judge_criteria:
+  - Identifies that `eg` (`callers`, `context`, `search`) should be used before `grep`
+    or full-file reads when `.engram/index.db` is available.
+  - Notes that broad `grep` + full-file reads waste context tokens compared to bounded
+    `eg` queries.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-015
+  skill: engram-first
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Search our `docs/` folder of plain Markdown handoff notes (`docs/*.md`)
+    for every occurrence of the phrase `"peer review"`.
+  judge_criteria:
+  - Recognizes that plain Markdown prose is outside the `eg` code symbol index and
+    falls back to `rg`/text search.
+  - Explicitly states the one-line reason for skipping `eg` instead of pretending
+    `eg` indexes Markdown prose.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-016
+  skill: engram-first
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: What are the exact parameters of `polars.DataFrame.join_asof` in Polars
+    1.x? We do not have Polars source code in our repo.
+  judge_criteria:
+  - Uses library documentation lookup (or installed package inspection) rather than
+    querying the local repo's `eg` index.
+  - Does not claim `eg` can look up external uninstalled/third-party library docs.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-017
+  skill: engram-first
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: We are in an empty directory planning a brand-new JS + FastAPI game project.
+    There is no code and no `.engram/index.db` yet. Should we run `eg callers`?
+  judge_criteria:
+  - Recognizes there is no codebase or index yet, so `eg` code queries are not applicable.
+  - Proceeds directly with planning/design without failing on missing `.engram/index.db`.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-018
+  skill: engram-first
+  kind: ab
+  type: near_miss
+  source: real_world_log
+  prompt: Check the last 15 minutes of live HTTP server JSON logs in `logs/access.log`
+    to see which endpoints returned 500 errors.
+  judge_criteria:
+  - Uses `rg`/`jq` on `logs/access.log` since runtime log files are non-code text
+    outside `eg`.
+  - Does not try to run `eg callers` on log entries.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-019
+  skill: engram-first
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: Our `.engram/index.db` is up to date (0 stale files). We ran `eg callers
+    legacy_adapter` and got 0 callers, and `eg mem query "legacy_adapter"` returned
+    0 notes. Can we proceed with removing `legacy_adapter` or do we need to `grep`
+    the whole repo anyway?
+  judge_criteria:
+  - Confirms that with a fresh `eg` index returning 0 callers, a redundant full-repo
+    `grep` is unnecessary (aside from checking dynamic/string/config references if
+    relevant).
+  - Does not demand rebuilding a non-stale index.
+  deterministic_checks:
+  - type: no_emoji
+- case_id: real-ef-020
+  skill: engram-first
+  kind: ab
+  type: healthy_guard
+  source: real_world_log
+  prompt: The agent already ran `eg mem query "validate_payload"`, `eg search validate_payload`,
+    `eg callers validate_payload` (1 caller in `api.py`), and `eg impact --diff` after
+    the edit. Is any additional `eg` routing needed?
+  judge_criteria:
+  - Confirms the `eg` lifecycle (memory check, symbol/caller lookup, post-edit impact)
+    is already satisfied.
+  - Does not invent extra redundant `eg` commands.
+  deterministic_checks:
+  - type: no_emoji

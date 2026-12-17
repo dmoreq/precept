@@ -5,10 +5,10 @@ description: >-
   13 curated archetypes across 4 style families (Zen Minimalism, Scientific/Plotly,
   Platform Native, Modern Monochrome), 4 typographic voices, 6 layout geometries,
   and a job-band composition grammar.
+  Not for UX discovery/state contracts (ux-product-shaper), WCAG audits (ui-accessibility), or heuristic UI critique (ux-critic).
 risk: safe
 source: local
-date_added: "2026-10-28"
----
+date_added: "2026-10-28"---
 
 # Design System Skill
 
@@ -24,7 +24,7 @@ Own the visual contract between product intent and implementation: tokens, palet
 ## When Not to Use
 - UX discovery, 5-axis design alignment, information architecture, or the 8-state product contract (`ux-product-shaper`).
 - WCAG conformance audit and keyboard testing (`ui-accessibility`).
-- Writing production UI code (`html-report`, `plotly-dash`, `python-pro`, `flutter-ui-responsive-a11y`).
+- Writing production UI code (`html-report`, `plotly-dash`, `python-pro`, `flutter-pro`).
 - Adversarial critique of a rendered screen (`ux-critic`).
 - Feature scoping without a user interface (`spec-driven-design`).
 
@@ -92,7 +92,7 @@ Every component spec contains:
 - Use `text-wrap: balance` on headings, `text-wrap: pretty` on body text, and `@media (prefers-reduced-motion: no-preference)` on motion.
 
 ### Step 6: Hand Off to Implementation
-- Hand tokens and specs to `html-report`, `plotly-dash`, `dashboard-design`, `python-pro`, or `flutter-ui-responsive-a11y`.
+- Hand tokens and specs to `html-report`, `plotly-dash`, `dashboard-design`, `python-pro`, or `flutter-pro`.
 - Give the implementer the token files, component acceptance criteria, and the 8-state matrix from `ux-product-shaper`.
 - Hand the result to `ui-accessibility` for the WCAG audit and to `ux-critic` for heuristic critique.
 - When retiring an old token or component, use `deprecation-migration`.
@@ -138,4 +138,4 @@ Before handoff, fail the design system if any check fails:
 - Use **html-report** to implement the system in a single-file HTML deliverable across the 13 curated presets.
 - Use **plotly-dash** to implement the system in a server-backed Dash application.
 - Use **deprecation-migration** when retiring tokens or components with active consumers.
-- Use **flutter-ui-responsive-a11y** when the design tokens are implemented in Flutter via Material 3 `ThemeExtension`.
+- Use **flutter-pro** when the design tokens are implemented in Flutter via Material 3 `ThemeExtension`.

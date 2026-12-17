@@ -215,7 +215,7 @@ Rules:
 
 | Artifact | Destination |
 | :--- | :--- |
-| `tokens.css` / `tokens.json` | `html-report`, `plotly-dash`, `dashboard-design`, `python-pro`, `flutter-ui-responsive-a11y` |
+| `tokens.css` / `tokens.json` | `html-report`, `plotly-dash`, `dashboard-design`, `python-pro`, `flutter-pro` |
 | Component spec | The implementation skill and `code-review` |
 | 8-state matrix | The implementation skill and `ui-accessibility` |
 | Design system decisions | `docs/designs/YYYY-MM-DD_design-system_<topic>.md` |

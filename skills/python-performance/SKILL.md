@@ -28,8 +28,8 @@ Load `references/implementation-playbook.md` **only** for a named profiler recip
 ## Related Skills
 - Use **engram-first** to trace callers, callees, and symbol surroundings around profiled hotspots (`eg callers`, `eg context`).
 - Use **polars-duckdb** when migrating slow Pandas/Python loops to vectorized Polars or DuckDB.
-- Use **python-concurrency** when the bottleneck is I/O wait or needs multi-core CPU parallelism.
-- Use **pyo3-maturin** when a confirmed CPU hotspot cannot be accelerated further in Python.
+- Use **python-pro** when the bottleneck is I/O wait or needs multi-core CPU parallelism.
+- Use **rust-pro** when a confirmed CPU hotspot cannot be accelerated further in Python.
 - Use **algorithm-optimization** for quality KPIs on real cases, not runtime.
 
 ## Core Principles
@@ -77,8 +77,8 @@ Use `time.perf_counter` / `timeit`, never `time.time()`. Warm lazy caches, time 
    - Zero-copy slicing: `memoryview` and `bytearray`.
    - Object memory footprint: `@dataclass(slots=True)` (40–60% lower RAM than standard dicts/classes).
    - Large static lookup tables (`>1M` keys): Re-encode `dict[str, int]` (~100 B/entry in RSS) into `marisa_trie.BytesTrie` or sorted arrays + `numpy.searchsorted` (up to 25x RSS reduction with zero accuracy loss; always measure RSS in a fresh process).
-4. **Concurrency or parallelism** when workload matches (`python-concurrency`).
-5. **Rust native extension** (`pyo3-maturin`) last, only after Python options are exhausted.
+4. **Concurrency or parallelism** when workload matches (`python-pro`).
+5. **Rust native extension** (`rust-pro`) last, only after Python options are exhausted.
 
 ### 5. Validate
 Run the exact baseline benchmark on the same inputs, verify bit-for-bit or parity correctness, and confirm the speedup or RSS reduction justifies the added code complexity.

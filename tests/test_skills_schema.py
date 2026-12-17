@@ -80,11 +80,18 @@ def test_skills_frontmatter_and_progressive_disclosure():
 
         fm, body = parse_frontmatter(skill_file)
         assert fm is not None, f"Failed to parse YAML frontmatter in {skill_file}"
-        assert "name" in fm, f"Missing 'name' in frontmatter of {skill_file}"
-        assert "description" in fm, f"Missing 'description' in frontmatter of {skill_file}"
+        for required_key in ("name", "description", "risk", "source", "date_added"):
+            assert required_key in fm, f"Missing '{required_key}' in frontmatter of {skill_file}"
         assert fm["name"] == skill_dir.name, (
             f"Skill name '{fm['name']}' does not match directory '{skill_dir.name}'"
         )
         desc = fm["description"].strip()
         assert len(desc) > 20, f"Description too short in {skill_file}"
         assert len(desc) <= 500, f"Description too verbose (>500 chars) in {skill_file}"
+
+
+def test_rules_agents_md_under_truncation_cap():
+    """Verify rules/AGENTS.md stays comfortably below host truncation limits (<= 18 KB)."""
+    rules_file = REPO_DIR / "rules" / "AGENTS.md"
+    size = rules_file.stat().st_size
+    assert size <= 18000, f"rules/AGENTS.md is {size} bytes (>18,000); risk of host prompt truncation."

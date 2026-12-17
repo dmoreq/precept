@@ -1,0 +1,73 @@
+skill: python-pro
+kind: routing
+split: test
+cases:
+- case_id: pc-r-001
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: Should we use `asyncio`, `ThreadPoolExecutor`, or `ProcessPoolExecutor`
+    to fetch 500 URLs vs parse 4,000 ASTs?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-006
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: Fix `RUF006` on `asyncio.create_task` and prevent `asyncio.gather` from
+    opening 10,000 sockets.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: py-r-006
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: Show how to add a PEP 735 dev dependency group and check `uv.lock` in CI.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: py-r-011
+  skill: python-pro
+  kind: routing
+  type: near_miss
+  expected_skill: python-pro
+  prompt: Pin Python 3.12.7 with `uv` and add a `[project.scripts]` CLI entry point.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-010
+  skill: python-pro
+  kind: routing
+  type: near_miss
+  expected_skill: python-pro
+  prompt: Fix `asyncio.Lock` recursive deadlock and `CancelledError` being swallowed
+    by `except BaseException:`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: py-r-013
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Should this CPU-bound image resizer use `asyncio`, `ThreadPoolExecutor`,
+    or `ProcessPoolExecutor`?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-013
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: python-testing
+  prompt: Write `pytest-asyncio` tests with `AsyncMock` for `AsyncCache.get_or_fetch`.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: pc-r-014
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: polars-duckdb
+  prompt: Stream a 50GB Parquet dataset and compute windowed aggregations with Polars
+    `scan_parquet`.
+  deterministic_checks:
+  - type: json_skill_equals

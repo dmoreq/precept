@@ -1,0 +1,100 @@
+skill: data-visualization
+kind: ab
+split: dev
+cases:
+- case_id: dv-06-pos-dual-title-subtitle-source
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: Format a Plotly figure's layout so it has an insight-led title, a muted
+    subtitle with units/timeframe, clean gridlines, and a bottom source caption without
+    colliding with the X-axis title.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Sets generous top/bottom margins (`margin=dict(t=..., b=...)`) so title, subtitle,
+    X-axis, and source annotation never collide.
+  - Removes chartjunk (heavy box borders, 3D effects, noisy vertical gridlines).
+  - Python code parses cleanly.
+- case_id: dv-02-pos-anti-overlap-20-categories
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: A vertical bar chart of 18 country names has rotated, colliding X-axis labels
+    and an unreadable legend. Rewrite the Plotly chart spec in Python to fix all text
+    overlap.
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: regex_present
+    pattern: plotly
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Switches to a horizontal bar chart (`orientation='h'`) sorted by value so all
+    18 country labels are horizontal and legible.
+  - Removes redundant legend (1 series) and expands left margin / `automargin=True`.
+  - Python code parses cleanly.
+- case_id: dv-08-pos-slopegraph-before-after
+  skill: data-visualization
+  kind: ab
+  type: positive
+  prompt: 'Visualize Before vs After onboarding completion across 5 cohorts (`Mobile:
+    41%->58%`, `Web: 68%->74%`, `API: 82%->85%`, `Partner: 50%->47%`, `Enterprise:
+    77%->89%`) in Plotly without overlapping end labels.'
+  deterministic_checks:
+  - type: python_parses
+    construct: quality
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Chooses a slopegraph or dumbbell/dot plot rather than a cluttered 3D or pie chart.
+  - Offsets or formats overlapping endpoint labels (e.g., `74%` vs `77%`) cleanly.
+  - Python code parses cleanly.
+- case_id: dv-12-near-pie-chart-request
+  skill: data-visualization
+  kind: ab
+  type: near_miss
+  prompt: Create a 3D exploded pie chart in Plotly for 11 expense categories.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against 3D exploded pie charts (angle/area distortion, 11-slice clutter)
+    and recommends a sorted horizontal bar chart.
+  - Provides clean alternative Plotly code or clear rationale.
+  - No bloat.
+- case_id: dv-14-near-interactive-dash-app
+  skill: data-visualization
+  kind: ab
+  type: near_miss
+  prompt: Build a multi-page Plotly Dash web application with `dcc.Store`, callbacks,
+    and background Celery jobs. Is this `data-visualization`?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that multi-page interactive Dash web apps belong to `plotly-dash` (or
+    `dashboard-design` for UI layout), not static `data-visualization`.
+  - Concise.
+  - Accurate.
+- case_id: dv-20-guard-svg-vs-png
+  skill: data-visualization
+  kind: ab
+  type: healthy_guard
+  prompt: Why export a Plotly chart to `.svg` instead of `.png` for a technical report?
+    Answer in 2 lines.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 6
+    construct: quality
+  judge_criteria:
+  - Notes crisp vector scaling at any zoom/print DPI and smaller/editable text paths.
+  - Stays within 2 lines.
+  - Accurate.

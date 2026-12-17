@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="100%" role="img" aria-label="Precept 4-Arm Benchmark Trajectory (DEV BASELINE)">
+<style>
+  .t-sans { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; fill: #22201E; }
+  .t-muted { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; fill: #5A5550; }
+  .t-mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; fill: #22201E; }
+</style>
+<rect x="0" y="0" width="920" height="360" rx="8" fill="#F7F4EE" stroke="#E0D9CE"/>
+<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">4-Arm Accuracy &amp; Case-Type Breakdown</text>
+<text x="24" y="54" font-size="12" class="t-muted">Placebo-controlled ablation across identical case pools (95% Wilson CI)</text>
+<rect x="800" y="18" width="102" height="22" rx="4" fill="#9E583B"/>
+<text x="851.0" y="33" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF" class="t-mono">DEV BASELINE</text>
+<rect x="24" y="74" width="445" height="260" rx="6" fill="#FDFBF7" stroke="#E0D9CE"/>
+<text x="40" y="98" font-size="13" font-weight="600" class="t-sans">4-Arm Mean Score · gpt-5.4-nano-2026-03-17</text>
+<text x="40" y="116" font-size="12" class="t-mono" fill="#2B6648">H1 (skill - placebo): +5.57 pp (p=0.0224)</text>
+<line x1="70" y1="288.0" x2="445" y2="288.0" stroke="#EFEAE1" stroke-width="1"/>
+<text x="62" y="292.0" text-anchor="end" font-size="11" class="t-mono">50%</text>
+<line x1="70" y1="250.0" x2="445" y2="250.0" stroke="#EFEAE1" stroke-width="1"/>
+<text x="62" y="254.0" text-anchor="end" font-size="11" class="t-mono">60%</text>
+<line x1="70" y1="212.0" x2="445" y2="212.0" stroke="#EFEAE1" stroke-width="1"/>
+<text x="62" y="216.0" text-anchor="end" font-size="11" class="t-mono">70%</text>
+<line x1="70" y1="174.0" x2="445" y2="174.0" stroke="#EFEAE1" stroke-width="1"/>
+<text x="62" y="178.0" text-anchor="end" font-size="11" class="t-mono">80%</text>
+<line x1="70" y1="136.0" x2="445" y2="136.0" stroke="#EFEAE1" stroke-width="1"/>
+<text x="62" y="140.0" text-anchor="end" font-size="11" class="t-mono">90%</text>
+<g>
+  <rect x="101.8" y="193.6" width="54" height="94.4" rx="4" fill="#878079"/>
+  <line x1="128.8" y1="175.7" x2="128.8" y2="212.7" stroke="#22201E" stroke-width="1.5"/>
+  <text x="128.8" y="169.7" text-anchor="middle" font-size="12" font-weight="600" class="t-mono" data-label="1">74.84%</text>
+  <text x="128.8" y="306" text-anchor="middle" font-size="12" class="t-sans">Bare</text>
+</g>
+<g>
+  <rect x="187.6" y="190.2" width="54" height="97.8" rx="4" fill="#5A5550"/>
+  <line x1="214.6" y1="173.3" x2="214.6" y2="210.1" stroke="#22201E" stroke-width="1.5"/>
+  <text x="214.6" y="167.3" text-anchor="middle" font-size="12" font-weight="600" class="t-mono" data-label="1">75.73%</text>
+  <text x="214.6" y="306" text-anchor="middle" font-size="12" class="t-sans">Agents Kernel</text>
+</g>
+<g>
+  <rect x="273.4" y="194.6" width="54" height="93.4" rx="4" fill="#878079"/>
+  <line x1="300.4" y1="176.8" x2="300.4" y2="214.1" stroke="#22201E" stroke-width="1.5"/>
+  <text x="300.4" y="170.8" text-anchor="middle" font-size="12" font-weight="600" class="t-mono" data-label="1">74.59%</text>
+  <text x="300.4" y="306" text-anchor="middle" font-size="12" class="t-sans">Placebo Skill</text>
+</g>
+<g>
+  <rect x="359.2" y="181.8" width="54" height="106.2" rx="4" fill="#9E583B"/>
+  <line x1="386.2" y1="165.2" x2="386.2" y2="200.7" stroke="#22201E" stroke-width="1.5"/>
+  <text x="386.2" y="159.2" text-anchor="middle" font-size="12" font-weight="600" class="t-mono" data-label="1">77.95%</text>
+  <text x="386.2" y="306" text-anchor="middle" font-size="12" class="t-sans">Target Skill</text>
+</g>
+<rect x="485" y="74" width="411" height="260" rx="6" fill="#FDFBF7" stroke="#E0D9CE"/>
+<text x="501" y="98" font-size="13" font-weight="600" class="t-sans">4-Arm Accuracy by Case Type</text>
+<text x="501" y="116" font-size="12" class="t-muted">Positive vs Near Miss vs Healthy Guard (judged items)</text>
+<text x="501" y="158" font-size="12" font-weight="600" class="t-mono">Positive</text>
+<g>
+  <rect x="617" y="140" width="147.4" height="10" rx="2" fill="#878079"/>
+  <text x="770.4" y="149" font-size="11" class="t-mono" data-label="1">75.6%</text>
+</g>
+<g>
+  <rect x="617" y="154" width="146.3" height="10" rx="2" fill="#5A5550"/>
+  <text x="769.3" y="163" font-size="11" class="t-mono" data-label="1">75.0%</text>
+</g>
+<g>
+  <rect x="617" y="168" width="148.7" height="10" rx="2" fill="#9E583B"/>
+  <text x="771.7" y="177" font-size="11" class="t-mono" data-label="1">76.3%</text>
+</g>
+<text x="501" y="214" font-size="12" font-weight="600" class="t-mono">Near Miss</text>
+<g>
+  <rect x="617" y="196" width="139.4" height="10" rx="2" fill="#878079"/>
+  <text x="762.4" y="205" font-size="11" class="t-mono" data-label="1">71.5%</text>
+</g>
+<g>
+  <rect x="617" y="210" width="143.1" height="10" rx="2" fill="#5A5550"/>
+  <text x="766.1" y="219" font-size="11" class="t-mono" data-label="1">73.4%</text>
+</g>
+<g>
+  <rect x="617" y="224" width="156.1" height="10" rx="2" fill="#9E583B"/>
+  <text x="779.1" y="233" font-size="11" class="t-mono" data-label="1">80.1%</text>
+</g>
+<text x="501" y="270" font-size="12" font-weight="600" class="t-mono">Healthy Guard</text>
+<g>
+  <rect x="617" y="252" width="142.7" height="10" rx="2" fill="#878079"/>
+  <text x="765.7" y="261" font-size="11" class="t-mono" data-label="1">73.2%</text>
+</g>
+<g>
+  <rect x="617" y="266" width="146.4" height="10" rx="2" fill="#5A5550"/>
+  <text x="769.4" y="275" font-size="11" class="t-mono" data-label="1">75.1%</text>
+</g>
+<g>
+  <rect x="617" y="280" width="151.4" height="10" rx="2" fill="#9E583B"/>
+  <text x="774.4" y="289" font-size="11" class="t-mono" data-label="1">77.6%</text>
+</g>
+<rect x="501" y="308" width="10" height="10" rx="2" fill="#878079"/>
+<text x="516" y="317" font-size="12" class="t-muted">Bare</text>
+<rect x="625" y="308" width="10" height="10" rx="2" fill="#5A5550"/>
+<text x="640" y="317" font-size="12" class="t-muted">Agents Kernel</text>
+<rect x="749" y="308" width="10" height="10" rx="2" fill="#9E583B"/>
+<text x="764" y="317" font-size="12" class="t-muted">Target Skill</text>
+</svg>

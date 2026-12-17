@@ -1,0 +1,1012 @@
+cases:
+  # 1. algorithm-optimization
+  - case_id: rt-algorithm-optimization-pos
+    skill: algorithm-optimization
+    kind: routing
+    type: positive
+    expected_skill: algorithm-optimization
+    prompt: "Our NER tagger F1 dropped from 0.88 to 0.82 on long addresses while clean cases regressed. Help iterate on the rules to lift F1 without breaking passing cases."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-algorithm-optimization-near
+    skill: algorithm-optimization
+    kind: routing
+    type: near_miss
+    expected_skill: algorithm-optimization
+    prompt: "Precision on our fraud classifier is too low on edge transactions; we need a systematic loop to improve Hit@5 while guarding healthy baseline predictions."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-algorithm-optimization-neg
+    skill: algorithm-optimization
+    kind: routing
+    type: negative_guard
+    expected_skill: python-performance
+    prompt: "Our FastAPI endpoint takes 800ms p99 latency; profile the Python CPU hotspots with py-spy and optimize memory allocations."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 2. code-minimalism
+  - case_id: rt-code-minimalism-pos
+    skill: code-minimalism
+    kind: routing
+    type: positive
+    expected_skill: code-minimalism
+    prompt: "Write a Python config loader for 3 static flags. Keep it zero-bloat, stdlib only, no classes or factories."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-minimalism-near
+    skill: code-minimalism
+    kind: routing
+    type: near_miss
+    expected_skill: code-minimalism
+    prompt: "/ponytail ultra: We have a single-implementation Strategy interface and a YAML loader for two constants. Strip the speculative abstractions."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-minimalism-neg
+    skill: code-minimalism
+    kind: routing
+    type: negative_guard
+    expected_skill: codebase-minimalism
+    prompt: "Scan the entire src/ tree across 15 modules to harvest duplicate helper functions, shadow flags, and DTO clones."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 3. code-review
+  - case_id: rt-code-review-pos
+    skill: code-review
+    kind: routing
+    type: positive
+    expected_skill: code-review
+    prompt: "Review this pull request diff for security flaws, resource leaks, missing edge tests, and YAGNI violations before we merge."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-review-near
+    skill: code-review
+    kind: routing
+    type: near_miss
+    expected_skill: code-review
+    prompt: "Audit the exported public API symbols of our Python package wheel to see which contracts have live consumers and which are legacy."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-review-neg
+    skill: code-review
+    kind: routing
+    type: negative_guard
+    expected_skill: doubt-driven-development
+    prompt: "We have no code yet—stress-test our architectural decision to use an event-sourced ledger before we commit to building it."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 4. code-simplification
+  - case_id: rt-code-simplification-pos
+    skill: code-simplification
+    kind: routing
+    type: positive
+    expected_skill: code-simplification
+    prompt: "This working 80-line function has 5 levels of nested if/else blocks and cryptic variable names. Refactor it for readability without changing behavior."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-simplification-near
+    skill: code-simplification
+    kind: routing
+    type: near_miss
+    expected_skill: code-simplification
+    prompt: "Flatten the deeply nested try/except and loop control flow in `process_batch` using guard clauses while keeping identical outputs."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-simplification-neg
+    skill: code-simplification
+    kind: routing
+    type: negative_guard
+    expected_skill: code-smells
+    prompt: "Catalog every Fowler code smell in `billing.py` and produce a refactor plan with estimated LOC savings for my approval—don't edit the file."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 5. code-smells
+  - case_id: rt-code-smells-pos
+    skill: code-smells
+    kind: routing
+    type: positive
+    expected_skill: code-smells
+    prompt: "Inspect `orders.py` to name all Fowler code smells (Long Method, Feature Envy, Data Clumps) and list how many lines cutting them would save."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-smells-near
+    skill: code-smells
+    kind: routing
+    type: near_miss
+    expected_skill: code-smells
+    prompt: "Measure function length and cyclomatic branch counts in `auth/` and draft a smell-by-smell refactor plan for approval without modifying code."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-code-smells-neg
+    skill: code-smells
+    kind: routing
+    type: negative_guard
+    expected_skill: none
+    prompt: "Translate this product release announcement into Japanese for our Tokyo customers."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 6. codebase-contracts
+  - case_id: rt-codebase-contracts-pos
+    skill: codebase-contracts
+    kind: routing
+    type: positive
+    expected_skill: codebase-contracts
+    prompt: "Generate directory README contracts for `src/payments/` from the live code and audit whether our specs have drifted from implementation."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-codebase-contracts-near
+    skill: codebase-contracts
+    kind: routing
+    type: near_miss
+    expected_skill: codebase-contracts
+    prompt: "Check for drift between the module README files, design specs, and actual exported functions across six consistency vectors."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-codebase-contracts-neg
+    skill: codebase-contracts
+    kind: routing
+    type: negative_guard
+    expected_skill: spec-driven-design
+    prompt: "We have a rough idea for a new notification service; run a brainstorm and write a Zero-Decision design spec from scratch."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 7. codebase-minimalism
+  - case_id: rt-codebase-minimalism-pos
+    skill: codebase-minimalism
+    kind: routing
+    type: positive
+    expected_skill: codebase-minimalism
+    prompt: "Our repository has grown bloated—harvest duplicate concepts, shadow config flags, and reinvented helpers across modules into an excess-LOC cut plan."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-codebase-minimalism-near
+    skill: codebase-minimalism
+    kind: routing
+    type: near_miss
+    expected_skill: codebase-minimalism
+    prompt: "We want to slim down the codebase and reduce LOC by finding DTO clones and duplicate utilities across `services/` and `workers/`."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-codebase-minimalism-neg
+    skill: codebase-minimalism
+    kind: routing
+    type: negative_guard
+    expected_skill: deprecation-migration
+    prompt: "Safely retire our legacy v1 `/charge` API endpoint using a strangler facade without breaking existing mobile clients."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 8. context7-mcp
+  - case_id: rt-context7-mcp-pos
+    skill: context7-mcp
+    kind: routing
+    type: positive
+    expected_skill: context7-mcp
+    prompt: "Look up the exact v2.x API signature and migration examples for Pydantic `model_validator` using live library docs."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-context7-mcp-near
+    skill: context7-mcp
+    kind: routing
+    type: near_miss
+    expected_skill: context7-mcp
+    prompt: "I need the latest Next.js 15 App Router `cookies()` async API reference and setup snippet before generating the middleware."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-context7-mcp-neg
+    skill: context7-mcp
+    kind: routing
+    type: negative_guard
+    expected_skill: tech-research
+    prompt: "Compare Raft vs Paxos consensus algorithms across academic papers and production write-ups to choose a replication model."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 9. dart-modern-idioms
+  - case_id: rt-dart-modern-idioms-pos
+    skill: dart-modern-idioms
+    kind: routing
+    type: positive
+    expected_skill: dart-modern-idioms
+    prompt: "Refactor this legacy Dart 2 enum-and-switch block into a Dart 3 sealed class hierarchy with exhaustive pattern matching and records."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-dart-modern-idioms-near
+    skill: dart-modern-idioms
+    kind: routing
+    type: near_miss
+    expected_skill: dart-modern-idioms
+    prompt: "Configure strict static analysis in `analysis_options.yaml` and fix `unawaited_futures` lint warnings in our Dart CLI package."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-dart-modern-idioms-neg
+    skill: dart-modern-idioms
+    kind: routing
+    type: negative_guard
+    expected_skill: flutter-state-management
+    prompt: "Migrate our Flutter screen from `ChangeNotifier` to Riverpod 3 `AsyncNotifier` with loading and error states."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 10. dashboard-design
+  - case_id: rt-dashboard-design-pos
+    skill: dashboard-design
+    kind: routing
+    type: positive
+    expected_skill: dashboard-design
+    prompt: "Design an operational monitoring dashboard with top KPI cards, same-elapsed-time deltas, a date range picker, filters, and a ranked breakdown table."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-dashboard-design-near
+    skill: dashboard-design
+    kind: routing
+    type: near_miss
+    expected_skill: dashboard-design
+    prompt: "Lay out a responsive executive analytics screen with bullet graphs and a calendar heatmap that reads cleanly at first glance."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-dashboard-design-neg
+    skill: dashboard-design
+    kind: routing
+    type: negative_guard
+    expected_skill: data-visualization
+    prompt: "Generate a single publication-grade Plotly scatter plot with anti-overlap annotations and export it to SVG."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 11. data-science
+  - case_id: rt-data-science-pos
+    skill: data-science
+    kind: routing
+    type: positive
+    expected_skill: data-science
+    prompt: "Run an A/B test power analysis and Mann-Whitney U significance check on our checkout conversion experiment dataset."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-data-science-near
+    skill: data-science
+    kind: routing
+    type: near_miss
+    expected_skill: data-science
+    prompt: "Perform exploratory data analysis and train a gradient-boosted tabular churn model with calibrated probabilities on `customers.parquet`."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-data-science-neg
+    skill: data-science
+    kind: routing
+    type: negative_guard
+    expected_skill: polars-duckdb
+    prompt: "Write a streaming Polars and DuckDB ETL script to join 20GB of Parquet logs and aggregate hourly counts without OOM."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 12. data-storytelling
+  - case_id: rt-data-storytelling-pos
+    skill: data-storytelling
+    kind: routing
+    type: positive
+    expected_skill: data-storytelling
+    prompt: "We already validated Q4 retention metrics (+4.2% lift, p=0.003). Turn these numbers into a concise Hook-to-Ask narrative for the VP of Product."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-data-storytelling-near
+    skill: data-storytelling
+    kind: routing
+    type: near_miss
+    expected_skill: data-storytelling
+    prompt: "Reframe our approved cost-reduction figures into an executive decision memo with clear action items and zero jargon."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-data-storytelling-neg
+    skill: data-storytelling
+    kind: routing
+    type: negative_guard
+    expected_skill: technical-reporting
+    prompt: "Write a saved engineering ADR and benchmark report with Mermaid architecture diagrams under `docs/reports/`."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 13. data-visualization
+  - case_id: rt-data-visualization-pos
+    skill: data-visualization
+    kind: routing
+    type: positive
+    expected_skill: data-visualization
+    prompt: "Build a colorblind-safe Plotly bar-and-line chart comparing model latency percentiles, fix overlapping labels, and export as SVG."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-data-visualization-near
+    skill: data-visualization
+    kind: routing
+    type: near_miss
+    expected_skill: data-visualization
+    prompt: "Choose the right analytical chart form for a skewed distribution and render it in Matplotlib with clean typography and zero legend overlap."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-data-visualization-neg
+    skill: data-visualization
+    kind: routing
+    type: negative_guard
+    expected_skill: plotly-dash
+    prompt: "Build a multi-page interactive Plotly Dash web app with `dcc.Store` and background job callbacks."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 14. debugging-and-error-recovery
+  - case_id: rt-debugging-and-error-recovery-pos
+    skill: debugging-and-error-recovery
+    kind: routing
+    type: positive
+    expected_skill: debugging-and-error-recovery
+    prompt: "CI just started failing intermittently with `BrokenPipeError` in the worker pool. Triage, reproduce with a minimal test, fix the root cause, and add a regression guard."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-debugging-and-error-recovery-near
+    skill: debugging-and-error-recovery
+    kind: routing
+    type: near_miss
+    expected_skill: debugging-and-error-recovery
+    prompt: "A production webhook handler crashed with `KeyError: 'signature'` on a rare payload; isolate the failing input, patch it, and prevent recurrence."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-debugging-and-error-recovery-neg
+    skill: debugging-and-error-recovery
+    kind: routing
+    type: negative_guard
+    expected_skill: verify-and-stop
+    prompt: "All tests are green and the feature is complete—verify the final acceptance criteria with one decisive check and stop cleanly."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 15. deprecation-migration
+  - case_id: rt-deprecation-migration-pos
+    skill: deprecation-migration
+    kind: routing
+    type: positive
+    expected_skill: deprecation-migration
+    prompt: "Plan the phased sunsetting of our legacy XML billing adapter in favor of the new gRPC service using feature flags and compatibility shims."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-deprecation-migration-near
+    skill: deprecation-migration
+    kind: routing
+    type: near_miss
+    expected_skill: deprecation-migration
+    prompt: "Migrate consumers off the deprecated `v1.auth` namespace onto `v2.identity` without breaking downstream services during rollout."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-deprecation-migration-neg
+    skill: deprecation-migration
+    kind: routing
+    type: negative_guard
+    expected_skill: code-simplification
+    prompt: "Clean up a single 40-line helper function by removing dead local variables and flattening nested loops."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 16. design-system
+  - case_id: rt-design-system-pos
+    skill: design-system
+    kind: routing
+    type: positive
+    expected_skill: design-system
+    prompt: "Define a 3-tier W3C DTCG design token system with light and dark theme variables, typography scale, and button component specs."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-design-system-near
+    skill: design-system
+    kind: routing
+    type: near_miss
+    expected_skill: design-system
+    prompt: "Set up semantic color tokens, spacing scale, and card surface elevation rules for our web product's UI kit."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-design-system-neg
+    skill: design-system
+    kind: routing
+    type: negative_guard
+    expected_skill: ux-product-shaper
+    prompt: "Before any visual tokens, interview stakeholders on Surface Mode, information architecture, and the 8-state UX contract for a new settings page."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 17. doubt-driven-development
+  - case_id: rt-doubt-driven-development-pos
+    skill: doubt-driven-development
+    kind: routing
+    type: positive
+    expected_skill: doubt-driven-development
+    prompt: "We plan to replace PostgreSQL with SQLite + Litestream in production. Stress-test this decision adversarially for hidden assumptions and blast radius."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-doubt-driven-development-near
+    skill: doubt-driven-development
+    kind: routing
+    type: near_miss
+    expected_skill: doubt-driven-development
+    prompt: "Play devil's advocate on our proposed multi-tenant row-level-security design before we start writing migrations."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-doubt-driven-development-neg
+    skill: doubt-driven-development
+    kind: routing
+    type: negative_guard
+    expected_skill: code-review
+    prompt: "Review this 120-line Python PR diff for bugs, SQL injection, and missing unit tests."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 18. engram-first
+  - case_id: rt-engram-first-pos
+    skill: engram-first
+    kind: routing
+    type: positive
+    expected_skill: engram-first
+    prompt: "Find all callers and transitive impact of `Ledger.put` in the indexed repository before we change its signature."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-engram-first-near
+    skill: engram-first
+    kind: routing
+    type: near_miss
+    expected_skill: engram-first
+    prompt: "Check if a helper function for YAML frontmatter parsing already exists in the indexed repo and inspect its surroundings before writing one."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-engram-first-neg
+    skill: engram-first
+    kind: routing
+    type: negative_guard
+    expected_skill: none
+    prompt: "Explain the theoretical difference between TCP and QUIC congestion control."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 19. flutter-architecture-data
+  - case_id: rt-flutter-architecture-data-pos
+    skill: flutter-architecture-data
+    kind: routing
+    type: positive
+    expected_skill: flutter-architecture-data
+    prompt: "Scaffold a feature-first Flutter MVVM module with Repository, Service, Result<T> error handling, and immutable data models."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-architecture-data-near
+    skill: flutter-architecture-data
+    kind: routing
+    type: near_miss
+    expected_skill: flutter-architecture-data
+    prompt: "Refactor a monolithic Flutter screen that calls `http.get` directly in `build()` into clean UI and Data layers with DI."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-architecture-data-neg
+    skill: flutter-architecture-data
+    kind: routing
+    type: negative_guard
+    expected_skill: flutter-navigation-routing
+    prompt: "Configure `go_router` deep links and an auth redirect guard for nested bottom-tab routes in Flutter."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 20. flutter-codegen-release
+  - case_id: rt-flutter-codegen-release-pos
+    skill: flutter-codegen-release
+    kind: routing
+    type: positive
+    expected_skill: flutter-codegen-release
+    prompt: "Set up `build_runner` for Freezed models, dev/prod flavors, symbol obfuscation, and a CI release gate for our Flutter app."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-codegen-release-near
+    skill: flutter-codegen-release
+    kind: routing
+    type: near_miss
+    expected_skill: flutter-codegen-release
+    prompt: "Configure Flutter crash reporting bootstrap, Android R8 shrinking, and iOS IPA signing in GitHub Actions."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-codegen-release-neg
+    skill: flutter-codegen-release
+    kind: routing
+    type: negative_guard
+    expected_skill: precommit-initialization
+    prompt: "Initialize local `.pre-commit-config.yaml` git hooks with ruff, gitleaks, and conventional commit checks for a Python repo."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 21. flutter-navigation-routing
+  - case_id: rt-flutter-navigation-routing-pos
+    skill: flutter-navigation-routing
+    kind: routing
+    type: positive
+    expected_skill: flutter-navigation-routing
+    prompt: "Implement declarative `go_router` navigation with `StatefulShellRoute` tabs, deep-link URI parsing, and login redirect guards."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-navigation-routing-near
+    skill: flutter-navigation-routing
+    kind: routing
+    type: near_miss
+    expected_skill: flutter-navigation-routing
+    prompt: "Fix back-button stack restoration and typed route parameters in our Flutter app's router configuration."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-navigation-routing-neg
+    skill: flutter-navigation-routing
+    kind: routing
+    type: negative_guard
+    expected_skill: flutter-ui-responsive-a11y
+    prompt: "Fix a `RenderFlex overflowed by 42 pixels` error on small phones and add `Semantics` labels to icon buttons."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 22. flutter-performance-optimization
+  - case_id: rt-flutter-performance-optimization-pos
+    skill: flutter-performance-optimization
+    kind: routing
+    type: positive
+    expected_skill: flutter-performance-optimization
+    prompt: "Our Flutter feed drops below 60fps when scrolling—eliminate unnecessary widget rebuilds, `Opacity` saveLayers, and offload JSON parsing to an Isolate."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-performance-optimization-near
+    skill: flutter-performance-optimization
+    kind: routing
+    type: near_miss
+    expected_skill: flutter-performance-optimization
+    prompt: "Audit DevTools frame rendering jank, tune `ListView.builder` itemExtent, and fix oversized image decoding in Flutter."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-performance-optimization-neg
+    skill: flutter-performance-optimization
+    kind: routing
+    type: negative_guard
+    expected_skill: flutter-testing-verification
+    prompt: "Write deterministic golden tests and widget tests with `WidgetTester` across mobile and tablet viewports."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 23. flutter-state-management
+  - case_id: rt-flutter-state-management-pos
+    skill: flutter-state-management
+    kind: routing
+    type: positive
+    expected_skill: flutter-state-management
+    prompt: "Design a Riverpod 3 `AsyncNotifier` for paginated search results with debounce and clean disposal."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-state-management-near
+    skill: flutter-state-management
+    kind: routing
+    type: near_miss
+    expected_skill: flutter-state-management
+    prompt: "Should we use Bloc/Cubit or `ValueNotifier` for this local multi-step Flutter checkout form state, and how should events be structured?"
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-state-management-neg
+    skill: flutter-state-management
+    kind: routing
+    type: negative_guard
+    expected_skill: dart-modern-idioms
+    prompt: "Update our pure Dart backend package to use Dart 3 pattern matching and exhaustive switch expressions."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 24. flutter-testing-verification
+  - case_id: rt-flutter-testing-verification-pos
+    skill: flutter-testing-verification
+    kind: routing
+    type: positive
+    expected_skill: flutter-testing-verification
+    prompt: "Add deterministic Flutter widget and golden tests using a `pumpApp` helper and Fakes instead of Mocks for the profile ViewModel."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-testing-verification-near
+    skill: flutter-testing-verification
+    kind: routing
+    type: near_miss
+    expected_skill: flutter-testing-verification
+    prompt: "Fix a flaky `WidgetTester` test that times out on `pumpAndSettle()` during an infinite loading spinner animation."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-testing-verification-neg
+    skill: flutter-testing-verification
+    kind: routing
+    type: negative_guard
+    expected_skill: python-testing
+    prompt: "Write parameterized `pytest` fixtures and boundary mocks for our Python FastAPI payment client."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 25. flutter-ui-responsive-a11y
+  - case_id: rt-flutter-ui-responsive-a11y-pos
+    skill: flutter-ui-responsive-a11y
+    kind: routing
+    type: positive
+    expected_skill: flutter-ui-responsive-a11y
+    prompt: "Build an adaptive Material 3 Flutter layout with phone/tablet breakpoints, ARB localization, RTL support, and `Semantics` annotations."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-ui-responsive-a11y-near
+    skill: flutter-ui-responsive-a11y
+    kind: routing
+    type: near_miss
+    expected_skill: flutter-ui-responsive-a11y
+    prompt: "Fix unbounded height constraints inside a Flutter `Column` and support dark mode ThemeData cleanly."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-flutter-ui-responsive-a11y-neg
+    skill: flutter-ui-responsive-a11y
+    kind: routing
+    type: negative_guard
+    expected_skill: ui-accessibility
+    prompt: "Audit our React web checkout modal for WCAG 2.2 AA keyboard focus trapping, `aria-live` announcements, and contrast ratios."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 26. html-report
+  - case_id: rt-html-report-pos
+    skill: html-report
+    kind: routing
+    type: positive
+    expected_skill: html-report
+    prompt: "Build a self-contained single-file HTML audit report with light/dark theme toggle, interactive filters, and print-ready PDF CSS."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-html-report-near
+    skill: html-report
+    kind: routing
+    type: near_miss
+    expected_skill: html-report
+    prompt: "Package our quarterly architecture comparison matrix as an offline-first `.html` deliverable that passes visual and print QA."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-html-report-neg
+    skill: html-report
+    kind: routing
+    type: negative_guard
+    expected_skill: technical-reporting
+    prompt: "Write a saved Markdown ADR (`docs/reports/2026-12-16_cache-adr.md`) with a Mermaid sequence diagram."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 27. plotly-dash
+  - case_id: rt-plotly-dash-pos
+    skill: plotly-dash
+    kind: routing
+    type: positive
+    expected_skill: plotly-dash
+    prompt: "Create a multi-page Plotly Dash application with `dcc.Store` client state, pattern-matching callbacks, and background job progress."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-plotly-dash-near
+    skill: plotly-dash
+    kind: routing
+    type: near_miss
+    expected_skill: plotly-dash
+    prompt: "Refactor a slow Dash app that recomputes a 1M-row dataframe inside every slider callback instead of sharing `dcc.Store` / server cache."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-plotly-dash-neg
+    skill: plotly-dash
+    kind: routing
+    type: negative_guard
+    expected_skill: data-visualization
+    prompt: "Generate a static SVG funnel chart in Plotly without any web server or callbacks."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 28. polars-duckdb
+  - case_id: rt-polars-duckdb-pos
+    skill: polars-duckdb
+    kind: routing
+    type: positive
+    expected_skill: polars-duckdb
+    prompt: "Build a lazy Polars + DuckDB ETL pipeline to read 50 Parquet partitions, deduplicate by user_id, and write Arrow IPC output."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-polars-duckdb-near
+    skill: polars-duckdb
+    kind: routing
+    type: near_miss
+    expected_skill: polars-duckdb
+    prompt: "Convert a slow Pandas `groupby().apply()` script on a 4GB CSV into vectorized Polars expressions or DuckDB SQL."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-polars-duckdb-neg
+    skill: polars-duckdb
+    kind: routing
+    type: negative_guard
+    expected_skill: data-science
+    prompt: "Run propensity score matching and estimate causal uplift from our marketing campaign table."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 29. precommit-initialization
+  - case_id: rt-precommit-initialization-pos
+    skill: precommit-initialization
+    kind: routing
+    type: positive
+    expected_skill: precommit-initialization
+    prompt: "Set up `.pre-commit-config.yaml` with pre-commit and pre-push stages, ruff, secret scanning, and cargo clippy for our polyglot repo."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-precommit-initialization-near
+    skill: precommit-initialization
+    kind: routing
+    type: near_miss
+    expected_skill: precommit-initialization
+    prompt: "Standardize our team's git hooks so formatting runs on commit while slow typechecks run only on pre-push."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-precommit-initialization-neg
+    skill: precommit-initialization
+    kind: routing
+    type: negative_guard
+    expected_skill: python-pro
+    prompt: "Migrate `setup.py` to a modern `pyproject.toml` with `uv` and strict `pyright` configuration."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 30. pyo3-maturin
+  - case_id: rt-pyo3-maturin-pos
+    skill: pyo3-maturin
+    kind: routing
+    type: positive
+    expected_skill: pyo3-maturin
+    prompt: "Our Python tokenizer loop was profiled as a CPU hotspot; wrap a Rust implementation with PyO3 and Maturin releasing the GIL."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-pyo3-maturin-near
+    skill: pyo3-maturin
+    kind: routing
+    type: near_miss
+    expected_skill: pyo3-maturin
+    prompt: "Expose a Rust crate's Levenshtein batch scorer to Python via `#[pyfunction]` and build wheels with Maturin."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-pyo3-maturin-neg
+    skill: pyo3-maturin
+    kind: routing
+    type: negative_guard
+    expected_skill: python-concurrency
+    prompt: "Speed up fetching 500 external HTTP URLs concurrently in Python without blocking the event loop."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 31. python-concurrency
+  - case_id: rt-python-concurrency-pos
+    skill: python-concurrency
+    kind: routing
+    type: positive
+    expected_skill: python-concurrency
+    prompt: "Should we use `asyncio`, `ThreadPoolExecutor`, or `ProcessPoolExecutor` to scrape 2,000 REST endpoints with rate limiting, and how do we implement it?"
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-concurrency-near
+    skill: python-concurrency
+    kind: routing
+    type: near_miss
+    expected_skill: python-concurrency
+    prompt: "Parallelize CPU-bound image thumbnailing across 4 workers in Python with bounded queues and clean shutdown."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-concurrency-neg
+    skill: python-concurrency
+    kind: routing
+    type: negative_guard
+    expected_skill: python-patterns
+    prompt: "Decide between FastAPI and Litestar and structure the project directory layout for a new Python microservice."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 32. python-patterns
+  - case_id: rt-python-patterns-pos
+    skill: python-patterns
+    kind: routing
+    type: positive
+    expected_skill: python-patterns
+    prompt: "Choose the right web framework, src-layout package structure, and dependency boundary ADR for a new Python service."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-patterns-near
+    skill: python-patterns
+    kind: routing
+    type: near_miss
+    expected_skill: python-patterns
+    prompt: "Design the module architecture and domain/repository boundaries for a multi-tenant Python CLI and API codebase."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-patterns-neg
+    skill: python-patterns
+    kind: routing
+    type: negative_guard
+    expected_skill: python-pro
+    prompt: "Implement a typed `Client` class in Python 3.12 with `dataclass(slots=True)`, `ruff` compliance, and `pyright` clean types."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 33. python-performance
+  - case_id: rt-python-performance-pos
+    skill: python-performance
+    kind: routing
+    type: positive
+    expected_skill: python-performance
+    prompt: "Our batch parser uses 4GB RAM and takes 90s; profile it with `cProfile` and `memray` first, then fix the measured bottleneck."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-performance-near
+    skill: python-performance
+    kind: routing
+    type: near_miss
+    expected_skill: python-performance
+    prompt: "Investigate why a Python data ingestion worker is spiking RSS memory and CPU under load using `py-spy` or `scalene`."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-performance-neg
+    skill: python-performance
+    kind: routing
+    type: negative_guard
+    expected_skill: algorithm-optimization
+    prompt: "Improve our search ranker's NDCG@10 accuracy from 0.71 to 0.78 on the golden query set."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 34. python-pro
+  - case_id: rt-python-pro-pos
+    skill: python-pro
+    kind: routing
+    type: positive
+    expected_skill: python-pro
+    prompt: "Modernize this Python 3.8 module to Python 3.12+ with `X | Y` unions, `pathlib`, `pyright` strict types, and `uv` packaging."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-pro-near
+    skill: python-pro
+    kind: routing
+    type: near_miss
+    expected_skill: python-pro
+    prompt: "Implement a clean, typed Python CLI subcommand using `argparse`, `pyproject.toml` entrypoints, and `ruff` formatting."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-pro-neg
+    skill: python-pro
+    kind: routing
+    type: negative_guard
+    expected_skill: python-testing
+    prompt: "Write async `pytest` fixtures and property-based Hypothesis tests for our rate limiter."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 35. python-testing
+  - case_id: rt-python-testing-pos
+    skill: python-testing
+    kind: routing
+    type: positive
+    expected_skill: python-testing
+    prompt: "Build a `pytest` suite with `monkeypatch` boundary mocks, `tmp_path` fixtures, and regression tests for our retry client."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-testing-near
+    skill: python-testing
+    kind: routing
+    type: near_miss
+    expected_skill: python-testing
+    prompt: "Diagnose and fix a flaky `pytest-xdist` test that fails sporadically due to shared global state."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-python-testing-neg
+    skill: python-testing
+    kind: routing
+    type: negative_guard
+    expected_skill: code-review
+    prompt: "Review this already-written PR diff for security vulnerabilities and breaking API signatures."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 36. rust-async-patterns
+  - case_id: rt-rust-async-patterns-pos
+    skill: rust-async-patterns
+    kind: routing
+    type: positive
+    expected_skill: rust-async-patterns
+    prompt: "Implement a graceful shutdown pipeline in Tokio using `CancellationToken`, bounded `mpsc` channels, and `JoinSet`."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-rust-async-patterns-near
+    skill: rust-async-patterns
+    kind: routing
+    type: near_miss
+    expected_skill: rust-async-patterns
+    prompt: "Fix a Tokio `select!` loop that drops an in-flight future and causes backpressure starvation on our TCP stream."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-rust-async-patterns-neg
+    skill: rust-async-patterns
+    kind: routing
+    type: negative_guard
+    expected_skill: rust-pro
+    prompt: "Design a zero-copy synchronous Rust parser with `thiserror` enums, lifetimes, and clean `clippy` lints."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 37. rust-pro
+  - case_id: rt-rust-pro-pos
+    skill: rust-pro
+    kind: routing
+    type: positive
+    expected_skill: rust-pro
+    prompt: "Implement an idiomatic Rust 2024 library crate with `thiserror` error types, borrow-checker-friendly iterators, and zero `unwrap()`."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-rust-pro-near
+    skill: rust-pro
+    kind: routing
+    type: near_miss
+    expected_skill: rust-pro
+    prompt: "Refactor a synchronous Rust module to replace `Arc<Mutex<T>>` cloning with clean ownership and `Cow<'a, str>`."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-rust-pro-neg
+    skill: rust-pro
+    kind: routing
+    type: negative_guard
+    expected_skill: rust-async-patterns
+    prompt: "Configure Tokio `tokio::sync::watch` and structured task cancellation for an async WebSocket server."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 38. spec-driven-design
+  - case_id: rt-spec-driven-design-pos
+    skill: spec-driven-design
+    kind: routing
+    type: positive
+    expected_skill: spec-driven-design
+    prompt: "Turn our rough idea for a plugin marketplace into an approved Zero-Decision spec split into FeatureRange and DetailedRange."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-spec-driven-design-near
+    skill: spec-driven-design
+    kind: routing
+    type: near_miss
+    expected_skill: spec-driven-design
+    prompt: "Run a multi-turn clarification and six-lens brainstorm to lock down requirements before we design the billing engine."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-spec-driven-design-neg
+    skill: spec-driven-design
+    kind: routing
+    type: negative_guard
+    expected_skill: codebase-contracts
+    prompt: "Audit whether our existing `src/auth/README.md` has drifted from the actual Python classes on disk."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 39. tech-research
+  - case_id: rt-tech-research-pos
+    skill: tech-research
+    kind: routing
+    type: positive
+    expected_skill: tech-research
+    prompt: "Survey current SOTA hybrid-search rerankers (papers, BEIR benchmarks, latency trade-offs) to recommend candidates before we build."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-tech-research-near
+    skill: tech-research
+    kind: routing
+    type: near_miss
+    expected_skill: tech-research
+    prompt: "Compare production write-ups and benchmarks of DuckDB vs ClickHouse vs DataFusion for embedded analytics."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-tech-research-neg
+    skill: tech-research
+    kind: routing
+    type: negative_guard
+    expected_skill: context7-mcp
+    prompt: "Fetch the exact method signature for `duckdb.connect().execute()` in the installed DuckDB Python docs."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 40. technical-reporting
+  - case_id: rt-technical-reporting-pos
+    skill: technical-reporting
+    kind: routing
+    type: positive
+    expected_skill: technical-reporting
+    prompt: "Write a saved formal Markdown ADR and benchmark summary in `docs/reports/` with an ISO date filename and a Mermaid flowchart."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-technical-reporting-near
+    skill: technical-reporting
+    kind: routing
+    type: near_miss
+    expected_skill: technical-reporting
+    prompt: "Document our architecture notes and benchmark methodology in a structured Markdown report with relative asset links."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-technical-reporting-neg
+    skill: technical-reporting
+    kind: routing
+    type: negative_guard
+    expected_skill: html-report
+    prompt: "Generate an interactive single-file `.html` report with dark/light theme switching and print-to-PDF styling."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 41. ui-accessibility
+  - case_id: rt-ui-accessibility-pos
+    skill: ui-accessibility
+    kind: routing
+    type: positive
+    expected_skill: ui-accessibility
+    prompt: "Audit our web data table and dropdown menu for WCAG 2.2 AA compliance: keyboard navigation, ARIA roles, focus rings, and 4.5:1 contrast."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-ui-accessibility-near
+    skill: ui-accessibility
+    kind: routing
+    type: near_miss
+    expected_skill: ui-accessibility
+    prompt: "Specify `prefers-reduced-motion`, 24x24px minimum target sizes, and screen-reader announcements for our web form."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-ui-accessibility-neg
+    skill: ui-accessibility
+    kind: routing
+    type: negative_guard
+    expected_skill: ux-critic
+    prompt: "Red-team our already-accessible dashboard screenshot for visual clutter, squint-test hierarchy, and Dieter Rams minimalism."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 42. ux-critic
+  - case_id: rt-ux-critic-pos
+    skill: ux-critic
+    kind: routing
+    type: positive
+    expected_skill: ux-critic
+    prompt: "Critique our rendered billing page UI with a squint test, heuristic evaluation, and subtraction pass to remove visual noise."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-ux-critic-near
+    skill: ux-critic
+    kind: routing
+    type: near_miss
+    expected_skill: ux-critic
+    prompt: "Red-team this finished UI mockup against Zen Minimalism principles (Kanso, Ma, Shibumi) and give concrete steering edits."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-ux-critic-neg
+    skill: ux-critic
+    kind: routing
+    type: negative_guard
+    expected_skill: ux-product-shaper
+    prompt: "We haven't designed the screen yet—define the Surface Mode, layout geometry, and 8-state UX contract before UI work begins."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 43. ux-product-shaper
+  - case_id: rt-ux-product-shaper-pos
+    skill: ux-product-shaper
+    kind: routing
+    type: positive
+    expected_skill: ux-product-shaper
+    prompt: "Shape the UX brief for a new model-quota inspector: lock Surface Mode, archetype, layout geometry, and the 8-state completeness contract."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-ux-product-shaper-near
+    skill: ux-product-shaper
+    kind: routing
+    type: near_miss
+    expected_skill: ux-product-shaper
+    prompt: "Define the information architecture, empty/loading/error states, and wording pacing for our new onboarding flow before writing CSS."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-ux-product-shaper-neg
+    skill: ux-product-shaper
+    kind: routing
+    type: negative_guard
+    expected_skill: design-system
+    prompt: "Generate the 3-tier DTCG JSON design tokens and CSS custom properties for light and dark themes."
+    deterministic_checks: [{type: json_skill_equals}]
+
+  # 44. verify-and-stop
+  - case_id: rt-verify-and-stop-pos
+    skill: verify-and-stop
+    kind: routing
+    type: positive
+    expected_skill: verify-and-stop
+    prompt: "The patch is written—define the single decisive verification command, run it to prove acceptance criteria pass, and stop without extra refactoring."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-verify-and-stop-near
+    skill: verify-and-stop
+    kind: routing
+    type: near_miss
+    expected_skill: verify-and-stop
+    prompt: "Enforce termination discipline on this task so we run one final check, report exact proof, and exit immediately instead of looping."
+    deterministic_checks: [{type: json_skill_equals}]
+  - case_id: rt-verify-and-stop-neg
+    skill: verify-and-stop
+    kind: routing
+    type: negative_guard
+    expected_skill: debugging-and-error-recovery
+    prompt: "The unit test just crashed with an unexpected `SegmentationFault`—reproduce, localize, and fix the bug."
+    deterministic_checks: [{type: json_skill_equals}]

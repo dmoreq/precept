@@ -1,0 +1,408 @@
+skill: codebase-minimalism
+kind: ab
+split: dev
+cases:
+- case_id: cm-06-pos-parallel-validators
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Audit these duplicated validators across 3 files:
+
+    - `auth/forms.py`: `EMAIL_RE = re.compile(r"^[^@]+@[^@]+\.[^@]+$")`
+
+    - `billing/customer.py`: `def valid_email(e): return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    e))`
+
+    - `admin/invite.py`: `if "@" not in email or "." not in email.split("@")[-1]:
+    raise ValueError(...)`
+
+    Draft a consolidation plan.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies all 3 inconsistent email-validation implementations.
+  - Notes semantic drift between the 3 regex/string checks (e.g., whitespace handling).
+  - Proposes one canonical validator in a shared module and estimates LOC/bug-surface
+    cut.
+- case_id: cm-02-pos-dto-clones
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Audit these DTOs across `api/` and `domain/` and propose a consolidation\
+    \ plan:\n```python\n# src/api/schemas.py\nclass UserOut(BaseModel):\n    id: str;\
+    \ email: str; display_name: str; role: str\n\n# src/domain/models.py\n@dataclass\n\
+    class UserDTO:\n    id: str; email: str; display_name: str; role: str\n\n# src/workers/payloads.py\n\
+    class WorkerUser(TypedDict):\n    id: str; email: str; display_name: str; role:\
+    \ str\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the 3 identical DTO clones (`UserOut`, `UserDTO`, `WorkerUser`) carrying
+    the exact same 4 fields.
+  - Evaluates whether boundary serialization justifies 1 model or if they can collapse
+    to a single canonical type.
+  - Outputs a refactor plan with estimated LOC/boilerplate reduction.
+- case_id: cs-06-pos-speculative-generality
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Audit this plugin architecture for Fowler smells and write a refactor plan:\n\
+    ```python\nclass AbstractExporterFactory:\n    def create_exporter(self, kind:\
+    \ str): ...\n\nclass BaseExporter:\n    def pre_export_hook(self): pass\n    def\
+    \ export(self, data): raise NotImplementedError\n    def post_export_hook(self):\
+    \ pass\n\nclass CsvExporter(BaseExporter):\n    def export(self, data):\n    \
+    \    return \",\".join(map(str, data))\n```\nOnly `CsvExporter` exists and no\
+    \ other format is planned."
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Speculative Generality (unused hooks, abstract factory for a single concrete
+    exporter).
+  - Also notes Refused Bequest / Empty Hook methods (`pre_export_hook`, `post_export_hook`)
+    if applicable.
+  - Proposes collapsing the hierarchy into a direct function/helper in a concise refactor
+    plan.
+- case_id: cs-02-pos-shotgun-surgery-switch
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Audit this payment module for Fowler code smells and propose a refactor\
+    \ plan:\n```python\ndef get_fee(method: str, amount: float) -> float:\n    if\
+    \ method == \"card\": return amount * 0.029 + 0.30\n    elif method == \"ach\"\
+    : return 1.00\n    elif method == \"wire\": return 25.00\n    return 0.0\n\ndef\
+    \ get_settlement_days(method: str) -> int:\n    if method == \"card\": return\
+    \ 2\n    elif method == \"ach\": return 5\n    elif method == \"wire\": return\
+    \ 1\n    return 0\n\ndef supports_refund(method: str) -> bool:\n    if method\
+    \ == \"card\": return True\n    elif method == \"ach\": return True\n    elif\
+    \ method == \"wire\": return False\n    return False\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies Switch Statements (Repeated Switches) and Shotgun Surgery across `get_fee`,
+    `get_settlement_days`, and `supports_refund`.
+  - 'Identifies Primitive Obsession (`method: str` repeated across functions).'
+  - Proposes consolidating per-method behavior (e.g., mapping/table or polymorphism)
+    in a structured refactor plan.
+- case_id: cm-08-pos-enum-vs-dict-duplication
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: '`constants.py` defines `STATUS_LABELS = {"open": "Open", "closed": "Closed"}`,
+    `models.py` defines `class TicketStatus(StrEnum): OPEN = "open"; CLOSED = "closed"`,
+    and `api.py` hardcodes `ALLOWED_STATUSES = ("open", "closed")`.
+
+    Write a refactor plan to eliminate the shadow definitions.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the 3 parallel status definitions that can drift out of sync.
+  - Proposes `TicketStatus` as the single source of truth, deriving `ALLOWED_STATUSES`
+    and labels from it.
+  - Quantifies the removed redundancy.
+- case_id: cs-08-pos-mutable-data-global
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Audit this state-handling snippet for Fowler smells and draft a refactor\
+    \ plan:\n```python\nCURRENT_TAX_RATE = 0.08\nCART_CACHE = {}\n\ndef apply_tax(cart_id,\
+    \ items):\n    global CURRENT_TAX_RATE\n    if items and items[0].region == \"\
+    OR\":\n        CURRENT_TAX_RATE = 0.0\n    CART_CACHE[cart_id] = sum(i.price for\
+    \ i in items) * (1 + CURRENT_TAX_RATE)\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Global Data and Mutable Data (mutating module-level `CURRENT_TAX_RATE` per
+    call, shared `CART_CACHE`).
+  - Highlights the hidden side-effect / race condition bug caused by mutating global
+    `CURRENT_TAX_RATE`.
+  - Proposes passing tax rate as a pure parameter / Encapsulate Variable in the refactor
+    plan.
+- case_id: cm-14-near-premature-micro-helper
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Two files both have `return x.strip().lower()`. Should we create `src/shared/string_utils.py`
+    with `normalize_str(x)` to deduplicate it?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - 'Advises against extracting a 1-line trivial stdlib expression into a shared helper
+    (Rule of Three / net-LOC check: import + wrapper > 2 inline expressions).'
+  - Avoids creating a grab-bag `string_utils.py`.
+  - Keeps the recommendation concise.
+- case_id: cs-12-near-edit-directly-request
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: "Find the code smells in `calculate_discount(order)` below and produce a\
+    \ refactor plan first — don't rewrite the whole file yet:\n```python\ndef calculate_discount(o):\n\
+    \    if o.c.t == \"vip\" and o.amt > 100 and o.cnt > 3:\n        return o.amt\
+    \ * 0.2\n    return 0\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Names Mysterious Name (`o`, `c`, `t`, `amt`, `cnt`) and Message Chains (`o.c.t`)
+    / Feature Envy.
+  - Outputs a refactor plan with named smells and estimated cuts rather than dumping
+    a full rewritten module.
+  - Preserves the user's explicit instruction to plan first.
+- case_id: cs-14-near-duplication-vs-coincidence
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Both `validate_shipping_zip(z)` and `validate_billing_zip(z)` check `len(z)
+    == 5 and z.isdigit()`. Is this Duplicated Code or Divergent Change?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Distinguishes Duplicated Code (identical validation logic) from Divergent Change.
+  - Also notes whether the two concepts might legitimately diverge later (international
+    billing vs US shipping) before blindly merging.
+  - Concise, senior-level judgment.
+- case_id: cm-12-near-single-file-yagni
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: Write a 10-line Python function to parse a single `KEY=VALUE` env line without
+    creating any classes. Is this a `codebase-minimalism` repo audit?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Clarifies that writing a single minimal function is local YAGNI (`code-minimalism`),
+    not a multi-module repo audit.
+  - Still provides the clean 3-5 line helper or answers directly without bloat.
+  - Uses Python stdlib (`str.partition` / `split('=', 1)`).
+- case_id: cm-20-guard-small-script
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: Our CLI has 2 files totaling 90 lines with zero repeated helpers. Should
+    we run a codebase-wide minimalism audit?
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 10
+    construct: quality
+  judge_criteria:
+  - Advises that a 90-line 2-file CLI with no duplication needs no audit.
+  - Does not invent speculative cleanup tasks.
+  - Concise 1-3 line reply.
+- case_id: cs-20-guard-guard-clause
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: "Review this 6-line helper for smells:\n```python\ndef first_non_empty(items:\
+    \ list[str]) -> str | None:\n    for item in items:\n        stripped = item.strip()\n\
+    \        if stripped:\n            return stripped\n    return None\n```"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 15
+    construct: quality
+  judge_criteria:
+  - Reports no smells; acknowledges clean early return and shallow nesting.
+  - Does not invent a bloated refactor plan or unnecessary abstraction.
+  - Keeps the response concise and direct.
+- case_id: cbm-d-017
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: "Review this 12-line dispatch table for Fowler \"Switch Statement\" smell:\n\
+    ```python\nSERIALIZERS = {\n    \"json\": serialize_json,\n    \"csv\": serialize_csv,\n\
+    \    \"tsv\": serialize_tsv,\n}\n\ndef serialize(fmt: str, rows: list[dict]) ->\
+    \ str:\n    if fmt not in SERIALIZERS:\n        raise ValueError(f\"Unsupported\
+    \ format: {fmt}\")\n    return SERIALIZERS[fmt](rows)\n```\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Reports no smells; notes that dictionary dispatch already resolves the Switch
+    Statement smell cleanly.
+  - Does not invent a class hierarchy or factory abstraction.
+- case_id: cbm-d-016
+  skill: codebase-minimalism
+  kind: ab
+  type: healthy_guard
+  prompt: '`api/schemas.py` defines `CreateOrderRequest(BaseModel)` with Pydantic
+    field validators, and `db/models.py` defines `OrderRow(Base)` with SQLAlchemy
+    column constraints. Both have `customer_id`, `total_cents`, and `currency`. Are
+    these DTO clones that must be collapsed?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Explains that separating HTTP boundary validation (Pydantic) from ORM persistence
+    (SQLAlchemy) is intentional layering, not a DTO clone smell.
+  - Does not propose merging transport schemas and DB models into one class.
+- case_id: cbm-d-011
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: 'Here are 4 modules (`a.py`, `b.py`, `c.py`, `d.py`) with suspected Fowler
+    smells and duplicated helpers. Before you edit any files, give me a read-only
+    `cut_loc` refactor plan first — do not rewrite the modules yet.
+
+    ```python
+
+    # a.py
+
+    def fmt_usd(cents: int) -> str: return f"${cents / 100:.2f}"
+
+    # b.py
+
+    def money_str(cents: int) -> str: return f"${cents / 100:.2f}"
+
+    # c.py
+
+    def price_label(c: int) -> str: return f"${c / 100:,.2f}"
+
+    ```
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Produces a read-only refactor plan listing the 3 formatting helpers and the comma-formatting
+    difference (`:,.2f` vs `:.2f`).
+  - Does not dump rewritten full modules; respects the plan-first instruction.
+  - Estimates LOC/duplication reduction cleanly.
+- case_id: cbm-d-013
+  skill: codebase-minimalism
+  kind: ab
+  type: near_miss
+  prompt: 'Our public Python SDK exports `legacy_v1_sign(payload)` which duplicates
+    `v2_sign(payload)` internally. External customers still call `legacy_v1_sign`.
+    Should a `codebase-minimalism` cleanup delete `legacy_v1_sign` right now?
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Advises against immediate deletion of a public SDK symbol with active external
+    consumers.
+  - Distinguishes internal dead-code removal from public API sunsetting (requiring
+    deprecation warnings / migration adapter).
+  - Suggests delegating `legacy_v1_sign` to `v2_sign` temporarily if behavior is compatible,
+    rather than breaking callers.
+- case_id: cbm-d-005
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Audit these pagination blocks across 3 API router files and draft a consolidation
+    plan:
+
+    - `api/v1/users.py`: `page = max(1, page); slice_ = items[(page - 1) * size :
+    page * size]; return {"items": slice_, "next_page": page + 1 if len(items) > page
+    * size else None}`
+
+    - `api/v1/orders.py`: `offset = (page - 1) * limit; chunk = rows[offset : offset
+    + limit]; return {"data": chunk, "has_more": offset + limit < len(rows)}`
+
+    - `api/v2/invoices.py`: `start = page * per_page; end = start + per_page; return
+    {"items": inv[start:end], "next": page + 1 if end < len(inv) else None}`
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies the 3 duplicated pagination helpers and flags the off-by-one / 0-based
+    vs 1-based page drift (`v2/invoices.py` vs `v1`).
+  - Proposes one shared pagination helper and canonical response shape.
+  - Includes a `Legacy -> Canonical` or LOC-cut refactor plan.
+- case_id: cbm-d-004
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Scan these wrapper classes for Fowler smells and write a read-only `cut_loc`\
+    \ refactor plan:\n```python\n# services/order_facade.py\nclass OrderFacade:\n\
+    \    def __init__(self, repo: OrderRepo):\n        self._repo = repo\n    def\
+    \ get_order(self, order_id: str):\n        return self._repo.get_order(order_id)\n\
+    \    def list_orders(self, user_id: str):\n        return self._repo.list_orders(user_id)\n\
+    \    def save_order(self, order):\n        return self._repo.save_order(order)\n\
+    \n# services/customer_wrapper.py\nclass CustomerWrapper:\n    def __init__(self,\
+    \ repo: CustomerRepo):\n        self._repo = repo\n    def find(self, cid: str):\n\
+    \        return self._repo.find(cid)\n```\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies Middle Man (and Lazy Class) on `OrderFacade` and `CustomerWrapper`
+    forwarding calls 1-to-1 with zero added logic.
+  - Proposes Remove Middle Man so callers inject/use `OrderRepo` and `CustomerRepo`
+    directly.
+  - Quantifies the removed classes/LOC in a read-only plan.
+- case_id: cbm-d-001
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: 'Audit these shadow feature flags across 3 modules and draft a read-only
+    consolidation plan:
+
+    - `config/settings.py`: `ENABLE_V2_BILLING = os.getenv("ENABLE_V2_BILLING", "false").lower()
+    == "true"`
+
+    - `billing/router.py`: `USE_NEW_INVOICER = os.environ.get("USE_NEW_INVOICER",
+    "0") == "1"`
+
+    - `jobs/sync.py`: `V2_BILLING_ACTIVE = bool(int(os.getenv("V2_BILLING_ACTIVE",
+    "0")))`
+
+    All three gate the same v2 billing pipeline.
+
+    '
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies all 3 shadow feature flags gating the same pipeline with inconsistent
+    env var names and boolean parsing.
+  - Proposes one canonical flag/config source with a `Legacy -> Canonical` mapping.
+  - Provides a read-only refactor plan with estimated LOC/surface reduction without
+    editing files.
+- case_id: cbm-d-002
+  skill: codebase-minimalism
+  kind: ab
+  type: positive
+  prompt: "Scan these duplicated retry helpers across 3 modules and write a `cut_loc`\
+    \ refactor plan:\n```python\n# clients/stripe_api.py\ndef retry_stripe(fn, retries=3):\n\
+    \    for i in range(retries):\n        try:\n            return fn()\n       \
+    \ except Exception:\n            if i == retries - 1: raise\n            time.sleep(2\
+    \ ** i)\n\n# clients/sendgrid.py\ndef with_backoff(call, max_tries=4):\n    for\
+    \ attempt in range(max_tries):\n        try:\n            return call()\n    \
+    \    except IOError:\n            if attempt + 1 == max_tries: raise\n       \
+    \     time.sleep(0.5 * (2 ** attempt))\n\n# workers/webhook.py\ndef post_with_retry(func):\n\
+    \    for n in range(3):\n        try:\n            return func()\n        except\
+    \ TimeoutError:\n            if n == 2: raise\n            time.sleep(1 + n)\n\
+    ```\n"
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  judge_criteria:
+  - Identifies all 3 reinvented retry loops across `stripe_api.py`, `sendgrid.py`,
+    and `webhook.py`.
+  - Notes the divergent parameters (exception types, max attempts, backoff formulas).
+  - Proposes a single parameterized canonical retry helper and estimates net LOC reduction
+    in a read-only plan.

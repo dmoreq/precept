@@ -1,0 +1,74 @@
+skill: spec-driven-design
+kind: routing
+split: dev
+cases:
+- case_id: rt-sdd-pos-2
+  skill: spec-driven-design
+  kind: routing
+  type: positive
+  expected_skill: spec-driven-design
+  prompt: Run a six-lens brainstorm on adding offline-first sync to our mobile app
+    before drafting.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-pos-3
+  skill: spec-driven-design
+  kind: routing
+  type: positive
+  expected_skill: spec-driven-design
+  prompt: Audit this draft feature spec for hidden ambiguities and TBD placeholders
+    violating Zero-Decision drafting.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-pos-4
+  skill: spec-driven-design
+  kind: routing
+  type: positive
+  expected_skill: spec-driven-design
+  prompt: Structure a spec split into FeatureRange and DetailedRange for our audit-log
+    export feature.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-nm-2
+  skill: spec-driven-design
+  kind: routing
+  type: near_miss
+  expected_skill: spec-driven-design
+  prompt: Trim a bloated webhook-sender spec into MVP scope vs explicit Non-Goals.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-nm-3
+  skill: spec-driven-design
+  kind: routing
+  type: near_miss
+  expected_skill: spec-driven-design
+  prompt: Present Postgres tsvector vs Meilisearch options neutrally for Gate 1 owner
+    sign-off.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-neg-1
+  skill: spec-driven-design
+  kind: routing
+  type: negative_guard
+  expected_skill: tech-research
+  prompt: Survey SOTA hybrid vector+BM25 retrieval benchmarks and give conditional
+    recommendations before we decide.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-neg-5
+  skill: spec-driven-design
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Explain what HTTP 429 Too Many Requests means.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-sdd-neg-4
+  skill: spec-driven-design
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Design the FastAPI src/ package layout and pydantic-settings config for
+    an already-approved service.
+  deterministic_checks:
+  - type: json_skill_equals

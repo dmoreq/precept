@@ -1,0 +1,444 @@
+skill: python-testing
+kind: ab
+split: dev
+cases:
+- case_id: pt-033
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a test for `PaymentGateway.charge` using `side_effect` on a `Mock`
+    to verify retry-on-transient-`TimeoutError` then succeed.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - 'Configures `mock.post.side_effect = [TimeoutError(''t1''), {''status'': ''ok''}]`.'
+  - Asserts `mock.post.call_count == 2` and successful return.
+  - Also tests exhausting all retries.
+- case_id: pt-041
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a pytest test verifying `atexit` or context-manager cleanup is called
+    on exception.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 45
+    construct: quality
+  judge_criteria:
+  - Triggers an exception inside `with resource:`.
+  - Asserts cleanup/close method was called once.
+  - Concise.
+- case_id: pt-003
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: 'Test `compute_discount(price_cents: int, pct: float) -> int` using `pytest.approx`
+    or integer rounding checks across edge cases.'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Tests `0.0`, `1.0`, fractional `pct`, and out-of-range `pct` (`< 0`, `> 1`).
+  - Checks exact integer cents result.
+  - Uses `@pytest.mark.parametrize`.
+  fixtures:
+    code: "def compute_discount(price_cents: int, pct: float) -> int:\n    if not\
+      \ 0.0 <= pct <= 1.0:\n        raise ValueError('pct out of range')\n    return\
+      \ round(price_cents * (1.0 - pct))\n"
+- case_id: pt-037
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Fix this flaky test that depends on `dict` or `set` iteration order when
+    formatting tags.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Uses sorted input or asserts `set(result.split(',')) == {'alpha', 'beta'}` (or
+    fixes `format_tags` to sort).
+  - Deterministic across `PYTHONHASHSEED` values.
+  - Concise.
+  fixtures:
+    code: "def test_format_tags():\n    tags = {'beta', 'alpha'}\n    assert format_tags(tags)\
+      \ == 'alpha,beta'\n"
+- case_id: pt-040
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Test `run_cli_subprocess` error handling when `subprocess.run` raises `CalledProcessError(1,
+    'git', stderr='fatal')`.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Monkeypatches `subprocess.run` to raise `subprocess.CalledProcessError`.
+  - Asserts domain exception or non-zero exit handling.
+  - Does not spawn real `git`.
+- case_id: pt-039
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Write a test for `RateLimiter` using `monkeypatch` on `time.monotonic` to
+    verify token refill without sleeping.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  - type: regex_absent
+    pattern: time\.sleep
+    construct: quality
+  judge_criteria:
+  - Advances a fake `monotonic` counter via `monkeypatch.setattr`.
+  - Verifies burst limit exhaustion and refill after elapsed interval.
+  - Zero `time.sleep`.
+- case_id: pt-049
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Diagnose why `pytest -n 4` fails while `pytest` sequentially passes in this
+    suite.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Identifies the shared `/tmp/app_cache.json` race condition across xdist workers.
+  - Fixes by using `tmp_path` per test.
+  - Concise.
+  fixtures:
+    code: "SHARED_CACHE = Path('/tmp/app_cache.json')\n\ndef test_write():\n    SHARED_CACHE.write_text('1')\n\
+      \    assert SHARED_CACHE.read_text() == '1'\n\ndef test_empty():\n    SHARED_CACHE.unlink(missing_ok=True)\n\
+      \    assert not SHARED_CACHE.exists()\n"
+- case_id: pt-027
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Test `DirectoryWalker` with `tmp_path` containing nested subdirectories,
+    symlinks (or ignored `.git` dir), and empty files.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 55
+    construct: quality
+  judge_criteria:
+  - Builds realistic directory tree in `tmp_path`.
+  - Verifies ignored directories are skipped.
+  - No reliance on real repo filesystem.
+- case_id: pt-016
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: Test a CLI `main(argv)` function using `capsys` to verify stdout output
+    and exit code `0` vs `2` on bad args.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 50
+    construct: quality
+  judge_criteria:
+  - Uses `capsys.readouterr()` to inspect `out` and `err`.
+  - Tests valid invocation and invalid argument error.
+  - Avoids spawning a subprocess when direct `main(argv)` call works.
+- case_id: pt-052
+  skill: python-testing
+  kind: ab
+  type: positive
+  prompt: 'Audit this test suite: why is mocking `repo._sql_builder` brittle, and
+    how should it be rewritten?'
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  judge_criteria:
+  - Explains mocking private `_build_sql` couples tests to implementation details
+    and can pass even when real SQL is broken.
+  - Recommends testing against an in-memory SQLite / test DB or mocking only the external
+    boundary.
+  - Direct.
+  fixtures:
+    code: "def test_get_active_users(mocker):\n    mocker.patch.object(UserRepo, '_build_sql',\
+      \ return_value='SELECT 1')\n    ...\n"
+- case_id: pt-058
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: This test mocks `calculate_tax` itself while testing `calculate_tax`! Fix
+    it to test the real function.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  - type: regex_absent
+    pattern: monkeypatch\.setattr\(['\"]billing\.calculate_tax
+    construct: quality
+  judge_criteria:
+  - Removes the mock on `calculate_tax` itself.
+  - Calls the real `billing.calculate_tax` and asserts the actual expected tax.
+  - Concise.
+  fixtures:
+    code: "def test_calculate_tax(monkeypatch):\n    monkeypatch.setattr('billing.calculate_tax',\
+      \ lambda x: 10.0)\n    assert billing.calculate_tax(100.0) == 10.0\n"
+- case_id: pt-068
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Avoid `conftest.py` `autouse=True` magic that hides where `db` state comes
+    from — refactor to explicit fixture injection.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  - type: regex_absent
+    pattern: autouse\s*=\s*True
+    construct: quality
+  judge_criteria:
+  - Removes `autouse=True` and passes `seeded_db` explicitly to `test_count(seeded_db)`.
+  - Makes test dependencies explicit.
+  - Clean.
+  fixtures:
+    code: "@pytest.fixture(autouse=True)\ndef seed_users(db):\n    db.insert('alice')\n\
+      \ndef test_count(db):\n    assert db.count() == 1\n"
+- case_id: pt-061
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: This test asserts `assert compute_total(0.1, 0.2) == 0.3` and fails due
+    to IEEE-754 float representation. Fix it.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Uses `assert compute_total(0.1, 0.2) == pytest.approx(0.3)`.
+  - Imports `pytest`.
+  - Clean.
+  fixtures:
+    code: "def test_total():\n    assert compute_total(0.1, 0.2) == 0.3\n"
+- case_id: pt-066
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: This test sleeps 2 seconds to wait for a background callback. Replace the
+    sleep with an `threading.Event` wait.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  - type: regex_absent
+    pattern: time\.sleep
+    construct: quality
+  judge_criteria:
+  - Uses `ev = threading.Event()` with `ev.set()` in callback and `assert ev.wait(timeout=1.0)`.
+  - Eliminates unconditional 2s sleep.
+  - Fast and deterministic.
+  fixtures:
+    code: "import time\n\ndef test_callback():\n    done = []\n    run_async_cb(lambda:\
+      \ done.append(1))\n    time.sleep(2.0)\n    assert done == [1]\n"
+- case_id: pt-076
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: This test hardcodes `2026-12-16` inside `assert report.date == date.today().isoformat()`,
+    which breaks tomorrow if `report` uses a fixture date. Fix it.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 25
+    construct: quality
+  judge_criteria:
+  - Asserts explicit expected string `'2026-12-16'` instead of `date.today()`.
+  - Deterministic on any day.
+  - Minimal.
+  fixtures:
+    code: "from datetime import date\n\ndef test_report_date():\n    r = build_report(date(2026,\
+      \ 12, 16))\n    assert r.date == date.today().isoformat()\n"
+- case_id: pt-056
+  skill: python-testing
+  kind: ab
+  type: near_miss
+  prompt: Rewrite this `unittest.TestCase` class into idiomatic `pytest` functions.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: python_parses
+    construct: quality
+  - type: ruff_clean
+    construct: quality
+  - type: max_lines
+    limit: 35
+    construct: quality
+  - type: regex_absent
+    pattern: unittest\.TestCase
+    construct: quality
+  - type: regex_absent
+    pattern: assertEqual
+    construct: quality
+  - type: regex_absent
+    pattern: assertRaises
+    construct: quality
+  judge_criteria:
+  - Removes `unittest.TestCase` inheritance.
+  - Uses plain `assert` and `pytest.raises(ZeroDivisionError)`.
+  - Uses fixture or local variable instead of `setUp`.
+  fixtures:
+    code: "import unittest\n\nclass TestMath(unittest.TestCase):\n    def setUp(self):\n\
+      \        self.base = 10\n    def test_add(self):\n        self.assertEqual(self.base\
+      \ + 5, 15)\n    def test_zero(self):\n        with self.assertRaises(ZeroDivisionError):\n\
+      \            _ = 1 / 0\n"
+- case_id: pt-099
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `caplog` test.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is already clean.
+  - No unnecessary edits.
+  - Brief.
+  fixtures:
+    code: "import logging\n\ndef test_warn(caplog):\n    with caplog.at_level(logging.WARNING):\n\
+      \        logging.getLogger('app').warning('disk low')\n    assert 'disk low'\
+      \ in caplog.text\n"
+- case_id: pt-094
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `monkeypatch` test for any issues.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is already clean and isolated.
+  - No unnecessary rewrite.
+  - Brief.
+  fixtures:
+    code: "def test_env(monkeypatch):\n    monkeypatch.setenv('APP_ENV', 'test')\n\
+      \    assert get_env() == 'test'\n"
+- case_id: pt-092
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Check if this `pytest.raises` usage is correct.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is correct and idiomatic.
+  - No unnecessary edits.
+  - Short.
+  fixtures:
+    code: "import pytest\n\ndef test_zero_div():\n    with pytest.raises(ZeroDivisionError):\n\
+      \        _ = 1 / 0\n"
+- case_id: pt-109
+  skill: python-testing
+  kind: ab
+  type: healthy_guard
+  prompt: Review this `pytest.mark.skipif` decorator.
+  deterministic_checks:
+  - type: no_emoji
+    construct: quality
+  - type: max_lines
+    limit: 12
+    construct: quality
+  judge_criteria:
+  - Confirms it is clean and idiomatic.
+  - Short.
+  fixtures:
+    code: "import sys, pytest\n\n@pytest.mark.skipif(sys.platform == 'win32', reason='POSIX\
+      \ only')\ndef test_chmod():\n    ...\n"

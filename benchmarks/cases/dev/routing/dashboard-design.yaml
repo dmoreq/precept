@@ -1,0 +1,75 @@
+skill: dashboard-design
+kind: routing
+split: dev
+cases:
+- case_id: rt-dd-pos-2
+  skill: dashboard-design
+  kind: routing
+  type: positive
+  expected_skill: dashboard-design
+  prompt: Fix our sales dashboard where Month-to-Date revenue is compared against
+    full prior month in red.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-pos-3
+  skill: dashboard-design
+  kind: routing
+  type: positive
+  expected_skill: dashboard-design
+  prompt: Design an ops monitoring dashboard with a service-by-hour latency heatmap,
+    date-range picker, and filter bar.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-pos-4
+  skill: dashboard-design
+  kind: routing
+  type: positive
+  expected_skill: dashboard-design
+  prompt: Replace a 28-slice pie chart on our analytics dashboard with a ranked breakdown
+    and bullet graphs.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-near-2
+  skill: dashboard-design
+  kind: routing
+  type: near_miss
+  expected_skill: dashboard-design
+  prompt: How should we push back on 18 top-level KPI cards and organize the dashboard
+    hierarchy?
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-near-3
+  skill: dashboard-design
+  kind: routing
+  type: near_miss
+  expected_skill: dashboard-design
+  prompt: Audit our dashboard KPI delta badges for colorblind accessibility and honest
+    bar-axis baselines.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-neg-1
+  skill: dashboard-design
+  kind: routing
+  type: negative_guard
+  expected_skill: data-visualization
+  prompt: Generate a publication-grade Plotly scatter plot in Python and export it
+    to SVG.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-neg-5
+  skill: dashboard-design
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Write a SQL query to count distinct users per day.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-dd-neg-4
+  skill: dashboard-design
+  kind: routing
+  type: negative_guard
+  expected_skill: design-system
+  prompt: Create a 3-tier W3C DTCG color and typography token file for light and dark
+    themes.
+  deterministic_checks:
+  - type: json_skill_equals

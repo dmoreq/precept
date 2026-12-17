@@ -1,0 +1,75 @@
+skill: technical-reporting
+kind: routing
+split: dev
+cases:
+- case_id: rt-trep-pos-2
+  skill: technical-reporting
+  kind: routing
+  type: positive
+  expected_skill: technical-reporting
+  prompt: Draft ADR-0014 in markdown for adopting SQLite WAL + Litestream over RDS
+    Postgres.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-trep-pos-3
+  skill: technical-reporting
+  kind: routing
+  type: positive
+  expected_skill: technical-reporting
+  prompt: Add Mermaid sequenceDiagram and flowchart LR diagrams to our architecture
+    markdown doc.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-st-pos-2
+  skill: technical-reporting
+  kind: routing
+  type: positive
+  expected_skill: technical-reporting
+  prompt: Craft a GM decision narrative from our already-validated 1-click reorder
+    A/B test (+2.8pp, p=0.001) to greenlight 100% rollout.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-trep-nm-3
+  skill: technical-reporting
+  kind: routing
+  type: near_miss
+  expected_skill: technical-reporting
+  prompt: Add a Reproducibility & Provenance section to our saved markdown benchmark
+    report.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-st-near-2
+  skill: technical-reporting
+  kind: routing
+  type: near_miss
+  expected_skill: technical-reporting
+  prompt: Restructure our ignored 15-KPI monthly email into a clear decision narrative
+    with a concrete Ask.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-trep-neg-1
+  skill: technical-reporting
+  kind: routing
+  type: negative_guard
+  expected_skill: html-report
+  prompt: Build a single-file offline HTML report with dark/light theme toggle and
+    Print-to-PDF styling.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-st-neg-4
+  skill: technical-reporting
+  kind: routing
+  type: negative_guard
+  expected_skill: technical-reporting
+  prompt: Write a formal engineering ADR with Mermaid diagrams comparing Kafka vs
+    RabbitMQ.
+  deterministic_checks:
+  - type: json_skill_equals
+- case_id: rt-st-neg-5
+  skill: technical-reporting
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: How do I format currency in Python f-strings?
+  deterministic_checks:
+  - type: json_skill_equals
