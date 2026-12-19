@@ -30,7 +30,7 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
    Prompt packs rarely prove they outperform generic instruction padding of equal token length. `benchmarks/precept_bench/` evaluates every case across `bare`, `agents`, length-matched cross-cluster `placebo`, and `skill`, scored by a blinded cross-vendor judge (`google/gemini-3.6-flash`, Phase D `Cohen's kappa = 0.7711` at `88.67%` agreement on `n = 150`).
 
 3. **Data-Driven Consolidation & Structural Graph Invariants**
-   Precept pruned `44 -> 28` skills based on empirical session telemetry (`2,247` real sessions), enforcing `>= 2` incoming and outgoing `## Related Skills` handoffs, AST nesting depth `<= 3`, and strict HTML/CSP/accessibility gates across `79` repository invariant tests.
+   Precept pruned `44 -> 28` skills based on empirical session telemetry (`2,247` real sessions), enforcing `>= 2` incoming and outgoing `## Related Skills` handoffs, AST nesting depth `<= 3`, and strict HTML/CSP/accessibility gates across `80` repository invariant tests.
 
 4. **Built-In Code-Graph Routing & Zen Minimalism Reporting Pipeline**
    `engram-first` routes static navigation (`callers`, `callees`, `impact`, `reuse`) through `eg` before broad file reads. Downstream reporting skills (`data-science`, `data-visualization`, `technical-reporting`, `html-report`, `ui-accessibility`, `ux-critic`) share one 3-tier token system and blocking structural validator (`check_html_report.py`).
