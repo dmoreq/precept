@@ -8,57 +8,23 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1C1C1E" alt="MIT License"></a>
 </p>
 
+**Makes your coding agent follow one consistent set of engineering rules and skills, whichever agent you use.**
+
 Precept is a portable rules kernel (`13.1 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, Grok, OpenCode, Zed, and ZCode with zero runtime dependencies.
 
-| Pillar | Verified Metric | Source |
-| :--- | :--- | :--- |
-| **Micro-Kernel Size** | `13,145` B (`94` lines, `-46.8%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
-| **Empirical Skill Pack** | `28` skills (`64` references, `4` scripts), consolidated from `44` via `2,247` real sessions | [`skills/`](skills/) |
-| **Automated Invariants** | `79` repository pytest invariants + `14` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
-| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
+## Try it in 30 seconds
 
----
+```bash
+git clone https://github.com/dmoreq/precept && mkdir my-repo && cd my-repo
+../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (28 skills), nothing else
+```
 
-## Empirical Effectiveness
-
-> **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
-
-| Evaluation Slice | Status | Verified Result |
-| :--- | :--- | :--- |
-| **H1 Package Lift (`dev`, Core 10, `n=1,200`)** | `DEV BASELINE` | `bare 74.84% -> agents 75.73% -> placebo 74.59% -> skill 77.95%` (**`+3.4 pp`**, `95% Cluster CI [+0.4, +6.7]`, `p = 0.0031`, PASS) |
-| **Non-Core `dev` (`70` paired) & Truncation** | `DEV BASELINE` | `skill - placebo = +9.21 pp`; token-cap truncations dropped `16` (`bare`) -> `3` (`skill`) |
-| **H4 Healthy Guard Non-Inferiority (`dev`)** | `DEV BASELINE` | `+2.81 pp` (`1-sided 95% CI low = -1.94 pp > -5.00 pp` margin, PASS) |
-| **`v5.0.0` Kernel Compression (`13.1 KB` vs `24.7 KB`)** | `DEV BASELINE` | Eliminated `agents - bare` nano regressions (`82.4% vs 81.0%` `python-pro`, `89.7% vs 88.4%` `code-minimalism`, `95.0% vs 83.3%` `code-review`) |
-| **`v5.0.0` Routing Top-1 (`dev`, `28` skills)** | `DEV BASELINE` | `167/224 = 74.6%` (`95% CI [68.5%, 79.8%]`) |
-| **Phase D Blinded Judge Calibration (`n=150`)** | `VERIFIED` | **`88.7%` agreement (`133/150`)**, **`Cohen's kappa = 0.7711`** (`>= 0.70` gate PASS) |
-| **Locked Confirmatory Test (`prereg-v1`)** | `LOCKED / PENDING` | Phase F unblinding pending (`816` AB + `224` Routing); regenerate charts with `precept_bench.visualize --unblind` |
+Open the folder in Claude Code, Codex, Zed, OpenCode, or any host that reads `AGENTS.md`, and ask which skills are available.
+Run `./setup.sh` without `--project` to install for every detected host on this machine.
 
 <p align="center">
-  <img src="assets/benchmarks/ab_arms_trajectory.svg" alt="4-Arm Accuracy Trajectory and Case-Type Breakdown (DEV BASELINE)" width="100%">
+  <img src="assets/demo.gif" alt="setup.sh --project installs AGENTS.md and 28 skills into a repo" width="100%">
 </p>
-
-<p align="center">
-  <img src="assets/benchmarks/skill_lift_forest.svg" alt="Per-Skill Lift vs Length-Matched Placebo Forest Plot (DEV BASELINE)" width="100%">
-</p>
-
-See [`benchmarks/README.md`](benchmarks/README.md) for all four charts (including routing confusion hotspots and Phase D judge calibration) and [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) for statistical hypotheses H1–H4.
-
----
-
-## How Precept Compares
-
-Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical differentiators, and honest "when to choose another repo" trade-offs live in [`COMPARISON.md`](COMPARISON.md).
-
-| Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
-| :--- | ---: | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | Micro-kernel + `28` graph-linked skills | **Yes (`13.1 KB`)** | **Yes (`79` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
-| [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
-| [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
-| [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
-| [`github/spec-kit`](https://github.com/github/spec-kit) | `155,908` | Spec-Driven Development CLI toolkit | No | Yes | No | Multi-agent CLI |
-| [`bmad-code-org/BMAD-METHOD`](https://github.com/bmad-code-org/BMAD-METHOD) | `56,876` | Agile multi-agent workflow framework | No | Yes | No | Multi-IDE (`npx`) |
-| [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | `43,947` | Universal `npx skills` package manager | No | No (`agent-skills`) | No | `npx` (requires Node/net) |
-| [`agentsmd/agents.md`](https://github.com/agentsmd/agents.md) | `26,067` | Open `AGENTS.md` format standard | Spec only | N/A | N/A | Standard adopted by Precept |
 
 ---
 
@@ -121,6 +87,91 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 
 ---
 
+## Skills Catalog
+
+| Skill Name | Purpose |
+| :--- | :--- |
+| **`algorithm-optimization`** | Systematic workflow to optimize algorithms/processes against target metrics while guarding healthy cases. |
+| **`code-minimalism`** | Forces simplest, shortest code (YAGNI, stdlib first) and simplifies working code without changing behavior. |
+| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI, `.gitignore`/pre-commit hygiene). |
+| **`codebase-contracts`** | Generate Peanuts/Hay directory README contracts from code, then audit spec and README drift across six vectors. |
+| **`codebase-minimalism`** | Harvest symbols, scan Fowler code smells, and write read-only `cut_loc` refactor plans across modules. |
+| **`dashboard-design`** | Clean, honest dashboard UI: KPI cards, charts, heatmaps, same-elapsed-time comparisons, filters, and screenshot QA. |
+| **`data-science`** | Statistical modeling, machine learning, A/B testing, exploratory analysis, and causal inference. |
+| **`data-visualization`** | Plotly-first clean visual creation, SVG export, text density hygiene, and anti-overlap QA. |
+| **`debugging-and-error-recovery`** | Stop-the-line triage (reproduce, localize, reduce, fix, guard) and disciplined verify-and-stop completion protocol. |
+| **`deprecation-migration`** | Safely sunset, replace, and migrate legacy APIs/systems using Strangler, Adapter, and Feature Flags. |
+| **`design-system`** | Build minimalist 3-tier W3C DTCG tokens, 13 curated archetypes, 4 typographic voices, 6 layout geometries, and dual themes. |
+| **`doubt-driven-development`** | Adversarial review to stress-test high-risk decisions and uncover unstated assumptions. |
+| **`engram-first`** | Routing policy for code agents with the `eg` code index: callers, callees, impact, paths, helper search, reuse, and memory. |
+| **`flutter-pro`** | End-to-end Dart 3 & Flutter engineering: sealed classes, Riverpod/BLoC, GoRouter, adaptive UI/a11y, tests, Impeller, CI. |
+| **`html-report`** | Single-file, self-contained HTML reports with blocking visual gate, 13 presets, dual-theme tokens, and print/PDF fidelity. |
+| **`plotly-dash`** | Production-grade Plotly Dash apps with modular layouts, disciplined callbacks, state hygiene & performance. |
+| **`polars-duckdb`** | High-performance tabular data wrangling, ETL, and analytical SQL with Polars, DuckDB, PyArrow, and Pandas 2.x. |
+| **`precommit-initialization`** | Initialize and maintain pre-commit/pre-push hooks, `.gitignore` index hygiene, and security gates across stacks. |
+| **`python-performance`** | Measure-first, profile-driven optimization with `cProfile`, `py-spy`, `scalene`, and `memray`. |
+| **`python-pro`** | Implement/modernize Python modules (`uv`, `ruff`, `pyright`), framework/layout architecture, and `asyncio`/threads/processes. |
+| **`python-testing`** | Pytest strategies, focused fixtures, boundary mocking, async/property tests, and golden-set audits. |
+| **`rust-pro`** | Production Rust (Edition 2024 / rustc 1.85+), Tokio structured concurrency/channels, and PyO3/Maturin native extensions. |
+| **`spec-driven-design`** | Turn a concept into an owner-approved spec with six-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
+| **`tech-research`** | SOTA methods, benchmark comparison, and version-sensitive library/API doc lookup via Context7 MCP. |
+| **`technical-reporting`** | Saved formal markdown (benchmarks, ADRs, Mermaid, asset paths) and validated stakeholder Hook -> Ask narratives. |
+| **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and reduced motion. |
+| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass. |
+| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis design alignment, Surface Mode (A/B/C), layout geometry, and 8-state contract. |
+
+---
+
+## Empirical Effectiveness
+
+| Pillar | Verified Metric | Source |
+| :--- | :--- | :--- |
+| **Micro-Kernel Size** | `13,145` B (`94` lines, `-46.8%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| **Empirical Skill Pack** | `28` skills (`64` references, `4` scripts), consolidated from `44` via `2,247` real sessions | [`skills/`](skills/) |
+| **Automated Invariants** | `79` repository pytest invariants + `14` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
+| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
+
+> **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
+
+| Evaluation Slice | Status | Verified Result |
+| :--- | :--- | :--- |
+| **H1 Package Lift (`dev`, Core 10, `n=1,200`)** | `DEV BASELINE` | `bare 74.84% -> agents 75.73% -> placebo 74.59% -> skill 77.95%` (**`+3.4 pp`**, `95% Cluster CI [+0.4, +6.7]`, `p = 0.0031`, PASS) |
+| **Non-Core `dev` (`70` paired) & Truncation** | `DEV BASELINE` | `skill - placebo = +9.21 pp`; token-cap truncations dropped `16` (`bare`) -> `3` (`skill`) |
+| **H4 Healthy Guard Non-Inferiority (`dev`)** | `DEV BASELINE` | `+2.81 pp` (`1-sided 95% CI low = -1.94 pp > -5.00 pp` margin, PASS) |
+| **`v5.0.0` Kernel Compression (`13.1 KB` vs `24.7 KB`)** | `DEV BASELINE` | Eliminated `agents - bare` nano regressions (`82.4% vs 81.0%` `python-pro`, `89.7% vs 88.4%` `code-minimalism`, `95.0% vs 83.3%` `code-review`) |
+| **`v5.0.0` Routing Top-1 (`dev`, `28` skills)** | `DEV BASELINE` | `167/224 = 74.6%` (`95% CI [68.5%, 79.8%]`) |
+| **Phase D Blinded Judge Calibration (`n=150`)** | `VERIFIED` | **`88.7%` agreement (`133/150`)**, **`Cohen's kappa = 0.7711`** (`>= 0.70` gate PASS) |
+| **Locked Confirmatory Test (`prereg-v1`)** | `LOCKED / PENDING` | Phase F unblinding pending (`816` AB + `224` Routing); regenerate charts with `precept_bench.visualize --unblind` |
+
+<p align="center">
+  <img src="assets/benchmarks/ab_arms_trajectory.svg" alt="4-Arm Accuracy Trajectory and Case-Type Breakdown (DEV BASELINE)" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/benchmarks/skill_lift_forest.svg" alt="Per-Skill Lift vs Length-Matched Placebo Forest Plot (DEV BASELINE)" width="100%">
+</p>
+
+See [`benchmarks/README.md`](benchmarks/README.md) for all four charts (including routing confusion hotspots and Phase D judge calibration) and [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) for statistical hypotheses H1–H4.
+
+---
+
+## How Precept Compares
+
+Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical differentiators, and honest "when to choose another repo" trade-offs live in [`COMPARISON.md`](COMPARISON.md).
+
+| Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
+| :--- | ---: | :--- | :---: | :---: | :---: | :---: |
+| **Precept** | — | Micro-kernel + `28` graph-linked skills | **Yes (`13.1 KB`)** | **Yes (`79` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
+| [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
+| [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
+| [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
+| [`github/spec-kit`](https://github.com/github/spec-kit) | `155,908` | Spec-Driven Development CLI toolkit | No | Yes | No | Multi-agent CLI |
+| [`bmad-code-org/BMAD-METHOD`](https://github.com/bmad-code-org/BMAD-METHOD) | `56,876` | Agile multi-agent workflow framework | No | Yes | No | Multi-IDE (`npx`) |
+| [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | `43,947` | Universal `npx skills` package manager | No | No (`agent-skills`) | No | `npx` (requires Node/net) |
+| [`agentsmd/agents.md`](https://github.com/agentsmd/agents.md) | `26,067` | Open `AGENTS.md` format standard | Spec only | N/A | N/A | Standard adopted by Precept |
+
+---
+
 ## Repository Structure
 
 ```text
@@ -171,41 +222,6 @@ precept/
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
 └── README.md
 ```
-
----
-
-## Skills Catalog
-
-| Skill Name | Purpose |
-| :--- | :--- |
-| **`algorithm-optimization`** | Systematic workflow to optimize algorithms/processes against target metrics while guarding healthy cases. |
-| **`code-minimalism`** | Forces simplest, shortest code (YAGNI, stdlib first) and simplifies working code without changing behavior. |
-| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI, `.gitignore`/pre-commit hygiene). |
-| **`codebase-contracts`** | Generate Peanuts/Hay directory README contracts from code, then audit spec and README drift across six vectors. |
-| **`codebase-minimalism`** | Harvest symbols, scan Fowler code smells, and write read-only `cut_loc` refactor plans across modules. |
-| **`dashboard-design`** | Clean, honest dashboard UI: KPI cards, charts, heatmaps, same-elapsed-time comparisons, filters, and screenshot QA. |
-| **`data-science`** | Statistical modeling, machine learning, A/B testing, exploratory analysis, and causal inference. |
-| **`data-visualization`** | Plotly-first clean visual creation, SVG export, text density hygiene, and anti-overlap QA. |
-| **`debugging-and-error-recovery`** | Stop-the-line triage (reproduce, localize, reduce, fix, guard) and disciplined verify-and-stop completion protocol. |
-| **`deprecation-migration`** | Safely sunset, replace, and migrate legacy APIs/systems using Strangler, Adapter, and Feature Flags. |
-| **`design-system`** | Build minimalist 3-tier W3C DTCG tokens, 13 curated archetypes, 4 typographic voices, 6 layout geometries, and dual themes. |
-| **`doubt-driven-development`** | Adversarial review to stress-test high-risk decisions and uncover unstated assumptions. |
-| **`engram-first`** | Routing policy for code agents with the `eg` code index: callers, callees, impact, paths, helper search, reuse, and memory. |
-| **`flutter-pro`** | End-to-end Dart 3 & Flutter engineering: sealed classes, Riverpod/BLoC, GoRouter, adaptive UI/a11y, tests, Impeller, CI. |
-| **`html-report`** | Single-file, self-contained HTML reports with blocking visual gate, 13 presets, dual-theme tokens, and print/PDF fidelity. |
-| **`plotly-dash`** | Production-grade Plotly Dash apps with modular layouts, disciplined callbacks, state hygiene & performance. |
-| **`polars-duckdb`** | High-performance tabular data wrangling, ETL, and analytical SQL with Polars, DuckDB, PyArrow, and Pandas 2.x. |
-| **`precommit-initialization`** | Initialize and maintain pre-commit/pre-push hooks, `.gitignore` index hygiene, and security gates across stacks. |
-| **`python-performance`** | Measure-first, profile-driven optimization with `cProfile`, `py-spy`, `scalene`, and `memray`. |
-| **`python-pro`** | Implement/modernize Python modules (`uv`, `ruff`, `pyright`), framework/layout architecture, and `asyncio`/threads/processes. |
-| **`python-testing`** | Pytest strategies, focused fixtures, boundary mocking, async/property tests, and golden-set audits. |
-| **`rust-pro`** | Production Rust (Edition 2024 / rustc 1.85+), Tokio structured concurrency/channels, and PyO3/Maturin native extensions. |
-| **`spec-driven-design`** | Turn a concept into an owner-approved spec with six-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
-| **`tech-research`** | SOTA methods, benchmark comparison, and version-sensitive library/API doc lookup via Context7 MCP. |
-| **`technical-reporting`** | Saved formal markdown (benchmarks, ADRs, Mermaid, asset paths) and validated stakeholder Hook -> Ask narratives. |
-| **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and reduced motion. |
-| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass. |
-| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis design alignment, Surface Mode (A/B/C), layout geometry, and 8-state contract. |
 
 ---
 
