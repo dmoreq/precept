@@ -249,6 +249,22 @@ def test_artifact_paths_use_iso_dates():
     assert "docs/reports/YYYY-MM-DD_ux-critique_" in critic
 
 
+def test_call_economy_rules_and_failure_modes():
+    """Call-economy kernel rules exist and each has a documented failure mode and guard."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+    failure_modes = (REPO_DIR / "FAILURE_MODES.md").read_text(encoding="utf-8")
+    keys = (
+        "Call batching",
+        "Quiet output",
+        "Contract preservation",
+        "check each requirement against the diff",
+    )
+    for key in keys:
+        assert key in rules, f"rules/AGENTS.md is missing the '{key}' rule"
+    for row in ("Call batching", "Quiet output", "Requirement-vs-diff check", "Contract preservation"):
+        assert f"| {row}" in failure_modes, f"FAILURE_MODES.md is missing a row for '{row}'"
+
+
 def test_no_claude_or_plugin_escape_hatches():
     """Verify the consolidated suite has no Claude-specific or legacy plugin escape hatches."""
     forbidden = [

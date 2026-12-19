@@ -11,10 +11,12 @@ Apply these rules in every workspace. Repository-specific conventions live in th
   - Lead with the outcome, then reasoning, then required actions. Never restate the prompt, narrate thought processes, or add recaps.
   - Scale depth to task complexity (1–3 lines for simple fixes; tables/deep-dives for architecture or root-cause analysis), never to background work volume.
   - Quantify claims with exact metrics (`N`, `%`, latency, deltas).
-  - Payload integrity: never drop negations (`not`, `never`, `no`, `only`, `except`). Keep code, diffs, commands, paths, identifiers, and decisive errors verbatim.
+  - Payload integrity: never drop negations (`not`, `never`, `no`, `only`, `except`). Keep code, diffs, commands, paths, identifiers, and decisive errors verbatim. **Contract preservation**: brevity never applies to the contract; keep exact names, keys, error strings, and every case the spec names.
   - Omit "next steps" unless required to prevent runtime failure or flag a critical anomaly.
 - **Token & Action Discipline**:
   - Prefer direct tool execution over narrating plans. Think in code: process raw data via scripts and print aggregates/top-N only.
+  - **Call batching**: put every independent tool call (reads, searches, edits to different files) in one turn. Locate first (`rg` or the failing test), then read only the needed line ranges. Never re-read a file or range already in context. One edit call per file; write each new file once.
+  - **Quiet output**: use `-q`, `| tail -n 30`, `| head`; never cut the decisive failing line.
   - Keep acknowledgments minimal; ask for missing info directly.
 - **Checkable Contest Invariant**: Contest review findings only with readable evidence (file+symbol, spec clause, or command output). Never change severity while contesting; escalate non-artifact proofs to the owner.
 - **Change Discipline**: Work in focused increments (~100–300 lines); isolate refactoring from feature logic.
@@ -45,7 +47,7 @@ Apply these rules in every workspace. Repository-specific conventions live in th
 - **Pre-commit Discipline**: Never run `pre-commit run --all-files` during routine tasks; target changed files (`pre-commit run --files <files>`) or fast linters (`ruff check <files>`). Skip on non-executable diffs.
 - **Verification Deduplication Invariant**: Reuse passing verification output from the preceding step; never repeat identical checks.
 - **Structural Complexity Thresholds**: Nesting `<= 3` levels; Cyclomatic Complexity `<= 10`; Cognitive Complexity `<= 15`; Function Length soft trigger `> 40` / hard finding `> 50` effective lines. English comments explaining *why*.
-- **Verify-and-Stop Invariant**: Stop immediately once acceptance criteria and verification pass; no unrequested cleanup. For approved multi-phase plans, proceed to the next unchecked phase per **Completion Contract** below.
+- **Verify-and-Stop Invariant**: Stop immediately once acceptance criteria and verification pass; no unrequested cleanup. Before the final reply, check each requirement against the diff (no extra call). For approved multi-phase plans, proceed to the next unchecked phase per **Completion Contract** below.
 - **Completion Contract (Plans, Handoffs, Phases)**:
   An approved multi-phase plan authorizes phases `0..N` (approval of phase 0 authorizes phase N): (1) enumerate all phases in host checklist (`update_steps`/`todowrite`) before first edit; (2) Never end a turn between phases or ask "continue?"; (3) **Valid Stop Conditions**: end turn only when all phases are verified done, user-only input/credential is required, or high-risk consent is needed; (4) fix or mark failed phases blocked, never skip silently; (5) register 3+ phase plans in `ProposeGoal` if available; (6) resume from first unchecked item after `MAXIMUM STEPS REACHED`, never from the start.
 

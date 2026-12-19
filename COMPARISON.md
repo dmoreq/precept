@@ -8,7 +8,7 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 | Repository | Stars (API 2026-12-17) | License | Core Scope & Scale | Compressed Kernel (`< 18 KB`) | Automated Invariant Tests | Preregistered 4-Arm Placebo Benchmark | Multi-Host & Air-Gapped Bundle |
 | :--- | ---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | MIT | `13.1 KB` micro-kernel (`94` lines) + `28` graph-linked skills (`64` refs, `4` scripts) | **Yes** (`13.1 KB`) | **Yes** (`79` pytest + shell + `14` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| **Precept** | — | MIT | `13.7 KB` micro-kernel (`96` lines) + `28` graph-linked skills (`64` refs, `4` scripts) | **Yes** (`13.7 KB`) | **Yes** (`80` pytest + shell + `14` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | MIT | Agentic engineering methodology (`15` skills: TDD, debugging, worktrees) | No (plugin shims) | Yes (`tests/` sync, smoke, layout) | No | Multi-host plugins (no air-gapped bash bundle) |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | MIT | Harness optimization ecosystem (`328` skills, hooks, instincts, agents) | No (broad catalog) | Yes (`tests/` hooks, config, integration) | No | Multi-host (Node/plugin ecosystem) |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | — | Official reference `SKILL.md` catalog (`19` skills) + spec | No | No | No | Claude / open `agentskills.io` format |
@@ -23,8 +23,8 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 ## 2. Five Technical Differentiators of Precept
 
-1. **Truncation-Safe Micro-Kernel (`13.1 KB`, Zero Restatement)**
-   Host agents truncate or deprioritize oversized global rules files, and small models degrade when every prompt carries redundant prose. Precept keeps `rules/AGENTS.md` at `13,145` bytes (`94` lines) — compressed `46.8%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
+1. **Truncation-Safe Micro-Kernel (`13.7 KB`, Zero Restatement)**
+   Host agents truncate or deprioritize oversized global rules files, and small models degrade when every prompt carries redundant prose. Precept keeps `rules/AGENTS.md` at `13,749` bytes (`96` lines) — compressed `44.3%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
 
 2. **Causal 4-Arm Placebo-Controlled Benchmarking (`prereg-v1`)**
    Prompt packs rarely prove they outperform generic instruction padding of equal token length. `benchmarks/precept_bench/` evaluates every case across `bare`, `agents`, length-matched cross-cluster `placebo`, and `skill`, scored by a blinded cross-vendor judge (`google/gemini-3.6-flash`, Phase D `Cohen's kappa = 0.7711` at `88.67%` agreement on `n = 150`).
