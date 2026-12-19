@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Agentic cost harness (`benchmarks/precept_bench/agentic/`, `benchmarks/AGENTIC.md`)**: paired multi-call agent runs on a SHA-256-pinned third-party fixture app, hidden-test grading, and a task-clustered bootstrap cost ratio. Dry run by default; `--execute` spends API credit. `prereg-v1` and `cases/LOCK.json` are unchanged.
 
 ### Changed
-- **Supported hosts narrowed to Antigravity, Claude Code, Codex, OpenCode, Pi, and ZCode (`setup.sh`, `README.md`)**: removed the `grok` and `zed` hosts. Added `pi` (rules: `~/.pi/agent/AGENTS.md`, skills: portable `~/.agents/skills`; detected by `~/.pi`). `--host` values `grok` and `zed` are now rejected. Tier 2 sequential-review notes in `code-review`, `doubt-driven-development`, and `spec-driven-design` now name Pi and ZCode.
+- **Supported hosts narrowed to Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode (`setup.sh`, `README.md`)**: removed the `grok` host. Added `pi` (rules: `~/.pi/agent/AGENTS.md`, skills: portable `~/.agents/skills`; detected by `~/.pi`). `--host grok` is now rejected. Tier 2 sequential-review notes in `code-review`, `doubt-driven-development`, and `spec-driven-design` now name Zed, Pi, and ZCode.
 
 ## [5.0.0] - 2026-12-17
 

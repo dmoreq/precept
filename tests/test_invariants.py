@@ -1232,7 +1232,7 @@ def test_setup_flags_and_hosts_are_documented():
     """Usage, README, and validation agree on hosts and flags."""
     setup = (REPO_DIR / "setup.sh").read_text(encoding="utf-8")
     readme = (REPO_DIR / "README.md").read_text(encoding="utf-8")
-    hosts = ("portable", "antigravity", "opencode", "codex", "pi", "zcode")
+    hosts = ("portable", "antigravity", "opencode", "codex", "pi", "zed", "zcode")
     for host in hosts:
         assert host in setup, f"setup.sh does not know host {host}"
         assert host in readme, f"README does not document host {host}"

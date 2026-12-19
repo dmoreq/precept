@@ -71,12 +71,13 @@ assert_contains "$OUT_WITH_EG" "skill engram-first ->" "engram-first was not syn
 echo "  --without-engram skips engram-first, and all flag aliases are accepted"
 
 # Test 3: Filtered hosts that read ~/.agents/skills also install portable skills.
-for host in codex pi; do
+for host in codex pi zed; do
     OUT_HOST="$("$REPO_DIR/setup.sh" --dry-run --host "$host")"
     assert_contains "$OUT_HOST" "skill code-minimalism ->" "$host did not target portable skills"
     case "$host" in
         codex) AGENT_PATH=".codex/AGENTS.md" ;;
         pi)    AGENT_PATH=".pi/agent/AGENTS.md" ;;
+        zed)   AGENT_PATH=".config/zed/AGENTS.md" ;;
     esac
     assert_contains "$OUT_HOST" "$AGENT_PATH" "$host rules file was not targeted"
     assert_not_contains "$OUT_HOST" "  prune " "$host pruned native skills on a clean sandbox"
@@ -86,7 +87,7 @@ assert_contains "$OUT_CODEX" ".codex/AGENTS.md" "codex was not listed in the sum
 echo "  Filtered hosts install the portable skill root"
 
 # Test 4: Invalid host values are rejected before any write.
-for bad in hermes grok zed portable,bogus; do
+for bad in hermes grok portable,bogus; do
     if OUT_BAD="$("$REPO_DIR/setup.sh" --dry-run --host "$bad" 2>&1)"; then
         fail "--host $bad was accepted"
     fi

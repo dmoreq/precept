@@ -10,7 +10,7 @@
 
 **Makes your coding agent follow one consistent set of engineering rules and skills, whichever agent you use.**
 
-Precept is a portable rules kernel (`13.7 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, and ZCode with zero runtime dependencies.
+Precept is a portable rules kernel (`13.7 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
 
 ## Try it in 30 seconds
 
@@ -19,7 +19,7 @@ git clone https://github.com/dmoreq/precept && mkdir my-repo && cd my-repo
 ../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (28 skills), nothing else
 ```
 
-Open the folder in Claude Code, Codex, OpenCode, Pi, ZCode, or any host that reads `AGENTS.md`, and ask which skills are available.
+Open the folder in Claude Code, Codex, OpenCode, Pi, Zed, ZCode, or any host that reads `AGENTS.md`, and ask which skills are available.
 Run `./setup.sh` without `--project` to install for every detected host on this machine.
 
 <p align="center">
@@ -30,7 +30,7 @@ Run `./setup.sh` without `--project` to install for every detected host on this 
 
 ## Installation & Setup
 
-Skills install into `~/.agents/skills` (scanned by Codex, OpenCode, Pi, and ZCode) plus each host's native root. Filtering with `--host codex`, `opencode`, or `pi` also populates that portable root.
+Skills install into `~/.agents/skills` (scanned by Codex, OpenCode, Pi, Zed, and ZCode) plus each host's native root. Filtering with `--host codex`, `opencode`, `pi`, or `zed` also populates that portable root.
 
 ```bash
 chmod +x setup.sh
@@ -50,6 +50,7 @@ chmod +x setup.sh
 | Antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills` |
 | Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills` |
 | Pi | `~/.pi/agent/AGENTS.md` | `~/.agents/skills` |
+| Zed | `~/.config/zed/AGENTS.md` | `~/.agents/skills` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.agents/skills`, `<project>/.opencode/skills` |
 | ZCode Desktop | `~/.zcode/AGENTS.md` | `~/.zcode/skills`, `~/.agents/skills`, `<repo>/.zcode/skills` |
 

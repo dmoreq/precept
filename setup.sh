@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync Precept rules and skills to Antigravity, Claude Code, Codex, OpenCode, Pi, and ZCode.
+# Sync Precept rules and skills to Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode.
 # Default: user-global, installs all 28 skills. See --help.
 set -euo pipefail
 
@@ -16,7 +16,7 @@ FORCE=false
 MIRROR_NATIVE=false   # also copy skills into native host dirs (duplicates ~/.agents)
 HOSTS_FILTER=""       # empty = auto-detect
 HOSTS_FILTER_SET=false
-SUPPORTED_HOSTS=("portable" "antigravity" "claude" "opencode" "codex" "pi" "zcode")
+SUPPORTED_HOSTS=("portable" "antigravity" "claude" "opencode" "codex" "pi" "zed" "zcode")
 WITH_RUST=true        # include Rust skill (rust-pro) by default
 WITH_FLUTTER=true     # include Flutter/Dart skill (flutter-pro) by default
 WITH_ENGRAM=true      # include engram-first skill by default
@@ -38,8 +38,8 @@ Install this repo's rules (AGENTS.md) and skills to coding agents.
 Options:
   --project          Install into the current directory (.agents/skills, AGENTS.md)
   --user             Install user-global (default)
-  --host LIST       Comma-separated: antigravity,claude,opencode,codex,pi,zcode,portable
-                     Default: portable + antigravity always; claude/opencode/codex/pi/zcode if detected
+  --host LIST       Comma-separated: antigravity,claude,opencode,codex,pi,zed,zcode,portable
+                     Default: portable + antigravity always; claude/opencode/codex/pi/zed/zcode if detected
   --with-rust        Include Rust skill (rust-pro). Default: enabled.
   --without-rust     Skip Rust skill.
   --with-flutter     Include Flutter/Dart skill (flutter-pro). Default: enabled.
@@ -84,6 +84,10 @@ detected_opencode() {
 
 detected_codex() {
     [[ -d "$HOME/.codex" ]] || have_cmd codex || [[ -d "/Applications/ChatGPT.app/Contents/Resources/codex-cli" ]]
+}
+
+detected_zed() {
+    [[ -d "$HOME/.config/zed" ]] || have_cmd zed || [[ -d "/Applications/Zed.app" ]]
 }
 
 detected_pi() {
@@ -137,7 +141,7 @@ host_wanted() {
         # These hosts read ~/.agents/skills and have no native skill root.
         if [[ "$name" == "portable" ]]; then
             case ",$HOSTS_FILTER," in
-                *",opencode,"*|*",codex,"*|*",pi,"*) return 0 ;;
+                *",opencode,"*|*",codex,"*|*",pi,"*|*",zed,"*) return 0 ;;
             esac
         fi
         return 1
@@ -148,6 +152,7 @@ host_wanted() {
         opencode) detected_opencode || $FORCE ;;
         codex)    detected_codex || $FORCE ;;
         pi)       detected_pi || $FORCE ;;
+        zed)      detected_zed || $FORCE ;;
         zcode)    detected_zcode || $FORCE ;;
         *)        return 1 ;;
     esac
@@ -596,7 +601,7 @@ if [[ "$SCOPE" == "project" ]]; then
     install_rules_file "$PROJECT_AGENTS" "$RULES_FILE"
     INSTALLED+=("project|$PROJECT_AGENTS|$PROJECT_SKILLS")
 else
-    # Portable skill root (~/.agents/skills) scanned by Codex, OpenCode, Pi, and ZCode.
+    # Portable skill root (~/.agents/skills) scanned by Codex, OpenCode, Pi, Zed, and ZCode.
     if host_wanted portable; then
         DEST="$HOME/.agents/skills"
         log "==> [portable] ~/.agents/skills"
@@ -653,6 +658,14 @@ else
         log "==> [pi] skipped (Pi not detected; pass --force or --host pi)"
     fi
 
+    if host_wanted zed; then
+        log "==> [zed] ~/.config/zed/AGENTS.md (skills via ~/.agents/skills)"
+        install_rules_file "$HOME/.config/zed/AGENTS.md" "$RULES_FILE"
+        INSTALLED+=("zed|$HOME/.config/zed/AGENTS.md|~/.agents/skills")
+    elif [[ -z "$HOSTS_FILTER" ]]; then
+        log "==> [zed] skipped (Zed not detected; pass --force or --host zed)"
+    fi
+
     if host_wanted zcode; then
         log "==> [zcode] ~/.zcode/AGENTS.md + native skills root"
         install_rules_file "$HOME/.zcode/AGENTS.md" "$RULES_FILE"
@@ -665,7 +678,7 @@ fi
 
 log "========================================================"
 if [[ ${#INSTALLED[@]} -eq 0 ]]; then
-    log "Nothing installed. Use --force or --host antigravity,claude,opencode,codex,pi,zcode,portable"
+    log "Nothing installed. Use --force or --host antigravity,claude,opencode,codex,pi,zed,zcode,portable"
     exit 1
 fi
 log "Done. Restart each agent session so it re-scans skills."
@@ -681,6 +694,7 @@ log "  Antigravity: ask which skills are available, or /skills
   Claude Code: ask which skills are available, or /skills"
 log "  Codex:       ask which skills are available, /skills, or codex exec 'What skills are installed?'"
 log "  Pi:          ask which skills are available, or /skill:<name>"
+log "  Zed:         ask which skills are available in the Agent Panel, or /skills"
 log "  OpenCode:    opencode debug config"
 log "  ZCode:       Settings → Skills, or ask which skills are available"
 log "========================================================"

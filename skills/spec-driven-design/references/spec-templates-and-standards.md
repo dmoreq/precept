@@ -15,7 +15,7 @@ A Goldfish reviewer runs in a fresh context with no conversation history. It is 
 | Tier | Hosts | Dispatch |
 | :--- | :--- | :--- |
 | 1 | Antigravity, Codex, OpenCode | Native parallel read-only subagents |
-| 2 | Pi, ZCode, single-thread CLI | Save the hypothesis first, then apply each card sequentially |
+| 2 | Zed, Pi, ZCode, single-thread CLI | Save the hypothesis first, then apply each card sequentially |
 
 ### Risk-Based Brainstorm Tiering
 
