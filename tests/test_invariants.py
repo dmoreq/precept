@@ -1241,6 +1241,7 @@ def test_setup_flags_and_hosts_are_documented():
         "--project",
         "--user",
         "--host",
+        "--editors",
         "--with-rust",
         "--without-rust",
         "--with-flutter",

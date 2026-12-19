@@ -54,6 +54,19 @@ chmod +x setup.sh
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.agents/skills`, `<project>/.opencode/skills` |
 | ZCode Desktop | `~/.zcode/AGENTS.md` | `~/.zcode/skills`, `~/.agents/skills`, `<repo>/.zcode/skills` |
 
+### Editor Rule Files (project scope)
+
+`./setup.sh --project --editors LIST` writes the kernel to each editor's project rule path. Files are generated at install time, so they never drift from `rules/AGENTS.md`. Existing custom `##` sections are preserved and the previous file is backed up.
+
+| Editor | Project path |
+|---|---|
+| Cursor | `.cursor/rules/precept.mdc` (adds `alwaysApply: true` frontmatter) |
+| Cline | `.clinerules/precept.md` |
+| GitHub Copilot | `.github/copilot-instructions.md` |
+| Kiro | `.kiro/steering/precept.md` |
+
+Windsurf is not supported: its documented rule file cap (`12,000` characters) is below the `13.7 KB` kernel.
+
 ### Installer Flags & Companion Scripts
 
 ```bash
@@ -67,6 +80,7 @@ chmod +x setup.sh
 ./setup.sh --dry-run                # print destinations only
 ./setup.sh --host zed,codex         # subset of hosts; portable root is auto-included
 ./setup.sh --project                # current repo: .agents/skills + AGENTS.md
+./setup.sh --project --editors cursor,cline,copilot,kiro   # also write editor rule files from the kernel
 ./setup.sh --link                   # symlink skills from this clone (dev)
 ./setup.sh --mirror-native          # also copy into native host skills dirs
 ./setup.sh --check-tools            # check status of recommended CLI tools (offline)

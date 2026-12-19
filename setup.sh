@@ -17,6 +17,9 @@ MIRROR_NATIVE=false   # also copy skills into native host dirs (duplicates ~/.ag
 HOSTS_FILTER=""       # empty = auto-detect
 HOSTS_FILTER_SET=false
 SUPPORTED_HOSTS=("portable" "antigravity" "claude" "grok" "opencode" "codex" "zed" "zcode")
+EDITORS_FILTER=""     # project scope only: editor rule files to generate from rules/AGENTS.md
+# Windsurf is not supported: its rule file cap (12,000 chars) is below the kernel size.
+SUPPORTED_EDITORS=("cursor" "cline" "copilot" "kiro")
 WITH_RUST=true        # include Rust skill (rust-pro) by default
 WITH_FLUTTER=true     # include Flutter/Dart skill (flutter-pro) by default
 WITH_ENGRAM=true      # include engram-first skill by default
@@ -38,7 +41,10 @@ Install this repo's rules (AGENTS.md) and skills to coding agents.
 Options:
   --project          Install into the current directory (.agents/skills, AGENTS.md)
   --user             Install user-global (default)
-  --host LIST        Comma-separated: antigravity,claude,grok,opencode,codex,zed,zcode,portable
+  --editors LIST     With --project: also write rules for editors: cursor,cline,copilot,kiro
+                     (.cursor/rules/precept.mdc, .clinerules/precept.md,
+                      .github/copilot-instructions.md, .kiro/steering/precept.md)
+  --host LIST       Comma-separated: antigravity,claude,grok,opencode,codex,zed,zcode,portable
                      Default: portable + antigravity always; claude/grok/opencode/codex/zed/zcode if detected
   --with-rust        Include Rust skill (rust-pro). Default: enabled.
   --without-rust     Skip Rust skill.
@@ -403,6 +409,37 @@ install_rules_file() {
     mv -f "$tmp" "$target"
 }
 
+# Write the kernel to each editor's project rule path. Cursor needs MDC frontmatter.
+install_editor_rules() {
+    local root="$1"
+    shift
+    local editor dest src tmp_src=""
+    for editor in "$@"; do
+        src="$RULES_FILE"
+        case "$editor" in
+            cursor)
+                dest="$root/.cursor/rules/precept.mdc"
+                tmp_src="$(mktemp)"
+                {
+                    printf -- '---\ndescription: Precept engineering rules\nalwaysApply: true\n---\n\n'
+                    cat "$RULES_FILE"
+                } > "$tmp_src"
+                src="$tmp_src"
+                ;;
+            cline)   dest="$root/.clinerules/precept.md" ;;
+            copilot) dest="$root/.github/copilot-instructions.md" ;;
+            kiro)    dest="$root/.kiro/steering/precept.md" ;;
+        esac
+        log "==> [editor:$editor] $dest"
+        install_rules_file "$dest" "$src"
+        INSTALLED+=("$editor|$dest|-")
+        if [[ -n "$tmp_src" ]]; then
+            rm -f "$tmp_src"
+            tmp_src=""
+        fi
+    done
+}
+
 write_opencode_rules() {
     local rules_path="$HOME/.config/opencode/AGENTS.md"
     local config_file="$HOME/.config/opencode/opencode.json"
@@ -514,6 +551,24 @@ while [[ $# -gt 0 ]]; do
             HOSTS_FILTER_SET=true
             shift
             ;;
+        --editors)
+            if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
+                log "ERROR: --editors requires a comma-separated editor list."
+                usage
+                exit 2
+            fi
+            EDITORS_FILTER="$2"
+            shift 2
+            ;;
+        --editors=*)
+            EDITORS_FILTER="${1#--editors=}"
+            if [[ -z "$EDITORS_FILTER" ]]; then
+                log "ERROR: --editors requires a comma-separated editor list."
+                usage
+                exit 2
+            fi
+            shift
+            ;;
         --with-rust) WITH_RUST=true; shift ;;
         --without-rust) WITH_RUST=false; shift ;;
         --with-flutter) WITH_FLUTTER=true; shift ;;
@@ -546,6 +601,21 @@ if $HOSTS_FILTER_SET; then
         fi
         if [[ " ${SUPPORTED_HOSTS[*]} " != *" $_host "* ]]; then
             log "ERROR: unknown --host value: $_host"
+            exit 2
+        fi
+    done
+fi
+
+EDITORS_FILTER="$(printf '%s' "$EDITORS_FILTER" | tr 'A-Z' 'a-z' | tr -d ' ')"
+if [[ -n "$EDITORS_FILTER" ]]; then
+    if [[ "$SCOPE" != "project" ]]; then
+        log "ERROR: --editors requires --project."
+        exit 2
+    fi
+    IFS=',' read -r -a _requested_editors <<< "$EDITORS_FILTER"
+    for _editor in "${_requested_editors[@]}"; do
+        if [[ " ${SUPPORTED_EDITORS[*]} " != *" $_editor "* ]]; then
+            log "ERROR: unknown --editors value: '$_editor' (supported: ${SUPPORTED_EDITORS[*]})"
             exit 2
         fi
     done
@@ -600,6 +670,9 @@ if [[ "$SCOPE" == "project" ]]; then
     sync_skills "$PROJECT_SKILLS"
     install_rules_file "$PROJECT_AGENTS" "$RULES_FILE"
     INSTALLED+=("project|$PROJECT_AGENTS|$PROJECT_SKILLS")
+    if [[ -n "$EDITORS_FILTER" ]]; then
+        install_editor_rules "$PWD" "${_requested_editors[@]}"
+    fi
 else
     # Portable skill root (~/.agents/skills) scanned by Grok, Codex, Zed, and OpenCode.
     if host_wanted portable; then
