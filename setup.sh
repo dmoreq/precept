@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync Precept rules and skills to Antigravity, Claude Code, Grok Build, OpenCode, Codex, Zed, and ZCode.
+# Sync Precept rules and skills to Antigravity, Claude Code, Codex, OpenCode, Pi, and ZCode.
 # Default: user-global, installs all 28 skills. See --help.
 set -euo pipefail
 
@@ -16,10 +16,7 @@ FORCE=false
 MIRROR_NATIVE=false   # also copy skills into native host dirs (duplicates ~/.agents)
 HOSTS_FILTER=""       # empty = auto-detect
 HOSTS_FILTER_SET=false
-SUPPORTED_HOSTS=("portable" "antigravity" "claude" "grok" "opencode" "codex" "zed" "zcode")
-EDITORS_FILTER=""     # project scope only: editor rule files to generate from rules/AGENTS.md
-# Windsurf is not supported: its rule file cap (12,000 chars) is below the kernel size.
-SUPPORTED_EDITORS=("cursor" "cline" "copilot" "kiro")
+SUPPORTED_HOSTS=("portable" "antigravity" "claude" "opencode" "codex" "pi" "zcode")
 WITH_RUST=true        # include Rust skill (rust-pro) by default
 WITH_FLUTTER=true     # include Flutter/Dart skill (flutter-pro) by default
 WITH_ENGRAM=true      # include engram-first skill by default
@@ -41,11 +38,8 @@ Install this repo's rules (AGENTS.md) and skills to coding agents.
 Options:
   --project          Install into the current directory (.agents/skills, AGENTS.md)
   --user             Install user-global (default)
-  --editors LIST     With --project: also write rules for editors: cursor,cline,copilot,kiro
-                     (.cursor/rules/precept.mdc, .clinerules/precept.md,
-                      .github/copilot-instructions.md, .kiro/steering/precept.md)
-  --host LIST       Comma-separated: antigravity,claude,grok,opencode,codex,zed,zcode,portable
-                     Default: portable + antigravity always; claude/grok/opencode/codex/zed/zcode if detected
+  --host LIST       Comma-separated: antigravity,claude,opencode,codex,pi,zcode,portable
+                     Default: portable + antigravity always; claude/opencode/codex/pi/zcode if detected
   --with-rust        Include Rust skill (rust-pro). Default: enabled.
   --without-rust     Skip Rust skill.
   --with-flutter     Include Flutter/Dart skill (flutter-pro). Default: enabled.
@@ -84,10 +78,6 @@ detected_claude() {
     [[ -d "$HOME/.claude" ]] || have_cmd claude
 }
 
-detected_grok() {
-    [[ -d "$HOME/.grok" ]] || have_cmd grok
-}
-
 detected_opencode() {
     [[ -d "$HOME/.config/opencode" ]] || [[ -d "$HOME/.opencode" ]] || have_cmd opencode
 }
@@ -96,8 +86,8 @@ detected_codex() {
     [[ -d "$HOME/.codex" ]] || have_cmd codex || [[ -d "/Applications/ChatGPT.app/Contents/Resources/codex-cli" ]]
 }
 
-detected_zed() {
-    [[ -d "$HOME/.config/zed" ]] || have_cmd zed || [[ -d "/Applications/Zed.app" ]]
+detected_pi() {
+    [[ -d "$HOME/.pi" ]]
 }
 
 detected_zcode() {
@@ -147,7 +137,7 @@ host_wanted() {
         # These hosts read ~/.agents/skills and have no native skill root.
         if [[ "$name" == "portable" ]]; then
             case ",$HOSTS_FILTER," in
-                *",grok,"*|*",opencode,"*|*",codex,"*|*",zed,"*) return 0 ;;
+                *",opencode,"*|*",codex,"*|*",pi,"*) return 0 ;;
             esac
         fi
         return 1
@@ -155,10 +145,9 @@ host_wanted() {
     case "$name" in
         portable|antigravity) return 0 ;;
         claude)   detected_claude || $FORCE ;;
-        grok)     detected_grok || $FORCE ;;
         opencode) detected_opencode || $FORCE ;;
         codex)    detected_codex || $FORCE ;;
-        zed)      detected_zed || $FORCE ;;
+        pi)       detected_pi || $FORCE ;;
         zcode)    detected_zcode || $FORCE ;;
         *)        return 1 ;;
     esac
@@ -409,37 +398,6 @@ install_rules_file() {
     mv -f "$tmp" "$target"
 }
 
-# Write the kernel to each editor's project rule path. Cursor needs MDC frontmatter.
-install_editor_rules() {
-    local root="$1"
-    shift
-    local editor dest src tmp_src=""
-    for editor in "$@"; do
-        src="$RULES_FILE"
-        case "$editor" in
-            cursor)
-                dest="$root/.cursor/rules/precept.mdc"
-                tmp_src="$(mktemp)"
-                {
-                    printf -- '---\ndescription: Precept engineering rules\nalwaysApply: true\n---\n\n'
-                    cat "$RULES_FILE"
-                } > "$tmp_src"
-                src="$tmp_src"
-                ;;
-            cline)   dest="$root/.clinerules/precept.md" ;;
-            copilot) dest="$root/.github/copilot-instructions.md" ;;
-            kiro)    dest="$root/.kiro/steering/precept.md" ;;
-        esac
-        log "==> [editor:$editor] $dest"
-        install_rules_file "$dest" "$src"
-        INSTALLED+=("$editor|$dest|-")
-        if [[ -n "$tmp_src" ]]; then
-            rm -f "$tmp_src"
-            tmp_src=""
-        fi
-    done
-}
-
 write_opencode_rules() {
     local rules_path="$HOME/.config/opencode/AGENTS.md"
     local config_file="$HOME/.config/opencode/opencode.json"
@@ -551,24 +509,6 @@ while [[ $# -gt 0 ]]; do
             HOSTS_FILTER_SET=true
             shift
             ;;
-        --editors)
-            if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
-                log "ERROR: --editors requires a comma-separated editor list."
-                usage
-                exit 2
-            fi
-            EDITORS_FILTER="$2"
-            shift 2
-            ;;
-        --editors=*)
-            EDITORS_FILTER="${1#--editors=}"
-            if [[ -z "$EDITORS_FILTER" ]]; then
-                log "ERROR: --editors requires a comma-separated editor list."
-                usage
-                exit 2
-            fi
-            shift
-            ;;
         --with-rust) WITH_RUST=true; shift ;;
         --without-rust) WITH_RUST=false; shift ;;
         --with-flutter) WITH_FLUTTER=true; shift ;;
@@ -601,21 +541,6 @@ if $HOSTS_FILTER_SET; then
         fi
         if [[ " ${SUPPORTED_HOSTS[*]} " != *" $_host "* ]]; then
             log "ERROR: unknown --host value: $_host"
-            exit 2
-        fi
-    done
-fi
-
-EDITORS_FILTER="$(printf '%s' "$EDITORS_FILTER" | tr 'A-Z' 'a-z' | tr -d ' ')"
-if [[ -n "$EDITORS_FILTER" ]]; then
-    if [[ "$SCOPE" != "project" ]]; then
-        log "ERROR: --editors requires --project."
-        exit 2
-    fi
-    IFS=',' read -r -a _requested_editors <<< "$EDITORS_FILTER"
-    for _editor in "${_requested_editors[@]}"; do
-        if [[ " ${SUPPORTED_EDITORS[*]} " != *" $_editor "* ]]; then
-            log "ERROR: unknown --editors value: '$_editor' (supported: ${SUPPORTED_EDITORS[*]})"
             exit 2
         fi
     done
@@ -670,11 +595,8 @@ if [[ "$SCOPE" == "project" ]]; then
     sync_skills "$PROJECT_SKILLS"
     install_rules_file "$PROJECT_AGENTS" "$RULES_FILE"
     INSTALLED+=("project|$PROJECT_AGENTS|$PROJECT_SKILLS")
-    if [[ -n "$EDITORS_FILTER" ]]; then
-        install_editor_rules "$PWD" "${_requested_editors[@]}"
-    fi
 else
-    # Portable skill root (~/.agents/skills) scanned by Grok, Codex, Zed, and OpenCode.
+    # Portable skill root (~/.agents/skills) scanned by Codex, OpenCode, Pi, and ZCode.
     if host_wanted portable; then
         DEST="$HOME/.agents/skills"
         log "==> [portable] ~/.agents/skills"
@@ -701,20 +623,6 @@ else
         log "==> [claude] skipped (Claude Code not detected; pass --force or --host claude)"
     fi
 
-    if host_wanted grok; then
-        log "==> [grok] ~/.grok/AGENTS.md (skills via ~/.agents/skills)"
-        install_rules_file "$HOME/.grok/AGENTS.md" "$RULES_FILE"
-        if $MIRROR_NATIVE; then
-            sync_skills "$HOME/.grok/skills"
-            INSTALLED+=("grok|$HOME/.grok/AGENTS.md|$HOME/.grok/skills + ~/.agents/skills")
-        else
-            prune_our_skills "$HOME/.grok/skills"
-            INSTALLED+=("grok|$HOME/.grok/AGENTS.md|~/.agents/skills")
-        fi
-    elif [[ -z "$HOSTS_FILTER" ]]; then
-        log "==> [grok] skipped (Grok not detected)"
-    fi
-
     if host_wanted opencode; then
         log "==> [opencode] ~/.config/opencode/AGENTS.md (skills via ~/.agents/skills)"
         write_opencode_rules
@@ -737,12 +645,12 @@ else
         log "==> [codex] skipped (Codex not detected)"
     fi
 
-    if host_wanted zed; then
-        log "==> [zed] ~/.config/zed/AGENTS.md (skills via ~/.agents/skills)"
-        install_rules_file "$HOME/.config/zed/AGENTS.md" "$RULES_FILE"
-        INSTALLED+=("zed|$HOME/.config/zed/AGENTS.md|~/.agents/skills")
+    if host_wanted pi; then
+        log "==> [pi] ~/.pi/agent/AGENTS.md (skills via ~/.agents/skills)"
+        install_rules_file "$HOME/.pi/agent/AGENTS.md" "$RULES_FILE"
+        INSTALLED+=("pi|$HOME/.pi/agent/AGENTS.md|~/.agents/skills")
     elif [[ -z "$HOSTS_FILTER" ]]; then
-        log "==> [zed] skipped (Zed not detected; pass --force or --host zed)"
+        log "==> [pi] skipped (Pi not detected; pass --force or --host pi)"
     fi
 
     if host_wanted zcode; then
@@ -757,7 +665,7 @@ fi
 
 log "========================================================"
 if [[ ${#INSTALLED[@]} -eq 0 ]]; then
-    log "Nothing installed. Use --force or --host antigravity,claude,grok,opencode,codex,zed,zcode,portable"
+    log "Nothing installed. Use --force or --host antigravity,claude,opencode,codex,pi,zcode,portable"
     exit 1
 fi
 log "Done. Restart each agent session so it re-scans skills."
@@ -772,8 +680,7 @@ log "Verify:"
 log "  Antigravity: ask which skills are available, or /skills
   Claude Code: ask which skills are available, or /skills"
 log "  Codex:       ask which skills are available, /skills, or codex exec 'What skills are installed?'"
-log "  Grok Build:  grok inspect"
-log "  Zed:         ask which skills are available in the Agent Panel, or /skills"
+log "  Pi:          ask which skills are available, or /skill:<name>"
 log "  OpenCode:    opencode debug config"
 log "  ZCode:       Settings → Skills, or ask which skills are available"
 log "========================================================"

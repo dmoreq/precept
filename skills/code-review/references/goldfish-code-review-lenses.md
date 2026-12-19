@@ -37,7 +37,7 @@ When a diff targets specialized architectural domains, dispatch the matching dom
 | Tier | Hosts | Dispatch |
 | :--- | :--- | :--- |
 | 1 | Antigravity, Codex, OpenCode | Parallel read-only subagents, one per persona |
-| 2 | Zed, Grok, ZCode, single-thread CLI | Sequential cold-read passes, one persona rubric per pass |
+| 2 | Pi, ZCode, single-thread CLI | Sequential cold-read passes, one persona rubric per pass |
 
 Pass only the persona card, target paths or diff, contract or spec path, and pre-flight pass confirmation. Never pass the author's rationale or a prior verdict.
 Include a `Skill context:` line naming `code-review` and any domain skill (for example `rust-pro` or `flutter-pro`) with its `SKILL.md` path.

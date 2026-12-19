@@ -10,7 +10,7 @@
 
 **Makes your coding agent follow one consistent set of engineering rules and skills, whichever agent you use.**
 
-Precept is a portable rules kernel (`13.7 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, Grok, OpenCode, Zed, and ZCode with zero runtime dependencies.
+Precept is a portable rules kernel (`13.7 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, and ZCode with zero runtime dependencies.
 
 ## Try it in 30 seconds
 
@@ -19,7 +19,7 @@ git clone https://github.com/dmoreq/precept && mkdir my-repo && cd my-repo
 ../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (28 skills), nothing else
 ```
 
-Open the folder in Claude Code, Codex, Zed, OpenCode, or any host that reads `AGENTS.md`, and ask which skills are available.
+Open the folder in Claude Code, Codex, OpenCode, Pi, ZCode, or any host that reads `AGENTS.md`, and ask which skills are available.
 Run `./setup.sh` without `--project` to install for every detected host on this machine.
 
 <p align="center">
@@ -30,7 +30,7 @@ Run `./setup.sh` without `--project` to install for every detected host on this 
 
 ## Installation & Setup
 
-Skills install into `~/.agents/skills` (scanned by Codex, Grok, OpenCode, Zed, and ZCode) plus each host's native root. Filtering with `--host codex`, `grok`, `opencode`, or `zed` also populates that portable root.
+Skills install into `~/.agents/skills` (scanned by Codex, OpenCode, Pi, and ZCode) plus each host's native root. Filtering with `--host codex`, `opencode`, or `pi` also populates that portable root.
 
 ```bash
 chmod +x setup.sh
@@ -49,23 +49,9 @@ chmod +x setup.sh
 | Codex | `~/.codex/AGENTS.md` | `~/.agents/skills`, `~/.codex/skills` (native mirror only) |
 | Antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills` |
 | Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills` |
-| Grok | `~/.grok/AGENTS.md` | `~/.agents/skills` |
-| Zed | `~/.config/zed/AGENTS.md` | `~/.agents/skills` |
+| Pi | `~/.pi/agent/AGENTS.md` | `~/.agents/skills` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.agents/skills`, `<project>/.opencode/skills` |
 | ZCode Desktop | `~/.zcode/AGENTS.md` | `~/.zcode/skills`, `~/.agents/skills`, `<repo>/.zcode/skills` |
-
-### Editor Rule Files (project scope)
-
-`./setup.sh --project --editors LIST` writes the kernel to each editor's project rule path. Files are generated at install time, so they never drift from `rules/AGENTS.md`. Existing custom `##` sections are preserved and the previous file is backed up.
-
-| Editor | Project path |
-|---|---|
-| Cursor | `.cursor/rules/precept.mdc` (adds `alwaysApply: true` frontmatter) |
-| Cline | `.clinerules/precept.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` |
-| Kiro | `.kiro/steering/precept.md` |
-
-Windsurf is not supported: its documented rule file cap (`12,000` characters) is below the `13.7 KB` kernel.
 
 ### Installer Flags & Companion Scripts
 
@@ -78,9 +64,8 @@ Windsurf is not supported: its documented rule file cap (`12,000` characters) is
 ./setup.sh --without-engram         # skip engram-first skill (for environments without eg)
 ./setup.sh --all                    # include all 28 skills (same as default)
 ./setup.sh --dry-run                # print destinations only
-./setup.sh --host zed,codex         # subset of hosts; portable root is auto-included
+./setup.sh --host pi,codex          # subset of hosts; portable root is auto-included
 ./setup.sh --project                # current repo: .agents/skills + AGENTS.md
-./setup.sh --project --editors cursor,cline,copilot,kiro   # also write editor rule files from the kernel
 ./setup.sh --link                   # symlink skills from this clone (dev)
 ./setup.sh --mirror-native          # also copy into native host skills dirs
 ./setup.sh --check-tools            # check status of recommended CLI tools (offline)

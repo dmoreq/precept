@@ -71,13 +71,12 @@ assert_contains "$OUT_WITH_EG" "skill engram-first ->" "engram-first was not syn
 echo "  --without-engram skips engram-first, and all flag aliases are accepted"
 
 # Test 3: Filtered hosts that read ~/.agents/skills also install portable skills.
-for host in codex grok zed; do
+for host in codex pi; do
     OUT_HOST="$("$REPO_DIR/setup.sh" --dry-run --host "$host")"
     assert_contains "$OUT_HOST" "skill code-minimalism ->" "$host did not target portable skills"
     case "$host" in
         codex) AGENT_PATH=".codex/AGENTS.md" ;;
-        grok)  AGENT_PATH=".grok/AGENTS.md" ;;
-        zed)   AGENT_PATH=".config/zed/AGENTS.md" ;;
+        pi)    AGENT_PATH=".pi/agent/AGENTS.md" ;;
     esac
     assert_contains "$OUT_HOST" "$AGENT_PATH" "$host rules file was not targeted"
     assert_not_contains "$OUT_HOST" "  prune " "$host pruned native skills on a clean sandbox"
@@ -87,7 +86,7 @@ assert_contains "$OUT_CODEX" ".codex/AGENTS.md" "codex was not listed in the sum
 echo "  Filtered hosts install the portable skill root"
 
 # Test 4: Invalid host values are rejected before any write.
-for bad in hermes portable,bogus; do
+for bad in hermes grok zed portable,bogus; do
     if OUT_BAD="$("$REPO_DIR/setup.sh" --dry-run --host "$bad" 2>&1)"; then
         fail "--host $bad was accepted"
     fi
@@ -304,26 +303,5 @@ CLAUDE_SKILL_COUNT="$(find "$CLAUDE_HOME/.claude/skills" -mindepth 1 -maxdepth 1
 grep -Fq "# Global Agent Rules" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install did not write Global Agent Rules"
 grep -Fq "## My Claude Note" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install lost custom section"
 echo "  --host claude installs CLAUDE.md, native skills, and preserves custom sections"
-
-# Test 15: --editors writes editor rule files from the kernel, only with --project.
-ED_HOME="$TEST_HOME/editors-home"
-ED_PROJ="$TEST_HOME/editors-proj"
-mkdir -p "$ED_HOME" "$ED_PROJ"
-OUT_ED_DRY="$(cd "$ED_PROJ" && HOME="$ED_HOME" "$REPO_DIR/setup.sh" --project --editors cursor,kiro --dry-run)"
-assert_contains "$OUT_ED_DRY" ".cursor/rules/precept.mdc" "dry-run did not list the Cursor rule path"
-assert_contains "$OUT_ED_DRY" ".kiro/steering/precept.md" "dry-run did not list the Kiro rule path"
-[[ ! -e "$ED_PROJ/.cursor" ]] || fail "--editors --dry-run wrote files"
-(cd "$ED_PROJ" && HOME="$ED_HOME" "$REPO_DIR/setup.sh" --project --editors cursor,cline,copilot,kiro >/dev/null)
-cmp -s "$ED_PROJ/.kiro/steering/precept.md" "$REPO_DIR/rules/AGENTS.md" || fail "Kiro rule file differs from the kernel"
-cmp -s "$ED_PROJ/.clinerules/precept.md" "$REPO_DIR/rules/AGENTS.md" || fail "Cline rule file differs from the kernel"
-[[ -f "$ED_PROJ/.github/copilot-instructions.md" ]] || fail "Copilot instructions were not written"
-head -n 3 "$ED_PROJ/.cursor/rules/precept.mdc" | grep -Fq "alwaysApply: true" || fail "Cursor rule lacks alwaysApply frontmatter"
-if (cd "$ED_PROJ" && HOME="$ED_HOME" "$REPO_DIR/setup.sh" --editors cursor >/dev/null 2>&1); then
-    fail "--editors without --project should fail"
-fi
-if (cd "$ED_PROJ" && HOME="$ED_HOME" "$REPO_DIR/setup.sh" --project --editors windsurf >/dev/null 2>&1); then
-    fail "--editors windsurf should be rejected"
-fi
-echo "  --editors writes Cursor, Cline, Copilot, and Kiro rules and rejects bad usage"
 
 echo "==> All setup script tests passed!"

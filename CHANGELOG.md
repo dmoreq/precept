@@ -10,8 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Call-economy kernel rules (`rules/AGENTS.md`)**: `Call batching`, `Quiet output`, `Contract preservation`, and a requirement-vs-diff check in `Verify-and-Stop Invariant`, adapted from the `nagisanzenin/nonhuman` token-efficiency study. Kernel grows from `13,145` to `13,749` bytes (`< 18 KB` cap unchanged).
 - **`FAILURE_MODES.md`**: rule, failure mode, and guard table for the new rules, plus candidate rules not adopted; enforced by `test_call_economy_rules_and_failure_modes`.
-- **`setup.sh --editors LIST`**: with `--project`, writes the kernel to Cursor (`.cursor/rules/precept.mdc`), Cline, GitHub Copilot, and Kiro project paths at install time. Windsurf is excluded: its rule file cap (`12,000` characters) is below the kernel size.
 - **Agentic cost harness (`benchmarks/precept_bench/agentic/`, `benchmarks/AGENTIC.md`)**: paired multi-call agent runs on a SHA-256-pinned third-party fixture app, hidden-test grading, and a task-clustered bootstrap cost ratio. Dry run by default; `--execute` spends API credit. `prereg-v1` and `cases/LOCK.json` are unchanged.
+
+### Changed
+- **Supported hosts narrowed to Antigravity, Claude Code, Codex, OpenCode, Pi, and ZCode (`setup.sh`, `README.md`)**: removed the `grok` and `zed` hosts. Added `pi` (rules: `~/.pi/agent/AGENTS.md`, skills: portable `~/.agents/skills`; detected by `~/.pi`). `--host` values `grok` and `zed` are now rejected. Tier 2 sequential-review notes in `code-review`, `doubt-driven-development`, and `spec-driven-design` now name Pi and ZCode.
 
 ## [5.0.0] - 2026-12-17
 
