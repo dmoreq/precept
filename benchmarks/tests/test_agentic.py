@@ -122,3 +122,80 @@ def test_compare_reports_geometric_cost_ratio(tmp_path):
     assert "Exploratory" in format_report(result)
     with pytest.raises(ValueError):
         compare(load_runs(tmp_path), "agents-old", "missing")
+
+
+def test_fixture_lock_is_pinned_and_excludes_reference_solutions():
+    from precept_bench.agentic.fixtures import load_lock
+
+    lock = load_lock()
+    assert len(lock["commit"]) == 40
+    assert "tasks.json" in lock["files"] and "run_hidden_py.py" in lock["files"]
+    assert not any(path.startswith("ref/") for path in lock["files"])
+    assert all(len(digest) == 64 for digest in lock["files"].values())
+
+
+def test_fetch_verifies_hashes(tmp_path):
+    import hashlib
+
+    from precept_bench.agentic.fixtures import FixtureIntegrityError, fetch_fixtures, verify_fixtures
+
+    lock = tmp_path / "lock.json"
+    lock.write_text(json.dumps({
+        "repo": "o/r", "commit": "c" * 40, "prefix": "p/",
+        "files": {"a/x.txt": hashlib.sha256(b"ok").hexdigest()},
+    }))
+    dest = tmp_path / "dest"
+    assert fetch_fixtures(dest, lock, get=lambda url: b"ok") == 1
+    assert (dest / "a" / "x.txt").read_bytes() == b"ok"
+    verify_fixtures(dest, lock)
+    (dest / "a" / "x.txt").write_bytes(b"changed")
+    with pytest.raises(FixtureIntegrityError):
+        verify_fixtures(dest, lock)
+    with pytest.raises(FixtureIntegrityError):
+        fetch_fixtures(tmp_path / "bad", lock, get=lambda url: b"tampered")
+    assert not (tmp_path / "bad" / "a" / "x.txt").exists()
+
+
+def test_runner_command_plan_and_usage_capture(tmp_path, monkeypatch):
+    from precept_bench.agentic import runner
+
+    fixture = _fixture(tmp_path)
+    run_dir = prep_run(fixture, tmp_path / "runs", "bare", "t1", 1)
+    cmd = runner.build_command(run_dir, "some-model", 7, 2.5)
+    assert cmd[:3] == ["claude", "--bare", "-p"]
+    assert cmd[cmd.index("--max-turns") + 1] == "7" and cmd[cmd.index("--max-budget-usd") + 1] == "2.5"
+    assert cmd[cmd.index("--append-system-prompt") + 1] == BARE_SYSTEM_PROMPT
+    assert cmd[-len(runner.ALLOWED_TOOLS) - 1:] == ["--allowedTools", *runner.ALLOWED_TOOLS]
+    assert "worst-case spend $5.00" in runner.plan_summary([run_dir, run_dir], 2.5)
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(RuntimeError):
+        runner.execute_run(run_dir)
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+
+    def fake_run(command, cwd, env, stdin, stdout, stderr, timeout):
+        stdout.write(_assistant("m1", input_tokens=3, output_tokens=4) + "\n")
+
+        class Done:
+            returncode = 0
+
+        return Done()
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
+    usage = runner.execute_run(run_dir)
+    assert usage["calls"] == 1 and usage["contaminated"] is False
+    assert json.loads((run_dir / "usage.json").read_text())["output"] == 4
+
+
+def test_cli_dry_run_never_executes(tmp_path, monkeypatch, capsys):
+    from precept_bench.agentic import __main__ as cli
+
+    monkeypatch.setattr(cli, "verify_fixtures", lambda _: None)
+    monkeypatch.setattr(cli, "FIXTURE_DIR", _fixture(tmp_path))
+    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(cli, "execute_run", lambda *a, **k: pytest.fail("dry run must not execute"))
+    cli.main(["run", "--runs", "2", "--budget-usd", "1"])
+    out = capsys.readouterr().out
+    assert "4 runs planned" in out and "worst-case spend $4.00" in out
+    assert not (tmp_path / "runs").exists()

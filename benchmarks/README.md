@@ -47,6 +47,7 @@ visualize (4 SVGs + HTML Explorer) ◄── report (H1-H4) ◄── judge (cro
 | `precept_bench.reviewer_html` | Generate offline single-file labeling studio (`reviewer.html`) |
 | `precept_bench.report` | Compute H1–H4 + exploratory stats with blinding guard |
 | `precept_bench.visualize` | Generate 4 Zen Minimalism SVGs + single-file HTML Benchmark Explorer |
+| `precept_bench.agentic` | Agentic cost harness: multi-call agent runs on a pinned fixture app, graded by hidden tests; see [`AGENTIC.md`](AGENTIC.md) |
 
 ---
 

@@ -8,7 +8,8 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 | Repository | Stars (API 2026-12-17) | License | Core Scope & Scale | Compressed Kernel (`< 18 KB`) | Automated Invariant Tests | Preregistered 4-Arm Placebo Benchmark | Multi-Host & Air-Gapped Bundle |
 | :--- | ---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | MIT | `13.7 KB` micro-kernel (`96` lines) + `28` graph-linked skills (`64` refs, `4` scripts) | **Yes** (`13.7 KB`) | **Yes** (`80` pytest + shell + `14` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| **Precept** | — | MIT | `13.7 KB` micro-kernel (`96` lines) + `28` graph-linked skills (`64` refs, `4` scripts) | **Yes** (`13.7 KB`) | **Yes** (`80` pytest + shell + `26` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | `284` (API 2026-12-19) | MIT | One token-efficiency skill (`3.1 KB`) + agentic cost benchmark (`16` SWE-Bench Pro tasks, `5` models) | **Yes** (`3.1 KB`) | Benchmark-submission validation only | Partial (Opus run preregistered; no placebo arm) | Claude Code, Codex, Antigravity, Gemini plugins + Cursor, Windsurf, Cline, Copilot, Kiro rule files |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | MIT | Agentic engineering methodology (`15` skills: TDD, debugging, worktrees) | No (plugin shims) | Yes (`tests/` sync, smoke, layout) | No | Multi-host plugins (no air-gapped bash bundle) |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | MIT | Harness optimization ecosystem (`328` skills, hooks, instincts, agents) | No (broad catalog) | Yes (`tests/` hooks, config, integration) | No | Multi-host (Node/plugin ecosystem) |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | — | Official reference `SKILL.md` catalog (`19` skills) + spec | No | No | No | Claude / open `agentskills.io` format |
@@ -46,6 +47,7 @@ Precept is opinionated around Python, Rust, Flutter/Dart, data science, and disc
 
 | Your Goal | Better Fit | Why |
 | :--- | :--- | :--- |
+| Lowest billed tokens per task from one small skill, measured in agent loops | [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | Single `3.1 KB` skill with published cost results across five models; Precept has no published cost result yet (see `benchmarks/AGENTIC.md`). |
 | Install single community skills on demand across 70+ harnesses | [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | Purpose-built `npx skills` package manager with broad community registry. |
 | Lightweight TDD/worktree process with maximum community adoption | [`obra/superpowers`](https://github.com/obra/superpowers) | Focused 15-skill engineering loop, native plugin shims, largest ecosystem mindshare. |
 | Exhaustive Claude Code hooks, instincts, and subagent presets | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | Deep harness-specific hooks (`PreToolUse`/`PostToolUse`) and 328 specialized skills. |
