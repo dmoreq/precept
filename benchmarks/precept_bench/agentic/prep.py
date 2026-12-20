@@ -7,9 +7,11 @@ import json
 import re
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from precept_bench.agentic.ablations import apply_ablations, canonical_ablations
 from precept_bench.config import AGENTS_MD, REPO_ROOT
 from precept_bench.prompts import BARE_SYSTEM_PROMPT
 
@@ -40,19 +42,27 @@ def load_kernel(kernel_ref: str | None, repo_root: Path = REPO_ROOT) -> str:
     return proc.stdout
 
 
-def arm_label(arm: str, kernel_ref: str | None) -> str:
-    """Directory-safe label that separates the same arm run with different kernels."""
+def arm_label(arm: str, kernel_ref: str | None, ablations: Sequence[str] = ()) -> str:
+    """Directory-safe label that separates the same arm run with different kernels or ablations."""
     if arm not in ARMS:
         raise ValueError(f"Unknown arm: {arm}")
+    ordered = canonical_ablations(ablations)
     if arm == "bare":
+        if ordered:
+            raise ValueError("Ablations are not allowed on bare arm")
         return "bare"
-    return "agents-" + re.sub(r"[^A-Za-z0-9._-]", "_", kernel_ref or "worktree")
+    base = "agents-" + re.sub(r"[^A-Za-z0-9._-]", "_", kernel_ref or "worktree")
+    return base if not ordered else f"{base}+{'+'.join(ordered)}"
 
 
-def system_prompt(arm: str, kernel_ref: str | None) -> str:
+def system_prompt(arm: str, kernel_ref: str | None, ablations: Sequence[str] = ()) -> str:
+    ordered = canonical_ablations(ablations)
     if arm == "bare":
+        if ordered:
+            raise ValueError("Ablations are not allowed on bare arm")
         return BARE_SYSTEM_PROMPT
-    return load_kernel(kernel_ref)
+    kernel = load_kernel(kernel_ref)
+    return apply_ablations(kernel, ordered) if ordered else kernel
 
 
 def load_tasks(fixture_dir: Path) -> list[dict[str, Any]]:
@@ -66,12 +76,15 @@ def prep_run(
     task_id: str,
     run: int,
     kernel_ref: str | None = None,
+    ablations: Sequence[str] = (),
+    slot_index: int | None = None,
 ) -> Path:
     """Create `out_root/<label>/<task>/r<run>/` and return it. Replaces an earlier prep."""
     tasks = {task["id"]: task for task in load_tasks(fixture_dir)}
     if task_id not in tasks:
         raise KeyError(f"Unknown task id: {task_id}")
-    label = arm_label(arm, kernel_ref)
+    ordered = canonical_ablations(ablations)
+    label = arm_label(arm, kernel_ref, ordered)
     run_dir = out_root / label / task_id / f"r{run}"
     if run_dir.exists():
         shutil.rmtree(run_dir)
@@ -80,7 +93,7 @@ def prep_run(
         fixture_dir / "app", run_dir / "app",
         ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"),
     )
-    prompt = system_prompt(arm, kernel_ref)
+    prompt = system_prompt(arm, kernel_ref, ordered)
     (run_dir / "SYSTEM.md").write_text(prompt, encoding="utf-8")
     (run_dir / "PROMPT.md").write_text(
         PROMPT_TEMPLATE.format(test_command=TEST_COMMAND, spec=tasks[task_id]["spec"]),
@@ -89,6 +102,9 @@ def prep_run(
     manifest = {
         "arm": arm, "label": label, "task": task_id, "run": run,
         "kernel_ref": kernel_ref,
+        "ablations": list(ordered),
+        "kernel_bytes": len(prompt.encode("utf-8")),
+        "slot_index": slot_index,
         "system_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
     }
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

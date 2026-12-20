@@ -199,3 +199,145 @@ def test_cli_dry_run_never_executes(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "4 runs planned" in out and "worst-case spend $4.00" in out
     assert not (tmp_path / "runs").exists()
+
+
+def test_ablations_apply_uniquely_and_fit_byte_cap():
+    from precept_bench.agentic.ablations import (
+        ABLATIONS,
+        KERNEL_BYTE_CAP,
+        apply_ablations,
+        canonical_ablations,
+        parse_spec,
+    )
+
+    head = load_kernel("HEAD")
+    for name in ABLATIONS:
+        patched = apply_ablations(head, [name])
+        assert patched != head
+        assert len(patched.encode("utf-8")) <= KERNEL_BYTE_CAP
+
+    combo = apply_ablations(head, ["term-lag", "minimal-only", "hybrid-read-scoped", "term-lag"])
+    assert len(combo.encode("utf-8")) <= KERNEL_BYTE_CAP
+    assert canonical_ablations(["term-lag", "minimal-only", "term-lag"]) == ("minimal-only", "term-lag")
+
+    with pytest.raises(ValueError, match="Unknown ablation"):
+        apply_ablations(head, ["nonexistent"])
+    with pytest.raises(ValueError, match="matched 0 times"):
+        apply_ablations("empty kernel", ["term-lag"])
+
+    assert parse_spec("bare") == ("bare", None, ())
+    assert parse_spec("agents@HEAD+term-lag+minimal-only") == ("agents", "HEAD", ("minimal-only", "term-lag"))
+    with pytest.raises(ValueError, match="bare"):
+        parse_spec("bare+term-lag")
+
+
+def test_parse_stream_mechanism_metrics_and_1h_cache():
+    lines = [
+        json.dumps({
+            "type": "assistant",
+            "message": {
+                "id": "m1",
+                "usage": {"input_tokens": 10, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 0, "output_tokens": 5},
+                "content": [
+                    {"type": "tool_use", "id": "t1", "name": "Read", "input": {"file_path": "/a.py"}},
+                    {"type": "tool_use", "id": "t2", "name": "Read", "input": {"file_path": "/a.py"}},
+                ],
+            },
+        }),
+        json.dumps({
+            "type": "user",
+            "message": {"content": [{"type": "tool_result", "is_error": True, "content": "FAILED test_a.py:12 AssertionError"}]},
+        }),
+        json.dumps({
+            "type": "assistant",
+            "message": {
+                "id": "m2",
+                "usage": {"input_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 100, "output_tokens": 10},
+                "content": [{"type": "tool_use", "id": "t3", "name": "Edit", "input": {"file_path": "/a.py"}}],
+            },
+        }),
+        json.dumps({
+            "type": "user",
+            "message": {"content": [{"type": "tool_result", "is_error": True, "content": "FAILED test_a.py:99 AssertionError"}]},
+        }),
+        json.dumps({
+            "type": "assistant",
+            "message": {
+                "id": "m3",
+                "usage": {"input_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 120, "output_tokens": 8},
+                "content": [{"type": "tool_use", "id": "t4", "name": "Read", "input": {"file_path": "/a.py"}}],
+            },
+        }),
+    ]
+    usage = parse_stream(lines)
+    assert usage.calls == 3 and usage.tool_calls == 4
+    assert usage.reread_same_file_calls == 1  # t2 reread before edit; t4 after edit is allowed
+    assert usage.repeated_error_signatures == 1
+    assert usage.post_last_edit_calls == 1  # m3 after m2
+    assert usage.cost_1h_cache > usage.cost
+    assert usage.cache_hit_ratio == pytest.approx(220 / 330)
+
+
+def test_diff_stats_counts_added_deleted_and_files(tmp_path):
+    from precept_bench.agentic.grade import _diff_stats
+
+    base = tmp_path / "base"
+    agent = tmp_path / "agent"
+    (base / "__pycache__").mkdir(parents=True)
+    agent.mkdir(parents=True)
+    (base / "mod.py").write_text("a = 1\nb = 2\n")
+    (base / "__pycache__" / "mod.pyc").write_bytes(b"ignored")
+    (agent / "mod.py").write_text("a = 1\nb = 3\nc = 4\n")
+    (agent / "new.py").write_text("x = 1\n")
+    stats = _diff_stats(base, agent)
+    assert stats == {"files_changed": 2, "loc_added": 3, "loc_deleted": 1}
+
+
+def test_build_schedule_interleaves_and_rotates_slots(tmp_path):
+    from precept_bench.agentic.__main__ import build_schedule
+
+    specs = [("agents", "HEAD", ()), ("agents", "HEAD", ("term-lag",))]
+    plan = build_schedule(specs, ["t1", "t2"], runs=2, order="interleaved", runs_dir=tmp_path)
+    assert len(plan) == 8
+    first_slots = [item[4] for item in plan if item[6] in (0, 2, 4, 6)]
+    assert first_slots.count(()) == 2 and first_slots.count(("term-lag",)) == 2
+
+
+def test_compare_exclusions_gates_and_report_json(tmp_path, monkeypatch, capsys):
+    from precept_bench.agentic import __main__ as cli
+
+    for task, base_c, new_c in (("t1", 100.0, 80.0), ("t2", 100.0, 80.0), ("t3", 100.0, 80.0)):
+        _write_run(tmp_path, "agents-HEAD", task, 1, base_c, 10, True)
+        _write_run(tmp_path, "agents-HEAD+term-lag", task, 1, new_c, 8, True)
+    # Add a contaminated run that should be excluded from paired stats.
+    _write_run(tmp_path, "agents-HEAD+term-lag", "t4", 1, 1.0, 1, True)
+    (tmp_path / "agents-HEAD+term-lag" / "t4" / "r1" / "usage.json").write_text(
+        json.dumps({"cost": 1.0, "calls": 1, "contaminated": True})
+    )
+    _write_run(tmp_path, "agents-HEAD", "t4", 1, 100.0, 10, True)
+
+    result = compare(load_runs(tmp_path), "agents-HEAD", "agents-HEAD+term-lag")
+    assert result["pairs"] == 3 and result["excluded_contaminated"] == 1
+    assert result["verdict"] == "REJECT"  # G5: 1/4 = 25% contaminated >= 10%
+
+    # Clean case passes G1-G5 with CI95 upper < 1.00.
+    (tmp_path / "agents-HEAD+term-lag" / "t4" / "r1" / "usage.json").write_text(
+        json.dumps({"cost": 80.0, "calls": 8, "cost_1h_cache": 80.0, "post_last_edit_calls": 1})
+    )
+    clean = compare(load_runs(tmp_path), "agents-HEAD", "agents-HEAD+term-lag", target_metric="post_last_edit_calls")
+    # Base post_last_edit_calls defaults to 0 so G3 rejects when new > base.
+    assert clean["verdict"] == "REJECT" and any("G3" in r for r in clean["verdict_reasons"])
+
+    clean_no_g3 = compare(load_runs(tmp_path), "agents-HEAD", "agents-HEAD+term-lag")
+    assert clean_no_g3["verdict"] == "STRONG_KEEP"
+
+    # Security regression forces REJECT.
+    (tmp_path / "agents-HEAD" / "t1" / "r1" / "grade.json").write_text(json.dumps({"solved": True, "sec": [1, 1]}))
+    (tmp_path / "agents-HEAD+term-lag" / "t1" / "r1" / "grade.json").write_text(json.dumps({"solved": True, "sec": [0, 1]}))
+    sec_fail = compare(load_runs(tmp_path), "agents-HEAD", "agents-HEAD+term-lag")
+    assert sec_fail["sec_regressions"] == 1 and sec_fail["verdict"] == "REJECT"
+
+    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
+    cli.main(["report", "--base", "agents-HEAD", "--new", "agents-HEAD+term-lag", "--json"])
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["pairs"] == 4 and payload["verdict"] == "REJECT"

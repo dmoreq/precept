@@ -15,7 +15,7 @@ import kaggle_benchmarks as kbench  # noqa: E402
 
 from precept_bench.auth import ensure_fresh_proxy_auth  # noqa: E402
 from precept_bench.budget import estimate_tokens  # noqa: E402
-from precept_bench.config import MAX_OUTPUT_TOKENS  # noqa: E402
+from precept_bench.config import AGENTS_MD, MAX_OUTPUT_TOKENS  # noqa: E402
 from precept_bench.graders import compute_case_score, run_deterministic_checks, run_judge_checks  # noqa: E402
 from precept_bench.ledger import Ledger, make_cache_key  # noqa: E402
 from precept_bench.prompts import build_system_prompt, build_user_prompt  # noqa: E402
@@ -98,10 +98,13 @@ def run_routing_case(
     split: str = "test",
     seed: int = 0,
     reasoning: str | None = None,
+    agents_md_path: Path = AGENTS_MD,
 ) -> dict:
     """Evaluate a single routing case with case-shuffled catalog."""
     max_tok = int(case.get("max_output_tokens") or MAX_OUTPUT_TOKENS["routing"])
-    system_prompt = build_system_prompt("routing", catalog=catalog, case_id=case["case_id"])
+    system_prompt = build_system_prompt(
+        "routing", catalog=catalog, case_id=case["case_id"], agents_md_path=agents_md_path
+    )
     user_prompt = build_user_prompt(case)
     error_msg: str | None = None
     response_text = ""
@@ -162,12 +165,15 @@ def run_skill_arm_case(
     split: str = "test",
     seed: int = 0,
     reasoning: str | None = None,
+    agents_md_path: Path = AGENTS_MD,
 ) -> dict:
     """Evaluate a single ab or tool_trace case under one arm (bare | agents | placebo | skill)."""
     kind = str(case["kind"])
     default_tok = MAX_OUTPUT_TOKENS.get(kind, MAX_OUTPUT_TOKENS["ab"])
     max_tok = int(case.get("max_output_tokens") or default_tok)
-    system_prompt = build_system_prompt(arm=arm, skill_name=case["skill"], catalog=catalog)
+    system_prompt = build_system_prompt(
+        arm=arm, skill_name=case["skill"], catalog=catalog, agents_md_path=agents_md_path
+    )
     user_prompt = build_user_prompt(case)
 
     error_msg: str | None = None

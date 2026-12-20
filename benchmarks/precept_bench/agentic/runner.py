@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +52,8 @@ def execute_run(
         raise RuntimeError("ANTHROPIC_API_KEY is required: --bare never reads OAuth or keychain credentials")
     env = {**os.environ, "CLAUDE_CONFIG_DIR": str(AGENTIC_DIR / "claude_config")}
     cmd = build_command(run_dir, model, max_turns, budget_usd)
+    started_at_utc = datetime.now(timezone.utc).isoformat()
+    t0 = time.monotonic()
     with (run_dir / "out.jsonl").open("w") as out, (run_dir / "err.log").open("w") as err:
         try:
             code: int | str = subprocess.run(
@@ -57,9 +61,12 @@ def execute_run(
             ).returncode
         except subprocess.TimeoutExpired:
             code = "timeout"
+    duration_s = round(time.monotonic() - t0, 3)
     transcript = (run_dir / "out.jsonl").read_text(encoding="utf-8")
     usage = parse_stream(transcript.splitlines()).as_dict()
     usage["returncode"] = code
+    usage["started_at_utc"] = started_at_utc
+    usage["duration_s"] = duration_s
     # The hidden tests sit under FIXTURE_DIR; a transcript that names that path is flagged for review.
     usage["contaminated"] = str(FIXTURE_DIR) in transcript
     (run_dir / "usage.json").write_text(json.dumps(usage), encoding="utf-8")
