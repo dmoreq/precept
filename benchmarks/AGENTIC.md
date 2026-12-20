@@ -13,11 +13,11 @@ Measures what a rules kernel costs and changes inside a multi-call agent loop. T
 | Item | Choice |
 | :--- | :--- |
 | Fixture | `notesvc` Python app, `8` tasks with hidden functional and security tests. Third party, MIT. Downloaded at a pinned commit and verified per file (`precept_bench/agentic/fixtures.lock.json`, `NOTICE`). Reference solutions are not downloaded. |
-| Arms | `bare`, and `agents` (the `rules/AGENTS.md` kernel). `--kernel-ref GIT_REF` pins the kernel to any commit, so old and new kernels run as two labels (`agents-v5.0.0`, `agents-worktree`). The manifest stores the SHA-256 of each system prompt. |
+| Arms | `bare`, and `agents` (the `rules/AGENTS.md` kernel). `--kernel-ref GIT_REF` pins the kernel to any commit; `--specs` composes in-memory single-variable ablations from `precept_bench/agentic/ablations.py` (e.g. `agents@HEAD+term-lag`) with `--order interleaved` slot rotation (default, mitigating execution-order drift per `arXiv:2612.15434v1` Pitfall #4). The manifest stores `ablations`, `kernel_bytes`, `slot_index`, and the SHA-256 of each system prompt. |
 | Session | One task per session, fresh `CLAUDE_CONFIG_DIR`, `claude --bare` (no user hooks, plugins, or auto-discovered rules), rules passed with `--append-system-prompt`. |
-| Cost | Weighted token cost from the API `usage` fields, deduplicated per message id. Weights are relative to one fresh input token: cache write `1.25`, cache read `0.1`, output `5.0`. The CLI-reported `total_cost_usd` is stored beside it. |
-| Grade | Hidden tests run on the agent's `app/`. A task is solved when every functional and security test passes. |
-| Statistic | Geometric-mean cost ratio `new / base` over paired `(task, run)` cells, with a task-clustered bootstrap CI (`precept_bench.stats.cluster_bootstrap_ci` on log ratios). |
+| Cost & Mechanisms | Weighted token cost from the API `usage` fields, deduplicated per message id. Weights are relative to one fresh input token: cache write `1.25`, cache read `0.1`, output `5.0` (plus `cost_1h_cache` at `cache_write=2.0` for sensitivity). Also records `cost_per_solved_ratio`, `sec_regressions`, `cache_hit_ratio`, `post_last_edit_calls`, `repeated_error_signatures`, `reread_same_file_calls`, `loc_added`, `started_at_utc`, and `duration_s`. |
+| Grade | Hidden tests run on the agent's `app/`. A task is solved when every functional and security test passes. `grade.json` also records stdlib `difflib` stats (`files_changed`, `loc_added`, `loc_deleted`). |
+| Statistic & Gates | Geometric-mean cost ratio `new / base` over paired `(task, run)` cells with task-clustered bootstrap CI (`precept_bench.stats.cluster_bootstrap_ci` on log ratios). `report --json` emits per-task breakdowns, contamination/infra exclusions, and deterministic pre-committed verdicts (`STRONG_KEEP`, `PROVISIONAL_KEEP`, `REJECT`) across gates G1–G5. |
 
 ## Hypotheses (exploratory)
 
@@ -49,3 +49,11 @@ uv run python -m precept_bench.agentic report --base agents-v5.0.0 --new agents-
 - Hidden tests sit on local disk under `.tmp/benchmarks/agentic/fixtures`. An agent with `Bash` could read them. `usage.json` sets `contaminated: true` when the transcript names that path; review and exclude those runs and report the count.
 - Relative cost weights are an assumption. Recompute with other weights from stored token counts before drawing a pricing conclusion.
 - Grading executes agent-written code on the local machine with a timeout and no sandbox.
+
+## Pending Evaluations
+
+| Track | Current Evidence | Missing Evidence | Next Command / Gate |
+| :--- | :--- | :--- | :--- |
+| **`term-lag` (`+92 B`)** | Passed `dev` single-turn screening (`76.8%` routing, `+3.57 pp` vs `HEAD`; `83.1%` AB, `+0.84 pp`, `engram-first` `+4.2 pp`; 2/2 reviewer agreement to advance) | Multi-turn cost delta & `post_last_edit_calls` reduction | `uv run python -m precept_bench.agentic run --specs agents@HEAD,agents@HEAD+term-lag --runs 3 --order interleaved` (requires `ANTHROPIC_API_KEY` or a `codex exec` adapter) |
+| **`minimal-only` & `hybrid-read-scoped`** | Split from rejected bundled `minimal-hybrid` into isolated single-variable edits in `ablations.py` | Full `dev` screening (`n=20/skill` on `python-pro`, `engram-first`, `code-minimalism`) + multi-turn cost | Re-run single-turn `--ablation` after daily Kaggle quota resets, then advance winners to agentic stage |
+| **`agents@HEAD` (`ce08a70`) vs `agents@v5.0.0`** | `HEAD` is `13,749 B` (`+604 B` over `v5.0.0`); no multi-turn cost baseline yet | Whether `ce08a70` call-economy rules cut multi-turn cost vs `v5.0.0` | `uv run python -m precept_bench.agentic run --specs agents@v5.0.0,agents@HEAD --runs 3 --order interleaved` |
