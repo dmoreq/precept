@@ -23,6 +23,7 @@ When the user corrects agent behavior, states a lasting preference, or reminds w
 
 ## Pillar 1: Graph Navigation First (Pre-Read)
 Query `eg` before reading whole files or running repo-wide greps; read only pointed `path:line` ranges.
+For `1–2` known short files (`<= 800` lines) with no caller/reuse lookup needed, read directly instead of calling `eg` (never skip Compliance Gate checks when `.engram/index.db` exists).
 
 | Intent | Command / Tool | Notes |
 |---|---|---|

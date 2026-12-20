@@ -258,10 +258,17 @@ def test_call_economy_rules_and_failure_modes():
         "Quiet output",
         "Contract preservation",
         "check each requirement against the diff",
+        "with no caller/reuse lookup needed",
     )
     for key in keys:
         assert key in rules, f"rules/AGENTS.md is missing the '{key}' rule"
-    for row in ("Call batching", "Quiet output", "Requirement-vs-diff check", "Contract preservation"):
+    for row in (
+        "Call batching",
+        "Quiet output",
+        "Requirement-vs-diff check",
+        "Contract preservation",
+        "Scoped direct-read bypass",
+    ):
         assert f"| {row}" in failure_modes, f"FAILURE_MODES.md is missing a row for '{row}'"
 
 

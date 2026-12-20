@@ -10,6 +10,7 @@ Each call-economy rule in `rules/AGENTS.md` removes work, so each can break a co
 | Quiet output: `-q`, `tail`, `head` | The decisive failing line is cut off | "never cut the decisive failing line" |
 | Requirement-vs-diff check | An unmet requirement ships because the check was skipped | Check each requirement against the diff before the final reply, at no extra call |
 | Contract preservation | Terse code renames fields or drops a case the spec names | "keep exact names, keys, error strings, and every case the spec names" |
+| Scoped direct-read bypass (`1–2` short files `<= 800` lines) | Model generalizes direct reads to skip `engram-first` on indexed repos or when caller/reuse lookups are needed (`0/24` `eg` probes, `1/24` `.engram` checks on unindexed `notesvc`) | Scoped explicitly to `with no caller/reuse lookup needed (and never skipping Compliance Gate checks when .engram/index.db exists)` |
 
 ## Candidate rules not adopted
 
@@ -23,5 +24,7 @@ Each call-economy rule in `rules/AGENTS.md` removes work, so each can break a co
 | Hard 2-strike loop-break (stop and ask user) | `72%` (`36/50`) of eventually successful coding trajectories repeat an error signature; hard stop breaks the `>10%` false-positive ceiling | `TokenEconomizer` (`arXiv:2610.22732v1` §2.2) |
 | Unscoped hybrid direct-read bypass (`<= 800` lines, bundled with minimalism) | Bundled 2 variables and conflicted with `engram-first` (dropped `engram-first` `+4.2 pp -> +0.0 pp`, AB `all_pass +0/-2`); split into `minimal-only` and scoped `hybrid-read-scoped` for isolated re-test | precept dev screening (2026-12-20) |
 | Caveman prose compression mode | Real-world agentic output savings only `~8.5%` of output tokens (prose `<0.5%` of total session tokens) while hurting readability; conflicts with Contract preservation | JetBrains SkillsBench benchmark (2026); precept decision |
+| Termination-lag addendum (`term-lag`) | Redundant with existing `Verify-and-Stop Invariant`; 72-run interleaved Codex benchmark (`notesvc`, `R = 3`, `24/24` solved) failed G2 (`cost_ratio 1.002`, 95% CI `[0.926, 1.092]`, `cost_per_solved_ratio 1.006`, `1h-cache 1.002`), raised mean calls (`6.58` vs `6.42`), moved `post_last_edit_calls` only `-0.04` (`1.29` vs `1.33`); 2/2 peer reviewers rejected | precept Codex benchmark (2026-12-20) |
+| Minimal-only wording nudge (`minimal-only`) | Track 2 `dev` screening (`n=60` AB, `n=224` routing) split review: R1 rejected (`code-minimalism` `-2.8 pp`, leave-one-skill-out `+1.05 pp` CI `[-3.63, +6.05]`, 85% of lift from unedited `engram-first`), R2 flagged `cm-058` omitted `"parameterized sqlite3 queries"`; dropped pending any stronger evidence | precept dev screening (2026-12-20) |
 
 Precept has not reproduced the two measured ablations. The agentic harness in `benchmarks/AGENTIC.md` exists to measure them on precept's own kernel.
