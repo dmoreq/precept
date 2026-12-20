@@ -26,6 +26,11 @@ WEIGHTS_1H_CACHE: dict[str, float] = {
 }
 
 _EDIT_TOOLS = frozenset({"Edit", "Write", "MultiEdit"})
+_CODEX_TOOLS = frozenset({"command_execution", "file_change", "mcp_tool_call"})
+_CODEX_EDIT_RE = re.compile(
+    r"(?:\bapply_patch\b|\bsed\s+-i\b|\.write_text\b|\btee\s+|\s>>?\s+|open\([^)]*['\"][wa]['\"]|\bmv\s+|\bcp\s+|\brm\s+)"
+)
+_CODEX_READ_RE = re.compile(r"(?:^|&&|\|\||;)\s*(?:cat|head|tail|sed\s+-n\s+['\"]?\d+,\d+p['\"]?)\s+(?:\"([^\"]+)\"|'([^']+)'|([^\s;&|]+))")
 _ERROR_RE = re.compile(r"(?:\bFAILED\b|\bTraceback\b|\bError:|\bexit code [1-9])")
 _PATH_RE = re.compile(r"(?:/[\w.\-]+)+")
 _DIGIT_RE = re.compile(r"\b\d+\b")
@@ -64,6 +69,10 @@ class _StreamState:
     read_files: set[str] = field(default_factory=set)
     error_signatures: set[str] = field(default_factory=set)
     last_edit_call_index: int = 0
+    is_codex: bool = False
+    codex_turns: int = 0
+    codex_steps: int = 0
+    codex_last_edit_step: int = 0
 
 
 def weighted_cost(usage: RunUsage, weights: Mapping[str, float] = DEFAULT_WEIGHTS) -> float:
@@ -144,6 +153,16 @@ def _add_call(usage: RunUsage, message: Mapping[str, Any], state: _StreamState) 
             _track_tool_use(usage, block, state)
 
 
+def _record_error_signature(usage: RunUsage, text: str, state: _StreamState) -> None:
+    sig = _error_signature(text)
+    if sig is None:
+        return
+    if sig in state.error_signatures:
+        usage.repeated_error_signatures += 1
+    else:
+        state.error_signatures.add(sig)
+
+
 def _track_tool_results(usage: RunUsage, message: Mapping[str, Any], state: _StreamState) -> None:
     content = message.get("content")
     if not isinstance(content, list):
@@ -152,20 +171,62 @@ def _track_tool_results(usage: RunUsage, message: Mapping[str, Any], state: _Str
         if not isinstance(block, Mapping) or block.get("type") != "tool_result":
             continue
         text = _result_text(block.get("content"))
-        is_fail = bool(block.get("is_error")) or bool(_ERROR_RE.search(text))
-        if not is_fail:
-            continue
-        sig = _error_signature(text)
-        if sig is None:
-            continue
-        if sig in state.error_signatures:
-            usage.repeated_error_signatures += 1
-        else:
-            state.error_signatures.add(sig)
+        if bool(block.get("is_error")) or bool(_ERROR_RE.search(text)):
+            _record_error_signature(usage, text, state)
+
+
+def _track_codex_item(usage: RunUsage, item: Mapping[str, Any], state: _StreamState) -> None:
+    item_id = item.get("id")
+    if item_id and item_id in state.seen_tools:
+        return
+    item_type = str(item.get("type", ""))
+    if item_type not in _CODEX_TOOLS:
+        return
+    if item_id:
+        state.seen_tools.add(str(item_id))
+    state.is_codex = True
+    state.codex_steps += 1
+    usage.tool_calls += 1
+    if item_type == "file_change":
+        state.codex_last_edit_step = state.codex_steps
+        return
+    if item_type != "command_execution":
+        return
+    command = str(item.get("command", ""))
+    if _CODEX_EDIT_RE.search(command):
+        state.codex_last_edit_step = state.codex_steps
+        state.read_files.clear()
+    else:
+        for match in _CODEX_READ_RE.finditer(command):
+            path_str = next((g for g in match.groups() if g), "")
+            if not path_str or path_str.startswith("-"):
+                continue
+            if path_str in state.read_files:
+                usage.reread_same_file_calls += 1
+            else:
+                state.read_files.add(path_str)
+    output = str(item.get("aggregated_output", ""))
+    exit_code = item.get("exit_code")
+    if (exit_code not in (0, None)) or bool(_ERROR_RE.search(output)):
+        _record_error_signature(usage, output, state)
+
+
+def _track_codex_turn_usage(usage: RunUsage, raw: Mapping[str, Any], state: _StreamState) -> None:
+    state.is_codex = True
+    state.codex_turns += 1
+    usage.num_turns = state.codex_turns
+    cache_read = int(raw.get("cached_input_tokens", 0))
+    cache_write = int(raw.get("cache_write_input_tokens", 0))
+    total_input = int(raw.get("input_tokens", 0))
+    # Codex input_tokens includes cached_input_tokens; subtract so fresh input is not double-counted.
+    usage.input += max(0, total_input - cache_read - cache_write)
+    usage.cache_read += cache_read
+    usage.cache_write += cache_write
+    usage.output += int(raw.get("output_tokens", 0))
 
 
 def parse_stream(lines: Iterable[str], weights: Mapping[str, float] = DEFAULT_WEIGHTS) -> RunUsage:
-    """Fold a stream-json transcript into one RunUsage."""
+    """Fold a Claude `stream-json` or Codex `--json` JSONL transcript into one RunUsage."""
     usage = RunUsage()
     state = _StreamState()
     for line in lines:
@@ -181,10 +242,21 @@ def parse_stream(lines: Iterable[str], weights: Mapping[str, float] = DEFAULT_WE
             usage.reported_usd = event.get("total_cost_usd")
             usage.num_turns = event.get("num_turns")
             usage.is_error = bool(event.get("is_error"))
+        elif event_type == "item.completed":
+            _track_codex_item(usage, event.get("item") or {}, state)
+        elif event_type == "turn.completed":
+            _track_codex_turn_usage(usage, event.get("usage") or {}, state)
+        elif event_type in ("turn.failed", "error"):
+            state.is_codex = True
+            usage.is_error = True
+    if state.is_codex:
+        usage.calls = max(state.codex_turns, state.codex_steps + state.codex_turns)
+        if state.codex_last_edit_step > 0:
+            usage.post_last_edit_calls = max(0, state.codex_steps - state.codex_last_edit_step)
+    elif state.last_edit_call_index > 0:
+        usage.post_last_edit_calls = max(0, usage.calls - state.last_edit_call_index)
     usage.cost = weighted_cost(usage, weights)
     usage.cost_1h_cache = weighted_cost(usage, WEIGHTS_1H_CACHE)
     prompt_total = usage.input + usage.cache_write + usage.cache_read
     usage.cache_hit_ratio = (usage.cache_read / prompt_total) if prompt_total > 0 else 0.0
-    if state.last_edit_call_index > 0:
-        usage.post_last_edit_calls = max(0, usage.calls - state.last_edit_call_index)
     return usage

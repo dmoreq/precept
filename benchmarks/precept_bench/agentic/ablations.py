@@ -44,18 +44,6 @@ ABLATIONS: dict[str, AblationSpec] = {
         expected_direction="down",
         description="Prefer editing/deleting existing code over adding new helpers.",
     ),
-    "hybrid-read-scoped": AblationSpec(
-        name="hybrid-read-scoped",
-        edits=(
-            (
-                "Follow **`engram-first`** and query `eg` (prefer MCP `engram`, else CLI `eg`) before full-file reads or broad greps.",
-                "Follow **`engram-first`** and query `eg` (prefer MCP `engram`, else CLI `eg`) before full-file reads or broad greps; for 1–2 known short files (<= 800 lines) with no caller/reuse lookup needed, read directly.",
-            ),
-        ),
-        target_metric="calls",
-        expected_direction="down",
-        description="Bypass eg for 1-2 short known files when no caller/reuse lookup is needed.",
-    ),
 }
 
 

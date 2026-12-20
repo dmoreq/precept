@@ -216,7 +216,7 @@ def test_ablations_apply_uniquely_and_fit_byte_cap():
         assert patched != head
         assert len(patched.encode("utf-8")) <= KERNEL_BYTE_CAP
 
-    combo = apply_ablations(head, ["term-lag", "minimal-only", "hybrid-read-scoped", "term-lag"])
+    combo = apply_ablations(head, ["term-lag", "minimal-only", "term-lag"])
     assert len(combo.encode("utf-8")) <= KERNEL_BYTE_CAP
     assert canonical_ablations(["term-lag", "minimal-only", "term-lag"]) == ("minimal-only", "term-lag")
 
@@ -341,3 +341,62 @@ def test_compare_exclusions_gates_and_report_json(tmp_path, monkeypatch, capsys)
     cli.main(["report", "--base", "agents-HEAD", "--new", "agents-HEAD+term-lag", "--json"])
     payload = json.loads(capsys.readouterr().out)
     assert payload["pairs"] == 4 and payload["verdict"] == "REJECT"
+
+
+def test_parse_stream_codex_jsonl_and_errors():
+    lines = [
+        json.dumps({"type": "thread.started", "thread_id": "th1"}),
+        json.dumps({"type": "item.completed", "item": {"id": "i1", "type": "command_execution", "command": "cat app/a.py", "aggregated_output": "x=1", "exit_code": 0}}),
+        json.dumps({"type": "item.completed", "item": {"id": "i2", "type": "command_execution", "command": "cat app/a.py", "aggregated_output": "x=1", "exit_code": 0}}),
+        json.dumps({"type": "item.completed", "item": {"id": "i3", "type": "command_execution", "command": "pytest", "aggregated_output": "FAILED test_a.py:12 AssertionError", "exit_code": 1}}),
+        json.dumps({"type": "item.completed", "item": {"id": "i4", "type": "file_change", "path": "app/a.py"}}),
+        json.dumps({"type": "item.completed", "item": {"id": "i5", "type": "command_execution", "command": "pytest", "aggregated_output": "FAILED test_a.py:24 AssertionError", "exit_code": 1}}),
+        json.dumps({"type": "turn.completed", "usage": {"input_tokens": 1000, "cached_input_tokens": 800, "cache_write_input_tokens": 0, "output_tokens": 50}}),
+    ]
+    usage = parse_stream(lines)
+    assert usage.input == 200 and usage.cache_read == 800 and usage.output == 50
+    assert usage.tool_calls == 5 and usage.calls == 6
+    assert usage.reread_same_file_calls == 1
+    assert usage.repeated_error_signatures == 1
+    assert usage.post_last_edit_calls == 1  # i5 after i4
+    assert usage.cache_hit_ratio == pytest.approx(0.8)
+    assert not usage.is_error
+
+    failed = parse_stream([json.dumps({"type": "turn.failed", "error": {"message": "boom"}})])
+    assert failed.is_error is True
+
+
+def test_codex_runner_command_env_and_execute(tmp_path, monkeypatch):
+    from precept_bench.agentic import runner
+
+    fake_home = tmp_path / "user_home"
+    (fake_home / ".codex").mkdir(parents=True)
+    auth_file = fake_home / ".codex" / "auth.json"
+    auth_file.write_text('{"token":"fake"}', encoding="utf-8")
+    monkeypatch.setattr(runner.Path, "home", lambda: fake_home)
+
+    env = runner.prepare_codex_env(tmp_path / "codex_env")
+    assert env["HOME"] == str(tmp_path / "codex_env" / "home")
+    assert (Path(env["CODEX_HOME"]) / "auth.json").resolve() == auth_file.resolve()
+
+    fixture = _fixture(tmp_path)
+    run_dir = prep_run(fixture, tmp_path / "runs", "bare", "t1", 1, runner="codex")
+    cmd = runner.build_codex_command(run_dir, model=None, reasoning_effort="medium")
+    assert cmd[:2] == ["codex", "exec"]
+    assert "--ignore-user-config" in cmd and "--ignore-rules" in cmd and "--ephemeral" in cmd
+    assert any(part.startswith("developer_instructions=") for part in cmd)
+    assert "subscription auth" in runner.plan_summary([run_dir], 5.0, runner="codex")
+
+    def fake_run(command, cwd, env, stdin, stdout, stderr, timeout):
+        stdout.write(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 100, "cached_input_tokens": 60, "output_tokens": 10}}) + "\n")
+
+        class Done:
+            returncode = 0
+
+        return Done()
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
+    monkeypatch.setattr(runner, "prepare_codex_env", lambda: env)
+    usage = runner.execute_run(run_dir, runner="codex")
+    assert usage["runner"] == "codex" and usage["input"] == 40 and usage["cache_read"] == 60
+    assert "started_at_utc" in usage and "duration_s" in usage

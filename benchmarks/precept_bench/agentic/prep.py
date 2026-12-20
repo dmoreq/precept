@@ -78,6 +78,7 @@ def prep_run(
     kernel_ref: str | None = None,
     ablations: Sequence[str] = (),
     slot_index: int | None = None,
+    runner: str = "claude",
 ) -> Path:
     """Create `out_root/<label>/<task>/r<run>/` and return it. Replaces an earlier prep."""
     tasks = {task["id"]: task for task in load_tasks(fixture_dir)}
@@ -101,6 +102,7 @@ def prep_run(
     )
     manifest = {
         "arm": arm, "label": label, "task": task_id, "run": run,
+        "runner": runner,
         "kernel_ref": kernel_ref,
         "ablations": list(ordered),
         "kernel_bytes": len(prompt.encode("utf-8")),
