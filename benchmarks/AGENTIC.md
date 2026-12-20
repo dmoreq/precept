@@ -45,7 +45,7 @@ uv run python -m precept_bench.agentic report --base agents-v5.0.0 --new agents-
 ## Limits
 
 - One fixture, one language, `8` tasks, written by a third party. Results do not transfer to other stacks.
-- The runner is Claude Code only. Other hosts need a runner that emits the same `usage.json`.
+- The built-in runners are Claude Code (`--runner claude`) and Codex CLI (`--runner codex`). Other hosts need a runner that emits the same `usage.json`.
 - Hidden tests sit on local disk under `.tmp/benchmarks/agentic/fixtures`. An agent with `Bash` could read them. `usage.json` sets `contaminated: true` when the transcript names that path; review and exclude those runs and report the count.
 - Relative cost weights are an assumption. Recompute with other weights from stored token counts before drawing a pricing conclusion.
 - Grading executes agent-written code on the local machine with a timeout and no sandbox.

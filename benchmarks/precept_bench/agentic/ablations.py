@@ -19,6 +19,8 @@ class AblationSpec:
     description: str
 
 
+# Historical rejected ablation specs retained for reproducible re-tests and unit tests
+# (both rejected in FAILURE_MODES.md; no active promotion pending).
 ABLATIONS: dict[str, AblationSpec] = {
     "term-lag": AblationSpec(
         name="term-lag",

@@ -10,7 +10,7 @@
 
 **Makes your coding agent follow one consistent set of engineering rules and skills, whichever agent you use.**
 
-Precept is a portable rules kernel (`13.7 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
+Precept is a portable rules kernel (`13.9 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
 
 ## Try it in 30 seconds
 
@@ -126,7 +126,7 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 
 | Pillar | Verified Metric | Source |
 | :--- | :--- | :--- |
-| **Micro-Kernel Size** | `13,749` B (`96` lines, `-44.3%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| **Micro-Kernel Size** | `13,918` B (`96` lines, `-43.7%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | **Empirical Skill Pack** | `28` skills (`64` references, `4` scripts), consolidated from `44` via `2,247` real sessions | [`skills/`](skills/) |
 | **Automated Invariants** | `80` repository pytest invariants + `26` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
 | **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
@@ -161,7 +161,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 
 | Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
 | :--- | ---: | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | Micro-kernel + `28` graph-linked skills | **Yes (`13.7 KB`)** | **Yes (`80` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
+| **Precept** | — | Micro-kernel + `28` graph-linked skills | **Yes (`13.9 KB`)** | **Yes (`80` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
@@ -177,7 +177,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 ```text
 precept/
 ├── rules/
-│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.7 KB)
+│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.9 KB)
 ├── skills/
 │   ├── algorithm-optimization/        # Systematic KPI & algorithm improvement loop (+ 4 references)
 │   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 2 references)
