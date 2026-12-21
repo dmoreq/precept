@@ -33,7 +33,6 @@ Channels a pragmatic senior engineer: the best code is the code never written, a
 - Performance-critical rewrites requiring profiling (`python-performance`)
 
 ## Related Skills
-- Use **engram-first** (`eg search`) to reuse canonical existing helpers before authoring new code.
 - Use **python-pro** for typed module/package setup, concurrency, or architecture layout.
 - Use **codebase-minimalism** for slim, debloat, reduce LOC, or repo-wide smell/duplication refactor plans.
 - Use **code-review** to inspect diffs for bugs, security, and complexity budgets.

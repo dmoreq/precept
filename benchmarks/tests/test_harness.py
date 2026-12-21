@@ -55,9 +55,9 @@ def test_catalog_and_placebo_map() -> None:
     import re
 
     catalog = load_catalog()
-    assert len(catalog) == 28
+    assert len(catalog) == 27
     pmap = generate_placebo_map(out_path=None)
-    assert len(pmap) == 28
+    assert len(pmap) == 27
     clusters = skill_to_cluster_map()
     for skill, entry in pmap.items():
         placebo = entry["placebo"]
@@ -321,3 +321,21 @@ def test_labeling_isolates_judge_verdict_from_det_checks(tmp_path: Path) -> None
     res = score_labeling_sheet(out_csv, out_key)
     assert res["agreement"] == 1.0
     assert res["cohen_kappa"] == 1.0
+
+
+def test_materialize_ablation_kernel_and_arm_subset(tmp_path):
+    from precept_bench.config import AGENTS_MD
+    from precept_bench.run import build_planned_calls, materialize_ablation_kernel
+
+    original = AGENTS_MD.read_text(encoding="utf-8")
+    out_path = materialize_ablation_kernel(["term-lag"], base_path=AGENTS_MD, work_dir=tmp_path)
+    assert out_path == tmp_path / "agents_term-lag.md"
+    assert out_path.read_text(encoding="utf-8") != original
+    assert AGENTS_MD.read_text(encoding="utf-8") == original
+
+    cases = [{"case_id": "c1", "skill": "code-review", "kind": "ab", "prompt": "Review this."}]
+    planned = build_planned_calls(
+        "ab", cases, ["fast"], catalog=[], agents_md_path=out_path, arms=("bare", "agents")
+    )
+    assert [p.arm for p in planned] == ["bare", "agents"]
+    assert "After targeted tests pass" in planned[1].system_prompt

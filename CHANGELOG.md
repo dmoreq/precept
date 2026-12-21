@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+- **`engram-first` skill (`skills/engram-first/`)**: Migrated to the companion `engram` repository (`engram/skills/engram-first/SKILL.md`) as the single canonical owner, mirroring the `colab-operator` migration (`v4.5.1`). Synced the `v5.0.1` `hybrid-read-scoped` bypass, contrastive `Not for ...` frontmatter boundary, and portable `eg --help` CLI hint upstream.
+- **Installer flags (`setup.sh`)**: Removed `WITH_ENGRAM`, `is_engram_skill()`, `--with-engram` / `--without-engram` (and legacy `--with-aw`/`--with-eg` aliases). OpenCode MCP Tool Mapping is now auto-detected purely from `opencode.json`.
+
+### Changed
+- **Catalog count (`28 -> 27` skills)**: Updated `rules/AGENTS.md` §3 (referencing the external `engram-first` skill when `eg` is installed) and §5 (`27 Skills Across 6 Clusters`), related-skill handoffs (`algorithm-optimization`, `code-minimalism`, `codebase-minimalism`, `python-performance`, `code-review`), `README.md`, `COMPARISON.md`, `tests/test_invariants.py`, and `tests/test_setup_script.sh`. Locked `prereg-v1` (`v5.0.0`, `benchmarks/cases/LOCK.json`) remains untouched as a historical `28`-skill baseline.
+
+## [5.0.1] - 2026-12-21
+
+### Added
+- **Call-economy kernel rules (`rules/AGENTS.md`)**: `Call batching`, `Quiet output`, `Contract preservation`, requirement-vs-diff check in `Verify-and-Stop Invariant`, and the empirically validated scoped direct-read bypass (`hybrid-read-scoped`, `1–2` known short files `<= 800` lines with no caller/reuse lookup needed, preserving Compliance Gate checks when `.engram/index.db` exists). Micro-kernel grows from `13,145` to `13,918` bytes (`13.9 KB`, `96` lines, `< 18 KB` host cap unchanged).
+- **Scoped bypass in `engram-first` (`skills/engram-first/SKILL.md`)**: Documented the direct-read bypass matching `rules/AGENTS.md` §3 while keeping Compliance Gate checks mandatory on indexed repositories.
+- **`FAILURE_MODES.md`**: Rule, failure mode, and guard table for all call-economy rules (including `Scoped direct-read bypass`) plus measured rejection ledger (`loop-redirect`, hard 2-strike loop-break, unscoped `minimal-hybrid`, `caveman mode`, `term-lag`, `minimal-only`); enforced by `test_call_economy_rules_and_failure_modes`.
+- **Agentic cost harness (`benchmarks/precept_bench/agentic/`, `benchmarks/AGENTIC.md`)**: Paired multi-call agent runs on a SHA-256-pinned `notesvc` fixture with `--runner {claude,codex}` (isolated `HOME` and `CODEX_HOME`), `--order interleaved` slot rotation, in-memory single-variable `ablations.py`, mechanism telemetry (`post_last_edit_calls`, `repeated_error_signatures`, `reread_same_file_calls`, `loc_added`, `cost_1h_cache`), G1–G5 gates with `--json`, and `--ablation`/`--agents-md`/`--arms` flags on the single-turn runner (`34` benchmark tests).
+- **72-run Codex multi-turn benchmark results (`benchmarks/AGENTIC.md`)**: `hybrid-read-scoped` achieved `PROVISIONAL_KEEP` (`cost_ratio 0.946`, 95% CI `[0.877, 1.024]`, `5/8` tasks cheaper, `24/24` solved, `0` security regressions, `2/2` independent peer review `KEEP`). `term-lag` was rejected (`cost_ratio 1.002`, `2/2` `REJECT`).
+
+### Changed
+- **Supported hosts (`setup.sh`, `README.md`, `COMPARISON.md`)**: Kept Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode; removed `grok` and temporary `--editors` flag; added `pi` (`~/.pi/agent/AGENTS.md`, portable `~/.agents/skills`).
+- **README quick start & benchmark docs (`README.md`, `COMPARISON.md`, `benchmarks/AGENTIC.md`)**: Led with 30-second quick start and demo GIF; synced micro-kernel size to `13.9 KB` (`13,918` B, `-43.7%` from `24.7 KB`) and benchmark test count to `34`.
+
 ## [5.0.0] - 2026-12-17
 
 ### Added

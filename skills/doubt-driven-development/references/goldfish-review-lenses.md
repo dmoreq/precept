@@ -20,7 +20,7 @@ Every card inherits these rules:
 | Tier | Hosts | Review Dispatch |
 | :--- | :--- | :--- |
 | 1 | Antigravity, Codex, OpenCode | Native parallel read-only subagents |
-| 2 | Zed, Grok, ZCode, single-thread CLI | Save the artifact, then run sequential cold-read passes |
+| 2 | Zed, Pi, ZCode, single-thread CLI | Save the artifact, then run sequential cold-read passes |
 
 ### Plan Review Scope Tiering
 

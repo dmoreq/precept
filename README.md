@@ -8,18 +8,125 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1C1C1E" alt="MIT License"></a>
 </p>
 
-Precept is a portable rules kernel (`13.1 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, Grok, OpenCode, Zed, and ZCode with zero runtime dependencies.
+**Makes your coding agent follow one consistent set of engineering rules and skills, whichever agent you use.**
 
-| Pillar | Verified Metric | Source |
-| :--- | :--- | :--- |
-| **Micro-Kernel Size** | `13,145` B (`94` lines, `-46.8%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
-| **Empirical Skill Pack** | `28` skills (`64` references, `4` scripts), consolidated from `44` via `2,247` real sessions | [`skills/`](skills/) |
-| **Automated Invariants** | `79` repository pytest invariants + `14` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
-| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
+Precept is a portable rules kernel (`13.8 KB`) and `27`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
+
+## Try it in 30 seconds
+
+```bash
+git clone https://github.com/dmoreq/precept && mkdir my-repo && cd my-repo
+../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (27 skills), nothing else
+```
+
+Open the folder in Claude Code, Codex, OpenCode, Pi, Zed, ZCode, or any host that reads `AGENTS.md`, and ask which skills are available.
+Run `./setup.sh` without `--project` to install for every detected host on this machine.
+
+<p align="center">
+  <img src="assets/demo.gif" alt="setup.sh --project installs AGENTS.md and 28 skills into a repo" width="100%">
+</p>
+
+---
+
+## Installation & Setup
+
+Skills install into `~/.agents/skills` (scanned by Codex, OpenCode, Pi, Zed, and ZCode) plus each host's native root. Filtering with `--host codex`, `opencode`, `pi`, or `zed` also populates that portable root.
+
+```bash
+chmod +x setup.sh
+./setup.sh                    # Installs all 27 skills + rules/AGENTS.md by default
+./setup.sh --without-rust     # 26 of 27: skips rust-pro
+./setup.sh --without-flutter  # 26 of 27: skips flutter-pro
+./setup.sh --project          # Install into current repo (.agents/skills + AGENTS.md)
+```
+
+### Host Discovery Paths
+
+| Host | Rules file | Skill roots scanned (priority order) |
+|---|---|---|
+| portable | - | `~/.agents/skills` |
+| project | `<project>/AGENTS.md` | `<project>/.agents/skills` |
+| Codex | `~/.codex/AGENTS.md` | `~/.agents/skills`, `~/.codex/skills` (native mirror only) |
+| Antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills` |
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills` |
+| Pi | `~/.pi/agent/AGENTS.md` | `~/.agents/skills` |
+| Zed | `~/.config/zed/AGENTS.md` | `~/.agents/skills` |
+| OpenCode | `~/.config/opencode/AGENTS.md` | `~/.agents/skills`, `<project>/.opencode/skills` |
+| ZCode Desktop | `~/.zcode/AGENTS.md` | `~/.zcode/skills`, `~/.agents/skills`, `<repo>/.zcode/skills` |
+
+### Installer Flags & Companion Scripts
+
+```bash
+./setup.sh --with-rust              # include Rust skill (default)
+./setup.sh --without-rust           # skip Rust skill
+./setup.sh --with-flutter           # include Flutter/Dart skill (default)
+./setup.sh --without-flutter        # skip Flutter/Dart skill
+./setup.sh --all                    # include all 27 skills (same as default)
+./setup.sh --dry-run                # print destinations only
+./setup.sh --host pi,codex          # subset of hosts; portable root is auto-included
+./setup.sh --project                # current repo: .agents/skills + AGENTS.md
+./setup.sh --link                   # symlink skills from this clone (dev)
+./setup.sh --mirror-native          # also copy into native host skills dirs
+./setup.sh --check-tools            # check status of recommended CLI tools (offline)
+./setup.sh --install-tools          # install missing recommended CLI tools via Homebrew
+./setup.sh --force                  # replace unmanaged same-name skill dirs and create undetected host dirs
+```
+
+Check or install recommended CLI tools (`rg`, `fd`, `sg`, `jq`, `yq`, `bat`, `delta`, `gh`, `tokei`, `shellcheck`, `gitleaks`, `duckdb`, `hyperfine`, plus `cargo-nextest` with `--with-rust`) independently:
+
+```bash
+./scripts/install-tools.sh --check
+./scripts/install-tools.sh --install --with-rust
+./scripts/clean-backups.sh          # dry-run expired untracked agent backups (> 24h)
+./scripts/clean-backups.sh --yes      # delete expired untracked backups
+```
+
+Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` backups and preserve custom `##` sections. Skill roots track installed names in `.precept-managed` (migrating legacy `.agent-grimoire-managed` and `.agent-skills-managed` manifests). Restart each agent session after install.
+
+---
+
+## Skills Catalog
+
+| Skill Name | Purpose |
+| :--- | :--- |
+| **`algorithm-optimization`** | Systematic workflow to optimize algorithms/processes against target metrics while guarding healthy cases. |
+| **`code-minimalism`** | Forces simplest, shortest code (YAGNI, stdlib first) and simplifies working code without changing behavior. |
+| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI, `.gitignore`/pre-commit hygiene). |
+| **`codebase-contracts`** | Generate Peanuts/Hay directory README contracts from code, then audit spec and README drift across six vectors. |
+| **`codebase-minimalism`** | Harvest symbols, scan Fowler code smells, and write read-only `cut_loc` refactor plans across modules. |
+| **`dashboard-design`** | Clean, honest dashboard UI: KPI cards, charts, heatmaps, same-elapsed-time comparisons, filters, and screenshot QA. |
+| **`data-science`** | Statistical modeling, machine learning, A/B testing, exploratory analysis, and causal inference. |
+| **`data-visualization`** | Plotly-first clean visual creation, SVG export, text density hygiene, and anti-overlap QA. |
+| **`debugging-and-error-recovery`** | Stop-the-line triage (reproduce, localize, reduce, fix, guard) and disciplined verify-and-stop completion protocol. |
+| **`deprecation-migration`** | Safely sunset, replace, and migrate legacy APIs/systems using Strangler, Adapter, and Feature Flags. |
+| **`design-system`** | Build minimalist 3-tier W3C DTCG tokens, 13 curated archetypes, 4 typographic voices, 6 layout geometries, and dual themes. |
+| **`doubt-driven-development`** | Adversarial review to stress-test high-risk decisions and uncover unstated assumptions. |
+| **`flutter-pro`** | End-to-end Dart 3 & Flutter engineering: sealed classes, Riverpod/BLoC, GoRouter, adaptive UI/a11y, tests, Impeller, CI. |
+| **`html-report`** | Single-file, self-contained HTML reports with blocking visual gate, 13 presets, dual-theme tokens, and print/PDF fidelity. |
+| **`plotly-dash`** | Production-grade Plotly Dash apps with modular layouts, disciplined callbacks, state hygiene & performance. |
+| **`polars-duckdb`** | High-performance tabular data wrangling, ETL, and analytical SQL with Polars, DuckDB, PyArrow, and Pandas 2.x. |
+| **`precommit-initialization`** | Initialize and maintain pre-commit/pre-push hooks, `.gitignore` index hygiene, and security gates across stacks. |
+| **`python-performance`** | Measure-first, profile-driven optimization with `cProfile`, `py-spy`, `scalene`, and `memray`. |
+| **`python-pro`** | Implement/modernize Python modules (`uv`, `ruff`, `pyright`), framework/layout architecture, and `asyncio`/threads/processes. |
+| **`python-testing`** | Pytest strategies, focused fixtures, boundary mocking, async/property tests, and golden-set audits. |
+| **`rust-pro`** | Production Rust (Edition 2024 / rustc 1.85+), Tokio structured concurrency/channels, and PyO3/Maturin native extensions. |
+| **`spec-driven-design`** | Turn a concept into an owner-approved spec with six-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
+| **`tech-research`** | SOTA methods, benchmark comparison, and version-sensitive library/API doc lookup via Context7 MCP. |
+| **`technical-reporting`** | Saved formal markdown (benchmarks, ADRs, Mermaid, asset paths) and validated stakeholder Hook -> Ask narratives. |
+| **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and reduced motion. |
+| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass. |
+| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis design alignment, Surface Mode (A/B/C), layout geometry, and 8-state contract. |
 
 ---
 
 ## Empirical Effectiveness
+
+| Pillar | Verified Metric | Source |
+| :--- | :--- | :--- |
+| **Micro-Kernel Size** | `13,850` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| **Empirical Skill Pack** | `27` skills (`64` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
+| **Automated Invariants** | `80` repository pytest invariants + `34` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
+| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
 > **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
 
@@ -51,7 +158,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 
 | Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
 | :--- | ---: | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | Micro-kernel + `28` graph-linked skills | **Yes (`13.1 KB`)** | **Yes (`79` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
+| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`13.8 KB`)** | **Yes (`80` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
@@ -62,71 +169,12 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 
 ---
 
-## Installation & Setup
-
-Skills install into `~/.agents/skills` (scanned by Codex, Grok, OpenCode, Zed, and ZCode) plus each host's native root. Filtering with `--host codex`, `grok`, `opencode`, or `zed` also populates that portable root.
-
-```bash
-chmod +x setup.sh
-./setup.sh                    # Installs all 28 skills + rules/AGENTS.md by default
-./setup.sh --without-rust     # 27 of 28: skips rust-pro
-./setup.sh --without-flutter  # 27 of 28: skips flutter-pro
-./setup.sh --project          # Install into current repo (.agents/skills + AGENTS.md)
-```
-
-### Host Discovery Paths
-
-| Host | Rules file | Skill roots scanned (priority order) |
-|---|---|---|
-| portable | - | `~/.agents/skills` |
-| project | `<project>/AGENTS.md` | `<project>/.agents/skills` |
-| Codex | `~/.codex/AGENTS.md` | `~/.agents/skills`, `~/.codex/skills` (native mirror only) |
-| Antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills` |
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills` |
-| Grok | `~/.grok/AGENTS.md` | `~/.agents/skills` |
-| Zed | `~/.config/zed/AGENTS.md` | `~/.agents/skills` |
-| OpenCode | `~/.config/opencode/AGENTS.md` | `~/.agents/skills`, `<project>/.opencode/skills` |
-| ZCode Desktop | `~/.zcode/AGENTS.md` | `~/.zcode/skills`, `~/.agents/skills`, `<repo>/.zcode/skills` |
-
-### Installer Flags & Companion Scripts
-
-```bash
-./setup.sh --with-rust              # include Rust skill (default)
-./setup.sh --without-rust           # skip Rust skill
-./setup.sh --with-flutter           # include Flutter/Dart skill (default)
-./setup.sh --without-flutter        # skip Flutter/Dart skill
-./setup.sh --with-engram            # include engram-first skill (default)
-./setup.sh --without-engram         # skip engram-first skill (for environments without eg)
-./setup.sh --all                    # include all 28 skills (same as default)
-./setup.sh --dry-run                # print destinations only
-./setup.sh --host zed,codex         # subset of hosts; portable root is auto-included
-./setup.sh --project                # current repo: .agents/skills + AGENTS.md
-./setup.sh --link                   # symlink skills from this clone (dev)
-./setup.sh --mirror-native          # also copy into native host skills dirs
-./setup.sh --check-tools            # check status of recommended CLI tools (offline)
-./setup.sh --install-tools          # install missing recommended CLI tools via Homebrew
-./setup.sh --force                  # replace unmanaged same-name skill dirs and create undetected host dirs
-```
-
-Check or install recommended CLI tools (`rg`, `fd`, `sg`, `jq`, `yq`, `bat`, `delta`, `gh`, `tokei`, `shellcheck`, `gitleaks`, `duckdb`, `hyperfine`, plus `cargo-nextest` with `--with-rust`) independently:
-
-```bash
-./scripts/install-tools.sh --check
-./scripts/install-tools.sh --install --with-rust
-./scripts/clean-backups.sh          # dry-run expired untracked agent backups (> 24h)
-./scripts/clean-backups.sh --yes      # delete expired untracked backups
-```
-
-Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` backups and preserve custom `##` sections. Skill roots track installed names in `.precept-managed` (migrating legacy `.agent-grimoire-managed` and `.agent-skills-managed` manifests). Restart each agent session after install.
-
----
-
 ## Repository Structure
 
 ```text
 precept/
 ├── rules/
-│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.1 KB)
+│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.8 KB)
 ├── skills/
 │   ├── algorithm-optimization/        # Systematic KPI & algorithm improvement loop (+ 4 references)
 │   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 2 references)
@@ -140,7 +188,6 @@ precept/
 │   ├── deprecation-migration/         # Safe removal, replacement & sunsetting of legacy APIs (+ 2 references)
 │   ├── design-system/                 # 3-tier DTCG tokens, component specs & dual themes (+ 2 references)
 │   ├── doubt-driven-development/      # Adversarial review of non-trivial architectural choices (+ 1 reference)
-│   ├── engram-first/                  # Fast code-intelligence routing (eg CLI & engram MCP)
 │   ├── flutter-pro/                   # Dart 3 & Flutter architecture, state, GoRouter, UI/a11y, tests & CI (+ 8 references)
 │   ├── html-report/                   # Single-file HTML reports, visual gate & print-ready PDF (+ 2 references, script)
 │   ├── plotly-dash/                   # Interactive Python data apps with Plotly Dash
@@ -161,51 +208,16 @@ precept/
 │   ├── benchmarks/                  # Static Zen Minimalism SVGs generated by precept_bench.visualize
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── benchmarks/                      # Preregistered 4-arm Kaggle benchmark harness & visualizer
-├── tests/                           # 79 automated schema, graph & invariant verification tests
+├── tests/                           # 80 automated schema, graph & invariant verification tests
 ├── scripts/
 │   ├── clean-backups.sh             # Reclaim expired untracked agent backup files (> 24h)
 │   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
 ├── COMPARISON.md                    # 10-repo landscape matrix, differentiators & honest trade-offs
 ├── CHANGELOG.md                     # Keep a Changelog version history & release notes
-├── setup.sh                         # Unified setup (installs all 28 skills by default; see --help)
+├── setup.sh                         # Unified setup (installs all 27 skills by default; see --help)
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
 └── README.md
 ```
-
----
-
-## Skills Catalog
-
-| Skill Name | Purpose |
-| :--- | :--- |
-| **`algorithm-optimization`** | Systematic workflow to optimize algorithms/processes against target metrics while guarding healthy cases. |
-| **`code-minimalism`** | Forces simplest, shortest code (YAGNI, stdlib first) and simplifies working code without changing behavior. |
-| **`code-review`** | Systematic multi-axis review for Python & Rust (correctness, safety, performance, YAGNI, `.gitignore`/pre-commit hygiene). |
-| **`codebase-contracts`** | Generate Peanuts/Hay directory README contracts from code, then audit spec and README drift across six vectors. |
-| **`codebase-minimalism`** | Harvest symbols, scan Fowler code smells, and write read-only `cut_loc` refactor plans across modules. |
-| **`dashboard-design`** | Clean, honest dashboard UI: KPI cards, charts, heatmaps, same-elapsed-time comparisons, filters, and screenshot QA. |
-| **`data-science`** | Statistical modeling, machine learning, A/B testing, exploratory analysis, and causal inference. |
-| **`data-visualization`** | Plotly-first clean visual creation, SVG export, text density hygiene, and anti-overlap QA. |
-| **`debugging-and-error-recovery`** | Stop-the-line triage (reproduce, localize, reduce, fix, guard) and disciplined verify-and-stop completion protocol. |
-| **`deprecation-migration`** | Safely sunset, replace, and migrate legacy APIs/systems using Strangler, Adapter, and Feature Flags. |
-| **`design-system`** | Build minimalist 3-tier W3C DTCG tokens, 13 curated archetypes, 4 typographic voices, 6 layout geometries, and dual themes. |
-| **`doubt-driven-development`** | Adversarial review to stress-test high-risk decisions and uncover unstated assumptions. |
-| **`engram-first`** | Routing policy for code agents with the `eg` code index: callers, callees, impact, paths, helper search, reuse, and memory. |
-| **`flutter-pro`** | End-to-end Dart 3 & Flutter engineering: sealed classes, Riverpod/BLoC, GoRouter, adaptive UI/a11y, tests, Impeller, CI. |
-| **`html-report`** | Single-file, self-contained HTML reports with blocking visual gate, 13 presets, dual-theme tokens, and print/PDF fidelity. |
-| **`plotly-dash`** | Production-grade Plotly Dash apps with modular layouts, disciplined callbacks, state hygiene & performance. |
-| **`polars-duckdb`** | High-performance tabular data wrangling, ETL, and analytical SQL with Polars, DuckDB, PyArrow, and Pandas 2.x. |
-| **`precommit-initialization`** | Initialize and maintain pre-commit/pre-push hooks, `.gitignore` index hygiene, and security gates across stacks. |
-| **`python-performance`** | Measure-first, profile-driven optimization with `cProfile`, `py-spy`, `scalene`, and `memray`. |
-| **`python-pro`** | Implement/modernize Python modules (`uv`, `ruff`, `pyright`), framework/layout architecture, and `asyncio`/threads/processes. |
-| **`python-testing`** | Pytest strategies, focused fixtures, boundary mocking, async/property tests, and golden-set audits. |
-| **`rust-pro`** | Production Rust (Edition 2024 / rustc 1.85+), Tokio structured concurrency/channels, and PyO3/Maturin native extensions. |
-| **`spec-driven-design`** | Turn a concept into an owner-approved spec with six-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
-| **`tech-research`** | SOTA methods, benchmark comparison, and version-sensitive library/API doc lookup via Context7 MCP. |
-| **`technical-reporting`** | Saved formal markdown (benchmarks, ADRs, Mermaid, asset paths) and validated stakeholder Hook -> Ask narratives. |
-| **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and reduced motion. |
-| **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass. |
-| **`ux-product-shaper`** | Spec-design-driven UI/UX discovery: 5-axis design alignment, Surface Mode (A/B/C), layout geometry, and 8-state contract. |
 
 ---
 
@@ -225,7 +237,7 @@ precept/
 | Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files, backup expiry, strict `.gitignore` & index hygiene | `rules/AGENTS.md` §1 & §4 | Skills |
 | YAGNI Code Generation Ladder, subagent delegation & Completion Contract | `rules/AGENTS.md` §1–§3 | Skills |
 | Stop-the-line debugging triage & verify-and-stop completion | `debugging-and-error-recovery` | Ongoing loops, mid-plan pauses |
-| Static code graph navigation, helper discovery, duplicate detection | `engram-first` | Broad grep loops, full file reads |
+| Static code graph navigation, helper discovery, duplicate detection | `engram-first` (external `engram` repo) | Broad grep loops, full file reads |
 | Python architecture, modern 3.12+ idioms (`uv`, `ruff`, `pyright`), and concurrency | `python-pro` | Profiling (`python-performance`), review (`code-review`) |
 | Runtime, memory, and I/O profiling | `python-performance` | Accuracy/F1 KPI loops (`algorithm-optimization`) |
 | Pytest suites, fixtures, mocks, golden-set audits | `python-testing` | Feature implementation (`python-pro`) |
@@ -259,7 +271,6 @@ precept/
 
 | Domain | Skill | Input | Output / Handoff | Mode |
 | :--- | :--- | :--- | :--- | :--- |
-| **Navigation** | **`engram-first`** | Repo symbol/impact/reuse query | `python-pro`, `code-review`, `codebase-minimalism` | **Default on code repos** |
 | **Discovery** | **`tech-research`** | SOTA alternatives or version-sensitive docs | `spec-driven-design`, `doubt-driven-development`, `python-pro`, `technical-reporting` | Optional |
 | **Discovery** | **`codebase-contracts`** | Unknown codebase state or stale docs | `spec-driven-design`, `code-review` (drift), `debugging-and-error-recovery` | Optional |
 | **Decision** | **`spec-driven-design`** | Vague feature or open architecture | `doubt-driven-development`, `ux-product-shaper`, `python-pro`, `code-minimalism` | **Required before non-trivial build** |
@@ -304,8 +315,6 @@ precept/
 ### 3. Execution Flowchart
 
 ```text
-engram-first (code graph) ──► python-pro / rust-pro / code-review / codebase-minimalism
-
 spec-driven-design
     ├─ approved spec ──► doubt-driven-development ──► python-pro / rust-pro / flutter-pro
     ├─ product shaping ──► ux-product-shaper ──► design-system ──► dashboard-design
@@ -328,7 +337,7 @@ polars-duckdb ──► data-science
 
 | Situation | Recommended Skill |
 | :--- | :--- |
-| Navigate callers, callees, impact, or reuse via `eg` | **`engram-first`** |
+| Navigate callers, callees, impact, or reuse via `eg` | `engram-first` (in companion `engram` repo) |
 | Turn a vague idea into an owner-approved design spec | **`spec-driven-design`** |
 | Generate or audit directory README contracts (Peanuts/Hay) | **`codebase-contracts`** |
 | Run a five-lens Goldfish review on a spec or plan | **`doubt-driven-development`** |
@@ -364,7 +373,7 @@ polars-duckdb ──► data-science
 Run all verification suites:
 
 ```bash
-# Repository schema, graph, and invariant tests (79 tests)
+# Repository schema, graph, and invariant tests (80 tests)
 python3 -m pytest -n 4 tests/ -q
 ruff check tests skills/*/scripts/*.py
 

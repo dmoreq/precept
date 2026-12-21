@@ -8,7 +8,8 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 | Repository | Stars (API 2026-12-17) | License | Core Scope & Scale | Compressed Kernel (`< 18 KB`) | Automated Invariant Tests | Preregistered 4-Arm Placebo Benchmark | Multi-Host & Air-Gapped Bundle |
 | :--- | ---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | MIT | `13.1 KB` micro-kernel (`94` lines) + `28` graph-linked skills (`64` refs, `4` scripts) | **Yes** (`13.1 KB`) | **Yes** (`79` pytest + shell + `14` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| **Precept** | — | MIT | `13.8 KB` micro-kernel (`95` lines) + `27` graph-linked skills (`64` refs, `4` scripts) | **Yes** (`13.8 KB`) | **Yes** (`80` pytest + shell + `34` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | `284` (API 2026-12-19) | MIT | One token-efficiency skill (`3.1 KB`) + agentic cost benchmark (`16` SWE-Bench Pro tasks, `5` models) | **Yes** (`3.1 KB`) | Benchmark-submission validation only | Partial (Opus run preregistered; no placebo arm) | Claude Code, Codex, Antigravity, Gemini plugins + Cursor, Windsurf, Cline, Copilot, Kiro rule files |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | MIT | Agentic engineering methodology (`15` skills: TDD, debugging, worktrees) | No (plugin shims) | Yes (`tests/` sync, smoke, layout) | No | Multi-host plugins (no air-gapped bash bundle) |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | MIT | Harness optimization ecosystem (`328` skills, hooks, instincts, agents) | No (broad catalog) | Yes (`tests/` hooks, config, integration) | No | Multi-host (Node/plugin ecosystem) |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | — | Official reference `SKILL.md` catalog (`19` skills) + spec | No | No | No | Claude / open `agentskills.io` format |
@@ -23,20 +24,20 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 ## 2. Five Technical Differentiators of Precept
 
-1. **Truncation-Safe Micro-Kernel (`13.1 KB`, Zero Restatement)**
-   Host agents truncate or deprioritize oversized global rules files, and small models degrade when every prompt carries redundant prose. Precept keeps `rules/AGENTS.md` at `13,145` bytes (`94` lines) — compressed `46.8%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
+1. **Truncation-Safe Micro-Kernel (`13.8 KB`, Zero Restatement)**
+   Host agents truncate or deprioritize oversized global rules files, and small models degrade when every prompt carries redundant prose. Precept keeps `rules/AGENTS.md` at `13,850` bytes (`95` lines) — compressed `43.9%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
 
 2. **Causal 4-Arm Placebo-Controlled Benchmarking (`prereg-v1`)**
    Prompt packs rarely prove they outperform generic instruction padding of equal token length. `benchmarks/precept_bench/` evaluates every case across `bare`, `agents`, length-matched cross-cluster `placebo`, and `skill`, scored by a blinded cross-vendor judge (`google/gemini-3.6-flash`, Phase D `Cohen's kappa = 0.7711` at `88.67%` agreement on `n = 150`).
 
 3. **Data-Driven Consolidation & Structural Graph Invariants**
-   Precept pruned `44 -> 28` skills based on empirical session telemetry (`2,247` real sessions), enforcing `>= 2` incoming and outgoing `## Related Skills` handoffs, AST nesting depth `<= 3`, and strict HTML/CSP/accessibility gates across `79` repository invariant tests.
+   Precept pruned `44 -> 28` skills based on empirical session telemetry (`2,247` real sessions), enforcing `>= 2` incoming and outgoing `## Related Skills` handoffs, AST nesting depth `<= 3`, and strict HTML/CSP/accessibility gates across `80` repository invariant tests.
 
 4. **Built-In Code-Graph Routing & Zen Minimalism Reporting Pipeline**
-   `engram-first` routes static navigation (`callers`, `callees`, `impact`, `reuse`) through `eg` before broad file reads. Downstream reporting skills (`data-science`, `data-visualization`, `technical-reporting`, `html-report`, `ui-accessibility`, `ux-critic`) share one 3-tier token system and blocking structural validator (`check_html_report.py`).
+   Code-graph routing (`engram-first`) lives in the companion `engram` repository so CLI/MCP flags stay single-sourced. Downstream reporting skills (`data-science`, `data-visualization`, `technical-reporting`, `html-report`, `ui-accessibility`, `ux-critic`) share one 3-tier token system and blocking structural validator (`check_html_report.py`).
 
 5. **Zero-Dependency Multi-Host Bash Installer & Air-Gapped Packaging**
-   `setup.sh` installs atomically with timestamped backups across 7 host ecosystems (`antigravity`, `claude`, `codex`, `grok`, `opencode`, `zed`, `zcode`, plus the `portable` `~/.agents/skills` root and `--project`) without Node.js or Python runtime dependencies. `package.sh` builds deterministic `tar.gz` and `zip` bundles directly from `git archive HEAD`.
+   `setup.sh` installs atomically with timestamped backups across 7 host ecosystems (`antigravity`, `claude`, `codex`, `opencode`, `pi`, `zed`, `zcode`, plus the `portable` `~/.agents/skills` root and `--project`) without Node.js or Python runtime dependencies. `package.sh` builds deterministic `tar.gz` and `zip` bundles directly from `git archive HEAD`.
 
 ---
 
@@ -46,6 +47,7 @@ Precept is opinionated around Python, Rust, Flutter/Dart, data science, and disc
 
 | Your Goal | Better Fit | Why |
 | :--- | :--- | :--- |
+| Lowest billed tokens per task from one small skill, measured in agent loops | [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | Single `3.1 KB` skill with published cost results across five models; Precept has no published cost result yet (see `benchmarks/AGENTIC.md`). |
 | Install single community skills on demand across 70+ harnesses | [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | Purpose-built `npx skills` package manager with broad community registry. |
 | Lightweight TDD/worktree process with maximum community adoption | [`obra/superpowers`](https://github.com/obra/superpowers) | Focused 15-skill engineering loop, native plugin shims, largest ecosystem mindshare. |
 | Exhaustive Claude Code hooks, instincts, and subagent presets | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | Deep harness-specific hooks (`PreToolUse`/`PostToolUse`) and 328 specialized skills. |

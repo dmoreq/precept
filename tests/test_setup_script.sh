@@ -25,7 +25,7 @@ assert_not_contains() {
     fi
 }
 
-# Test 1: Default dry-run installs all 28 skills (including rust-pro, flutter-pro, engram-first).
+# Test 1: Default dry-run installs all 27 skills (including rust-pro, flutter-pro).
 OUT_DEFAULT="$("$REPO_DIR/setup.sh" --dry-run)"
 assert_contains "$OUT_DEFAULT" "skill rust-pro ->" "rust-pro was not synced by default"
 assert_contains "$OUT_DEFAULT" "skill flutter-pro ->" "flutter-pro was not synced by default"
@@ -33,7 +33,7 @@ assert_contains "$OUT_DEFAULT" "skill code-minimalism ->" "code-minimalism was n
 assert_contains "$OUT_DEFAULT" "skill debugging-and-error-recovery ->" "debugging-and-error-recovery was not synced"
 assert_contains "$OUT_DEFAULT" "skill ux-product-shaper ->" "ux-product-shaper was not synced"
 assert_contains "$OUT_DEFAULT" "skill design-system ->" "design-system was not synced"
-echo "  Default dry-run includes all 28 skills"
+echo "  Default dry-run includes all 27 skills"
 
 # Test 2: --without-rust skips rust-pro while keeping flutter-pro.
 OUT_NO_RUST="$("$REPO_DIR/setup.sh" --dry-run --without-rust)"
@@ -47,36 +47,19 @@ assert_not_contains "$OUT_NO_FLUTTER" "skill flutter-pro ->" "flutter-pro was sy
 assert_contains "$OUT_NO_FLUTTER" "skill rust-pro ->" "rust-pro was skipped with --without-flutter"
 echo "  --without-flutter skips Flutter skill"
 
-# Test 2c: --all includes all 28 skills.
+# Test 2c: --all includes all 27 skills.
 OUT_ALL="$("$REPO_DIR/setup.sh" --dry-run --all)"
 assert_contains "$OUT_ALL" "skill rust-pro ->" "--all did not include Rust"
 assert_contains "$OUT_ALL" "skill flutter-pro ->" "--all did not include Flutter"
-echo "  --all syncs all 28 skills"
-
-# Test 2d: --without-engram skips engram-first; default includes engram-first.
-assert_contains "$OUT_DEFAULT" "skill engram-first ->" "engram-first was not synced by default"
-OUT_NO_ENGRAM="$("$REPO_DIR/setup.sh" --dry-run --without-engram)"
-assert_not_contains "$OUT_NO_ENGRAM" "skill engram-first ->" "engram-first was synced with --without-engram"
-OUT_WITH_ENGRAM="$("$REPO_DIR/setup.sh" --dry-run --without-engram --with-engram)"
-assert_contains "$OUT_WITH_ENGRAM" "skill engram-first ->" "engram-first was not synced after --with-engram"
-# Test 2d1: legacy aw/eg aliases keep working.
-OUT_NO_AW="$("$REPO_DIR/setup.sh" --dry-run --without-aw)"
-assert_not_contains "$OUT_NO_AW" "skill engram-first ->" "engram-first was synced with --without-aw"
-OUT_WITH_AW="$("$REPO_DIR/setup.sh" --dry-run --without-engram --with-aw)"
-assert_contains "$OUT_WITH_AW" "skill engram-first ->" "engram-first was not synced after --with-aw"
-OUT_NO_EG="$("$REPO_DIR/setup.sh" --dry-run --without-eg)"
-assert_not_contains "$OUT_NO_EG" "skill engram-first ->" "engram-first was synced with --without-eg"
-OUT_WITH_EG="$("$REPO_DIR/setup.sh" --dry-run --without-engram --with-eg)"
-assert_contains "$OUT_WITH_EG" "skill engram-first ->" "engram-first was not synced after --with-eg"
-echo "  --without-engram skips engram-first, and all flag aliases are accepted"
+echo "  --all syncs all 27 skills"
 
 # Test 3: Filtered hosts that read ~/.agents/skills also install portable skills.
-for host in codex grok zed; do
+for host in codex pi zed; do
     OUT_HOST="$("$REPO_DIR/setup.sh" --dry-run --host "$host")"
     assert_contains "$OUT_HOST" "skill code-minimalism ->" "$host did not target portable skills"
     case "$host" in
         codex) AGENT_PATH=".codex/AGENTS.md" ;;
-        grok)  AGENT_PATH=".grok/AGENTS.md" ;;
+        pi)    AGENT_PATH=".pi/agent/AGENTS.md" ;;
         zed)   AGENT_PATH=".config/zed/AGENTS.md" ;;
     esac
     assert_contains "$OUT_HOST" "$AGENT_PATH" "$host rules file was not targeted"
@@ -87,7 +70,7 @@ assert_contains "$OUT_CODEX" ".codex/AGENTS.md" "codex was not listed in the sum
 echo "  Filtered hosts install the portable skill root"
 
 # Test 4: Invalid host values are rejected before any write.
-for bad in hermes portable,bogus; do
+for bad in hermes grok portable,bogus; do
     if OUT_BAD="$("$REPO_DIR/setup.sh" --dry-run --host "$bad" 2>&1)"; then
         fail "--host $bad was accepted"
     fi
@@ -107,13 +90,13 @@ echo "  Invalid host values are rejected"
 INSTALL_HOME="$TEST_HOME/install"
 HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
 SKILL_COUNT="$(find "$INSTALL_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$SKILL_COUNT" == "28" ]] || fail "portable install wrote $SKILL_COUNT skills, expected 28"
+[[ "$SKILL_COUNT" == "27" ]] || fail "portable install wrote $SKILL_COUNT skills, expected 27"
 [[ -f "$INSTALL_HOME/.agents/skills/.precept-managed" ]] || fail "portable install did not write a manifest"
 [[ ! -e "$INSTALL_HOME/.agents/skills/.agent-grimoire-managed" ]] || fail "portable install wrote the grimoire manifest"
 [[ ! -e "$INSTALL_HOME/.agents/skills/.agent-skills-managed" ]] || fail "portable install wrote the legacy manifest"
 [[ -d "$INSTALL_HOME/.agents/skills/rust-pro" ]] || fail "portable install missing rust-pro"
 [[ -d "$INSTALL_HOME/.agents/skills/flutter-pro" ]] || fail "portable install missing flutter-pro"
-echo "  Non-dry portable install writes 28 skills and a manifest"
+echo "  Non-dry portable install writes 27 skills and a manifest"
 
 # Test 5a: a pre-rename .agent-skills-managed manifest authorizes an update, then is replaced.
 LEGACY_HOME="$TEST_HOME/legacy"
@@ -143,18 +126,18 @@ grep -qxF "code-review" "$GRIMOIRE_DEST/.precept-managed" || fail "grimoire inst
 grep -Fq "name: code-review" "$GRIMOIRE_DEST/code-review/SKILL.md" || fail "grimoire manifest did not authorize the skill update"
 echo "  .agent-grimoire-managed migrates into .precept-managed and is removed"
 
-# Test 5b: --without-flutter installs 27 skills without flutter-pro.
+# Test 5b: --without-flutter installs 26 skills without flutter-pro.
 FLUTTER_HOME="$TEST_HOME/flutter"
 HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
 FLUTTER_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$FLUTTER_COUNT" == "28" ]] || fail "default install wrote $FLUTTER_COUNT skills, expected 28"
+[[ "$FLUTTER_COUNT" == "27" ]] || fail "default install wrote $FLUTTER_COUNT skills, expected 27"
 [[ -f "$FLUTTER_HOME/.agents/skills/flutter-pro/SKILL.md" ]] || fail "default install missing flutter-pro"
 [[ -f "$FLUTTER_HOME/.agents/skills/rust-pro/SKILL.md" ]] || fail "default install missing rust-pro"
 
 # Test 5c: running with --without-flutter revokes flutter-pro cleanly.
 HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable --without-flutter >/dev/null
 REVOKED_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$REVOKED_COUNT" == "27" ]] || fail "revoke left $REVOKED_COUNT skills, expected 27"
+[[ "$REVOKED_COUNT" == "26" ]] || fail "revoke left $REVOKED_COUNT skills, expected 26"
 [[ ! -e "$FLUTTER_HOME/.agents/skills/flutter-pro" ]] || fail "revoke kept flutter-pro"
 [[ -f "$FLUTTER_HOME/.agents/skills/code-review/SKILL.md" ]] || fail "revoke removed a base skill"
 echo "  Running with --without-flutter revokes flutter-pro"
@@ -252,10 +235,6 @@ OC_BACKUPS_BEFORE="$(find "$OC_HOME/.config/opencode" -maxdepth 1 -name 'AGENTS.
 HOME="$OC_HOME" "$REPO_DIR/setup.sh" --host opencode >/dev/null
 OC_BACKUPS_AFTER="$(find "$OC_HOME/.config/opencode" -maxdepth 1 -name 'AGENTS.md.bak.*' | wc -l | tr -d ' ')"
 [[ "$OC_BACKUPS_AFTER" == "1" ]] || fail "idempotent OpenCode rerun created another backup"
-HOME="$OC_HOME" "$REPO_DIR/setup.sh" --host opencode --without-engram >/dev/null
-if grep -Fq "## OpenCode MCP Tool Mapping" "$OC_RULES"; then
-    fail "--without-engram did not remove OpenCode MCP Tool Mapping"
-fi
 echo "  OpenCode MCP auto-detection, legacy cleanup, and idempotence work"
 
 # Test 13: scripts/clean-backups.sh dry-run and --yes respect scope and git-tracked guard.
@@ -298,7 +277,7 @@ Keep this custom Claude section.
 MD
 HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
 CLAUDE_SKILL_COUNT="$(find "$CLAUDE_HOME/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$CLAUDE_SKILL_COUNT" == "28" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 28"
+[[ "$CLAUDE_SKILL_COUNT" == "27" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 27"
 [[ -f "$CLAUDE_HOME/.claude/skills/.precept-managed" ]] || fail "claude install did not write a manifest"
 [[ ! -e "$CLAUDE_HOME/.agents/skills" ]] || fail "--host claude unexpectedly wrote portable skills"
 grep -Fq "# Global Agent Rules" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install did not write Global Agent Rules"

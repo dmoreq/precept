@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync Precept rules and skills to Antigravity, Claude Code, Grok Build, OpenCode, Codex, Zed, and ZCode.
+# Sync Precept rules and skills to Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode.
 # Default: user-global, installs all 28 skills. See --help.
 set -euo pipefail
 
@@ -16,10 +16,9 @@ FORCE=false
 MIRROR_NATIVE=false   # also copy skills into native host dirs (duplicates ~/.agents)
 HOSTS_FILTER=""       # empty = auto-detect
 HOSTS_FILTER_SET=false
-SUPPORTED_HOSTS=("portable" "antigravity" "claude" "grok" "opencode" "codex" "zed" "zcode")
+SUPPORTED_HOSTS=("portable" "antigravity" "claude" "opencode" "codex" "pi" "zed" "zcode")
 WITH_RUST=true        # include Rust skill (rust-pro) by default
 WITH_FLUTTER=true     # include Flutter/Dart skill (flutter-pro) by default
-WITH_ENGRAM=true      # include engram-first skill by default
 CHECK_TOOLS=false     # opt-in CLI tool status check
 INSTALL_TOOLS=false   # opt-in CLI tool installation
 
@@ -38,15 +37,13 @@ Install this repo's rules (AGENTS.md) and skills to coding agents.
 Options:
   --project          Install into the current directory (.agents/skills, AGENTS.md)
   --user             Install user-global (default)
-  --host LIST        Comma-separated: antigravity,claude,grok,opencode,codex,zed,zcode,portable
-                     Default: portable + antigravity always; claude/grok/opencode/codex/zed/zcode if detected
+  --host LIST       Comma-separated: antigravity,claude,opencode,codex,pi,zed,zcode,portable
+                     Default: portable + antigravity always; claude/opencode/codex/pi/zed/zcode if detected
   --with-rust        Include Rust skill (rust-pro). Default: enabled.
   --without-rust     Skip Rust skill.
   --with-flutter     Include Flutter/Dart skill (flutter-pro). Default: enabled.
   --without-flutter  Skip Flutter/Dart skill.
-  --with-engram      Include engram-first skill (default).
-  --without-engram   Skip engram-first skill (for environments without eg).
-  --all              Include Rust, Flutter/Dart, and Engram skills (all 28; same as default).
+  --all              Include Rust and Flutter/Dart skills (all 27; same as default).
   --link             Symlink skill folders from this repo (dev). Default is copy.
   --mirror-native    Also copy skills into native host dirs (duplicates ~/.agents/skills; for old hosts)
   --check-tools      Check status of recommended CLI tools after sync (offline)
@@ -78,10 +75,6 @@ detected_claude() {
     [[ -d "$HOME/.claude" ]] || have_cmd claude
 }
 
-detected_grok() {
-    [[ -d "$HOME/.grok" ]] || have_cmd grok
-}
-
 detected_opencode() {
     [[ -d "$HOME/.config/opencode" ]] || [[ -d "$HOME/.opencode" ]] || have_cmd opencode
 }
@@ -92,6 +85,10 @@ detected_codex() {
 
 detected_zed() {
     [[ -d "$HOME/.config/zed" ]] || have_cmd zed || [[ -d "/Applications/Zed.app" ]]
+}
+
+detected_pi() {
+    [[ -d "$HOME/.pi" ]]
 }
 
 detected_zcode() {
@@ -114,19 +111,12 @@ is_flutter_skill() {
     return 1
 }
 
-is_engram_skill() {
-    [[ "$1" == "engram-first" ]]
-}
-
 should_skip_skill() {
     local name="$1"
     if ! $WITH_RUST && is_rust_skill "$name"; then
         return 0
     fi
     if ! $WITH_FLUTTER && is_flutter_skill "$name"; then
-        return 0
-    fi
-    if ! $WITH_ENGRAM && is_engram_skill "$name"; then
         return 0
     fi
     return 1
@@ -141,7 +131,7 @@ host_wanted() {
         # These hosts read ~/.agents/skills and have no native skill root.
         if [[ "$name" == "portable" ]]; then
             case ",$HOSTS_FILTER," in
-                *",grok,"*|*",opencode,"*|*",codex,"*|*",zed,"*) return 0 ;;
+                *",opencode,"*|*",codex,"*|*",pi,"*|*",zed,"*) return 0 ;;
             esac
         fi
         return 1
@@ -149,9 +139,9 @@ host_wanted() {
     case "$name" in
         portable|antigravity) return 0 ;;
         claude)   detected_claude || $FORCE ;;
-        grok)     detected_grok || $FORCE ;;
         opencode) detected_opencode || $FORCE ;;
         codex)    detected_codex || $FORCE ;;
+        pi)       detected_pi || $FORCE ;;
         zed)      detected_zed || $FORCE ;;
         zcode)    detected_zcode || $FORCE ;;
         *)        return 1 ;;
@@ -457,7 +447,7 @@ PY
     local staged_rules
     staged_rules="$(mktemp "${TMPDIR:-/tmp}/precept-opencode-rules.XXXXXX")"
     cat "$RULES_FILE" > "$staged_rules"
-    if $WITH_ENGRAM && [[ "$oc_has_engram" == "1" ]]; then
+    if [[ "$oc_has_engram" == "1" ]]; then
         cat >> "$staged_rules" <<'EOF'
 
 ## OpenCode MCP Tool Mapping
@@ -518,8 +508,6 @@ while [[ $# -gt 0 ]]; do
         --without-rust) WITH_RUST=false; shift ;;
         --with-flutter) WITH_FLUTTER=true; shift ;;
         --without-flutter) WITH_FLUTTER=false; shift ;;
-        --with-engram|--with-aw|--with-eg) WITH_ENGRAM=true; shift ;;
-        --without-engram|--without-aw|--without-eg) WITH_ENGRAM=false; shift ;;
         --all)     WITH_RUST=true; WITH_FLUTTER=true; shift ;;
         --link)    MODE="link"; shift ;;
         --mirror-native) MIRROR_NATIVE=true; shift ;;
@@ -578,11 +566,6 @@ if $WITH_FLUTTER; then
 else
     log "    flutter skills: skipped (pass --with-flutter to enable)"
 fi
-if $WITH_ENGRAM; then
-    log "    engram skill: enabled (engram-first; default; pass --without-engram to skip)"
-else
-    log "    engram skill: skipped (pass --with-engram to enable)"
-fi
 $DRY_RUN && log "    dry-run:     yes"
 log "========================================================"
 
@@ -601,7 +584,7 @@ if [[ "$SCOPE" == "project" ]]; then
     install_rules_file "$PROJECT_AGENTS" "$RULES_FILE"
     INSTALLED+=("project|$PROJECT_AGENTS|$PROJECT_SKILLS")
 else
-    # Portable skill root (~/.agents/skills) scanned by Grok, Codex, Zed, and OpenCode.
+    # Portable skill root (~/.agents/skills) scanned by Codex, OpenCode, Pi, Zed, and ZCode.
     if host_wanted portable; then
         DEST="$HOME/.agents/skills"
         log "==> [portable] ~/.agents/skills"
@@ -628,20 +611,6 @@ else
         log "==> [claude] skipped (Claude Code not detected; pass --force or --host claude)"
     fi
 
-    if host_wanted grok; then
-        log "==> [grok] ~/.grok/AGENTS.md (skills via ~/.agents/skills)"
-        install_rules_file "$HOME/.grok/AGENTS.md" "$RULES_FILE"
-        if $MIRROR_NATIVE; then
-            sync_skills "$HOME/.grok/skills"
-            INSTALLED+=("grok|$HOME/.grok/AGENTS.md|$HOME/.grok/skills + ~/.agents/skills")
-        else
-            prune_our_skills "$HOME/.grok/skills"
-            INSTALLED+=("grok|$HOME/.grok/AGENTS.md|~/.agents/skills")
-        fi
-    elif [[ -z "$HOSTS_FILTER" ]]; then
-        log "==> [grok] skipped (Grok not detected)"
-    fi
-
     if host_wanted opencode; then
         log "==> [opencode] ~/.config/opencode/AGENTS.md (skills via ~/.agents/skills)"
         write_opencode_rules
@@ -664,6 +633,14 @@ else
         log "==> [codex] skipped (Codex not detected)"
     fi
 
+    if host_wanted pi; then
+        log "==> [pi] ~/.pi/agent/AGENTS.md (skills via ~/.agents/skills)"
+        install_rules_file "$HOME/.pi/agent/AGENTS.md" "$RULES_FILE"
+        INSTALLED+=("pi|$HOME/.pi/agent/AGENTS.md|~/.agents/skills")
+    elif [[ -z "$HOSTS_FILTER" ]]; then
+        log "==> [pi] skipped (Pi not detected; pass --force or --host pi)"
+    fi
+
     if host_wanted zed; then
         log "==> [zed] ~/.config/zed/AGENTS.md (skills via ~/.agents/skills)"
         install_rules_file "$HOME/.config/zed/AGENTS.md" "$RULES_FILE"
@@ -684,7 +661,7 @@ fi
 
 log "========================================================"
 if [[ ${#INSTALLED[@]} -eq 0 ]]; then
-    log "Nothing installed. Use --force or --host antigravity,claude,grok,opencode,codex,zed,zcode,portable"
+    log "Nothing installed. Use --force or --host antigravity,claude,opencode,codex,pi,zed,zcode,portable"
     exit 1
 fi
 log "Done. Restart each agent session so it re-scans skills."
@@ -699,7 +676,7 @@ log "Verify:"
 log "  Antigravity: ask which skills are available, or /skills
   Claude Code: ask which skills are available, or /skills"
 log "  Codex:       ask which skills are available, /skills, or codex exec 'What skills are installed?'"
-log "  Grok Build:  grok inspect"
+log "  Pi:          ask which skills are available, or /skill:<name>"
 log "  Zed:         ask which skills are available in the Agent Panel, or /skills"
 log "  OpenCode:    opencode debug config"
 log "  ZCode:       Settings → Skills, or ask which skills are available"

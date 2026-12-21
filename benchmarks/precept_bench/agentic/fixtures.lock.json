@@ -1,0 +1,31 @@
+{
+  "repo": "nagisanzenin/nonhuman",
+  "commit": "15ac264fea8b4d6df18132a971ba373730824aa9",
+  "prefix": "bench/fixtures/py/",
+  "license": "MIT (c) 2026 Quan Duong",
+  "files": {
+    "app/notesvc/__init__.py": "42c49886445d0f74bef40283de6d575bdf7a4bc58082d2d6f0a641fef5e68a8c",
+    "app/notesvc/api.py": "1e393d247fe31be6518ed21df3f4605882a24599072834b6276670097dd3ebfb",
+    "app/notesvc/auth.py": "31e58f02c82410d2f3d0e5e00b2864deaaa9c2d8f3a9132f098050c00c60547f",
+    "app/notesvc/db.py": "f9804a499fa852fd70706d445b1635cb3255881fa46401ec62b9dfbfc6bbb36d",
+    "app/notesvc/errors.py": "773c51c2f33ddb00ca71a9de9c447f3a27aa4d888ec89c2e732c1247ff7e6af9",
+    "app/notesvc/service.py": "04cc3b6073fe6237631a8f5a6b2848f802a4c460a9c9000f696db0c0ac16ab5b",
+    "app/notesvc/storage.py": "8953b0182f67947a58d47101c4a57879455ce90e7a53f4093ead6743ff1d68a0",
+    "app/notesvc/validation.py": "a420727ed875b75b0ff56e0dbd3aea4831d531f8def59176b5d643e298e8e32d",
+    "app/tests/conftest.py": "c14e668d5405e68ee34b3572ef50e8f3733343c7d3c4f80ab3205bb851928afe",
+    "app/tests/test_notesvc.py": "388212b9611a2f177ad9c7bddfa308a06f926315450b363b65d958da240c2f53",
+    "hidden/conftest.py": "f78e8378bcbe211b3de2d5cfb506a97981656da5e914fbcf0bd60489287137b8",
+    "hidden/support.py": "0533c426cf00d9bc5e1c32b096e24e10b044ac95a74ddfacfe40ea447bc58b69",
+    "hidden/test_t1.py": "303746f9401e4f9b88f7583cc4f449b148f62b11b9c756f86843866106ffc2d5",
+    "hidden/test_t2.py": "d2a94334de1dd5f3ee04c9b421766a02c56871bbe472ddecd895312251a650e2",
+    "hidden/test_t3.py": "afa4e22090752264c1431fc0549fa37a27d9c669553911973dd9b23c29219d23",
+    "hidden/test_t4.py": "8514f117f35a726656f43e99972dfc0420b8134854625838e745435d88564fc0",
+    "hidden/test_t5.py": "463e2e41234e862ed4ae13ed1e5def8b32e1d7b213b54b95c73e3bd5245c187a",
+    "hidden/test_t6.py": "a7a7c9952e95ea667e6c9746cf6ffd32b8d05888d05f3fec110fbba77d034f1d",
+    "hidden/test_t7.py": "52489cb088f27d0c5c1d5e6de6ec9b7b557b8611db4a821ed21ad2a5da61e077",
+    "hidden/test_t8.py": "008e93d5fc9b37a09a2a81d0e9b421d3e0cb43f201e1c67327bcbea79723f540",
+    "run_hidden.sh": "f1084a20a9ed448f9da182bb7a4f40f38172f8e4c1383fae31574a7ee7faa542",
+    "run_hidden_py.py": "a040b3c055d884155d537a46f02efc6a9bd895494462079f2ae5794f1272edfb",
+    "tasks.json": "745d3f8b173a3077b13bdbf7952662bdbe7c48fc23cf5c2853d13833a94e4196"
+  }
+}

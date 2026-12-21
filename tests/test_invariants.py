@@ -249,6 +249,29 @@ def test_artifact_paths_use_iso_dates():
     assert "docs/reports/YYYY-MM-DD_ux-critique_" in critic
 
 
+def test_call_economy_rules_and_failure_modes():
+    """Call-economy kernel rules exist and each has a documented failure mode and guard."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+    failure_modes = (REPO_DIR / "FAILURE_MODES.md").read_text(encoding="utf-8")
+    keys = (
+        "Call batching",
+        "Quiet output",
+        "Contract preservation",
+        "check each requirement against the diff",
+        "with no caller/reuse lookup needed",
+    )
+    for key in keys:
+        assert key in rules, f"rules/AGENTS.md is missing the '{key}' rule"
+    for row in (
+        "Call batching",
+        "Quiet output",
+        "Requirement-vs-diff check",
+        "Contract preservation",
+        "Scoped direct-read bypass",
+    ):
+        assert f"| {row}" in failure_modes, f"FAILURE_MODES.md is missing a row for '{row}'"
+
+
 def test_no_claude_or_plugin_escape_hatches():
     """Verify the consolidated suite has no Claude-specific or legacy plugin escape hatches."""
     forbidden = [
@@ -1216,7 +1239,7 @@ def test_setup_flags_and_hosts_are_documented():
     """Usage, README, and validation agree on hosts and flags."""
     setup = (REPO_DIR / "setup.sh").read_text(encoding="utf-8")
     readme = (REPO_DIR / "README.md").read_text(encoding="utf-8")
-    hosts = ("portable", "antigravity", "grok", "opencode", "codex", "zed", "zcode")
+    hosts = ("portable", "antigravity", "opencode", "codex", "pi", "zed", "zcode")
     for host in hosts:
         assert host in setup, f"setup.sh does not know host {host}"
         assert host in readme, f"README does not document host {host}"
@@ -1229,8 +1252,6 @@ def test_setup_flags_and_hosts_are_documented():
         "--without-rust",
         "--with-flutter",
         "--without-flutter",
-        "--with-engram",
-        "--without-engram",
         "--all",
         "--link",
         "--mirror-native",
@@ -1292,7 +1313,6 @@ def test_cli_tool_preferences_rule_and_skills():
         assert tool in rules, f"rules/AGENTS.md missing CLI tool preference '{tool}'"
 
     skill_markers = {
-        "engram-first": ("fd", "ast-grep"),
         "codebase-minimalism": ("tokei", "ast-grep"),
         "code-minimalism": ("ast-grep",),
         "precommit-initialization": ("gitleaks", "shellcheck"),
@@ -1321,7 +1341,7 @@ def test_completion_contract_backup_and_navigation_invariants():
         "## 2. Project Behavior & Constraints",
         "## 3. Code Quality & Verification",
         "## 4. Safety & Workspace Hygiene",
-        "## 5. Skill Dispatch Map (28 Skills Across 6 Clusters)",
+        "## 5. Skill Dispatch Map (27 Skills Across 6 Clusters)",
     ):
         assert header in rules, f"Missing canonical section header: {header}"
 

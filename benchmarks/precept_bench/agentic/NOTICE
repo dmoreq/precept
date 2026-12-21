@@ -1,0 +1,6 @@
+The fixture application `notesvc`, its hidden tests, and `tasks.json` are not part of this repository.
+`python -m precept_bench.agentic fetch` downloads them at run time from
+https://github.com/nagisanzenin/nonhuman at the commit pinned in `fixtures.lock.json`
+and verifies each file against its SHA-256 before use.
+
+Source license: MIT, Copyright (c) 2026 Quan Duong.
