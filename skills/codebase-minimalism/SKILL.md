@@ -67,7 +67,6 @@ Stop after writing the plan.
 - Enum replacements must preserve external default values.
 
 ## Related Skills
-- Use **engram-first** (`eg reuse`, `eg impact`, `eg callers`) for fast static index queries.
 - Use **code-minimalism** to execute approved local simplification or YAGNI rewrites.
 - Use **deprecation-migration** when removing public symbols, shims, or dead code.
 - Use **python-testing** to lock inputs/outputs before editing; **debugging-and-error-recovery** for final verification discipline.

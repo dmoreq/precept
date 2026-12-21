@@ -55,9 +55,9 @@ def test_catalog_and_placebo_map() -> None:
     import re
 
     catalog = load_catalog()
-    assert len(catalog) == 28
+    assert len(catalog) == 27
     pmap = generate_placebo_map(out_path=None)
-    assert len(pmap) == 28
+    assert len(pmap) == 27
     clusters = skill_to_cluster_map()
     for skill, entry in pmap.items():
         placebo = entry["placebo"]

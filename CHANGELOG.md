@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **`engram-first` skill (`skills/engram-first/`)**: Migrated to the companion `engram` repository (`engram/skills/engram-first/SKILL.md`) as the single canonical owner, mirroring the `colab-operator` migration (`v4.5.1`). Synced the `v5.0.1` `hybrid-read-scoped` bypass, contrastive `Not for ...` frontmatter boundary, and portable `eg --help` CLI hint upstream.
+- **Installer flags (`setup.sh`)**: Removed `WITH_ENGRAM`, `is_engram_skill()`, `--with-engram` / `--without-engram` (and legacy `--with-aw`/`--with-eg` aliases). OpenCode MCP Tool Mapping is now auto-detected purely from `opencode.json`.
+
+### Changed
+- **Catalog count (`28 -> 27` skills)**: Updated `rules/AGENTS.md` §3 (referencing the external `engram-first` skill when `eg` is installed) and §5 (`27 Skills Across 6 Clusters`), related-skill handoffs (`algorithm-optimization`, `code-minimalism`, `codebase-minimalism`, `python-performance`, `code-review`), `README.md`, `COMPARISON.md`, `tests/test_invariants.py`, and `tests/test_setup_script.sh`. Locked `prereg-v1` (`v5.0.0`, `benchmarks/cases/LOCK.json`) remains untouched as a historical `28`-skill baseline.
+
 ## [5.0.1] - 2026-12-21
 
 ### Added
