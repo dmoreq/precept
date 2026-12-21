@@ -39,7 +39,7 @@ Apply these rules in every workspace. Repository-specific conventions live in th
 
 ## 3. Code Quality & Verification
 - **Code Navigation Invariant** (repo/multi-file code tasks; skip cleanly on standalone snippet/non-repo questions):
-  Follow **`engram-first`** and query `eg` (prefer MCP `engram`, else CLI `eg`) before full-file reads or broad greps; for 1–2 known short files (<= 800 lines) with no caller/reuse lookup needed (and never skipping Compliance Gate checks when `.engram/index.db` exists), read directly. **Index Precondition**: check `.engram/index.db` first (`eg build` if missing); on `exit 2`, retry with qualified `Class.method`; on unsupported/non-repo targets, fall back to `rg`/`fd` and state the skip reason. **Compliance Gate**: run `eg mem query "<terms>" --limit 5 --max-bytes 2048` (`mem_touch` `[stale-ref]`) and `eg search` before authoring helpers; run `eg build`, `eg reuse --judge`, `eg impact --diff --co-change`, and `eg mem write` after edits. State `eg` calls used (or one-line skip reason) in the closing reply.
+  If the `engram` `engram-first` skill and `eg` are installed, query `eg` (prefer MCP `engram`, else CLI `eg`) before full-file reads or broad greps; for 1–2 known short files (<= 800 lines) with no caller/reuse lookup needed (and never skipping Compliance Gate checks when `.engram/index.db` exists), read directly. **Index Precondition**: check `.engram/index.db` first (`eg build` if missing); on `exit 2`, retry with qualified `Class.method`; on unsupported/non-repo targets, fall back to `rg`/`fd` and state the skip reason. **Compliance Gate**: run `eg mem query "<terms>" --limit 5 --max-bytes 2048` (`mem_touch` `[stale-ref]`) and `eg search` before authoring helpers; run `eg build`, `eg reuse --judge`, `eg impact --diff --co-change`, and `eg mem write` after edits. State `eg` calls used (or one-line skip reason) in the closing reply.
 - **CLI Tool Preferences (Shell Execution)**:
   Prefer built-in structured tools first. In shell commands, use `rg` over `grep`, `fd` over `find`, `jq`/`yq` for JSON/YAML/TOML, `sg` (`ast-grep`) for multi-file AST codemods, `bat` only for human terminal output, `delta` for human diff review, and `gh`/`glab` for PR/MR/CI queries.
 - **Acceptance Criteria First**: On implementation or multi-step tasks, state checkable acceptance criteria (reproducing test or command) before editing.
@@ -61,7 +61,7 @@ Apply these rules in every workspace. Repository-specific conventions live in th
 - **Backup Expiry & Cleanup**: Delete untracked backups older than `24 hours` matching `*.bak.<8+ digits>` (or `*.bak` in `~/.config`, `~/.local`, `.tmp/`) after confirming `git ls-files --error-unmatch` fails—Never match git-tracked files, `.git/`, toolchains, or user-kept backups (`scripts/clean-backups.sh --yes` if installed). Skip deletion in read-only reviews.
 - **Artifact Path Containment**: Generated paths with `<topic>`/`<feature>` slugs must match `^[a-z0-9]+(-[a-z0-9]+)*$` (reject `/`, `\`, `..`, leading `.`, drive prefixes) and confirm resolved path stays inside `docs/reports/` or `docs/designs/`.
 
-## 5. Skill Dispatch Map (28 Skills Across 6 Clusters)
+## 5. Skill Dispatch Map (27 Skills Across 6 Clusters)
 Skip formal reports for one-off answers; prefer in-chat text/tables. Load the owning `SKILL.md` when a task matches:
 
 | Cluster | Skill | Owns |
@@ -76,8 +76,7 @@ Skip formal reports for one-off answers; prefer in-chat text/tables. Load the ow
 | | `codebase-contracts` | Directory README contracts (`Peanuts`/`Hay`) and spec-vs-code drift checks |
 | | `deprecation-migration` | Sunsetting legacy APIs/shims safely without breaking consumers |
 | | `precommit-initialization` | Pre-commit/pre-push hook pipelines, `.gitignore` bloat catalogs, hygiene gates |
-| **Process & Research** | `engram-first` | `eg` graph navigation, `eg search`/`reuse`, and `eg mem` durable directives |
-| | `debugging-and-error-recovery` | Failure triage (`reproduce -> localize -> reduce -> fix -> guard`) and verify-and-stop |
+| **Process & Research** | `debugging-and-error-recovery` | Failure triage (`reproduce -> localize -> reduce -> fix -> guard`) and verify-and-stop |
 | | `doubt-driven-development` | Adversarial pre-commit/pre-lock stress testing of non-trivial decisions |
 | | `spec-driven-design` | Clarification, 6-lens brainstorm, and `FeatureRange`/`DetailedRange` design specs |
 | | `tech-research` | SOTA/approach surveys, external benchmarks, and Context7 library doc lookups |

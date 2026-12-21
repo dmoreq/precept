@@ -40,7 +40,6 @@ Keep review-only requests read-only. Implement fixes through the language skill 
 - Prove artifact reachability using the loader's true resolution paths rather than flat directory probes.
 
 ## Related Skills
-- Use **engram-first** to map change blast radius, reverse call closures, and call route impact (`eg callers`, `eg callees`, `eg impact`).
 - Use **python-pro** to apply the requested fix in the language idiomatic to the codebase.
 - Use **code-minimalism** when the diff contains bloat, unrequested abstractions, or messy control flow that needs behavior-preserving simplification.
 - Use **codebase-minimalism** when the user asks to slim, debloat, reduce LOC, or audit a codebase for Fowler smells or cross-module duplication.

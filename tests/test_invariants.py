@@ -1252,8 +1252,6 @@ def test_setup_flags_and_hosts_are_documented():
         "--without-rust",
         "--with-flutter",
         "--without-flutter",
-        "--with-engram",
-        "--without-engram",
         "--all",
         "--link",
         "--mirror-native",
@@ -1315,7 +1313,6 @@ def test_cli_tool_preferences_rule_and_skills():
         assert tool in rules, f"rules/AGENTS.md missing CLI tool preference '{tool}'"
 
     skill_markers = {
-        "engram-first": ("fd", "ast-grep"),
         "codebase-minimalism": ("tokei", "ast-grep"),
         "code-minimalism": ("ast-grep",),
         "precommit-initialization": ("gitleaks", "shellcheck"),
@@ -1344,7 +1341,7 @@ def test_completion_contract_backup_and_navigation_invariants():
         "## 2. Project Behavior & Constraints",
         "## 3. Code Quality & Verification",
         "## 4. Safety & Workspace Hygiene",
-        "## 5. Skill Dispatch Map (28 Skills Across 6 Clusters)",
+        "## 5. Skill Dispatch Map (27 Skills Across 6 Clusters)",
     ):
         assert header in rules, f"Missing canonical section header: {header}"
 

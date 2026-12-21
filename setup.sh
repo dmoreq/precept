@@ -19,7 +19,6 @@ HOSTS_FILTER_SET=false
 SUPPORTED_HOSTS=("portable" "antigravity" "claude" "opencode" "codex" "pi" "zed" "zcode")
 WITH_RUST=true        # include Rust skill (rust-pro) by default
 WITH_FLUTTER=true     # include Flutter/Dart skill (flutter-pro) by default
-WITH_ENGRAM=true      # include engram-first skill by default
 CHECK_TOOLS=false     # opt-in CLI tool status check
 INSTALL_TOOLS=false   # opt-in CLI tool installation
 
@@ -44,9 +43,7 @@ Options:
   --without-rust     Skip Rust skill.
   --with-flutter     Include Flutter/Dart skill (flutter-pro). Default: enabled.
   --without-flutter  Skip Flutter/Dart skill.
-  --with-engram      Include engram-first skill (default).
-  --without-engram   Skip engram-first skill (for environments without eg).
-  --all              Include Rust, Flutter/Dart, and Engram skills (all 28; same as default).
+  --all              Include Rust and Flutter/Dart skills (all 27; same as default).
   --link             Symlink skill folders from this repo (dev). Default is copy.
   --mirror-native    Also copy skills into native host dirs (duplicates ~/.agents/skills; for old hosts)
   --check-tools      Check status of recommended CLI tools after sync (offline)
@@ -114,19 +111,12 @@ is_flutter_skill() {
     return 1
 }
 
-is_engram_skill() {
-    [[ "$1" == "engram-first" ]]
-}
-
 should_skip_skill() {
     local name="$1"
     if ! $WITH_RUST && is_rust_skill "$name"; then
         return 0
     fi
     if ! $WITH_FLUTTER && is_flutter_skill "$name"; then
-        return 0
-    fi
-    if ! $WITH_ENGRAM && is_engram_skill "$name"; then
         return 0
     fi
     return 1
@@ -457,7 +447,7 @@ PY
     local staged_rules
     staged_rules="$(mktemp "${TMPDIR:-/tmp}/precept-opencode-rules.XXXXXX")"
     cat "$RULES_FILE" > "$staged_rules"
-    if $WITH_ENGRAM && [[ "$oc_has_engram" == "1" ]]; then
+    if [[ "$oc_has_engram" == "1" ]]; then
         cat >> "$staged_rules" <<'EOF'
 
 ## OpenCode MCP Tool Mapping
@@ -518,8 +508,6 @@ while [[ $# -gt 0 ]]; do
         --without-rust) WITH_RUST=false; shift ;;
         --with-flutter) WITH_FLUTTER=true; shift ;;
         --without-flutter) WITH_FLUTTER=false; shift ;;
-        --with-engram|--with-aw|--with-eg) WITH_ENGRAM=true; shift ;;
-        --without-engram|--without-aw|--without-eg) WITH_ENGRAM=false; shift ;;
         --all)     WITH_RUST=true; WITH_FLUTTER=true; shift ;;
         --link)    MODE="link"; shift ;;
         --mirror-native) MIRROR_NATIVE=true; shift ;;
@@ -577,11 +565,6 @@ if $WITH_FLUTTER; then
     log "    flutter skills: enabled (flutter-pro; default; pass --without-flutter to skip)"
 else
     log "    flutter skills: skipped (pass --with-flutter to enable)"
-fi
-if $WITH_ENGRAM; then
-    log "    engram skill: enabled (engram-first; default; pass --without-engram to skip)"
-else
-    log "    engram skill: skipped (pass --with-engram to enable)"
 fi
 $DRY_RUN && log "    dry-run:     yes"
 log "========================================================"

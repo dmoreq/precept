@@ -10,13 +10,13 @@
 
 **Makes your coding agent follow one consistent set of engineering rules and skills, whichever agent you use.**
 
-Precept is a portable rules kernel (`13.9 KB`) and `28`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
+Precept is a portable rules kernel (`13.8 KB`) and `27`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
 
 ## Try it in 30 seconds
 
 ```bash
 git clone https://github.com/dmoreq/precept && mkdir my-repo && cd my-repo
-../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (28 skills), nothing else
+../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (27 skills), nothing else
 ```
 
 Open the folder in Claude Code, Codex, OpenCode, Pi, Zed, ZCode, or any host that reads `AGENTS.md`, and ask which skills are available.
@@ -34,9 +34,9 @@ Skills install into `~/.agents/skills` (scanned by Codex, OpenCode, Pi, Zed, and
 
 ```bash
 chmod +x setup.sh
-./setup.sh                    # Installs all 28 skills + rules/AGENTS.md by default
-./setup.sh --without-rust     # 27 of 28: skips rust-pro
-./setup.sh --without-flutter  # 27 of 28: skips flutter-pro
+./setup.sh                    # Installs all 27 skills + rules/AGENTS.md by default
+./setup.sh --without-rust     # 26 of 27: skips rust-pro
+./setup.sh --without-flutter  # 26 of 27: skips flutter-pro
 ./setup.sh --project          # Install into current repo (.agents/skills + AGENTS.md)
 ```
 
@@ -61,9 +61,7 @@ chmod +x setup.sh
 ./setup.sh --without-rust           # skip Rust skill
 ./setup.sh --with-flutter           # include Flutter/Dart skill (default)
 ./setup.sh --without-flutter        # skip Flutter/Dart skill
-./setup.sh --with-engram            # include engram-first skill (default)
-./setup.sh --without-engram         # skip engram-first skill (for environments without eg)
-./setup.sh --all                    # include all 28 skills (same as default)
+./setup.sh --all                    # include all 27 skills (same as default)
 ./setup.sh --dry-run                # print destinations only
 ./setup.sh --host pi,codex          # subset of hosts; portable root is auto-included
 ./setup.sh --project                # current repo: .agents/skills + AGENTS.md
@@ -103,7 +101,6 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | **`deprecation-migration`** | Safely sunset, replace, and migrate legacy APIs/systems using Strangler, Adapter, and Feature Flags. |
 | **`design-system`** | Build minimalist 3-tier W3C DTCG tokens, 13 curated archetypes, 4 typographic voices, 6 layout geometries, and dual themes. |
 | **`doubt-driven-development`** | Adversarial review to stress-test high-risk decisions and uncover unstated assumptions. |
-| **`engram-first`** | Routing policy for code agents with the `eg` code index: callers, callees, impact, paths, helper search, reuse, and memory. |
 | **`flutter-pro`** | End-to-end Dart 3 & Flutter engineering: sealed classes, Riverpod/BLoC, GoRouter, adaptive UI/a11y, tests, Impeller, CI. |
 | **`html-report`** | Single-file, self-contained HTML reports with blocking visual gate, 13 presets, dual-theme tokens, and print/PDF fidelity. |
 | **`plotly-dash`** | Production-grade Plotly Dash apps with modular layouts, disciplined callbacks, state hygiene & performance. |
@@ -126,9 +123,9 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 
 | Pillar | Verified Metric | Source |
 | :--- | :--- | :--- |
-| **Micro-Kernel Size** | `13,918` B (`96` lines, `-43.7%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
-| **Empirical Skill Pack** | `28` skills (`64` references, `4` scripts), consolidated from `44` via `2,247` real sessions | [`skills/`](skills/) |
-| **Automated Invariants** | `80` repository pytest invariants + `26` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
+| **Micro-Kernel Size** | `13,850` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| **Empirical Skill Pack** | `27` skills (`64` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
+| **Automated Invariants** | `80` repository pytest invariants + `34` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
 | **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
 > **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
@@ -161,7 +158,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 
 | Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
 | :--- | ---: | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | Micro-kernel + `28` graph-linked skills | **Yes (`13.9 KB`)** | **Yes (`80` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
+| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`13.8 KB`)** | **Yes (`80` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
@@ -177,7 +174,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 ```text
 precept/
 ├── rules/
-│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.9 KB)
+│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.8 KB)
 ├── skills/
 │   ├── algorithm-optimization/        # Systematic KPI & algorithm improvement loop (+ 4 references)
 │   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 2 references)
@@ -191,7 +188,6 @@ precept/
 │   ├── deprecation-migration/         # Safe removal, replacement & sunsetting of legacy APIs (+ 2 references)
 │   ├── design-system/                 # 3-tier DTCG tokens, component specs & dual themes (+ 2 references)
 │   ├── doubt-driven-development/      # Adversarial review of non-trivial architectural choices (+ 1 reference)
-│   ├── engram-first/                  # Fast code-intelligence routing (eg CLI & engram MCP)
 │   ├── flutter-pro/                   # Dart 3 & Flutter architecture, state, GoRouter, UI/a11y, tests & CI (+ 8 references)
 │   ├── html-report/                   # Single-file HTML reports, visual gate & print-ready PDF (+ 2 references, script)
 │   ├── plotly-dash/                   # Interactive Python data apps with Plotly Dash
@@ -218,7 +214,7 @@ precept/
 │   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
 ├── COMPARISON.md                    # 10-repo landscape matrix, differentiators & honest trade-offs
 ├── CHANGELOG.md                     # Keep a Changelog version history & release notes
-├── setup.sh                         # Unified setup (installs all 28 skills by default; see --help)
+├── setup.sh                         # Unified setup (installs all 27 skills by default; see --help)
 ├── package.sh                       # Offline distribution packager (tar.gz & zip)
 └── README.md
 ```
@@ -241,7 +237,7 @@ precept/
 | Tone, no emoji, LaTeX minimization, ASD-STE100, git/secrets, memory safety, temp files, backup expiry, strict `.gitignore` & index hygiene | `rules/AGENTS.md` §1 & §4 | Skills |
 | YAGNI Code Generation Ladder, subagent delegation & Completion Contract | `rules/AGENTS.md` §1–§3 | Skills |
 | Stop-the-line debugging triage & verify-and-stop completion | `debugging-and-error-recovery` | Ongoing loops, mid-plan pauses |
-| Static code graph navigation, helper discovery, duplicate detection | `engram-first` | Broad grep loops, full file reads |
+| Static code graph navigation, helper discovery, duplicate detection | `engram-first` (external `engram` repo) | Broad grep loops, full file reads |
 | Python architecture, modern 3.12+ idioms (`uv`, `ruff`, `pyright`), and concurrency | `python-pro` | Profiling (`python-performance`), review (`code-review`) |
 | Runtime, memory, and I/O profiling | `python-performance` | Accuracy/F1 KPI loops (`algorithm-optimization`) |
 | Pytest suites, fixtures, mocks, golden-set audits | `python-testing` | Feature implementation (`python-pro`) |
@@ -275,7 +271,6 @@ precept/
 
 | Domain | Skill | Input | Output / Handoff | Mode |
 | :--- | :--- | :--- | :--- | :--- |
-| **Navigation** | **`engram-first`** | Repo symbol/impact/reuse query | `python-pro`, `code-review`, `codebase-minimalism` | **Default on code repos** |
 | **Discovery** | **`tech-research`** | SOTA alternatives or version-sensitive docs | `spec-driven-design`, `doubt-driven-development`, `python-pro`, `technical-reporting` | Optional |
 | **Discovery** | **`codebase-contracts`** | Unknown codebase state or stale docs | `spec-driven-design`, `code-review` (drift), `debugging-and-error-recovery` | Optional |
 | **Decision** | **`spec-driven-design`** | Vague feature or open architecture | `doubt-driven-development`, `ux-product-shaper`, `python-pro`, `code-minimalism` | **Required before non-trivial build** |
@@ -320,8 +315,6 @@ precept/
 ### 3. Execution Flowchart
 
 ```text
-engram-first (code graph) ──► python-pro / rust-pro / code-review / codebase-minimalism
-
 spec-driven-design
     ├─ approved spec ──► doubt-driven-development ──► python-pro / rust-pro / flutter-pro
     ├─ product shaping ──► ux-product-shaper ──► design-system ──► dashboard-design
@@ -344,7 +337,7 @@ polars-duckdb ──► data-science
 
 | Situation | Recommended Skill |
 | :--- | :--- |
-| Navigate callers, callees, impact, or reuse via `eg` | **`engram-first`** |
+| Navigate callers, callees, impact, or reuse via `eg` | `engram-first` (in companion `engram` repo) |
 | Turn a vague idea into an owner-approved design spec | **`spec-driven-design`** |
 | Generate or audit directory README contracts (Peanuts/Hay) | **`codebase-contracts`** |
 | Run a five-lens Goldfish review on a spec or plan | **`doubt-driven-development`** |
