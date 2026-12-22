@@ -8,6 +8,8 @@ RULES_FILE="$REPO_DIR/rules/AGENTS.md"
 SKILLS_DIR="$REPO_DIR/skills"
 MANIFEST_NAME=".precept-managed"
 LEGACY_MANIFEST_NAMES=(".agent-grimoire-managed" ".agent-skills-managed")
+# Sections this repo used to ship; installs remove them instead of keeping them as custom.
+RETIRED_RULE_HEADINGS=("## 5. Reporting & Visual Assets")
 
 SCOPE="user"          # user | project
 MODE="copy"           # copy | link
@@ -365,10 +367,16 @@ install_rules_file() {
         cat "$src" > "$seen_src"
         printf '\n' >> "$seen_src"
         local h
-        for h in "$@"; do
+        for h in "${RETIRED_RULE_HEADINGS[@]}" "$@"; do
             printf '%s\n' "$h" >> "$seen_src"
         done
-        custom="$(awk 'NR==FNR { if ($0 ~ /^## /) seen[$0]=1; next } /^## / { keep = !($0 in seen) } keep' "$seen_src" "$target")"
+        # Compare headings without their "(...)" suffix: it carries counts that change
+        # between releases, and an exact match would keep the old section as custom.
+        custom="$(awk '
+            function base(h) { sub(/[ \t]*\([^()]*\)[ \t]*$/, "", h); return h }
+            NR==FNR { if ($0 ~ /^## /) seen[base($0)]=1; next }
+            /^## / { keep = !(base($0) in seen) }
+            keep' "$seen_src" "$target")"
         rm -f "$seen_src"
     fi
     local tmp

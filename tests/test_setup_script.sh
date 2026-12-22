@@ -237,6 +237,29 @@ OC_BACKUPS_AFTER="$(find "$OC_HOME/.config/opencode" -maxdepth 1 -name 'AGENTS.m
 [[ "$OC_BACKUPS_AFTER" == "1" ]] || fail "idempotent OpenCode rerun created another backup"
 echo "  OpenCode MCP auto-detection, legacy cleanup, and idempotence work"
 
+# Test 12b: Managed sections whose parenthesized suffix changed (or that were retired) are replaced, not kept as custom.
+STALE_HOME="$TEST_HOME/stale-headings"
+mkdir -p "$STALE_HOME/.claude"
+cat > "$STALE_HOME/.claude/CLAUDE.md" <<'MD'
+## 5. Skill Dispatch Map (28 Skills Across 6 Clusters)
+stale table
+
+## 5. Reporting & Visual Assets (Kernel Stub)
+stale stub
+
+## My Notes (personal)
+Keep this custom Claude section.
+MD
+HOME="$STALE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
+STALE_RULES="$STALE_HOME/.claude/CLAUDE.md"
+[[ "$(grep -c '^## 5\.' "$STALE_RULES")" == "1" ]] || fail "install kept a stale managed section"
+if grep -Eq "stale (table|stub)" "$STALE_RULES"; then
+    fail "install kept stale managed content"
+fi
+grep -Fq "## My Notes (personal)" "$STALE_RULES" || fail "install lost a custom section with a parenthesized heading"
+grep -Fq "Keep this custom Claude section." "$STALE_RULES" || fail "install lost custom section content"
+echo "  Renamed and retired managed sections are replaced"
+
 # Test 13: scripts/clean-backups.sh dry-run and --yes respect scope and git-tracked guard.
 CLEAN_REPO="$TEST_HOME/clean-repo"
 mkdir -p "$CLEAN_REPO/.tmp"

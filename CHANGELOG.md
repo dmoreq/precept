@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Catalog count (`28 -> 27` skills)**: Updated `rules/AGENTS.md` §3 (referencing the external `engram-first` skill when `eg` is installed) and §5 (`27 Skills Across 6 Clusters`), related-skill handoffs (`algorithm-optimization`, `code-minimalism`, `codebase-minimalism`, `python-performance`, `code-review`), `README.md`, `COMPARISON.md`, `tests/test_invariants.py`, and `tests/test_setup_script.sh`. Locked `prereg-v1` (`v5.0.0`, `benchmarks/cases/LOCK.json`) remains untouched as a historical `28`-skill baseline.
 
+### Fixed
+- **Duplicated rule sections (`setup.sh`)**: Installs no longer keep an old managed section as custom content when only its parenthesized suffix changed (`28 Skills` -> `27 Skills`) or when the section was retired (`## 5. Reporting & Visual Assets`). Custom sections are still preserved.
+- **`eg reuse` flag (`rules/AGENTS.md`)**: Replaced the removed `--judge` flag with `--deep`.
+
 ## [5.0.1] - 2026-12-21
 
 ### Added
