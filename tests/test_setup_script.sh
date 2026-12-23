@@ -237,6 +237,29 @@ OC_BACKUPS_AFTER="$(find "$OC_HOME/.config/opencode" -maxdepth 1 -name 'AGENTS.m
 [[ "$OC_BACKUPS_AFTER" == "1" ]] || fail "idempotent OpenCode rerun created another backup"
 echo "  OpenCode MCP auto-detection, legacy cleanup, and idempotence work"
 
+# Test 12b: Managed sections whose parenthesized suffix changed (or that were retired) are replaced, not kept as custom.
+STALE_HOME="$TEST_HOME/stale-headings"
+mkdir -p "$STALE_HOME/.claude"
+cat > "$STALE_HOME/.claude/CLAUDE.md" <<'MD'
+## 5. Skill Dispatch Map (28 Skills Across 6 Clusters)
+stale table
+
+## 5. Reporting & Visual Assets (Kernel Stub)
+stale stub
+
+## My Notes (personal)
+Keep this custom Claude section.
+MD
+HOME="$STALE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
+STALE_RULES="$STALE_HOME/.claude/CLAUDE.md"
+[[ "$(grep -c '^## 5\.' "$STALE_RULES")" == "1" ]] || fail "install kept a stale managed section"
+if grep -Eq "stale (table|stub)" "$STALE_RULES"; then
+    fail "install kept stale managed content"
+fi
+grep -Fq "## My Notes (personal)" "$STALE_RULES" || fail "install lost a custom section with a parenthesized heading"
+grep -Fq "Keep this custom Claude section." "$STALE_RULES" || fail "install lost custom section content"
+echo "  Renamed and retired managed sections are replaced"
+
 # Test 13: scripts/clean-backups.sh dry-run and --yes respect scope and git-tracked guard.
 CLEAN_REPO="$TEST_HOME/clean-repo"
 mkdir -p "$CLEAN_REPO/.tmp"
@@ -277,11 +300,36 @@ Keep this custom Claude section.
 MD
 HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
 CLAUDE_SKILL_COUNT="$(find "$CLAUDE_HOME/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$CLAUDE_SKILL_COUNT" == "27" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 27"
+[[ "$CLAUDE_SKILL_COUNT" == "26" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 26"
+[[ ! -e "$CLAUDE_HOME/.claude/skills/html-report" ]] || fail "claude install wrote html-report"
 [[ -f "$CLAUDE_HOME/.claude/skills/.precept-managed" ]] || fail "claude install did not write a manifest"
 [[ ! -e "$CLAUDE_HOME/.agents/skills" ]] || fail "--host claude unexpectedly wrote portable skills"
 grep -Fq "# Global Agent Rules" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install did not write Global Agent Rules"
 grep -Fq "## My Claude Note" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install lost custom section"
+CLAUDE_RULES="$CLAUDE_HOME/.claude/CLAUDE.md"
+grep -Fq "## 5. Skill Dispatch Map (26 Skills" "$CLAUDE_RULES" || fail "claude rules kept the full skill count"
+RULES_DIFF="$(diff "$REPO_DIR/rules/AGENTS.md" "$CLAUDE_RULES" | grep '^<' || true)"
+[[ "$(printf '%s\n' "$RULES_DIFF" | wc -l | tr -d ' ')" == "2" ]] || fail "claude rules changed more than the count and one row"
+assert_contains "$RULES_DIFF" '| `html-report` |' "claude rules kept the html-report row"
 echo "  --host claude installs CLAUDE.md, native skills, and preserves custom sections"
+
+# Test 14b: Claude upgrades prune a managed html-report, keep a user-owned one, and stay idempotent.
+mkdir -p "$CLAUDE_HOME/.claude/skills/html-report"
+printf 'old managed copy\n' > "$CLAUDE_HOME/.claude/skills/html-report/SKILL.md"
+printf 'html-report\n' >> "$CLAUDE_HOME/.claude/skills/.precept-managed"
+HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
+[[ ! -e "$CLAUDE_HOME/.claude/skills/html-report" ]] || fail "claude upgrade kept the managed html-report"
+if grep -qxF "html-report" "$CLAUDE_HOME/.claude/skills/.precept-managed"; then
+    fail "claude manifest still lists html-report"
+fi
+mkdir -p "$CLAUDE_HOME/.claude/skills/html-report"
+printf 'user-owned skill\n' > "$CLAUDE_HOME/.claude/skills/html-report/SKILL.md"
+HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
+grep -Fqx "user-owned skill" "$CLAUDE_HOME/.claude/skills/html-report/SKILL.md" || fail "claude upgrade removed a user-owned html-report"
+CLAUDE_BACKUPS="$(find "$CLAUDE_HOME/.claude" -maxdepth 1 -name 'CLAUDE.md.bak.*' | wc -l | tr -d ' ')"
+[[ "$CLAUDE_BACKUPS" == "1" ]] || fail "idempotent claude rerun created another backup"
+HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude,portable >/dev/null
+[[ -f "$CLAUDE_HOME/.agents/skills/html-report/SKILL.md" ]] || fail "the claude skip leaked into the portable root"
+echo "  Claude Code skips html-report; other hosts keep it"
 
 echo "==> All setup script tests passed!"
