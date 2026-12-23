@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sync Precept rules and skills to Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode.
-# Default: user-global, installs all 28 skills. See --help.
+# Default: user-global, installs all 27 skills (26 on Claude Code). See --help.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,6 +30,9 @@ RUST_SKILLS=("rust-pro")
 # Flutter/Dart skill controlled by --with-flutter / --without-flutter
 FLUTTER_SKILLS=("flutter-pro")
 
+# Claude Code builds HTML reports natively; html-report only adds tokens and time there.
+CLAUDE_SKIPPED_SKILLS=("html-report")
+
 usage() {
     cat <<'EOF'
 Usage: ./setup.sh [options]
@@ -46,6 +49,7 @@ Options:
   --with-flutter     Include Flutter/Dart skill (flutter-pro). Default: enabled.
   --without-flutter  Skip Flutter/Dart skill.
   --all              Include Rust and Flutter/Dart skills (all 27; same as default).
+                     Claude Code always skips html-report (built-in capability).
   --link             Symlink skill folders from this repo (dev). Default is copy.
   --mirror-native    Also copy skills into native host dirs (duplicates ~/.agents/skills; for old hosts)
   --check-tools      Check status of recommended CLI tools after sync (offline)
@@ -252,8 +256,11 @@ prune_our_skills() {
 }
 
 # Overwrite only skill folders shipped by this repo. Other skills stay.
+# Arguments after dest name skills this host does not need.
 sync_skills() {
     local dest="$1"
+    shift
+    local host_skips=" $* "
     assert_not_source_tree "$dest"
     if ! $DRY_RUN; then
         mkdir -p "$dest"
@@ -304,11 +311,11 @@ sync_skills() {
         name="$(basename "$skill")"
         dest_skill="$dest/$name"
 
-        if should_skip_skill "$name"; then
+        if should_skip_skill "$name" || [[ "$host_skips" == *" $name "* ]]; then
             if [[ -e "$dest_skill" || -L "$dest_skill" ]]; then
                 if managed_here "$dest" "$name" || is_managed_copy "$skill" "$dest_skill" || $FORCE; then
                     if $DRY_RUN; then
-                        log "  prune skipped optional skill $name from $dest"
+                        log "  prune skipped skill $name from $dest"
                     else
                         rm -rf -- "$dest_skill"
                     fi
@@ -399,6 +406,24 @@ install_rules_file() {
     fi
     chmod 644 "$tmp"
     mv -f "$tmp" "$target"
+}
+
+# Drop dispatch rows for skills Claude Code does not get, so it never calls a missing skill.
+write_claude_rules() {
+    local staged_rules
+    staged_rules="$(mktemp "${TMPDIR:-/tmp}/precept-claude-rules.XXXXXX")"
+    awk -v skips=" ${CLAUDE_SKIPPED_SKILLS[*]} " '
+        function skill(line) {
+            return match(line, /\| `[a-z0-9-]+` \|/) ? substr(line, RSTART + 3, RLENGTH - 6) : ""
+        }
+        { name = skill($0); skipped = (name != "" && index(skips, " " name " ")) }
+        NR==FNR { kept += (name != "" && !skipped); next }
+        skipped { next }
+        /^## / { sub(/\([0-9]+ Skills/, "(" kept " Skills") }
+        { print }
+    ' "$RULES_FILE" "$RULES_FILE" > "$staged_rules"
+    install_rules_file "$HOME/.claude/CLAUDE.md" "$staged_rules"
+    rm -f "$staged_rules"
 }
 
 write_opencode_rules() {
@@ -612,8 +637,8 @@ else
 
     if host_wanted claude; then
         log "==> [claude] ~/.claude/CLAUDE.md + native skills root"
-        install_rules_file "$HOME/.claude/CLAUDE.md" "$RULES_FILE"
-        sync_skills "$HOME/.claude/skills"
+        write_claude_rules
+        sync_skills "$HOME/.claude/skills" "${CLAUDE_SKIPPED_SKILLS[@]}"
         INSTALLED+=("claude|$HOME/.claude/CLAUDE.md|$HOME/.claude/skills")
     elif [[ -z "$HOSTS_FILTER" ]]; then
         log "==> [claude] skipped (Claude Code not detected; pass --force or --host claude)"

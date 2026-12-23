@@ -300,11 +300,36 @@ Keep this custom Claude section.
 MD
 HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
 CLAUDE_SKILL_COUNT="$(find "$CLAUDE_HOME/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$CLAUDE_SKILL_COUNT" == "27" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 27"
+[[ "$CLAUDE_SKILL_COUNT" == "26" ]] || fail "claude install wrote $CLAUDE_SKILL_COUNT skills, expected 26"
+[[ ! -e "$CLAUDE_HOME/.claude/skills/html-report" ]] || fail "claude install wrote html-report"
 [[ -f "$CLAUDE_HOME/.claude/skills/.precept-managed" ]] || fail "claude install did not write a manifest"
 [[ ! -e "$CLAUDE_HOME/.agents/skills" ]] || fail "--host claude unexpectedly wrote portable skills"
 grep -Fq "# Global Agent Rules" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install did not write Global Agent Rules"
 grep -Fq "## My Claude Note" "$CLAUDE_HOME/.claude/CLAUDE.md" || fail "claude install lost custom section"
+CLAUDE_RULES="$CLAUDE_HOME/.claude/CLAUDE.md"
+grep -Fq "## 5. Skill Dispatch Map (26 Skills" "$CLAUDE_RULES" || fail "claude rules kept the full skill count"
+RULES_DIFF="$(diff "$REPO_DIR/rules/AGENTS.md" "$CLAUDE_RULES" | grep '^<' || true)"
+[[ "$(printf '%s\n' "$RULES_DIFF" | wc -l | tr -d ' ')" == "2" ]] || fail "claude rules changed more than the count and one row"
+assert_contains "$RULES_DIFF" '| `html-report` |' "claude rules kept the html-report row"
 echo "  --host claude installs CLAUDE.md, native skills, and preserves custom sections"
+
+# Test 14b: Claude upgrades prune a managed html-report, keep a user-owned one, and stay idempotent.
+mkdir -p "$CLAUDE_HOME/.claude/skills/html-report"
+printf 'old managed copy\n' > "$CLAUDE_HOME/.claude/skills/html-report/SKILL.md"
+printf 'html-report\n' >> "$CLAUDE_HOME/.claude/skills/.precept-managed"
+HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
+[[ ! -e "$CLAUDE_HOME/.claude/skills/html-report" ]] || fail "claude upgrade kept the managed html-report"
+if grep -qxF "html-report" "$CLAUDE_HOME/.claude/skills/.precept-managed"; then
+    fail "claude manifest still lists html-report"
+fi
+mkdir -p "$CLAUDE_HOME/.claude/skills/html-report"
+printf 'user-owned skill\n' > "$CLAUDE_HOME/.claude/skills/html-report/SKILL.md"
+HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude >/dev/null
+grep -Fqx "user-owned skill" "$CLAUDE_HOME/.claude/skills/html-report/SKILL.md" || fail "claude upgrade removed a user-owned html-report"
+CLAUDE_BACKUPS="$(find "$CLAUDE_HOME/.claude" -maxdepth 1 -name 'CLAUDE.md.bak.*' | wc -l | tr -d ' ')"
+[[ "$CLAUDE_BACKUPS" == "1" ]] || fail "idempotent claude rerun created another backup"
+HOME="$CLAUDE_HOME" "$REPO_DIR/setup.sh" --host claude,portable >/dev/null
+[[ -f "$CLAUDE_HOME/.agents/skills/html-report/SKILL.md" ]] || fail "the claude skip leaked into the portable root"
+echo "  Claude Code skips html-report; other hosts keep it"
 
 echo "==> All setup script tests passed!"

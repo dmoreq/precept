@@ -32,9 +32,11 @@ Run `./setup.sh` without `--project` to install for every detected host on this 
 
 Skills install into `~/.agents/skills` (scanned by Codex, OpenCode, Pi, Zed, and ZCode) plus each host's native root. Filtering with `--host codex`, `opencode`, `pi`, or `zed` also populates that portable root.
 
+Claude Code does not get `html-report`: it builds single-file HTML reports without the skill. The installer also removes that row from `~/.claude/CLAUDE.md`. Other hosts keep the skill.
+
 ```bash
 chmod +x setup.sh
-./setup.sh                    # Installs all 27 skills + rules/AGENTS.md by default
+./setup.sh                    # Installs all 27 skills (26 on Claude Code) + rules/AGENTS.md
 ./setup.sh --without-rust     # 26 of 27: skips rust-pro
 ./setup.sh --without-flutter  # 26 of 27: skips flutter-pro
 ./setup.sh --project          # Install into current repo (.agents/skills + AGENTS.md)
@@ -48,7 +50,7 @@ chmod +x setup.sh
 | project | `<project>/AGENTS.md` | `<project>/.agents/skills` |
 | Codex | `~/.codex/AGENTS.md` | `~/.agents/skills`, `~/.codex/skills` (native mirror only) |
 | Antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills`, `~/.gemini/antigravity-cli/skills` |
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills` |
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills` (no `html-report`) |
 | Pi | `~/.pi/agent/AGENTS.md` | `~/.agents/skills` |
 | Zed | `~/.config/zed/AGENTS.md` | `~/.agents/skills` |
 | OpenCode | `~/.config/opencode/AGENTS.md` | `~/.agents/skills`, `<project>/.opencode/skills` |
