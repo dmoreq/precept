@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.2] - 2026-12-23
+
 ### Removed
 - **`engram-first` skill (`skills/engram-first/`)**: Migrated to the companion `engram` repository (`engram/skills/engram-first/SKILL.md`) as the single canonical owner, mirroring the `colab-operator` migration (`v4.5.1`). Synced the `v5.0.1` `hybrid-read-scoped` bypass, contrastive `Not for ...` frontmatter boundary, and portable `eg --help` CLI hint upstream.
 - **Installer flags (`setup.sh`)**: Removed `WITH_ENGRAM`, `is_engram_skill()`, `--with-engram` / `--without-engram` (and legacy `--with-aw`/`--with-eg` aliases). OpenCode MCP Tool Mapping is now auto-detected purely from `opencode.json`.
