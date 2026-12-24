@@ -125,7 +125,7 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 
 | Pillar | Verified Metric | Source |
 | :--- | :--- | :--- |
-| **Micro-Kernel Size** | `14,200` B (`96` lines, `-42.5%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| **Micro-Kernel Size** | `14,173` B (`96` lines, `-42.6%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | **Empirical Skill Pack** | `27` skills (`63` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
 | **Automated Invariants** | `78` repository pytest invariants + `41` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
 | **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
