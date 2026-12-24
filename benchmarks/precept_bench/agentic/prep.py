@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from precept_bench.agentic.ablations import apply_ablations, canonical_ablations
-from precept_bench.config import AGENTS_MD, REPO_ROOT
+from precept_bench.config import AGENTS_MD, REPO_ROOT, SKILLS_DIR
 from precept_bench.prompts import BARE_SYSTEM_PROMPT
 
 ARMS = ("bare", "agents")
@@ -63,6 +63,22 @@ def system_prompt(arm: str, kernel_ref: str | None, ablations: Sequence[str] = (
         return BARE_SYSTEM_PROMPT
     kernel = load_kernel(kernel_ref)
     return apply_ablations(kernel, ordered) if ordered else kernel
+
+
+def install_skills(run_dir: Path, skills_dir: Path = SKILLS_DIR, exclude: Sequence[str] = ()) -> None:
+    """Copy skills to `run_dir/.agents/skills` and make `run_dir` its own git root.
+
+    The git root stops Codex from walking up into this repository's `AGENTS.md`.
+    """
+    shutil.copytree(
+        skills_dir, run_dir / ".agents" / "skills",
+        ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", *exclude),
+    )
+    init_git_root(run_dir)
+
+
+def init_git_root(run_dir: Path) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=run_dir, check=True, timeout=30)
 
 
 def load_tasks(fixture_dir: Path) -> list[dict[str, Any]]:

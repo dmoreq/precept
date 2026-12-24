@@ -24,6 +24,10 @@ Local-first, preregistered 4-arm benchmark harness for `precept` using the `kagg
   <img src="../assets/benchmarks/calibration_and_safety.svg" alt="Judge Calibration and Safety Guards" width="100%">
 </p>
 
+<p align="center">
+  <img src="../assets/benchmarks/skill_trigger.svg" alt="Skill opening by agent and task score by arm (PILOT)" width="100%">
+</p>
+
 ---
 
 ## Pipeline Architecture
@@ -48,6 +52,7 @@ visualize (4 SVGs + HTML Explorer) ◄── report (H1-H4) ◄── judge (cro
 | `precept_bench.report` | Compute H1–H4 + exploratory stats with blinding guard |
 | `precept_bench.visualize` | Generate 4 Zen Minimalism SVGs + single-file HTML Benchmark Explorer |
 | `precept_bench.agentic` | Agentic cost harness: multi-call agent runs on a pinned fixture app, graded by hidden tests; see [`AGENTIC.md`](AGENTIC.md) |
+| `precept_bench.agentic.skill_eval` | Skill study: which `SKILL.md` an agent opens, compliance, and graded utility tasks (`skill_tasks/`), with spend caps; see [`AGENTIC.md`](AGENTIC.md#skill-evaluation-pilot) |
 
 ---
 

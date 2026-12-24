@@ -216,7 +216,7 @@ def _badge_svg(x: int, y: int, label: str, tone: str = "primary") -> str:
     return (
         f'<rect x="{x}" y="{y}" width="{w}" height="22" rx="4" fill="{fill}"/>\n'
         f'<text x="{x + w / 2:.1f}" y="{y + 15}" text-anchor="middle" font-size="11" '
-        f'font-weight="600" fill="#FFFFFF" class="t-mono">{_esc(label)}</text>\n'
+        f'font-weight="600" style="fill:#FFFFFF" class="t-mono">{_esc(label)}</text>\n'
     )
 
 
@@ -574,6 +574,61 @@ def build_calibration_safety_svg(
     else:
         parts.append(f'<text x="{rx+16}" y="{hy+34}" font-size="12" class="t-muted">No healthy_guard pairs in primary AB input.</text>\n')
 
+    parts.append("</svg>\n")
+    return "".join(parts)
+
+
+def _rate_row_svg(x: int, y: int, scale: float, label: str, entry: dict[str, Any], color: str) -> str:
+    """One horizontal rate bar with its Wilson interval and `k/n` label; `scale` is pixels per 100%."""
+    low, high = entry["ci95"]
+    end = x + entry["rate"] * scale
+    label_x = x + high * scale + 10
+    return (
+        f'<text x="{x - 12}" y="{y + 12}" text-anchor="end" font-size="12" class="t-sans">{_esc(label)}</text>\n'
+        f'<rect x="{x}" y="{y}" width="{max(2.0, end - x):.1f}" height="16" rx="3" fill="{color}"/>\n'
+        f'<line x1="{x + low * scale:.1f}" y1="{y + 8}" x2="{x + high * scale:.1f}" y2="{y + 8}" '
+        f'stroke="{PALETTE["ink"]}" stroke-width="1.5"/>\n'
+        f'<text x="{label_x:.1f}" y="{y + 12}" font-size="12" font-weight="600" class="t-mono">'
+        f'{entry["rate"] * 100:.0f}% <tspan font-weight="400" fill="{PALETTE["muted"]}">{entry["k"]}/{entry["n"]}</tspan></text>\n'
+    )
+
+
+def build_skill_study_svg(
+    trigger_rows: list[tuple[str, dict[str, Any], bool]],
+    utility_rows: list[tuple[str, float, float]],
+    split_label: str,
+) -> str:
+    """Trigger recall by host (left) and utility score with relative weighted token cost by arm (right).
+
+    `trigger_rows` holds `(label, rate entry, highlighted)`; `utility_rows` holds `(arm, score, cost ratio)`.
+    """
+    height = max(118 + 34 * len(trigger_rows), 118 + 58 * len(utility_rows)) + 30
+    title = "Do agents open the right skill, and does it help?"
+    card = f'rx="6" fill="{PALETTE["card"]}" stroke="{PALETTE["border"]}"'
+    parts = [
+        _svg_header(920, height, title),
+        f'<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">{_esc(title)}</text>\n',
+        '<text x="24" y="54" font-size="12" class="t-muted">Share of prompts where the expected SKILL.md was opened '
+        "(line = 95% CI), and result quality on 7 Codex tasks</text>\n",
+        _badge_svg(920 - max(92, len(split_label) * 7 + 18) - 24, 18, split_label),
+        f'<rect x="24" y="72" width="510" height="{height - 94}" {card}/>\n',
+        f'<rect x="550" y="72" width="346" height="{height - 94}" {card}/>\n',
+        '<text x="40" y="96" font-size="13" font-weight="600" class="t-sans">Expected skill opened</text>\n',
+        '<text x="566" y="96" font-size="13" font-weight="600" class="t-sans">Task score and weighted token cost</text>\n',
+    ]
+    for index, (label, entry, highlighted) in enumerate(trigger_rows):
+        color = PALETTE["primary"] if highlighted else PALETTE["context"]
+        parts.append(_rate_row_svg(232, 112 + 34 * index, 200, label, entry, color))
+    for index, (arm, score, cost) in enumerate(utility_rows):
+        y = 118 + 58 * index
+        parts.append(
+            f'<text x="566" y="{y}" font-size="12" class="t-sans">{_esc(arm)}</text>\n'
+            f'<text x="880" y="{y}" text-anchor="end" font-size="12" class="t-mono">score {score:.2f}</text>\n'
+            f'<rect x="566" y="{y + 8}" width="{cost * 130:.1f}" height="14" rx="3" '
+            f'fill="{PALETTE["primary"] if cost > 1.2 else PALETTE["context"]}"/>\n'
+            f'<text x="{566 + cost * 130 + 8:.1f}" y="{y + 20}" font-size="12" font-weight="600" class="t-mono">'
+            f"{cost:.2f}x cost</text>\n"
+        )
     parts.append("</svg>\n")
     return "".join(parts)
 

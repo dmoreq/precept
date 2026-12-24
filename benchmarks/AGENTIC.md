@@ -65,3 +65,165 @@ All 3 arms achieved exact slot balance (`mean = 35.5`, `mod-3 = {0: 8, 1: 8, 2: 
 | :--- | :--- | :--- | :--- |
 | **`agents@HEAD` vs `agents@v5.0.0`** | No multi-turn cost baseline yet | Whether `ce08a70` + promoted `hybrid-read-scoped` cut multi-turn cost vs `v5.0.0` | `uv run python -m precept_bench.agentic run --runner codex --runs-dir ../.tmp/benchmarks/agentic/runs_codex_v5 --specs agents@v5.0.0,agents@HEAD --runs 3 --order interleaved --execute` |
 | **Indexed-repo replication** | `hybrid-read-scoped` passed `notesvc` (`PROVISIONAL_KEEP`, CI upper `1.024`) | Replication on a larger repo with `.engram/index.db` present to verify `Compliance Gate` adherence and tighten CI below `1.00` | Multi-repo fixture + `R >= 3` |
+
+---
+
+# Skill Evaluation Pilot
+
+The studies above measure the rules kernel. This one measures the skills: does an agent open the right `SKILL.md` on its own, does it then follow it, and does the result improve?
+
+## Design (frozen `2026-12-24`, before any measured run)
+
+| Measure | Method taken from | What is recorded |
+| :--- | :--- | :--- |
+| **1. Trigger** | [Skill-Use](https://arxiv.org/abs/2608.04828), [Skills in the Wild](https://arxiv.org/abs/2604.04323) | Which `SKILL.md` files the agent opens. No judge model. |
+| **2. Compliance** | [Skill-Use](https://arxiv.org/abs/2608.04828) (masked-skill check) | Code checks on the transcript and files. A check that the `none` arm already passes in `>= 2/3` of runs is dropped. |
+| **3. Utility** | [SWE-Skills-Bench](https://arxiv.org/abs/2603.15401), [SkillsBench](https://arxiv.org/abs/2602.12670) | Hidden, executable, graded score from `0` to `1` on `7` tasks. |
+| **4. Confusion** | [Skill-library scaling](https://arxiv.org/abs/2601.04748) | Wrong opens by pair, and recall after the confused neighbour is removed from the catalog. |
+
+**Hosts.** Codex CLI `0.164.0` with its default model (`gpt-6.1-terra` at the time; the run records do not store it), medium effort, skills in `.agents/skills`, its own git root, empty `HOME`. A minimal read-only agent on the Kaggle Model Proxy (`kaggle_runner.py`) with `gpt-5.4-nano` and `claude-sonnet-5`. The Kaggle agent is not Claude Code. Every arm has `rules/AGENTS.md` in its system prompt unless stated.
+
+**Trigger outcomes.** With an expected skill: `hit` (opened it), `wrong` (opened only others), `missed` (opened none). With no expected skill: `false_trigger` or `correct_none`. Recall is `hit / cases with an expected skill`. Intervals are Wilson 95%.
+
+| Stage | Cases | Runs |
+| :--- | :--- | ---: |
+| Dev, `gpt-5.4-nano`, with and without rules | all `214` `dev` routing prompts | `428` |
+| Dev, `claude-sonnet-5` | first `positive` prompt per skill | `27` |
+| Weak group, Codex | its `dev` prompts, `2` runs each | `<= 96` |
+| Neighbour removed, `gpt-5.4-nano` | weak-group prompts whose skill had a wrong open | `<= 48` |
+| Utility and compliance, Codex | `7` tasks x `4` arms x `3` runs | `84` |
+| Fresh prompts, old and new `description` | `10` per weak skill on nano, `5` on Codex, `2` on Sonnet 5 | `<= 204` |
+| Regression after edits, `gpt-5.4-nano` | all `214` `dev` prompts | `214` |
+
+*Amendment, before any outcome was read*: Sonnet 5 cost about `$0.07` per run, not the `$0.02` seen in the smoke test. The Sonnet samples were cut from `81` to `27` dev prompts and from `5` to `2` fresh prompts per skill. `15` other Sonnet runs had already finished; they are reported in the results but not used to choose the weak group.
+
+*Amendment, after the dev results and before any fresh-prompt result*: with rules in the prompt, nano opened a skill in only `3/187` cases, so it cannot show a gain. The fresh prompts and the regression run therefore use nano without rules. Sonnet 5 fresh runs stop after `2` tool rounds. The neighbour test moved from nano (no wrong open to test) to the one prompt that Codex sent to a neighbour in both runs.
+
+*Amendment, after the fresh results*: one nano run of the shipped mix on the `60` fresh prompts was added, because reverting two edits left a combination that no run had covered. It did not change any decision.
+
+Caps: `250` Codex runs and `$6` of Kaggle quota, counted by `skill_eval.Budget`.
+
+**Decision rules.**
+- *Weak group*: at most `6` skills with the lowest `dev` recall pooled over nano (with rules) and Sonnet 5, and below `80%`.
+- *Edit*: change only `description`, once. A separate author writes the fresh prompts from the skill body before any edit exists.
+- *Keep an edit* when, on fresh prompts pooled over hosts, recall rises and wrong opens plus false triggers do not, and when the edited skill does not take more `dev` prompts from other skills than it gives back. Otherwise revert it.
+- *Utility*: report the mean paired difference with a task-clustered bootstrap interval. `3` runs per cell cannot label a skill helpful or harmful, so no such label is given.
+
+**Utility arms.** `none` (rules only), `placebo` (rules plus the length-matched skill from `placebo_map.yaml`), `self` (all skills installed, the agent decides), `forced` (the target skill body in the prompt).
+
+The locked `test` split is not run or read.
+
+## Results (`2026-12-24`)
+
+![Skill opening by agent and task score by arm](../assets/benchmarks/skill_trigger.svg)
+
+### 1. Trigger: the common failure is opening no skill
+
+| Host and prompts | Expected skill opened | Wrong skill | No skill | False trigger |
+| :--- | ---: | ---: | ---: | ---: |
+| `gpt-5.4-nano`, rules in prompt, `214` dev | `3/187 = 1.6%` (CI `0.5` to `4.6`) | `0` | `184` | `0/27` |
+| `gpt-5.4-nano`, no rules, `214` dev | `34/187 = 18.2%` (CI `13.3` to `24.3`) | `7` | `146` | `0/27` |
+| `claude-sonnet-5`, rules, `27` dev positives | `21/27 = 77.8%` (CI `59.2` to `89.4`) | `1` | `5` | n/a |
+| Codex, rules, `41` dev prompts of the `6` weakest skills, `2` runs each | `58/82 = 70.7%` | `2` | `22` | `0/12` |
+
+- **The rules file lowered skill opening on nano**: `-16.6 pp` against the same prompts without rules (`3` gains, `34` losses, one-sided sign-flip `p <= 0.0001`). This was not tested on Codex or Sonnet 5, and the cause is not known.
+- **Weak group by the frozen rule**: `code-minimalism`, `code-review`, `debugging-and-error-recovery`, `flutter-pro`, `python-pro`, `python-testing`. On Codex the lowest were `python-pro` (`5/14`) and `python-testing` (`5/10`); `code-review` reached `12/12`.
+- **Sonnet 5 sample**: with the `15` extra runs that had finished before the cut (`8/15`), the total is `29/42 = 69.0%`.
+- **Typical misses**: one-snippet edits, yes/no advice, and "am I done?" questions. Missed prompts are not shorter than the others.
+- **Defect found**: `dashboard-design`, `design-system`, and `ux-critic` had a broken closing frontmatter fence since `v5.0.0`, and Codex refused to load them. The files are fixed. `tests/test_skills_schema.py` now rejects this form. All runs above use the fixed files.
+
+### 2. Utility: no measurable gain, `1.65x` cost
+
+`84` Codex runs, `0` excluded.
+
+Cost is weighted tokens (cache reads count `0.1`, output counts `5`), as the mean of paired ratios.
+
+| Arm | Mean score | Cost against `none` | Target skill opened |
+| :--- | ---: | ---: | ---: |
+| `none` | `0.939` | `1.00x` | n/a |
+| `placebo` | `0.945` | `1.10x` | n/a |
+| `self` | `0.939` | `1.65x` | `21/21` |
+| `forced` | `0.944` | `1.65x` | in prompt, and opened again in `19/21` |
+
+| Paired difference (`21` pairs) | Score | 95% CI, clustered by task |
+| :--- | ---: | ---: |
+| `forced - none` | `+0.5 pp` | `-2.3` to `+3.1` |
+| `forced - placebo` | `-0.1 pp` | `-2.9` to `+3.0` |
+| `self - none` | `-0.0 pp` | `-2.7` to `+1.9` |
+
+The baseline already scores `0.94`, and both debugging tasks score `1.0` in every arm. Every review run in every arm found all `5` seeded defects; review scores differ only by extra findings, and some of those are valid. The tasks are too easy to show a gain, so this is not proof that the skills are useless. The cost is real: raw tokens rose `1.9x`, and weighted cost on review tasks rose `2.1x` to `2.2x`.
+
+### 3. Compliance: skills change format and habits more than results
+
+Checks that `none` already passed were dropped, which removed every "avoid" check. Remaining "must" checks passed: `none` `7/39`, `placebo` `6/39`, `self` `13/39`, `forced` `17/39`. Severity labels in reviews (`4/9` to `9/9`) explain `5` of the `6` extra passes in `self` and `5` of the `10` in `forced`.
+
+### 4. Confusion: rare, and the rules file is part of it
+
+One prompt went to a neighbour in both Codex runs: a flaky test under `pytest -n 4` opened `debugging-and-error-recovery`, not `python-testing`. With that neighbour removed, `3/3` runs opened `python-testing`. All `3` first tried to open the removed skill, because the dispatch table in `rules/AGENTS.md` still names it. For this prompt, Codex used that table as well as the descriptions.
+
+### 5. One round of description edits
+
+Six descriptions were rewritten to start with the situation ("Use when ...") and to say that snippets and quick questions count. Old and new versions ran side by side on `60` prompts written before the edits.
+
+| Host | Pairs | Expected skill opened, old to new |
+| :--- | ---: | ---: |
+| Codex | `17` | `12` to `17` |
+| `claude-sonnet-5` | `12` | `5` to `9` |
+| `gpt-5.4-nano`, no rules | `54` | `2` to `14` |
+| **Pooled** | `83` | **`19` (`22.9%`) to `40` (`48.2%`)** |
+
+Averaged per prompt, the gain is `+21.9 pp` (95% CI `+10.5` to `+34.3`). Wrong opens fell from `2` to `1`. The frozen rule was then applied to each edit:
+
+| Skill | Opened, old to new | Wrong opens | Decision |
+| :--- | ---: | ---: | :--- |
+| `code-review` | `5` to `12` of `16` | `0` to `0` | keep |
+| `debugging-and-error-recovery` | `3` to `5` of `12` | `1` to `0` | keep |
+| `python-pro` | `0` to `3` of `10` | `0` to `0` | keep, no Codex data |
+| `flutter-pro` | `2` to `3` of `9` | `1` to `0` | keep, weak evidence, no Codex data |
+| `python-testing` | `1` to `5` of `11` | `0` to `1` | **reverted**: one new wrong open, to `python-pro` |
+| `code-minimalism` | `4` to `4` of `12` | `0` to `0` | **reverted**: no gain |
+
+- **The table covers `70` of the `83` pairs.** The other `13` expect a skill that was not edited, and they also rose, `4` to `8`. Part of the pooled gain is therefore indirect or noise.
+- **The rule charges a wrong open to the expected skill.** Here the edited `python-pro` took the `python-testing` prompt, so the edit to `python-testing` may not be at fault.
+- **Dev did not confirm the gain on nano**: the six skills stayed at `1/51`. Over all `187` dev prompts with an expected skill, opening went from `34` to `36` (`16` gains, `14` losses). No edited skill took a prompt that another skill had won.
+- **The shipped mix** (four edits kept, two reverted) opened the expected skill in `12/54` fresh prompts on nano without rules, against `2/54` for the old text and `14/54` for all six edits. It had `2` wrong opens, as many as the old text. One is new: a `python-testing` prompt opened `debugging-and-error-recovery`, whose edit was kept. The mix was not run on Codex or Sonnet 5.
+
+## Lessons
+
+1. **Test that skills load in the real agent.** Our own schema test accepted a file that Codex refused.
+2. **Measure opening before content.** A skill that is not opened cannot help. With our rules in the prompt, nano lost `98%` of the cases here.
+3. **Descriptions that name the situation and include small requests were opened more often on fresh prompts**, for most skills but not all. The two changes were not tested separately.
+4. **A rules file and a skill catalog interact.** Test them together. The dispatch table can point to a skill that is not installed.
+5. **Compare with a placebo and with cost.** Without them, the compliance gain would look like a quality gain.
+6. **Use harder tasks.** A baseline near `0.94` hides both benefit and harm.
+
+## Limits
+
+- Exploratory: `3` runs per utility cell and `7` tasks, all in Python, for only `3` of `27` skills.
+- **Codex stopped early**: the account reached its usage limit, so `35` of the `60` planned fresh runs finished. The cut follows run order, not outcome. `flutter-pro` and `python-pro` have no fresh Codex data, and `python-testing` has `2` pairs.
+- The Kaggle agent is a small read-only loop, not Claude Code. Claude Code itself was not measured.
+- The rules text changed twice during the study, in a parallel session (a TL;DR rule, then a deletion rule). All `21` `forced - none` pairs and all fresh Codex pairs used one identical text. `1` of `21` `self - none` pairs did not; without it the result is the same.
+- The fresh prompts come from one model-written set. The author marked `6` of `60` expected labels as debatable; none were changed.
+- The Kaggle cap depends on the amount held per call. Some Sonnet 5 runs cost more than the hold, so the cap can be passed by that difference; it was not.
+- Spend: `244` Codex starts of `250`, `25` of them refused or cut by the usage limit, and `$5.76` of the `$6` Kaggle cap.
+
+## Next Steps
+
+1. Find out why the rules file suppresses skill opening on nano, then test the same on Codex.
+2. Finish the `25` missing Codex runs, and run the shipped mix there.
+3. Replace the utility tasks with harder ones before any claim about skill benefit.
+
+## Reproduce
+
+```bash
+cd benchmarks
+uv run python -m precept_bench.agentic.skill_eval trigger --host codex --label <name> --cases skill_tasks/fresh_trigger.yaml --per-skill 5
+uv run python -m precept_bench.agentic.skill_eval utility --report
+uv run python -m precept_bench.agentic.skill_eval report nano-rules nano-norules codex-weak-dev
+uv run python -m precept_bench.agentic.skill_eval compare \
+  --old codex-fresh-baseline,sonnet-fresh-baseline,nano-fresh-baseline \
+  --new codex-fresh-edited,sonnet-fresh-edited,nano-fresh-edited
+uv run python -m precept_bench.agentic.skill_eval chart --svg ../assets/benchmarks/skill_trigger.svg
+```
+
+`trigger` and `utility` print the plan only; add `--execute` to spend quota. `report`, `compare`, and `chart` read the run records in `.tmp/benchmarks/`, which git ignores.

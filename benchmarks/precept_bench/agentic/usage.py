@@ -34,6 +34,7 @@ _CODEX_READ_RE = re.compile(r"(?:^|&&|\|\||;)\s*(?:cat|head|tail|sed\s+-n\s+['\"
 _ERROR_RE = re.compile(r"(?:\bFAILED\b|\bTraceback\b|\bError:|\bexit code [1-9])")
 _PATH_RE = re.compile(r"(?:/[\w.\-]+)+")
 _DIGIT_RE = re.compile(r"\b\d+\b")
+_SKILL_FILE_RE = re.compile(r"skills/([a-z0-9]+(?:-[a-z0-9]+)*)/SKILL\.md")
 
 
 @dataclass
@@ -55,6 +56,7 @@ class RunUsage:
     reported_usd: float | None = None
     num_turns: int | None = None
     is_error: bool = False
+    skills_opened: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -112,6 +114,13 @@ def _error_signature(text: str) -> str | None:
     return " ".join(_DIGIT_RE.sub("<n>", _PATH_RE.sub("<path>", first)).split())[:160]
 
 
+def record_opened_skills(opened: list[str], text: str) -> None:
+    """Append each skill whose `SKILL.md` path appears in `text`, in first-open order."""
+    for name in _SKILL_FILE_RE.findall(text):
+        if name not in opened:
+            opened.append(name)
+
+
 def _track_tool_use(usage: RunUsage, block: Mapping[str, Any], state: _StreamState) -> None:
     tool_id = block.get("id")
     if tool_id and tool_id in state.seen_tools:
@@ -122,6 +131,10 @@ def _track_tool_use(usage: RunUsage, block: Mapping[str, Any], state: _StreamSta
     name = str(block.get("name", ""))
     params = block.get("input") or {}
     path = params.get("file_path") if isinstance(params, Mapping) else None
+    if name == "Read" and path:
+        record_opened_skills(usage.skills_opened, str(path))
+    elif name == "Bash" and isinstance(params, Mapping):
+        record_opened_skills(usage.skills_opened, str(params.get("command", "")))
     if name in _EDIT_TOOLS:
         state.last_edit_call_index = usage.calls
         if path:
@@ -193,6 +206,13 @@ def _track_codex_item(usage: RunUsage, item: Mapping[str, Any], state: _StreamSt
     if item_type != "command_execution":
         return
     command = str(item.get("command", ""))
+    output = str(item.get("aggregated_output", ""))
+    exit_code = item.get("exit_code")
+    named = _SKILL_FILE_RE.findall(command)
+    # `cat a/SKILL.md b/SKILL.md` fails when one file is missing: keep only the skills it did print.
+    for name in named if exit_code in (0, None) else [n for n in named if f"name: {n}\n" in output]:
+        if name not in usage.skills_opened:
+            usage.skills_opened.append(name)
     if _CODEX_EDIT_RE.search(command):
         state.codex_last_edit_step = state.codex_steps
         state.read_files.clear()
@@ -205,8 +225,6 @@ def _track_codex_item(usage: RunUsage, item: Mapping[str, Any], state: _StreamSt
                 usage.reread_same_file_calls += 1
             else:
                 state.read_files.add(path_str)
-    output = str(item.get("aggregated_output", ""))
-    exit_code = item.get("exit_code")
     if (exit_code not in (0, None)) or bool(_ERROR_RE.search(output)):
         _record_error_signature(usage, output, state)
 

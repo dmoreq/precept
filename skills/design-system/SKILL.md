@@ -8,7 +8,8 @@ description: >-
   Not for UX discovery/state contracts (ux-product-shaper), WCAG audits (ui-accessibility), or heuristic UI critique (ux-critic).
 risk: safe
 source: local
-date_added: "2026-10-28"---
+date_added: "2026-10-28"
+---
 
 # Design System Skill
 

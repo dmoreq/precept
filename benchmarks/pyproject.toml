@@ -22,3 +22,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["precept_bench"]
+
+[tool.pytest.ini_options]
+# skill_tasks/ holds test files that only run inside a prepared task copy.
+testpaths = ["tests"]

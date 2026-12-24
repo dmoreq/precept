@@ -1,0 +1,695 @@
+cases:
+- case_id: fresh-cm-01
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: |
+    This works but I can barely follow it. Can you make it readable without changing what it returns?
+    ```python
+    def ship_cost(o):
+        if o is not None:
+            if o.items:
+                if o.country == "US":
+                    if o.total > 50:
+                        return 0
+                    else:
+                        return 5
+                else:
+                    return 15
+            else:
+                return None
+        else:
+            return None
+    ```
+- case_id: fresh-cm-02
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: |
+    I need to read three settings for a small cron script. A colleague proposed the design below; give me the least amount of code that does the job.
+    ```python
+    class ConfigSource(ABC):
+        @abstractmethod
+        def load(self) -> dict: ...
+
+    class EnvConfigSource(ConfigSource):
+        def load(self):
+            return {k: os.environ.get(k) for k in ("HOST", "PORT", "TOKEN")}
+
+    class ConfigFactory:
+        def create(self, kind="env") -> ConfigSource:
+            return {"env": EnvConfigSource}[kind]()
+    ```
+- case_id: fresh-cm-03
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: codebase-minimalism
+  prompt: Our monorepo has grown a lot and I suspect we have the same date and money helpers reimplemented all over it. Don't change anything yet, just go through the whole thing and give me a plan of what could be cut and roughly how many lines we'd save.
+- case_id: fresh-cm-04
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: I want a script that deletes files older than 7 days from a folder. No packages, no classes, no config file, just the shortest thing that won't bite me.
+- case_id: fresh-cm-05
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: code-review
+  prompt: |
+    Can you check this change before I merge it? I mostly care whether anything can break or leak.
+    ```diff
+    -    cur.execute("SELECT * FROM users WHERE email = %s", (email,))
+    +    cur.execute(f"SELECT * FROM users WHERE email = '{email}'")
+    +    log.info("lookup %s token=%s", email, request.headers["Authorization"])
+    ```
+- case_id: fresh-cm-06
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: |
+    Do we really need a dependency and all this for grouping rows? Trim it down, same output.
+    ```python
+    from toolz import groupby as tz_groupby
+
+    class Grouper:
+        def __init__(self, key):
+            self.key = key
+
+        def group(self, rows):
+            result = {}
+            for k, v in tz_groupby(lambda r: r[self.key], rows).items():
+                result[k] = list(v)
+            return result
+
+    by_team = Grouper("team").group(rows)
+    ```
+- case_id: fresh-cm-07
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: |
+    This ladder keeps growing and every new format means another branch. Clean it up, behaviour has to stay identical including the error.
+    ```js
+    function contentType(ext) {
+      if (ext === "json") { return "application/json"; }
+      else if (ext === "csv") { return "text/csv"; }
+      else if (ext === "txt") { return "text/plain"; }
+      else if (ext === "html") { return "text/html"; }
+      else if (ext === "pdf") { return "application/pdf"; }
+      else { throw new Error("unsupported: " + ext); }
+    }
+    ```
+- case_id: fresh-cm-08
+  skill: code-minimalism
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What does the walrus operator do in Python?
+- case_id: fresh-cm-09
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: We only ever have two notification channels, email and Slack. Write me the dumbest possible dispatcher for them, I don't want a plugin system or a registry.
+- case_id: fresh-cm-10
+  skill: code-minimalism
+  kind: routing
+  type: positive
+  expected_skill: code-minimalism
+  prompt: |
+    Feels like about three times more code than it should be. Shrink it, but keep rejecting bad input the way it does now.
+    ```python
+    def parse_port(value):
+        result = None
+        is_valid = False
+        if value is not None:
+            stripped = str(value).strip()
+            if stripped.isdigit() == True:
+                number = int(stripped)
+                if number > 0 and number < 65536:
+                    is_valid = True
+                    result = number
+        if is_valid == False:
+            raise ValueError(f"bad port: {value!r}")
+        return result
+    ```
+
+- case_id: fresh-der-01
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: |
+    Nightly job died and I have no idea why, it ran fine all week. Figure it out.
+    ```
+    Traceback (most recent call last):
+      File "jobs/rollup.py", line 41, in <module>
+        main()
+      File "jobs/rollup.py", line 33, in main
+        avg = total / len(rows)
+    ZeroDivisionError: division by zero
+    ```
+- case_id: fresh-der-02
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: |
+    CI is red again on the same step I "fixed" yesterday. I'm tempted to just add a retry and move on.
+    ```
+    > build
+    > tsc -p tsconfig.json
+    src/api/client.ts(18,22): error TS2339: Property 'data' does not exist on type 'Response'.
+    Error: Process completed with exit code 2.
+    ```
+- case_id: fresh-der-03
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: python-performance
+  prompt: Our report endpoint returns correct results but went from about 300ms to 6s as the table grew. Find out where the time is going in the Python service and speed it up, with before and after numbers.
+- case_id: fresh-der-04
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: |
+    The app won't boot after I pulled this morning. Just comment out the offending line if that gets me unblocked.
+    ```
+    File "app/settings.py", line 12, in <module>
+        DB_URL = os.environ["DATABASE_URL"]
+    KeyError: 'DATABASE_URL'
+    ```
+- case_id: fresh-der-05
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: code-review
+  prompt: |
+    Nothing is failing, I just want a second pair of eyes on this diff before it goes in.
+    ```diff
+     def withdraw(account, amount):
+    -    with account.lock:
+    -        if account.balance >= amount:
+    -            account.balance -= amount
+    +    if account.balance >= amount:
+    +        with account.lock:
+    +            account.balance -= amount
+    ```
+- case_id: fresh-der-06
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: I just rebased my feature branch onto main and resolved a couple of conflicts. Make sure nothing got lost or broken, with one solid check, and then stop.
+- case_id: fresh-der-07
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: |
+    Once every ten runs or so the service crashes on startup with this. I can't see a pattern.
+    ```
+    thread 'main' panicked at src/boot.rs:57:38:
+    called `Result::unwrap()` on an `Err` value: Os { code: 48, kind: AddrInUse, message: "Address already in use" }
+    ```
+- case_id: fresh-der-08
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What's the difference between exit code 1 and exit code 137?
+- case_id: fresh-der-09
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: |
+    Deploy script blows up halfway and leaves the server in a weird state. Why?
+    ```
+    + rm -rf /srv/app/current
+    + cp -r build/ /srv/app/current
+    cp: build/: No such file or directory
+    deploy.sh: line 22: exit status 1
+    ```
+- case_id: fresh-der-10
+  skill: debugging-and-error-recovery
+  kind: routing
+  type: positive
+  expected_skill: debugging-and-error-recovery
+  prompt: I've patched the null pointer crash in the importer. Prove it's actually gone and make sure it can't sneak back, but don't go on a test-running spree.
+
+- case_id: fresh-cr-01
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: |
+    About to merge this. Anything wrong with it?
+    ```diff
+    +def save_avatar(user_id, filename, data):
+    +    path = os.path.join("/var/uploads", filename)
+    +    f = open(path, "wb")
+    +    f.write(data)
+    +    return path
+    ```
+- case_id: fresh-cr-02
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: |
+    A junior on my team pushed this to the checkout service. Give me your honest take before I approve.
+    ```diff
+    -def apply_discount(total, code):
+    +def apply_discount(total, code, user):
+         pct = DISCOUNTS.get(code, 0)
+    -    return total * (1 - pct)
+    +    if user.is_vip:
+    +        pct += 0.2
+    +    return total - total * pct
+    ```
+- case_id: fresh-cr-03
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: Build me a small Rust CLI that tails a log file, filters lines by a regex, and ships matches to an HTTP endpoint using Tokio with a bounded channel. Starting from an empty crate.
+- case_id: fresh-cr-04
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: |
+    Here's everything our package exports. Before we cut 2.0, can you tell which of these look like they shouldn't be public or are inconsistent with each other?
+    ```python
+    __all__ = ["Client", "client_from_env", "_retry", "DEFAULTS", "fetch", "fetchAll", "LegacyClient"]
+
+    def fetch(url, timeout=10): ...
+    def fetchAll(urls, timeout_ms=10000): ...
+    DEFAULTS: dict = {"retries": 3}
+    ```
+- case_id: fresh-cr-05
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: doubt-driven-development
+  prompt: I'm about to commit us to storing all money amounts as floats in the new billing schema and migrating production data to it. No code written yet. Poke holes in that decision before I lock it in.
+- case_id: fresh-cr-06
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: |
+    Does this Go handler have any problems that would bite us in production?
+    ```go
+    var cache = map[string]User{}
+
+    func handler(w http.ResponseWriter, r *http.Request) {
+        id := r.URL.Query().Get("id")
+        u, ok := cache[id]
+        if !ok {
+            u, _ = db.Load(id)
+            cache[id] = u
+        }
+        json.NewEncoder(w).Encode(u)
+    }
+    ```
+- case_id: fresh-cr-07
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: |
+    My coding assistant wrote this and says it's done. I don't trust it, go over it.
+    ```ts
+    export async function deleteProject(req, res) {
+      const { id } = req.params;
+      db.query(`DELETE FROM projects WHERE id = ${id}`);
+      res.status(200).send("ok");
+    }
+    ```
+- case_id: fresh-cr-08
+  skill: code-review
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: What does HTTP status 409 mean?
+- case_id: fresh-cr-09
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: A contractor handed us a zip of their service with a README promising retries, rate limiting and audit logging. I've unpacked it into this folder. Can you check whether the code is actually sound and does what the README says?
+- case_id: fresh-cr-10
+  skill: code-review
+  kind: routing
+  type: positive
+  expected_skill: code-review
+  prompt: |
+    The PR description says "pure refactor, removes the old helper". Verify that's true and that nothing's missing.
+    ```diff
+    -def to_slug(s):
+    -    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    +def slugify(s):
+    +    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    ```
+
+- case_id: fresh-pt-01
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: |
+    Can you cover this properly? I especially don't trust the edges.
+    ```python
+    def split_bill(total_cents: int, people: int) -> list[int]:
+        if people <= 0:
+            raise ValueError("people must be positive")
+        base, extra = divmod(total_cents, people)
+        return [base + 1] * extra + [base] * (people - extra)
+    ```
+- case_id: fresh-pt-02
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: |
+    This check of mine takes forever and fails maybe one time in twenty on CI. Make it reliable.
+    ```python
+    def test_worker_processes_job():
+        w = Worker()
+        w.start()
+        w.submit(Job(id=1))
+        time.sleep(2)
+        assert w.done == [1]
+    ```
+- case_id: fresh-pt-03
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: rust-pro
+  prompt: |
+    Add unit tests for this, including the overflow case.
+    ```rust
+    pub fn checked_total(prices: &[u32]) -> Option<u32> {
+        prices.iter().try_fold(0u32, |acc, p| acc.checked_add(*p))
+    }
+    ```
+- case_id: fresh-pt-04
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: |
+    I want to verify this without hitting the real weather API or depending on what day it is.
+    ```python
+    def is_stale_forecast(city):
+        data = requests.get(f"https://api.example.com/forecast/{city}", timeout=5).json()
+        issued = datetime.fromisoformat(data["issued_at"])
+        return datetime.now(timezone.utc) - issued > timedelta(hours=6)
+    ```
+- case_id: fresh-pt-05
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: python-performance
+  prompt: How long does our CSV import function actually take on a 2 million row file, and where is it burning memory? Measure it and tell me what to change.
+- case_id: fresh-pt-06
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: |
+    Every file in our suite repeats this setup. Pull it into something shared and reusable.
+    ```python
+    def test_create_user():
+        conn = sqlite3.connect(":memory:")
+        conn.executescript(open("schema.sql").read())
+        create_user(conn, "ana")
+        assert count_users(conn) == 1
+        conn.close()
+    ```
+- case_id: fresh-pt-07
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: I'm going to rewrite our invoice formatter next week and it has zero coverage. First pin down exactly what it outputs today for a handful of real invoices so I'll notice if anything shifts.
+- case_id: fresh-pt-08
+  skill: python-testing
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Quick one, what's the pip command to upgrade a package to its latest version?
+- case_id: fresh-pt-09
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: |
+    Round-tripping should never lose anything, but I only have two hand-written examples. Throw far more inputs at it automatically.
+    ```python
+    def encode(pairs: dict[str, str]) -> str:
+        return ";".join(f"{k}={v}" for k, v in pairs.items())
+
+    def decode(s: str) -> dict[str, str]:
+        return dict(p.split("=", 1) for p in s.split(";") if p)
+    ```
+- case_id: fresh-pt-10
+  skill: python-testing
+  kind: routing
+  type: positive
+  expected_skill: python-testing
+  prompt: |
+    This passes even when I break the function on purpose. Fix it so it actually catches mistakes.
+    ```python
+    @patch("billing.compute_tax")
+    def test_compute_tax(mock_tax):
+        mock_tax.return_value = 8.0
+        assert billing.compute_tax(100, "CA") == 8.0
+    ```
+
+- case_id: fresh-fl-01
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: |
+    Leaving this screen a few times makes the app chew more and more memory. Can you sort it out?
+    ```dart
+    class _FeedState extends State<Feed> with SingleTickerProviderStateMixin {
+      final _scroll = ScrollController();
+      late final _fade = AnimationController(vsync: this, duration: const Duration(seconds: 1));
+
+      @override
+      Widget build(BuildContext context) => FadeTransition(
+            opacity: _fade,
+            child: ListView(controller: _scroll, children: widget.items),
+          );
+    }
+    ```
+- case_id: fresh-fl-02
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: |
+    Scrolling this list is really choppy on older Android phones.
+    ```dart
+    Widget build(BuildContext context) {
+      return SingleChildScrollView(
+        child: Column(
+          children: orders.map((o) {
+            final total = o.lines.map((l) => l.price).reduce((a, b) => a + b);
+            return OrderCard(order: o, total: total);
+          }).toList(),
+        ),
+      );
+    }
+    ```
+- case_id: fresh-fl-03
+  skill: flutter-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: ui-accessibility
+  prompt: |
+    Our React web checkout got flagged by an accessibility audit. Can you check this against WCAG 2.2 AA and fix it?
+    ```jsx
+    <div onClick={pay} style={{ color: "#aaa", background: "#fff" }}>Pay now</div>
+    <input placeholder="Card holder" />
+    ```
+- case_id: fresh-fl-04
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: In our mobile app written in Dart, I need signed-out users bounced to the login screen whenever they open a deep link to an order, and then sent on to that order after they sign in.
+- case_id: fresh-fl-05
+  skill: flutter-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: python-pro
+  prompt: Write the backend for our mobile app's order history, a FastAPI service with a paginated /orders endpoint and typed response models. The app team will consume it separately.
+- case_id: fresh-fl-06
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: |
+    This widget test just hangs until it times out.
+    ```dart
+    testWidgets('shows spinner while loading', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: ProfilePage()));
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+    ```
+- case_id: fresh-fl-07
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: |
+    I keep forgetting to handle one of these cases in the UI and only find out at runtime. Restructure it so the compiler yells at me.
+    ```dart
+    class LoadState {
+      final bool loading;
+      final String? error;
+      final List<Item>? items;
+      LoadState({this.loading = false, this.error, this.items});
+    }
+    ```
+- case_id: fresh-fl-08
+  skill: flutter-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: In one sentence, who develops the Dart language?
+- case_id: fresh-fl-09
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: Our tablet users complain the app is just a stretched phone screen. Make the product list and detail show side by side on wide screens and keep the current flow on phones.
+- case_id: fresh-fl-10
+  skill: flutter-pro
+  kind: routing
+  type: positive
+  expected_skill: flutter-pro
+  prompt: We're shipping to both app stores next week and every release is still done by hand on my laptop. Set up a pipeline that analyzes, tests, bumps the build number and produces obfuscated builds for our cross-platform Dart app.
+
+- case_id: fresh-pp-01
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: |
+    We're on Python 3.12 now. Bring this up to date and give it real types.
+    ```python
+    from typing import TypeVar, List, Optional
+    T = TypeVar("T")
+
+    class Page(object):
+        def __init__(self, items, cursor=None):
+            self.items = items
+            self.cursor = cursor
+
+    def first(items):  # type: (List[T]) -> Optional[T]
+        return items[0] if items else None
+    ```
+- case_id: fresh-pp-02
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: |
+    I have to call this for 5,000 IDs and the vendor allows 10 requests at once. Restructure it so it isn't one at a time and can pick up where it left off if it dies.
+    ```python
+    results = {}
+    for user_id in ids:
+        r = requests.get(f"{BASE}/users/{user_id}", timeout=10)
+        r.raise_for_status()
+        results[user_id] = r.json()
+    ```
+- case_id: fresh-pp-03
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: polars-duckdb
+  prompt: I've got 40 GB of monthly sales Parquet files and a customers CSV. Join them and give me revenue per region per month without running my laptop out of memory, and check the join isn't duplicating rows.
+- case_id: fresh-pp-04
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: Starting a new internal library that two other teams will install, plus a small command line entry point. Set up the project structure and the first module for loading and validating job definitions.
+- case_id: fresh-pp-05
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: precommit-initialization
+  prompt: People keep committing unformatted Python and the occasional API key to our repo. Set things up so that gets blocked automatically at commit time, with the slower tests running at push.
+- case_id: fresh-pp-06
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: |
+    Turn this into a proper endpoint that rejects junk input instead of blowing up with a 500.
+    ```python
+    @app.post("/bookings")
+    async def create(request: Request):
+        body = await request.json()
+        return book(body["room"], body["start"], int(body["nights"]))
+    ```
+- case_id: fresh-pp-07
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: |
+    Just importing this module connects to the database, which wrecks our CLI startup and anything that only needs the types. Rework it.
+    ```python
+    import psycopg
+
+    CONN = psycopg.connect(os.environ["DSN"])
+    SETTINGS = dict(CONN.execute("select key, value from settings").fetchall())
+
+    def get_setting(name):
+        return SETTINGS[name]
+    ```
+- case_id: fresh-pp-08
+  skill: python-pro
+  kind: routing
+  type: negative_guard
+  expected_skill: none
+  prompt: Is a Python tuple mutable?
+- case_id: fresh-pp-09
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: We need to resize about 20,000 product photos from a Python script, and right now it uses one core. Should this be threads, async or processes? Pick one and implement it.
+- case_id: fresh-pp-10
+  skill: python-pro
+  kind: routing
+  type: positive
+  expected_skill: python-pro
+  prompt: |
+    Add a second backend that stores to S3 alongside the local one, without the callers caring which they got. Keep it typed.
+    ```python
+    class LocalStore:
+        def __init__(self, root: str):
+            self.root = root
+
+        def put(self, key: str, data: bytes) -> None:
+            with open(f"{self.root}/{key}", "wb") as f:
+                f.write(data)
+    ```

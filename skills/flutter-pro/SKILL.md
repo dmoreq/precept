@@ -1,10 +1,10 @@
 ---
 name: flutter-pro
 description: >-
-  Build, architect, test, optimize, and ship Flutter and Dart 3 apps (sealed
-  classes, Riverpod/BLoC, GoRouter, adaptive responsive UI/a11y, widget tests,
-  Impeller/const performance, build_runner/CI). Not for Rust (rust-pro), Python
-  (python-pro), or general web UI design systems (design-system).
+  Use when writing, fixing, or asking how to structure Flutter or Dart code, even for a snippet or
+  quick question: Dart 3 patterns, Riverpod/BLoC, GoRouter, responsive UI/a11y, widget tests,
+  performance, build_runner/CI. Not for Rust (rust-pro), Python (python-pro), or general web UI
+  design systems (design-system).
 risk: safe
 source: local
 date_added: "2026-10-29"

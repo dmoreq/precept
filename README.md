@@ -127,7 +127,7 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | :--- | :--- | :--- |
 | **Micro-Kernel Size** | `13,850` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | **Empirical Skill Pack** | `27` skills (`63` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
-| **Automated Invariants** | `78` repository pytest invariants + `41` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
+| **Automated Invariants** | `78` repository pytest invariants + `55` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
 | **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
 > **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`756` AB + `215` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
@@ -149,6 +149,22 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 <p align="center">
   <img src="assets/benchmarks/skill_lift_forest.svg" alt="Per-Skill Lift vs Length-Matched Placebo Forest Plot (DEV BASELINE)" width="100%">
 </p>
+
+### Do agents open and use the skills? (`PILOT`, `2026-12-24`)
+
+The charts above put the skill in the prompt. This pilot lets the agent decide, in Codex CLI and in a small read-only agent with GPT-5.4 nano and Claude Sonnet 5.
+
+- **Agents mostly fail by opening no skill, not the wrong one.** Sonnet 5 opened the expected skill in `21/27` prompts. Codex did so in `58/82` runs on prompts for our six weakest skills, with `2` wrong opens.
+- **Our rules file can suppress skills.** GPT-5.4 nano opened the expected skill in `3/187` prompts with the rules file and in `34/187` without it. The cause is still open.
+- **Skills did not raise task scores in this pilot, and cost `1.65x` in weighted tokens.** Codex scored `0.94` with and without skills on `7` tasks. The tasks were too easy to show a gain.
+- **Clearer descriptions helped on new prompts.** Opening rose from `19/83` to `40/83` with six rewritten descriptions. Four passed the keep rule and ship; two were reverted. The gain did not appear on the older `dev` prompts with nano.
+- **The pilot found a real defect.** Codex could not load three skills because of a broken frontmatter fence since `v5.0.0`. This is fixed and tested.
+
+<p align="center">
+  <img src="assets/benchmarks/skill_trigger.svg" alt="Share of prompts where agents opened the expected skill, and task score with relative cost by arm (PILOT)" width="100%">
+</p>
+
+Methods, limits, and all numbers: [`benchmarks/AGENTIC.md`](benchmarks/AGENTIC.md#skill-evaluation-pilot).
 
 See [`benchmarks/README.md`](benchmarks/README.md) for all four charts (including routing confusion hotspots and Phase D judge calibration) and [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) for statistical hypotheses H1–H4.
 
@@ -379,7 +395,7 @@ Run all verification suites:
 python3 -m pytest -n 4 tests/ -q
 ruff check tests skills/*/scripts/*.py
 
-# Benchmark harness & visualizer tests (41 tests)
+# Benchmark harness & visualizer tests (55 tests)
 cd benchmarks && uv run ruff check precept_bench tests && uv run pytest -n 4 -q
 
 # Setup and offline packaging shell tests

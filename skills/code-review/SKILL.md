@@ -1,11 +1,10 @@
 ---
 name: code-review
 description: >-
-  Review code diffs, audit public APIs, or inspect unpacked repo snapshots for
-  correctness, safety, performance, YAGNI, and test coverage. Not for writing
-  new features (python-pro), minimal rewrites (code-minimalism), Fowler
-  smell/excess-LOC refactor plans (codebase-minimalism), or directory
-  README/spec contract drift (codebase-contracts).
+  Use when asked to review, audit, or spot bugs in code, even for a snippet or quick question:
+  diffs, public APIs, repo snapshots; safety, performance, YAGNI, test gaps. Not for writing new
+  features (python-pro), minimal rewrites (code-minimalism), Fowler smell/excess-LOC refactor plans
+  (codebase-minimalism), or directory README/spec contract drift (codebase-contracts).
 risk: safe
 source: local
 date_added: "2026-09-11"

@@ -7,7 +7,8 @@ description: >-
   Not for WCAG accessibility audits (ui-accessibility), token specs (design-system), or upfront UX shaping (ux-product-shaper).
 risk: safe
 source: local
-date_added: "2026-10-28"---
+date_added: "2026-10-28"
+---
 
 # UX Critic Skill
 

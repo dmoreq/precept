@@ -18,6 +18,8 @@ Each call-economy rule in `rules/AGENTS.md` removes work, so each can break a co
 | :--- | :--- | :--- |
 | Formal math objective in the prompt | `nonhuman` measured `+15.6%` total cost and `12/16` vs `13/16` resolved on DeepSeek V4.1 Flash-1214 | `nagisanzenin/nonhuman`, `results/ablation_v13_math/RESULT.md` |
 | Proactive mid-run restart or compaction | `nonhuman` measured `+26.9%` net cost, `4/5` runs worse | `nagisanzenin/nonhuman`, `results/ablation_clean_restart/RESULT.md` |
+| "Use when ... even for one assert" description for `python-testing` | Opening rose `1/11` to `5/11` on fresh prompts, but one prompt newly opened `python-pro`, which the keep rule does not allow | `benchmarks/AGENTIC.md`, Skill Evaluation Pilot |
+| The same description pattern for `code-minimalism` | No gain: `4/12` before and after | `benchmarks/AGENTIC.md`, Skill Evaluation Pilot |
 | Reply capped at 3 lines | Conflicts with `Adaptive Brevity` and the `eg` call disclosure rule | precept decision |
 | At most 1 test per task | Conflicts with the regression-guard step in `debugging-and-error-recovery` | precept decision |
 | Loop-redirect after 2 identical failures (with targeted read/print) | Dev single-turn screening (`gpt-5.4-nano`, `gemini-3.6-flash` judge): Routing `73.2%` (`< 74.6%` `v5.0.0` baseline), AB `-5.12 pp` vs `HEAD` (`77.1%` vs `82.2%`), `engram-first` `-16.7 pp` vs bare (`eg-039` `1.00->0.00`, `eg-040` switched `eg_callers` -> `read_file`); 2/2 independent peer reviewers rejected | precept dev screening (2026-12-20); `arXiv:2610.22732v1` §2.2 (72% successful runs repeat errors) |

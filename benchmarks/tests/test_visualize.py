@@ -8,7 +8,8 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from precept_bench.visualize import generate_visuals
+from precept_bench.stats import wilson_ci
+from precept_bench.visualize import build_skill_study_svg, generate_visuals
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHECK_HTML_SCRIPT = REPO_ROOT / "skills" / "html-report" / "scripts" / "check_html_report.py"
@@ -111,3 +112,12 @@ def test_visualize_generates_valid_svgs_and_passing_html(tmp_path: Path) -> None
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "PASS" in proc.stdout
+
+
+def test_skill_study_svg_shows_counts_and_costs() -> None:
+    entry = {"k": 3, "n": 187, "rate": 3 / 187, "ci95": list(wilson_ci(3, 187))}
+    svg = build_skill_study_svg([("nano & rules", entry, True)], [("Right skill", 0.944, 1.65)], "PILOT")
+    root = ET.fromstring(svg)
+    text = "".join(root.itertext())
+    assert "nano & rules" in text and "3/187" in text and "score 0.94" in text and "1.65x cost" in text
+    assert "NaN" not in svg

@@ -1,4 +1,5 @@
 """Tests for skills schema validation, frontmatter integrity, and progressive disclosure budgets."""
+import re
 from pathlib import Path
 
 import yaml
@@ -15,13 +16,11 @@ def get_all_skills():
 def parse_frontmatter(file_path: Path):
     """Parse YAML frontmatter from a markdown file."""
     content = file_path.read_text(encoding="utf-8")
-    if not content.startswith("---"):
+    # Codex skips a skill unless both fences are lines of their own.
+    match = re.match(r"---\n(.*?\n)---\n(.*)", content, re.DOTALL)
+    if match is None:
         return None, content
-    parts = content.split("---", 2)
-    if len(parts) < 3:
-        return None, content
-    frontmatter_raw = parts[1]
-    body = parts[2]
+    frontmatter_raw, body = match.groups()
     data = yaml.safe_load(frontmatter_raw)
     return data, body
 

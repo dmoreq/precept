@@ -8,9 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Skill evaluation pilot (`precept_bench.agentic.skill_eval`)**: Measures which `SKILL.md` an agent opens, whether it follows it, and whether results improve, on Codex CLI and a read-only Kaggle agent. Includes `7` graded tasks, `60` fresh prompts, spend caps, and a chart. Results and limits are in `benchmarks/AGENTIC.md`.
 - **`precept_bench.cases verify`**: Checks locked hashes, checks that every case names a current skill, and prints case counts per suite. The README already documented this command.
 
 ### Changed
+- **Skill descriptions**: `code-review`, `debugging-and-error-recovery`, `flutter-pro`, and `python-pro` now start with the situation and cover snippets and quick questions. Two similar edits (`code-minimalism`, `python-testing`) failed the keep rule and were reverted.
 - **`benchmarks/PREREGISTRATION.md` for the `27`-skill catalog**: Updated in place as the single current protocol (Core 9, `756` AB + `215` routing `test` cases). It is a draft until its commit is tagged `prereg-v2`; the `28`-skill protocol and its cases stay available at tag `prereg-v1`.
 
 ### Removed
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`GATE_NONINFERIORITY_MARGIN`**: Unused duplicate of the `noninferiority()` default margin.
 
 ### Fixed
+- **Skills that Codex could not load**: `dashboard-design`, `design-system`, and `ux-critic` had `---` on the same line as `date_added` since `v5.0.0`. Reinstall with `./setup.sh` to get the fix. `tests/test_skills_schema.py` now requires the closing fence on its own line.
 - **Contradictory skill guidance**: `html-report` documents all `13` presets its validator accepts, `spec-driven-design` states `4` or `7` lenses everywhere, `precommit-initialization` stacks share one Ruff version and baseline hook set, `design-system` display weights and `dashboard-design` KPI counts match across files, and the `flutter-pro` Riverpod example uses the 3.x API.
 - **Benchmark harness after the `engram-first` migration**: `run --suite ab` no longer fails with `FileNotFoundError`. Removed the `engram-first` case files and three routing cases that expected a skill outside this repository, and regenerated `placebo_map.yaml`. Unknown skills now stop a run before any model call.
 - **Stale lock entries**: `cases lock` drops entries whose file no longer exists (`34` were left from the `44 -> 28` consolidation).
