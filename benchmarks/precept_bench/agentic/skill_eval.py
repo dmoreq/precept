@@ -10,6 +10,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import re
 import shutil
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -40,7 +41,7 @@ from precept_bench.stats import cluster_bootstrap_ci, paired_signflip_pvalue, wi
 
 EVAL_DIR = AGENTIC_DIR / "skill_eval"
 CODEX_RUN_CAP = 250
-KAGGLE_USD_CAP = 6.0
+KAGGLE_USD_CAP = 6.76  # $5.76 spent by the pilot plus $1.00 approved for the rules follow-up
 CODEX_TIMEOUT_S = 300
 UTILITY_TIMEOUT_S = 900
 MASK_THRESHOLD = 2 / 3
@@ -172,6 +173,18 @@ def trigger_metrics(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "per_skill": {name: _rate(*cell) for name, cell in sorted(by_skill.items())},
         "confusion": [[a, b, n] for (a, b), n in confusion.most_common()],
     }
+
+
+def rules_text(parts: Sequence[str] = (), source: Path = AGENTS_MD) -> str:
+    """The rules file, or its title plus only the numbered `## N.` sections named in `parts`."""
+    text = source.read_text(encoding="utf-8")
+    if not parts:
+        return text
+    title, *sections = re.split(r"(?m)^(?=## \d+\.)", text)
+    by_number = {section[3:].split(".", 1)[0]: section for section in sections}
+    if unknown := sorted(set(parts) - set(by_number)):
+        raise ValueError(f"Unknown rules section(s): {', '.join(unknown)}")
+    return title + "".join(section for number, section in by_number.items() if number in parts)
 
 
 def _kaggle_call(slug: str, system: str, max_rounds: int) -> Callable[[dict[str, Any], Path], dict[str, Any]]:
@@ -432,7 +445,7 @@ def _cmd_trigger(args: argparse.Namespace) -> None:
           f"kaggle=${budget.kaggle_usd:.3f}/${budget.kaggle_cap:g}). Pass --execute to run.")
     if not args.execute:
         return
-    system = BARE_SYSTEM_PROMPT if args.no_rules else AGENTS_MD.read_text(encoding="utf-8")
+    system = BARE_SYSTEM_PROMPT if args.no_rules else rules_text(_csv(args.rules_parts), args.rules_file)
     claim_label(EVAL_DIR / "trigger" / args.label, {
         "host": args.host, "model": load_models_config()[args.model].slug if args.host == "kaggle" else "codex default",
         "system_sha256": hashlib.sha256(system.encode()).hexdigest(), "skills_sha256": _skills_digest(args.skills_dir),
@@ -554,6 +567,8 @@ def build_parser() -> argparse.ArgumentParser:
     trig.add_argument("--skills-dir", type=Path, default=SKILLS_DIR)
     trig.add_argument("--exclude", action="append", default=[], help="skill=neighbour[,neighbour]; repeatable")
     trig.add_argument("--no-rules", action="store_true", help="omit rules/AGENTS.md from the system prompt")
+    trig.add_argument("--rules-file", type=Path, default=AGENTS_MD, help="use another rules text")
+    trig.add_argument("--rules-parts", default="", help="keep only these numbered rules sections, such as 1,5")
     trig.add_argument("--hold-usd", type=float, default=0.06, help="worst-case reservation per Kaggle run")
     trig.add_argument("--max-rounds", type=int, default=MAX_TOOL_ROUNDS, help="tool rounds per Kaggle run")
     trig.add_argument("--workers", type=int, default=WORKERS)

@@ -590,3 +590,12 @@ def test_compare_versions_uses_only_runs_that_both_finished():
     assert (result["pairs"], result["old"], result["new"]) == (2, 1, 1)
     assert (result["gains"], result["losses"], result["wrong_or_false"]) == (1, 1, [0, 2])
     assert result["per_skill_old_new_n"] == {"a": [1, 1, 2]}
+
+
+def test_rules_text_keeps_only_the_named_sections(tmp_path):
+    rules = tmp_path / "AGENTS.md"
+    rules.write_text("# T\n\n## 1. A\na\n\n## 2. B\nb\n\n## 3. C\nc\n", encoding="utf-8")
+    assert skill_eval.rules_text((), rules) == rules.read_text(encoding="utf-8")
+    assert skill_eval.rules_text(("3", "1"), rules) == "# T\n\n## 1. A\na\n\n## 3. C\nc\n"
+    with pytest.raises(ValueError, match="9"):
+        skill_eval.rules_text(("9",), rules)

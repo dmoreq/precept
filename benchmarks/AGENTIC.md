@@ -126,7 +126,7 @@ The locked `test` split is not run or read.
 | `claude-sonnet-5`, rules, `27` dev positives | `21/27 = 77.8%` (CI `59.2` to `89.4`) | `1` | `5` | n/a |
 | Codex, rules, `41` dev prompts of the `6` weakest skills, `2` runs each | `58/82 = 70.7%` | `2` | `22` | `0/12` |
 
-- **The rules file lowered skill opening on nano**: `-16.6 pp` against the same prompts without rules (`3` gains, `34` losses, one-sided sign-flip `p <= 0.0001`). This was not tested on Codex or Sonnet 5, and the cause is not known.
+- **The rules file lowered skill opening on nano**: `-16.6 pp` against the same prompts without rules (`3` gains, `34` losses, one-sided sign-flip `p <= 0.0001`). This was not tested on Codex or Sonnet 5. The two prompts also differed in one opening line; the [follow-up](#follow-up-which-rules-suppress-skill-opening) separates the two effects.
 - **Weak group by the frozen rule**: `code-minimalism`, `code-review`, `debugging-and-error-recovery`, `flutter-pro`, `python-pro`, `python-testing`. On Codex the lowest were `python-pro` (`5/14`) and `python-testing` (`5/10`); `code-review` reached `12/12`.
 - **Sonnet 5 sample**: with the `15` extra runs that had finished before the cut (`8/15`), the total is `29/42 = 69.0%`.
 - **Typical misses**: one-snippet edits, yes/no advice, and "am I done?" questions. Missed prompts are not shorter than the others.
@@ -188,10 +188,60 @@ Averaged per prompt, the gain is `+21.9 pp` (95% CI `+10.5` to `+34.3`). Wrong o
 - **Dev did not confirm the gain on nano**: the six skills stayed at `1/51`. Over all `187` dev prompts with an expected skill, opening went from `34` to `36` (`16` gains, `14` losses). No edited skill took a prompt that another skill had won.
 - **The shipped mix** (four edits kept, two reverted) opened the expected skill in `12/54` fresh prompts on nano without rules, against `2/54` for the old text and `14/54` for all six edits. It had `2` wrong opens, as many as the old text. One is new: a `python-testing` prompt opened `debugging-and-error-recovery`, whose edit was kept. The mix was not run on Codex or Sonnet 5.
 
+## Follow-Up: Which Rules Suppress Skill Opening?
+
+### Design (frozen `2026-12-24`, before any run)
+
+Host: the Kaggle agent with `gpt-5.4-nano`, current skills. Cap: `$1` above the pilot spend.
+
+- **Round 1, discovery**: the `34` dev prompts where nano opened the right skill without rules. Eight system prompts, one run each: no rules, all rules, each of the five numbered sections of `rules/AGENTS.md` alone, and an unrelated license text cut to the same byte length (`13,849`). These prompts were picked because they were hits, so the fresh no-rules run is the reference, not `34/34`.
+- **Suppressor rule**: a text suppresses opening when its paired drop against no rules has one-sided sign-flip `p < 0.05` after Holm correction over the six partial texts (five sections and the license).
+- **Round 2, confirmation**: `28` other prompts (`16` dev, `12` fresh) that nano opened correctly at least once without rules. It compares no rules, all rules, all rules without the suppressors, and at most two small wording changes to the rules, `2` runs each. A change is worth proposing when it beats all rules with one-sided `p < 0.05` after Holm, clustered by prompt.
+- `rules/AGENTS.md` itself is not changed by this study.
+
+*Amendment, after round 1 and before round 2*: every partial text met the suppressor rule, the license included, so "all rules without the suppressors" would be no rules at all. Round 2 removes only section 3, the strongest one, and tests one wording change: a short section placed last, next to the host's skill list. Runs cost `$0.0022`, not `$0.0017`, so each arm gets `1` run per prompt. Two controls were added. The no-rules prompt is the only one that starts with "You are a helpful coding assistant.", so the title of the rules file alone is run on the `34` discovery prompts. The wording change is also run on the `27` dev prompts that need no skill.
+
+*Amendment, after round 2*: two more arms put the assistant line in front of the rules, to separate the two effects.
+
+### Results
+
+**Round 1** (`34` prompts, `1` run each, one-sided `p` against no rules, Holm over the six partial texts):
+
+| System prompt before the skill list | Bytes | Right skill opened | Holm `p` |
+| :--- | ---: | ---: | ---: |
+| Assistant line only (no rules) | `35` | `22/34` | reference |
+| All rules | `13,849` | `1/34` | n/a |
+| Section 1, working style | `3,571` | `9/34` | `0.002` |
+| Section 2, project behavior | `1,630` | `5/34` | `0.001` |
+| Section 3, code quality | `3,421` | `0/34` | `0.001` |
+| Section 4, safety | `2,457` | `2/34` | `0.001` |
+| Section 5, skill dispatch map | `3,270` | `10/34` | `0.002` |
+| Unrelated license text | `13,849` | `7/34` | `0.001` |
+| Rules title only (control, round 2) | `125` | `11/34` | n/a |
+
+**Round 2** (`28` other prompts, `1` run each):
+
+| System prompt before the skill list | Right skill opened |
+| :--- | ---: |
+| Assistant line only (no rules) | `13/28` |
+| All rules | `0/28` |
+| All rules without section 3 | `0/28` |
+| All rules plus a last section "Skills First" | `1/28` (and `0/27` false triggers) |
+| Assistant line, then all rules | `2/28` |
+| Assistant line, then all rules without section 3 | `0/28` |
+
+- **The effect is real.** It held on the second prompt set, and it stayed when the assistant line was kept: `13/28` to `2/28` (`1` gain, `12` losses, `p = 0.002`).
+- **The pilot comparison mixed two changes.** Its no-rules prompt had the assistant line and its rules prompt did not. Dropping that line alone cost half of the hits in round 1 (`22` to `11`, `p = 0.004`).
+- **No single section is the cause.** Unrelated text lowers opening too. Against the title-only control, sections 3 and 4 lower it further (`11` to `0` and `2`, Holm `p = 0.005` and `0.012`); this comparison was not planned. Taking section 3 out of the full rules did not help.
+- **An explicit reminder did not help either.** No wording change met the rule for a proposal, so none is proposed.
+- **Nano mostly stops exploring.** With all rules it used any tool in `9/34` prompts, against `32/34` without rules.
+- **Scope**: one small model in a minimal agent. In the pilot, Sonnet 5 opened the right skill in `21/27` prompts with all rules present, so this is not evidence that the rules block skills on stronger models. It does show that nano is a poor host for testing skill opening with a long system prompt.
+- **Spend**: `$0.98` of the `$1` cap, `0` failed runs.
+
 ## Lessons
 
 1. **Test that skills load in the real agent.** Our own schema test accepted a file that Codex refused.
-2. **Measure opening before content.** A skill that is not opened cannot help. With our rules in the prompt, nano lost `98%` of the cases here.
+2. **Measure opening before content.** A skill that is not opened cannot help. With our rules in the prompt, nano opened none in `184` of `187` cases.
 3. **Descriptions that name the situation and include small requests were opened more often on fresh prompts**, for most skills but not all. The two changes were not tested separately.
 4. **A rules file and a skill catalog interact.** Test them together. The dispatch table can point to a skill that is not installed.
 5. **Compare with a placebo and with cost.** Without them, the compliance gain would look like a quality gain.
@@ -209,7 +259,7 @@ Averaged per prompt, the gain is `+21.9 pp` (95% CI `+10.5` to `+34.3`). Wrong o
 
 ## Next Steps
 
-1. Find out why the rules file suppresses skill opening on nano, then test the same on Codex.
+1. Compare rules and no rules on Codex or Sonnet 5, with the same opening line in both prompts. Do not tune the rules for nano.
 2. Finish the `25` missing Codex runs, and run the shipped mix there.
 3. Replace the utility tasks with harder ones before any claim about skill benefit.
 
@@ -225,5 +275,7 @@ uv run python -m precept_bench.agentic.skill_eval compare \
   --new codex-fresh-edited,sonnet-fresh-edited,nano-fresh-edited
 uv run python -m precept_bench.agentic.skill_eval chart --svg ../assets/benchmarks/skill_trigger.svg
 ```
+
+The follow-up uses the same command with `--no-rules`, `--rules-parts 1,2,4,5`, or `--rules-file FILE`.
 
 `trigger` and `utility` print the plan only; add `--execute` to spend quota. `report`, `compare`, and `chart` read the run records in `.tmp/benchmarks/`, which git ignores.

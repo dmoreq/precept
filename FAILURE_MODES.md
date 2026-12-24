@@ -19,6 +19,7 @@ Each call-economy rule in `rules/AGENTS.md` removes work, so each can break a co
 | Formal math objective in the prompt | `nonhuman` measured `+15.6%` total cost and `12/16` vs `13/16` resolved on DeepSeek V4.1 Flash-1214 | `nagisanzenin/nonhuman`, `results/ablation_v13_math/RESULT.md` |
 | Proactive mid-run restart or compaction | `nonhuman` measured `+26.9%` net cost, `4/5` runs worse | `nagisanzenin/nonhuman`, `results/ablation_clean_restart/RESULT.md` |
 | "Use when ... even for one assert" description for `python-testing` | Opening rose `1/11` to `5/11` on fresh prompts, but one prompt newly opened `python-pro`, which the keep rule does not allow | `benchmarks/AGENTIC.md`, Skill Evaluation Pilot |
+| "Skills First" section at the end of `rules/AGENTS.md` | No gain on `gpt-5.4-nano`: `1/28` against `0/28` | `benchmarks/AGENTIC.md`, rules follow-up |
 | The same description pattern for `code-minimalism` | No gain: `4/12` before and after | `benchmarks/AGENTIC.md`, Skill Evaluation Pilot |
 | Reply capped at 3 lines | Conflicts with `Adaptive Brevity` and the `eg` call disclosure rule | precept decision |
 | At most 1 test per task | Conflicts with the regression-guard step in `debugging-and-error-recovery` | precept decision |
