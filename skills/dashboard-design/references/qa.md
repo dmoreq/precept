@@ -110,9 +110,3 @@ Done when the landing order matches the question and the problem list.
 | "Nothing urgent" on an account with no data | A setup step: no data is not good news |
 | Names truncated on phones while avatars and chips stay | Drop decorations first; fold their facts into the second line |
 | The same error text in every card | One page-level note |
-
-## Tailwind v4 gotchas met in practice
-
-- An arbitrary px breakpoint (`min-[1800px]:`) is not ordered against named rem breakpoints and can lose to `lg:`.
-  Write it in rem (`min-[112.5rem]:`).
-- Class names must appear literally in source; strings assembled from fragments are never generated.

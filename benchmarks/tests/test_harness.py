@@ -278,7 +278,6 @@ def test_deferred_judge_sets_score_none(tmp_path: Path) -> None:
     try:
         rec = run_skill_arm_case.run(
             llm=llm,
-            judge_llm=None,
             case=case,
             arm="skill",
             model_slug="fast-slug",

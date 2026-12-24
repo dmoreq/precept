@@ -37,7 +37,7 @@ visualize (4 SVGs + HTML Explorer) ◄── report (H1-H4) ◄── judge (cro
 | Module | Purpose |
 | :--- | :--- |
 | `precept_bench.probe` | Probe working subject & judge models on Kaggle Model Proxy |
-| `precept_bench.smoke` | Run minimal end-to-end smoke check on `legacy` cases |
+| `precept_bench.smoke` | Run minimal end-to-end smoke check on two `dev` cases |
 | `precept_bench.mine_real_cases` | Sample & sanitize real-world prompts (`dev`/`test` core skills) |
 | `precept_bench.cases` | Lock (`LOCK.json`) and verify SHA-256 hashes; check that every case names a current skill |
 | `precept_bench.leakage` | Measure n-gram prompt overlap against `skills/` and `rules/` |

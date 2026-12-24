@@ -13,9 +13,9 @@ import yaml
 from precept_bench.catalog import load_catalog
 from precept_bench.config import CASES_DIR, LOCK_FILE
 
-VALID_KINDS = {"routing", "ab", "tool_trace"}
+VALID_KINDS = {"routing", "ab"}
 VALID_TYPES = {"positive", "near_miss", "negative_guard", "healthy_guard"}
-VALID_SPLITS = {"dev", "test", "legacy"}
+VALID_SPLITS = {"dev", "test"}
 
 
 def sha256_file(path: Path) -> str:
@@ -29,27 +29,13 @@ def discover_suite_files(
     skills: list[str] | None = None,
     cases_dir: Path = CASES_DIR,
 ) -> list[Path]:
-    """Return sorted YAML case files for suite ('routing'|'ab') and split ('dev'|'test'|'legacy')."""
+    """Return sorted YAML case files for suite ('routing'|'ab') and split ('dev'|'test')."""
     if split not in VALID_SPLITS:
         raise ValueError(f"Unknown split: {split}")
 
-    if split == "legacy":
-        if suite == "routing":
-            target = cases_dir / "dev" / "legacy" / "routing.yaml"
-            return [target] if target.is_file() else []
-        if suite == "ab":
-            pilot_dir = cases_dir / "dev" / "legacy" / "pilot"
-            files = sorted(pilot_dir.glob("*.yaml")) if pilot_dir.is_dir() else []
-        else:
-            raise ValueError(f"Unknown suite: {suite}")
-    else:
-        if suite not in ("routing", "ab"):
-            raise ValueError(f"Unknown suite: {suite}")
-        target_dir = cases_dir / split / suite
-        if not target_dir.is_dir():
-            return []
-        files = sorted(target_dir.glob("*.yaml"))
-
+    if suite not in ("routing", "ab"):
+        raise ValueError(f"Unknown suite: {suite}")
+    files = sorted((cases_dir / split / suite).glob("*.yaml"))
     if skills:
         skill_set = set(skills)
         files = [f for f in files if f.stem in skill_set]

@@ -4,24 +4,10 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
+from statistics import NormalDist
 from typing import Sequence
 
 import numpy as np
-
-
-def _norm_ppf(p: float) -> float:
-    """Inverse standard normal CDF via bisection on math.erf (precision 1e-9)."""
-    if not 0.0 < p < 1.0:
-        raise ValueError(f"p must be in (0, 1), got {p}")
-    lo, hi = -8.0, 8.0
-    for _ in range(60):
-        mid = 0.5 * (lo + hi)
-        cdf = 0.5 * (1.0 + math.erf(mid / math.sqrt(2.0)))
-        if cdf < p:
-            lo = mid
-        else:
-            hi = mid
-    return 0.5 * (lo + hi)
 
 
 def skill_balanced_mean(d: Sequence[float], skills: Sequence[str]) -> float:
@@ -183,6 +169,6 @@ def required_n_paired(
     """Sample size per skill for one-sided paired test with normal approximation."""
     if sd_diff <= 0 or delta <= 0:
         raise ValueError("sd_diff and delta must be > 0")
-    z_alpha = _norm_ppf(1.0 - alpha)
-    z_beta = _norm_ppf(power)
+    z_alpha = NormalDist().inv_cdf(1.0 - alpha)
+    z_beta = NormalDist().inv_cdf(power)
     return int(math.ceil(((z_alpha + z_beta) * sd_diff / delta) ** 2))

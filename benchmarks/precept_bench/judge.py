@@ -39,7 +39,7 @@ def judge_records(
     quota_override: QuotaInfo | None = None,
     refresh_auth: bool = True,
 ) -> list[dict[str, Any]]:
-    """Judge unjudged AB/tool_trace records in shuffled batches using ledger cache."""
+    """Judge unjudged AB records in shuffled batches using ledger cache."""
     models = models or load_models_config()
     judge_spec = models.get("judge", ModelSpec("judge", judge_slug, 0.5, 3.0))
     max_tok = MAX_OUTPUT_TOKENS["judge"]

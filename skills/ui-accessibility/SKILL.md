@@ -55,6 +55,7 @@ Use these commands only when the project already has the tools. Do not install d
 # Optional: Playwright and axe-core, if present in the project
 npx playwright test
 npx axe <url>
+npx @axe-core/cli <url>
 ```
 
 Record:
@@ -157,5 +158,4 @@ Minimalism removes decoration, never access. Fail the audit when any of these ar
 - Use **data-visualization** for chart form and palette; audit the accessible alternative here.
 - Use **code-review** for the merge gate and regression review.
 - Use **debugging-and-error-recovery** for the decisive final check.
-- Use **code-review** for the merge gate and regression review.
 - Use **flutter-pro** when the target platform is Flutter; implement Semantics, responsive breakpoints, and Material 3 theming there, then audit here.

@@ -189,11 +189,3 @@ Save as `docs/reports/YYYY-MM-DD_drift-report_<topic>.md`.
 ```
 
 If a document matches the code, write `No drift detected` under its heading.
-
-## 10. Verification Checklist
-
-- Every contract section is populated, not left as a template placeholder.
-- Every relative link resolves on disk.
-- The verification command exists in the manifest.
-- Every drift row names a vector, a location, and a checkable observation.
-- The report contains no source edits and no VCS mutations.

@@ -14,9 +14,6 @@ class AblationSpec:
 
     name: str
     edits: tuple[tuple[str, str], ...]
-    target_metric: str
-    expected_direction: str
-    description: str
 
 
 # Historical rejected ablation specs retained for reproducible re-tests and unit tests
@@ -30,9 +27,6 @@ ABLATIONS: dict[str, AblationSpec] = {
                 "- **Verify-and-Stop Invariant**: Stop immediately once acceptance criteria and verification pass; no unrequested cleanup. After targeted tests pass, run no extra exploratory searches or out-of-scope cleanup edits. Before the final reply, check each requirement against the diff (no extra call).",
             ),
         ),
-        target_metric="post_last_edit_calls",
-        expected_direction="down",
-        description="Suppress exploratory searches and cleanup after targeted tests pass.",
     ),
     "minimal-only": AblationSpec(
         name="minimal-only",
@@ -42,9 +36,6 @@ ABLATIONS: dict[str, AblationSpec] = {
                 "(5) *Minimal Working Diff*: prefer editing/deleting existing code over new helpers; no single-implementation interfaces, single-product factories, or speculative configs.",
             ),
         ),
-        target_metric="loc_added",
-        expected_direction="down",
-        description="Prefer editing/deleting existing code over adding new helpers.",
     ),
 }
 

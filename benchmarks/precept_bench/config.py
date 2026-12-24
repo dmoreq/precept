@@ -25,7 +25,6 @@ RUNS_DIR = OUT_DIR / "runs"
 
 MAX_OUTPUT_TOKENS: dict[str, int] = {
     "routing": 200,
-    "tool_trace": 300,
     "ab": 2000,
     "judge": 600,
 }
@@ -35,7 +34,6 @@ MONTHLY_RESERVE_USD = 5.0
 
 GATE_ROUTING_TOP1 = 0.90
 GATE_MIN_LIFT_PP = 10.0
-GATE_NONINFERIORITY_MARGIN = -0.05
 
 CORE_SKILLS: tuple[str, ...] = (
     "code-review",

@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from precept_bench.config import CORE_SKILLS, GATE_MIN_LIFT_PP, GATE_ROUTING_TOP1, SKILLS_DIR
+from precept_bench.config import CORE_SKILLS, GATE_MIN_LIFT_PP, GATE_ROUTING_TOP1
 from precept_bench.graders import _extract_json_object
 from precept_bench.stats import (
     bh,
@@ -207,10 +207,8 @@ def render_markdown_report(
     unblind: bool = False,
     expected_total: int | None = None,
     require_judged: bool = False,
-    skills_dir: Path = SKILLS_DIR,
 ) -> str:
     """Render blinded progress or full confirmatory report."""
-    del skills_dir
     if not unblind and _is_test_incomplete(records, expected_total):
         return render_progress_only(records, expected_total=expected_total)
     if require_judged:

@@ -120,8 +120,7 @@ This review gate is blocking. Do not call the report complete until every profil
 - Use **design-system** for project tokens, component specs, theme parity, and the minimalism/YAGNI doctrine.
 - Use **ui-accessibility** for shared, interactive, or print reports; audit contrast, keyboard, focus, and table semantics.
 - Use **ux-critic** for executive or decision reports; critique hierarchy, state honesty, and microcopy.
-- Use **technical-reporting** for Markdown reports, ADRs, Mermaid, and `docs/reports/YYYY-MM-DD_*.md` conventions.
+- Use **technical-reporting** for Markdown reports, ADRs, Mermaid, `docs/reports/YYYY-MM-DD_*.md` conventions, and a Hook -> Ask decision narrative.
 - Use **data-visualization** for chart selection, palettes, anti-overlap QA, and SVG export.
 - Use **plotly-dash** for server callbacks, routing, `dcc.Store`, or background jobs.
-- Use **technical-reporting** for a Hook -> Ask decision narrative.
 - Use **debugging-and-error-recovery** for the decisive artifact check.

@@ -1,6 +1,6 @@
 # Heuristic Critique
 
-Reference for `ux-critic`. It defines the six critique dimensions, the squint test, Nielsen's ten heuristics, the steering vocabulary, severity, and the report template.
+Reference for `ux-critic`. It defines the six critique dimensions, the squint test, Nielsen's ten heuristics, severity, and the report template.
 
 ## 1. Six Critique Dimensions
 
@@ -105,10 +105,10 @@ Score the screen against five Rams principles before Nielsen:
 | Principle | Question | Failure signal |
 | :--- | :--- | :--- |
 | #4 Good design is understandable | Is the primary action obvious without a manual? | The user must hover or guess |
-| #5 Unobtrusive | Does decoration stay out of the task's way? | A hero illustration or gradient competes with the work |
+| #5 Unobtrusive (*Shibumi* & *Seijaku*) | Does decoration stay out of the task's way? | A hero illustration or gradient competes with the work |
 | #6 Honest | Do states and affordances match reality? | A loading state looks disabled; a success toast with no change |
 | #8 Thorough down to the last detail | Are alignment, states, and edge cases complete? | Empty/error states are missing; baselines are misaligned |
-| #10 Less, but better | Did we remove before adding? | Extra cards, badges, and subtitles with no task role |
+| #10 Less, but better (*Kanso* & *Ma*) | Did we remove before adding? | Extra cards, badges, and subtitles with no task role |
 
 ## 3. Squint Test Procedure
 
@@ -135,22 +135,7 @@ Score the screen against five Rams principles before Nielsen:
 
 Mark each heuristic `Pass`, `Fail`, or `Not applicable`. A heuristic without evidence is `Not applicable`, not `Pass`.
 
-## 5. Steering Vocabulary
-
-Run subtraction in this order before any polish: `distill`, `quieter`, `clarify`, then `polish`. Use `bolder` or `harden` only after subtraction, when hierarchy or resilience still needs work.
-
-| Command | Use when | Concrete actions |
-| :--- | :--- | :--- |
-| `distill` | The screen carries redundant elements | Remove duplicate labels, decorative borders, non-actionable badges; merge repeated metadata |
-| `bolder` | The focal point is weak | Increase the primary metric to 3x body size; raise contrast on the primary action; remove competing cards |
-| `quieter` | The screen is aggressive or noisy | Reduce saturation; replace filled surfaces with subtle backgrounds; increase whitespace |
-| `clarify` | Labels or errors are vague | Rewrite the label as a verb and object; state cause and recovery in the error |
-| `polish` | The structure is right but craft is uneven | Align baselines and edges; unify radii; normalize spacing; smooth transitions |
-| `harden` | The screen fails under real content | Add overflow handling, long-string wrapping, partial-data states, slow-loading behavior |
-
-Use more than one command only when the finding spans multiple dimensions. Name the command in every finding.
-
-## 6. Severity
+## 5. Severity
 
 | Severity | Definition | Ship effect |
 | :--- | :--- | :--- |
@@ -159,7 +144,7 @@ Use more than one command only when the finding spans multiple dimensions. Name 
 | Suggestion | A clear improvement with no task failure | Schedule |
 | Nit | Minor polish | Optional |
 
-## 7. Critique Report Template
+## 6. Critique Report Template
 
 Save as `docs/reports/YYYY-MM-DD_ux-critique_<topic>.md`.
 
@@ -211,7 +196,7 @@ Save as `docs/reports/YYYY-MM-DD_ux-critique_<topic>.md`.
 - Blocking findings:
 ```
 
-## 8. Anti-Patterns
+## 7. Anti-Patterns
 
 - Critiquing source code instead of a rendered screen.
 - Vague feedback such as "make it pop" or "improve the UX".
@@ -225,7 +210,7 @@ Save as `docs/reports/YYYY-MM-DD_ux-critique_<topic>.md`.
 - Adding visual elements to "balance" a layout instead of removing noise.
 - Accepting a minimal design that removes clickability signifiers, focus, labels, or states.
 
-## 9. Anti-Rationalization
+## 8. Anti-Rationalization
 
 | Rationalization | Reality |
 | :--- | :--- |

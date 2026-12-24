@@ -105,8 +105,6 @@ def build_planned_calls(
 
 
 def _resolve_kbench_llm(slug: str) -> Any:
-    import os
-    from pathlib import Path
     from dotenv import load_dotenv
 
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -201,9 +199,6 @@ def execute_suite(
         out_dir.mkdir(parents=True, exist_ok=True)
         out_file = out_dir / "results.jsonl"
 
-        # R3: subject generation does NOT call judge; run judge.py separately.
-        judge_llm = None
-
         with out_file.open("a", encoding="utf-8") as fh:
             for alias in model_aliases:
                 spec = models[alias]
@@ -250,7 +245,6 @@ def execute_suite(
                                     reasoning=reasoning,
                                     agents_md_path=agents_md_path,
                                     llm=llm,
-                                    judge_llm=judge_llm,
                                 )
                             )
                     for rec in results:
@@ -267,7 +261,7 @@ def execute_suite(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run precept skill benchmarks.")
     parser.add_argument("--suite", choices=["routing", "ab"], required=True)
-    parser.add_argument("--split", choices=["dev", "test", "legacy"], default="test")
+    parser.add_argument("--split", choices=["dev", "test"], default="test")
     parser.add_argument("--skills", default="", help="Optional comma-separated skill names")
     parser.add_argument("--models", default="fast", help="Comma-separated model aliases from models.yaml")
     parser.add_argument("--seed", type=int, default=0)

@@ -78,7 +78,7 @@ Skip formal reports for one-off answers; prefer in-chat text/tables. Load the ow
 | | `precommit-initialization` | Pre-commit/pre-push hook pipelines, `.gitignore` bloat catalogs, hygiene gates |
 | **Process & Research** | `debugging-and-error-recovery` | Failure triage (`reproduce -> localize -> reduce -> fix -> guard`) and verify-and-stop |
 | | `doubt-driven-development` | Adversarial pre-commit/pre-lock stress testing of non-trivial decisions |
-| | `spec-driven-design` | Clarification, 6-lens brainstorm, and `FeatureRange`/`DetailedRange` design specs |
+| | `spec-driven-design` | Clarification, 7-lens brainstorm, and `FeatureRange`/`DetailedRange` design specs |
 | | `tech-research` | SOTA/approach surveys, external benchmarks, and Context7 library doc lookups |
 | | `algorithm-optimization` | Measurable quality KPI loops (accuracy, F1, Hit@K) with healthy guardrails |
 | **Data & Reporting** | `data-science` | EDA, statistical inference, A/B testing, causal analysis, forecasting, tabular ML |

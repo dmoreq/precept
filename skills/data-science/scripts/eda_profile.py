@@ -90,16 +90,6 @@ def load_rows_stdlib(
         return _read_delimited_sample(f, delim, max_rows)
 
 
-def _extract_batch_rows(
-    batch_dict: dict[str, list[Any]], cols: list[str], limit: int
-) -> list[dict[str, str]]:
-    n = len(next(iter(batch_dict.values()))) if batch_dict else 0
-    return [
-        {c: ("" if batch_dict[c][i] is None else str(batch_dict[c][i])) for c in cols}
-        for i in range(min(n, limit))
-    ]
-
-
 def _load_parquet_pyarrow(path: Path, max_rows: int) -> tuple[list[str], list[dict[str, str]], int | None]:
     import pyarrow.parquet as pq
 
@@ -111,7 +101,10 @@ def _load_parquet_pyarrow(path: Path, max_rows: int) -> tuple[list[str], list[di
         remaining = max_rows - len(rows)
         if remaining <= 0:
             break
-        rows.extend(_extract_batch_rows(batch.to_pydict(), cols, remaining))
+        rows.extend(
+            {c: "" if v is None else str(v) for c, v in row.items()}
+            for row in batch.slice(0, remaining).to_pylist()
+        )
     return cols, rows, total_rows
 
 

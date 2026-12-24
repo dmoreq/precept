@@ -79,7 +79,7 @@ Split hooks across stages to maintain sub-second commit latency while preventing
 Select the matching configuration template from `references/`:
 
 ### Universal Baseline (`references/universal-stack.yaml`)
-Include these hooks in every project regardless of language:
+Every language stack starts from these hooks. The two local gates are optional: copy them from the universal template when the tool is installed.
 1. `check-merge-conflict`: Blocks unresolved merge conflict markers.
 2. `trailing-whitespace`: Trims trailing spaces (exclude docs and test fixtures).
 3. `end-of-file-fixer`: Ensures files end in a newline.
@@ -87,20 +87,12 @@ Include these hooks in every project regardless of language:
 5. `check-case-conflict`: Prevents case-sensitivity filesystem collisions.
 6. `detect-private-key`: Blocks accidental commitment of RSA, SSH, or PEM private keys.
 7. `mixed-line-ending`: Normalizes line endings to LF.
-8. `gitleaks` (local): Scans staged diffs for leaked tokens/secrets (`gitleaks protect --staged --redact`).
-9. `shellcheck` (local, when repo has shell scripts/hooks): Catches quoting, subshell, and POSIX pitfalls (`types: [shell]`).
+8. `gitleaks` (optional local gate): Scans staged diffs for leaked tokens/secrets (`gitleaks protect --staged --redact`).
+9. `shellcheck` (optional local gate, when the repo has shell scripts/hooks): Catches quoting, subshell, and POSIX pitfalls (`types: [shell]`).
 10. `check-added-large-files`: Blocks oversized binary/data commits (`--maxkb=5000`), pairing with `rules/AGENTS.md` §4 Strict .gitignore & Language-Server Index Hygiene.
 
 ### Python Stack (`references/python-stack.yaml`)
-1. **Ruff Linter & Formatter**: Replace flake8, black, isort, and autoflake:
-   ```yaml
-   - repo: https://github.com/astral-sh/ruff-pre-commit
-     rev: v0.16.10
-     hooks:
-       - id: ruff-check
-         args: [--fix, --exit-non-zero-on-fix]
-       - id: ruff-format
-   ```
+1. **Ruff Linter & Formatter**: Replace flake8, black, isort, and autoflake with the `ruff-check` and `ruff-format` hooks.
 2. **Bandit Security Audit**: Static AST vulnerability scanning.
 3. **Pyproject Validation**: Validate `pyproject.toml` schema integrity with `validate-pyproject`.
 

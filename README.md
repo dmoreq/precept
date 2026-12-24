@@ -112,7 +112,7 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | **`python-pro`** | Implement/modernize Python modules (`uv`, `ruff`, `pyright`), framework/layout architecture, and `asyncio`/threads/processes. |
 | **`python-testing`** | Pytest strategies, focused fixtures, boundary mocking, async/property tests, and golden-set audits. |
 | **`rust-pro`** | Production Rust (Edition 2024 / rustc 1.85+), Tokio structured concurrency/channels, and PyO3/Maturin native extensions. |
-| **`spec-driven-design`** | Turn a concept into an owner-approved spec with six-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
+| **`spec-driven-design`** | Turn a concept into an owner-approved spec with a 4- or 7-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
 | **`tech-research`** | SOTA methods, benchmark comparison, and version-sensitive library/API doc lookup via Context7 MCP. |
 | **`technical-reporting`** | Saved formal markdown (benchmarks, ADRs, Mermaid, asset paths) and validated stakeholder Hook -> Ask narratives. |
 | **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and reduced motion. |
@@ -126,8 +126,8 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | Pillar | Verified Metric | Source |
 | :--- | :--- | :--- |
 | **Micro-Kernel Size** | `13,850` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
-| **Empirical Skill Pack** | `27` skills (`64` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
-| **Automated Invariants** | `80` repository pytest invariants + `41` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
+| **Empirical Skill Pack** | `27` skills (`63` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
+| **Automated Invariants** | `78` repository pytest invariants + `41` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
 | **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
 > **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`756` AB + `215` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
@@ -160,7 +160,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 
 | Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
 | :--- | ---: | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`13.8 KB`)** | **Yes (`80` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
+| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`13.8 KB`)** | **Yes (`78` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
@@ -179,7 +179,7 @@ precept/
 │   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.8 KB)
 ├── skills/
 │   ├── algorithm-optimization/        # Systematic KPI & algorithm improvement loop (+ 4 references)
-│   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 2 references)
+│   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 1 reference)
 │   ├── code-review/                   # Multi-axis review + YAGNI/bloat/hygiene gate (Adaptive Depth) (+ 4 references)
 │   ├── codebase-contracts/            # Peanuts/Hay README contracts + spec/code drift audit (+ 1 reference)
 │   ├── codebase-minimalism/           # Cross-module excess-LOC & Fowler code-smell refactor plans (+ 3 references, 2 scripts)
@@ -199,7 +199,7 @@ precept/
 │   ├── python-pro/                    # Modern Python 3.12+, architecture layout & concurrency (+ 4 references)
 │   ├── python-testing/                # Pytest strategies, fixtures, mocks & golden-set audits (+ 2 references)
 │   ├── rust-pro/                      # Production Rust 2024+, Tokio async & PyO3/Maturin FFI (+ 2 references)
-│   ├── spec-driven-design/            # 6-lens brainstorm + Zero-Decision spec drafting (+ 1 reference)
+│   ├── spec-driven-design/            # 7-lens brainstorm + Zero-Decision spec drafting (+ 1 reference)
 │   ├── tech-research/                 # SOTA survey, benchmark comparison & Context7 library docs (+ 1 reference)
 │   ├── technical-reporting/           # Saved formal Markdown (ADRs, benchmarks) & Hook->Ask briefs (+ 2 references)
 │   ├── ui-accessibility/              # WCAG 2.2 audits, keyboard/focus & ARIA (+ 1 reference)
@@ -210,7 +210,7 @@ precept/
 │   ├── benchmarks/                  # Static Zen Minimalism SVGs generated by precept_bench.visualize
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── benchmarks/                      # Preregistered 4-arm Kaggle benchmark harness & visualizer
-├── tests/                           # 80 automated schema, graph & invariant verification tests
+├── tests/                           # 78 automated schema, graph & invariant verification tests
 ├── scripts/
 │   ├── clean-backups.sh             # Reclaim expired untracked agent backup files (> 24h)
 │   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
@@ -260,7 +260,7 @@ precept/
 | Directory README contracts (Peanuts/Hay) & spec-vs-code drift | `codebase-contracts` | Feature specs (`spec-driven-design`) |
 | Legacy API sunsetting, strangler & adapter migrations | `deprecation-migration` | Local dead-code cleanup only |
 | Pre-commit/pre-push hook pipelines & `.gitignore` bloat catalogs | `precommit-initialization` | Application logic |
-| Spec drafting, 6-lens brainstorm, Gate 1 & Gate 2 | `spec-driven-design` | Implementation, review verdicts |
+| Spec drafting, 7-lens brainstorm, Gate 1 & Gate 2 | `spec-driven-design` | Implementation, review verdicts |
 | Five-lens Goldfish adversarial review & decision lock-in | `doubt-driven-development` | Routine edits, exploratory notes |
 | External SOTA surveys, benchmarks & Context7 library docs | `tech-research` | Implementation |
 | Measurable quality KPI loops (accuracy, F1, Hit@K) | `algorithm-optimization` | Runtime/memory profiling |
@@ -375,11 +375,11 @@ polars-duckdb ──► data-science
 Run all verification suites:
 
 ```bash
-# Repository schema, graph, and invariant tests (80 tests)
+# Repository schema, graph, and invariant tests (78 tests)
 python3 -m pytest -n 4 tests/ -q
 ruff check tests skills/*/scripts/*.py
 
-# Benchmark harness & visualizer tests (14 tests)
+# Benchmark harness & visualizer tests (41 tests)
 cd benchmarks && uv run ruff check precept_bench tests && uv run pytest -n 4 -q
 
 # Setup and offline packaging shell tests

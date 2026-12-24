@@ -294,10 +294,6 @@ class ReportParser(HTMLParser):
                 return
             self.external_assets.append(f"<{tag} {attribute}=data:...>")
             return
-        parts = urlsplit(value)
-        if parts.scheme in {"http", "https"}:
-            self.external_assets.append(f"<{tag} {attribute}={value[:80]}>")
-            return
         self.external_assets.append(f"<{tag} {attribute}={value[:80]}>")
 
     def _read_id(self, attributes: dict[str, str]) -> None:
