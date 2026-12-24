@@ -21,7 +21,7 @@ End-to-end Flutter and Dart 3 engineering: idiomatic Dart 3 types, clean layered
 - **Navigation & Deep Links**: `references/go-router-setup.md` (`GoRouter` declarative routes, auth redirect guards, typed route params).
 - **Responsive UI & Accessibility**: `references/adaptive-and-theme-examples.md` (`LayoutBuilder`, `MediaQuery.sizeOf`, `Semantics`, >= 48dp touch targets, contrast).
 - **Testing & Verification**: `references/test-harness-templates.md` (unit/widget/golden tests, avoid `pumpAndSettle()` on infinite spinners, mock boundaries).
-- **Performance**: `references/performance-checklist.md` (`const` constructors, `ListView.builder`, `RepaintBoundary`, `compute()` isolates, Impeller).
+- **Performance**: `references/performance-checklist.md` (`const` constructors, `ListView.builder`, `RepaintBoundary`, `compute()` isolates).
 - **Codegen & CI/CD Release**: `references/github-actions-ci.yml` (`build_runner`, `flutter analyze`, obfuscated `--split-debug-info`, `CFBundleVersion` / `versionCode` bumps).
 
 ## When to Use

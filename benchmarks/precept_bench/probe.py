@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 
@@ -51,7 +52,12 @@ def _list_cli_slugs() -> list[str]:
     return slugs
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Send one short paid prompt to every Model Proxy model.")
+    parser.add_argument("--execute", action="store_true", help="make the calls; without it nothing is sent")
+    if not parser.parse_args(argv).execute:
+        print("Dry run: pass --execute to call every listed model.")
+        return 0
     load_dotenv(BENCH_DIR / ".env")
     os.environ.setdefault("LLM_DEFAULT", "google/gemini-3-flash-preview")
     os.environ.setdefault("LLM_DEFAULT_EVAL", "google/gemini-3-flash-preview")

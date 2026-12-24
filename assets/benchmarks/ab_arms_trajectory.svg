@@ -8,10 +8,10 @@
 <text x="24" y="34" font-size="16" font-weight="600" class="t-sans">4-Arm Accuracy &amp; Case-Type Breakdown</text>
 <text x="24" y="54" font-size="12" class="t-muted">Placebo-controlled ablation across identical case pools (95% Wilson CI)</text>
 <rect x="800" y="18" width="102" height="22" rx="4" fill="#9E583B"/>
-<text x="851.0" y="33" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF" class="t-mono">DEV BASELINE</text>
+<text x="851.0" y="33" text-anchor="middle" font-size="11" font-weight="600" style="fill:#FFFFFF" class="t-mono">DEV BASELINE</text>
 <rect x="24" y="74" width="445" height="260" rx="6" fill="#FDFBF7" stroke="#E0D9CE"/>
 <text x="40" y="98" font-size="13" font-weight="600" class="t-sans">4-Arm Mean Score · gpt-5.4-nano-2026-03-17</text>
-<text x="40" y="116" font-size="12" class="t-mono" fill="#2B6648">H1 (skill - placebo): +5.57 pp (p=0.0224)</text>
+<text x="40" y="116" font-size="12" class="t-mono" fill="#2B6648">skill - placebo: +3.37 pp (95% CI +0.4 to +6.7)</text>
 <line x1="70" y1="288.0" x2="445" y2="288.0" stroke="#EFEAE1" stroke-width="1"/>
 <text x="62" y="292.0" text-anchor="end" font-size="11" class="t-mono">50%</text>
 <line x1="70" y1="250.0" x2="445" y2="250.0" stroke="#EFEAE1" stroke-width="1"/>
@@ -47,46 +47,46 @@
   <text x="386.2" y="306" text-anchor="middle" font-size="12" class="t-sans">Target Skill</text>
 </g>
 <rect x="485" y="74" width="411" height="260" rx="6" fill="#FDFBF7" stroke="#E0D9CE"/>
-<text x="501" y="98" font-size="13" font-weight="600" class="t-sans">4-Arm Accuracy by Case Type</text>
+<text x="501" y="98" font-size="13" font-weight="600" class="t-sans">Accuracy by Case Type (placebo not shown)</text>
 <text x="501" y="116" font-size="12" class="t-muted">Positive vs Near Miss vs Healthy Guard (judged items)</text>
 <text x="501" y="158" font-size="12" font-weight="600" class="t-mono">Positive</text>
 <g>
-  <rect x="617" y="140" width="147.4" height="10" rx="2" fill="#878079"/>
-  <text x="770.4" y="149" font-size="11" class="t-mono" data-label="1">75.6%</text>
+  <rect x="617" y="140" width="149.7" height="10" rx="2" fill="#878079"/>
+  <text x="772.7" y="149" font-size="11" class="t-mono" data-label="1">76.7%</text>
 </g>
 <g>
-  <rect x="617" y="154" width="146.3" height="10" rx="2" fill="#5A5550"/>
-  <text x="769.3" y="163" font-size="11" class="t-mono" data-label="1">75.0%</text>
+  <rect x="617" y="154" width="146.1" height="10" rx="2" fill="#5A5550"/>
+  <text x="769.1" y="163" font-size="11" class="t-mono" data-label="1">74.9%</text>
 </g>
 <g>
-  <rect x="617" y="168" width="148.7" height="10" rx="2" fill="#9E583B"/>
-  <text x="771.7" y="177" font-size="11" class="t-mono" data-label="1">76.3%</text>
+  <rect x="617" y="168" width="148.2" height="10" rx="2" fill="#9E583B"/>
+  <text x="771.2" y="177" font-size="11" class="t-mono" data-label="1">76.0%</text>
 </g>
 <text x="501" y="214" font-size="12" font-weight="600" class="t-mono">Near Miss</text>
 <g>
-  <rect x="617" y="196" width="139.4" height="10" rx="2" fill="#878079"/>
-  <text x="762.4" y="205" font-size="11" class="t-mono" data-label="1">71.5%</text>
+  <rect x="617" y="196" width="146.3" height="10" rx="2" fill="#878079"/>
+  <text x="769.3" y="205" font-size="11" class="t-mono" data-label="1">75.0%</text>
 </g>
 <g>
-  <rect x="617" y="210" width="143.1" height="10" rx="2" fill="#5A5550"/>
-  <text x="766.1" y="219" font-size="11" class="t-mono" data-label="1">73.4%</text>
+  <rect x="617" y="210" width="151.5" height="10" rx="2" fill="#5A5550"/>
+  <text x="774.5" y="219" font-size="11" class="t-mono" data-label="1">77.7%</text>
 </g>
 <g>
-  <rect x="617" y="224" width="156.1" height="10" rx="2" fill="#9E583B"/>
-  <text x="779.1" y="233" font-size="11" class="t-mono" data-label="1">80.1%</text>
+  <rect x="617" y="224" width="158.7" height="10" rx="2" fill="#9E583B"/>
+  <text x="781.7" y="233" font-size="11" class="t-mono" data-label="1">81.4%</text>
 </g>
 <text x="501" y="270" font-size="12" font-weight="600" class="t-mono">Healthy Guard</text>
 <g>
-  <rect x="617" y="252" width="142.7" height="10" rx="2" fill="#878079"/>
-  <text x="765.7" y="261" font-size="11" class="t-mono" data-label="1">73.2%</text>
+  <rect x="617" y="252" width="136.1" height="10" rx="2" fill="#878079"/>
+  <text x="759.1" y="261" font-size="11" class="t-mono" data-label="1">69.8%</text>
 </g>
 <g>
-  <rect x="617" y="266" width="146.4" height="10" rx="2" fill="#5A5550"/>
-  <text x="769.4" y="275" font-size="11" class="t-mono" data-label="1">75.1%</text>
+  <rect x="617" y="266" width="146.0" height="10" rx="2" fill="#5A5550"/>
+  <text x="769.0" y="275" font-size="11" class="t-mono" data-label="1">74.9%</text>
 </g>
 <g>
-  <rect x="617" y="280" width="151.4" height="10" rx="2" fill="#9E583B"/>
-  <text x="774.4" y="289" font-size="11" class="t-mono" data-label="1">77.6%</text>
+  <rect x="617" y="280" width="151.5" height="10" rx="2" fill="#9E583B"/>
+  <text x="774.5" y="289" font-size="11" class="t-mono" data-label="1">77.7%</text>
 </g>
 <rect x="501" y="308" width="10" height="10" rx="2" fill="#878079"/>
 <text x="516" y="317" font-size="12" class="t-muted">Bare</text>

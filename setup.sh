@@ -10,6 +10,11 @@ MANIFEST_NAME=".precept-managed"
 LEGACY_MANIFEST_NAMES=(".agent-grimoire-managed" ".agent-skills-managed")
 # Sections this repo used to ship; installs remove them instead of keeping them as custom.
 RETIRED_RULE_HEADINGS=("## 5. Reporting & Visual Assets")
+# Opening lines this repo used to ship above the first section.
+RETIRED_RULE_INTRO="These rules apply to every workspace. Stack-specific conventions live in the
+repository's \`AGENTS.md\`, not here.
+repository (\`.agents/rules/\`, \`GEMINI.md\`, \`AGENTS.md\`), not here."
+CUSTOM_RULES_HEADING="## Custom Rules"
 
 SCOPE="user"          # user | project
 MODE="copy"           # copy | link
@@ -263,17 +268,6 @@ sync_skills() {
         done < "$old_manifest"
     done
 
-    # Explicitly remove legacy renamed skills
-    for legacy_skill in "aw-first"; do
-        if [[ -e "$dest/$legacy_skill" || -L "$dest/$legacy_skill" ]]; then
-            if $DRY_RUN; then
-                log "  prune legacy renamed skill $legacy_skill from $dest"
-            else
-                rm -rf -- "$dest/$legacy_skill"
-            fi
-        fi
-    done
-
     local skill name dest_skill stage
     for skill in "$SKILLS_DIR"/*; do
         [[ -d "$skill" ]] || continue
@@ -323,6 +317,39 @@ sync_skills() {
     fi
 }
 
+# Print the user's own rules from an installed file: text above the first "## " heading
+# (moved under one custom heading, or the next install would read it as part of a Precept
+# section), then every "## " section Precept does not ship.
+# Arguments: installed file, new rules, headings Precept no longer ships.
+extract_custom_rules() {
+    local target="$1" src="$2"
+    shift 2
+    local shipped
+    shipped="$(mktemp "${target}.seen.XXXXXX")"
+    {
+        printf '%s\n' "$RETIRED_RULE_INTRO"
+        cat "$src"
+        printf '\n'
+        printf '%s\n' "$@"
+    } > "$shipped"
+    # Compare headings without their "(...)" suffix: it carries counts that change
+    # between releases, and an exact match would keep the old section as custom.
+    awk -v custom_heading="$CUSTOM_RULES_HEADING" '
+        function base(h) { sub(/[ \t]*\([^()]*\)[ \t]*$/, "", h); return h }
+        NR==FNR && /^## / { shipped_section = 1; seen[base($0)] = 1; next }
+        NR==FNR { if (!shipped_section) known[$0] = 1; next }
+        /^## / { in_section = 1; keep = !(base($0) in seen) }
+        !in_section {
+            if ($0 in known && $0 != "") next
+            if (!intro && $0 ~ /^[ \t]*$/) next
+            if (!intro) { print custom_heading; intro = 1 }
+            print
+            next
+        }
+        keep' "$shipped" "$target"
+    rm -f "$shipped"
+}
+
 install_rules_file() {
     local dest="$1"
     local src="$2"
@@ -336,22 +363,7 @@ install_rules_file() {
     target="$(resolve_path "$dest")"
     local custom=""
     if [[ -f "$target" ]]; then
-        local seen_src
-        seen_src="$(mktemp "${target}.seen.XXXXXX")"
-        cat "$src" > "$seen_src"
-        printf '\n' >> "$seen_src"
-        local h
-        for h in "${RETIRED_RULE_HEADINGS[@]}" "$@"; do
-            printf '%s\n' "$h" >> "$seen_src"
-        done
-        # Compare headings without their "(...)" suffix: it carries counts that change
-        # between releases, and an exact match would keep the old section as custom.
-        custom="$(awk '
-            function base(h) { sub(/[ \t]*\([^()]*\)[ \t]*$/, "", h); return h }
-            NR==FNR { if ($0 ~ /^## /) seen[base($0)]=1; next }
-            /^## / { keep = !(base($0) in seen) }
-            keep' "$seen_src" "$target")"
-        rm -f "$seen_src"
+        custom="$(extract_custom_rules "$target" "$src" "${RETIRED_RULE_HEADINGS[@]}" "$@")"
     fi
     local tmp
     tmp="$(mktemp "${target}.tmp.XXXXXX")"
@@ -369,7 +381,10 @@ install_rules_file() {
     if [[ -f "$target" ]]; then
         local backup="$target.bak.$(date +%Y%m%d%H%M%S).$$"
         cp -p "$target" "$backup"
+        # cp -p keeps the old date, and clean-backups.sh would treat a new backup as expired.
+        touch "$backup"
         log "    backup -> $backup"
+        log "    note: Precept sections were replaced; text you added inside them is only in the backup"
     fi
     chmod 644 "$tmp"
     mv -f "$tmp" "$target"

@@ -1,8 +1,10 @@
 # Precept Skill Benchmarks
 
-Local-first, preregistered 4-arm benchmark harness for `precept` using the `kaggle-benchmarks` SDK and Kaggle Model Proxy. Protocol lock and statistical hypotheses live in [`PREREGISTRATION.md`](PREREGISTRATION.md).
+Local-first 4-arm benchmark harness for `precept` using the `kaggle-benchmarks` SDK and Kaggle Model Proxy. Hypotheses and the draft protocol live in [`PREREGISTRATION.md`](PREREGISTRATION.md).
 
-> **Data Status (`2026-12-17`)**: Charts below reflect the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs + Phase D judge calibration). The confirmatory `test` split (`756` AB + `215` Routing) is **SHA-256 locked** in [`cases/LOCK.json`](cases/LOCK.json) and awaits Phase F execution.
+> **In plain words**: we have not shown that the rules or the skills make an agent's work better. In older one-turn tests with a small model, putting a skill in the prompt scored slightly higher than unrelated text of the same length. When real agents chose skills themselves, scores did not rise and cost was `1.65x`.
+
+> **Data status**: the first four charts show exploratory `dev` results from GPT-5.4 nano. The arm, per-skill, and non-inferiority charts use one fully judged `v4.5.3` run (`300` cases, `10` skills, `4` of them no longer in the catalog). Routing is from `v5.0.0`. The judge was compared with a second AI rater, not a person. The `test` split (`756` AB + `215` routing) is locked in [`cases/LOCK.json`](cases/LOCK.json) and has not been run.
 
 ---
 
@@ -40,7 +42,7 @@ visualize (4 SVGs + HTML Explorer) ◄── report (H1-H4) ◄── judge (cro
 
 | Module | Purpose |
 | :--- | :--- |
-| `precept_bench.probe` | Probe working subject & judge models on Kaggle Model Proxy |
+| `precept_bench.probe` | Send one short prompt to every Model Proxy model to see which work; a dry run unless `--execute` is given |
 | `precept_bench.smoke` | Run minimal end-to-end smoke check on two `dev` cases |
 | `precept_bench.mine_real_cases` | Sample & sanitize real-world prompts (`dev`/`test` core skills) |
 | `precept_bench.cases` | Lock (`LOCK.json`) and verify SHA-256 hashes; check that every case names a current skill |

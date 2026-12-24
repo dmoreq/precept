@@ -33,7 +33,7 @@
 <rect x="232" y="248" width="45.8" height="16" rx="3" fill="#878079"/>
 <line x1="262.3" y1="256" x2="298.0" y2="256" stroke="#22201E" stroke-width="1.5"/>
 <text x="308.0" y="260" font-size="12" font-weight="600" class="t-mono">23% <tspan font-weight="400" fill="#5A5550">19/83</tspan></text>
-<text x="220" y="294" text-anchor="end" font-size="12" class="t-sans">3 agents, new descriptions</text>
+<text x="220" y="294" text-anchor="end" font-size="12" class="t-sans">3 agents, 6 new descriptions</text>
 <rect x="232" y="282" width="96.4" height="16" rx="3" fill="#9E583B"/>
 <line x1="307.5" y1="290" x2="349.6" y2="290" stroke="#22201E" stroke-width="1.5"/>
 <text x="359.6" y="294" font-size="12" font-weight="600" class="t-mono">48% <tspan font-weight="400" fill="#5A5550">40/83</tspan></text>

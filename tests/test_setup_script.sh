@@ -235,6 +235,46 @@ grep -Fq "## My Notes (personal)" "$STALE_RULES" || fail "install lost a custom 
 grep -Fq "Keep this custom Claude section." "$STALE_RULES" || fail "install lost custom section content"
 echo "  Renamed and retired managed sections are replaced"
 
+# Test 12c: Text above the first section survives, old Precept openings do not, and a new backup is not expired.
+INTRO="$TEST_HOME/intro"
+mkdir -p "$INTRO"
+cat > "$INTRO/AGENTS.md" <<'MD'
+# Global Agent Rules
+
+These rules apply to every workspace. Stack-specific conventions live in the
+repository's `AGENTS.md`, not here.
+
+Never run terraform apply.
+
+- Keep this list item.
+
+## 1. Working Style & Communication
+stale managed text
+
+## My Team
+Keep this section.
+MD
+touch -t 202601010000 "$INTRO/AGENTS.md"
+mkdir -p "$INTRO/.agents/skills/aw-first"
+INTRO_LOG="$(cd "$INTRO" && HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --project)"
+for kept in "## Custom Rules" "Never run terraform apply." "- Keep this list item." "## My Team" "Keep this section."; do
+    [[ "$(grep -cxF -- "$kept" "$INTRO/AGENTS.md")" == "1" ]] || fail "install did not keep exactly one: $kept"
+done
+[[ "$(grep -cxF "# Global Agent Rules" "$INTRO/AGENTS.md")" == "1" ]] || fail "install duplicated the Precept title"
+if grep -Eq "Stack-specific conventions|GEMINI.md.*not here|stale managed text" "$INTRO/AGENTS.md"; then
+    fail "install kept old Precept text as custom"
+fi
+grep -Fq "only in the backup" <<< "$INTRO_LOG" || fail "install did not say that Precept sections were replaced"
+[[ -d "$INTRO/.agents/skills/aw-first" ]] || fail "install deleted an unmanaged aw-first skill"
+[[ -z "$(find "$INTRO" -maxdepth 1 -name 'AGENTS.md.bak.*' -mmin +60)" ]] || fail "a new backup looks expired"
+cp "$INTRO/AGENTS.md" "$TEST_HOME/intro-first-pass"
+(cd "$INTRO" && HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --project >/dev/null)
+cmp -s "$INTRO/AGENTS.md" "$TEST_HOME/intro-first-pass" || fail "second install changed the kept text"
+printf 'Only plain text, no sections.\n' > "$INTRO/AGENTS.md"
+(cd "$INTRO" && HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --project >/dev/null)
+grep -Fxq "Only plain text, no sections." "$INTRO/AGENTS.md" || fail "install lost a file without sections"
+echo "  Text above the first section, unmanaged skills, and fresh backups are kept"
+
 # Test 13: scripts/clean-backups.sh dry-run and --yes respect scope and git-tracked guard.
 CLEAN_REPO="$TEST_HOME/clean-repo"
 mkdir -p "$CLEAN_REPO/.tmp"

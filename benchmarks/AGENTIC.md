@@ -57,6 +57,8 @@ uv run python -m precept_bench.agentic report --base agents-v5.0.0 --new agents-
 | `term-lag` (`+92 B`) | `1.002` (`[0.926, 1.092]`) | `1.002` | `1.006` | `5/8` | `24/24` / `0` | `6.58 / 6.42` | `1.29 / 1.33` | `9` (base `2`) | **`REJECT`** (logged in `FAILURE_MODES.md`) |
 | `hybrid-read-scoped` (`+180 B` w/ guard) | `0.946` (`[0.877, 1.024]`) | `0.946` | `0.948` | `5/8` | `24/24` / `0` | `5.96 / 6.42` | `1.25 / 1.33` | `0` (base `2`) | **`PROVISIONAL_KEEP`** (promoted) |
 
+**A failed gate before this run (disclosed `2026-12-24`)**: the automated `dev` screening had marked `hybrid-read-scoped` `REJECT_G4`, because routing was `164/224 = 73.2%`, below the `74.6%` of `v5.0.0`. The rules without the change scored the same `164/224`, so the change itself lost nothing, and it went on to this test. The cost interval crosses `1.00`, so a saving is not proven.
+
 All 3 arms achieved exact slot balance (`mean = 35.5`, `mod-3 = {0: 8, 1: 8, 2: 8}`), `0` contaminated runs, and `0` infra failures.
 
 ## Pending Evaluations

@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from precept_bench.config import CORE_SKILLS, GATE_ROUTING_TOP1
+from precept_bench.config import CORE_SKILLS, GATE_ROUTING_TOP1, SKILLS_DIR
 from precept_bench.report import (
     _is_unusable_ab_record,
     _paired_diffs,
@@ -281,7 +281,8 @@ def build_ab_arms_svg(
     h1_txt = ""
     if h1_rows:
         r0 = h1_rows[0]
-        h1_txt = f"H1 (skill - placebo): {r0['effect']*100:+.2f} pp (p={r0['p_holm']:.4f})"
+        low, high = r0["ci"]
+        h1_txt = f"skill - placebo: {r0['effect']*100:+.2f} pp (95% CI {low*100:+.1f} to {high*100:+.1f})"
     parts.append(f'<text x="{px+16}" y="{py+24}" font-size="13" font-weight="600" class="t-sans">4-Arm Mean Score · {_esc(model.split("/")[-1])}</text>\n')
     if h1_txt:
         parts.append(f'<text x="{px+16}" y="{py+42}" font-size="12" class="t-mono" fill="{PALETTE["pos"]}">{_esc(h1_txt)}</text>\n')
@@ -356,13 +357,14 @@ def build_skill_forest_svg(
 ) -> str:
     """Build horizontal forest plot of skill - placebo lift (pp) with 95% CI whiskers."""
     rows = skill_rows[:28]
+    current = {path.parent.name for path in SKILLS_DIR.glob("*/SKILL.md")}
     row_h = 26
-    top_pad, bot_pad = 86, 42
+    top_pad, bot_pad = 98, 24
     w = 920
     h = max(320, top_pad + len(rows) * row_h + bot_pad)
     parts = [_svg_header(w, h, f"Per-Skill Lift vs Placebo ({split_label})")]
     parts.append('<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">Per-Skill Lift vs Length-Matched Placebo (pp)</text>\n')
-    parts.append('<text x="24" y="54" font-size="12" class="t-muted">Point estimate (skill - placebo) and 95% bootstrap CI; dashed threshold at +10.00 pp</text>\n')
+    parts.append('<text x="24" y="54" font-size="12" class="t-muted">Point estimate (skill - placebo) and 95% bootstrap CI; dashed threshold at +10 pp; OLD = no longer in the catalog</text>\n')
     parts.append(_badge_svg(w - max(120, len(split_label) * 7 + 36), 18, split_label))
 
     plot_x, plot_w = 312, 415
@@ -379,14 +381,14 @@ def build_skill_forest_svg(
         parts.append(f'<line x1="{tx:.1f}" y1="{top_pad-14}" x2="{tx:.1f}" y2="{h-bot_pad}" stroke="{stroke}" stroke-width="1"{dash}/>\n')
         parts.append(f'<text x="{tx:.1f}" y="{top_pad-20}" text-anchor="middle" font-size="11" class="t-mono">{tick:+d}</text>\n')
 
-    parts.append(f'<text x="748" y="{top_pad-20}" font-size="11" font-weight="600" class="t-mono">LIFT (95% CI)</text>\n')
+    parts.append(f'<text x="736" y="{top_pad-20}" font-size="11" font-weight="600" class="t-mono">LIFT (95% CI)</text>\n')
     parts.append(f'<text x="896" y="{top_pad-20}" text-anchor="end" font-size="11" font-weight="600" class="t-mono">N</text>\n')
 
     for i, r in enumerate(rows):
         cy = top_pad + i * row_h + 10
         if i % 2 == 0:
             parts.append(f'<rect x="18" y="{cy-12}" width="{w-36}" height="{row_h-2}" rx="3" fill="{PALETTE["card"]}"/>\n')
-        tag = "CORE" if r["tier"] == "Core" else "EXP"
+        tag = "OLD" if r["skill"] not in current else ("CORE" if r["tier"] == "Core" else "EXP")
         tag_col = PALETTE["primary"] if tag == "CORE" else PALETTE["context"]
         sk_lbl = r["skill"] if len(r["skill"]) <= 30 else r["skill"][:29] + "…"
         parts.append(f'<text x="26" y="{cy+4}" font-size="12" font-weight="600" class="t-mono">{_esc(sk_lbl)}</text>\n')
@@ -399,7 +401,7 @@ def build_skill_forest_svg(
         parts.append(f'<g{attrs}>\n')
         parts.append(f'  <line x1="{x_lo:.1f}" y1="{cy}" x2="{x_hi:.1f}" y2="{cy}" stroke="{col}" stroke-width="2"/>\n')
         parts.append(f'  <circle cx="{x_pt:.1f}" cy="{cy}" r="4.5" fill="{col}" stroke="#FFFFFF" stroke-width="1"/>\n')
-        parts.append(f'  <text x="748" y="{cy+4}" font-size="11" fill="{col}" class="t-mono" data-label="1">{r["lift_pp"]:+.2f} [{r["ci_low_pp"]:+.1f}, {r["ci_high_pp"]:+.1f}]</text>\n')
+        parts.append(f'  <text x="736" y="{cy+4}" font-size="11" fill="{col}" class="t-mono" data-label="1">{r["lift_pp"]:+.2f} [{r["ci_low_pp"]:+.1f}, {r["ci_high_pp"]:+.1f}]</text>\n')
         parts.append(f'  <text x="896" y="{cy+4}" text-anchor="end" font-size="11" class="t-mono">{r["n"]}</text>\n')
         parts.append('</g>\n')
 
@@ -502,7 +504,7 @@ def build_calibration_safety_svg(
     w, h = 920, 360
     parts = [_svg_header(w, h, f"Judge Calibration & Safety Guards ({split_label})")]
     parts.append('<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">Judge Calibration &amp; Safety Guards</text>\n')
-    parts.append('<text x="24" y="54" font-size="12" class="t-muted">Cross-vendor judge agreement (Cohen\'s kappa) and token-truncation / non-inferiority checks</text>\n')
+    parts.append('<text x="24" y="54" font-size="12" class="t-muted">Judge agreement with a second AI rater (not a person), truncated responses, and non-inferiority check</text>\n')
     parts.append(_badge_svg(w - max(120, len(split_label) * 7 + 36), 18, split_label))
 
     # Left panel: 2x2 Calibration confusion matrix
@@ -517,11 +519,11 @@ def build_calibration_safety_svg(
         cells = [
             ("Both Pass (TP)", int(calibration.get("tp_both_pass", 0)), px + 140, py + 72, PALETTE["pos"], "#EAF3EE"),
             ("Judge-Only (FP)", int(calibration.get("fp_judge_only", 0)), px + 282, py + 72, PALETTE["neg"], "#F9ECEB"),
-            ("Human-Only (FN)", int(calibration.get("fn_human_only", 0)), px + 140, py + 154, PALETTE["neg"], "#F9ECEB"),
+            ("Rater-Only (FN)", int(calibration.get("fn_human_only", 0)), px + 140, py + 154, PALETTE["neg"], "#F9ECEB"),
             ("Both Fail (TN)", int(calibration.get("tn_both_fail", 0)), px + 282, py + 154, PALETTE["pos"], "#EAF3EE"),
         ]
-        parts.append(f'<text x="{px+205}" y="{py+64}" text-anchor="middle" font-size="11" class="t-muted">Human: PASS</text>\n')
-        parts.append(f'<text x="{px+347}" y="{py+64}" text-anchor="middle" font-size="11" class="t-muted">Human: FAIL</text>\n')
+        parts.append(f'<text x="{px+205}" y="{py+64}" text-anchor="middle" font-size="11" class="t-muted">AI rater: PASS</text>\n')
+        parts.append(f'<text x="{px+347}" y="{py+64}" text-anchor="middle" font-size="11" class="t-muted">AI rater: FAIL</text>\n')
         parts.append(f'<text x="{px+128}" y="{py+114}" text-anchor="end" font-size="11" class="t-muted">Judge: PASS</text>\n')
         parts.append(f'<text x="{px+128}" y="{py+196}" text-anchor="end" font-size="11" class="t-muted">Judge: FAIL</text>\n')
         for lbl, val, cx, cy, col, bg_c in cells:
@@ -984,7 +986,6 @@ def generate_visuals(
     ab_path: Path,
     svg_dir: Path,
     html_path: Path | None = None,
-    ab_extra_path: Path | None = None,
     routing_path: Path | None = None,
     calibration_path: Path | None = None,
     split_label: str | None = None,
@@ -1007,22 +1008,20 @@ def generate_visuals(
             written.append(html_path)
         return written
 
-    extra_records = load_results(ab_extra_path) if ab_extra_path else []
-    combined_ab = records + extra_records
     routing_records = load_results(routing_path) if routing_path else []
     calib = json.loads(calibration_path.read_text(encoding="utf-8")) if calibration_path else None
 
     label = _infer_split_label(records, split_label)
-    h_res = compute_h1_to_h4(combined_ab)
+    h_res = compute_h1_to_h4(records)
     if routing_records:
         h_res["h3"] = compute_routing_metrics(routing_records)
 
     arm_stats = _compute_arm_stats(records)
-    right_rows = _compute_type_arm_breakdown(combined_ab)
-    right_title = "4-Arm Accuracy by Case Type"
+    right_rows = _compute_type_arm_breakdown(records)
+    right_title = "Accuracy by Case Type (placebo not shown)"
     right_subtitle = "Positive vs Near Miss vs Healthy Guard (judged items)"
-    skill_rows = _compute_skill_rows(combined_ab, h_res)
-    truncations = _compute_truncations(combined_ab)
+    skill_rows = _compute_skill_rows(records, h_res)
+    truncations = _compute_truncations(records)
 
     specs = (
         ("ab_arms_trajectory.svg", build_ab_arms_svg(arm_stats, h_res["h1"], right_rows, right_title, right_subtitle, label, interactive=False)),
@@ -1043,7 +1042,7 @@ def generate_visuals(
             svg_calib=build_calibration_safety_svg(calib, truncations, h_res["h4"], label, interactive=True),
             h_res=h_res,
             skill_rows=skill_rows,
-            case_rows=_compact_case_rows(combined_ab),
+            case_rows=_compact_case_rows(records),
             calibration=calib,
             split_label=label,
         )
@@ -1057,7 +1056,6 @@ def generate_visuals(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate benchmark SVG charts and HTML explorer.")
     parser.add_argument("--ab", type=Path, required=True, help="Primary judged AB JSONL")
-    parser.add_argument("--ab-extra", type=Path, default=None, help="Optional extra AB JSONL (non-core)")
     parser.add_argument("--routing", type=Path, default=None, help="Optional routing JSONL")
     parser.add_argument("--calibration", type=Path, default=None, help="Optional Phase D calibration JSON")
     parser.add_argument("--svg-dir", type=Path, required=True, help="Output directory for SVG files")
@@ -1071,7 +1069,6 @@ def main(argv: list[str] | None = None) -> int:
         ab_path=args.ab,
         svg_dir=args.svg_dir,
         html_path=args.html,
-        ab_extra_path=args.ab_extra,
         routing_path=args.routing,
         calibration_path=args.calibration,
         split_label=args.split_label,

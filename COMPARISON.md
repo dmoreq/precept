@@ -1,16 +1,16 @@
 # Precept vs Comparable Agent Skill & Rules Repositories
 
-Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounded in inspected repository layouts, license metadata, and Precept's locked benchmark protocol (`benchmarks/PREREGISTRATION.md`, `prereg-v1`).
+Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounded in inspected repository layouts, license metadata, and Precept's benchmark protocol (`benchmarks/PREREGISTRATION.md`).
 
 ---
 
 ## 1. Landscape Matrix
 
-| Repository | Stars (API 2026-12-17) | License | Core Scope & Scale | Compressed Kernel (`< 18 KB`) | Automated Invariant Tests | Preregistered 4-Arm Placebo Benchmark | Multi-Host & Air-Gapped Bundle |
+| Repository | Stars (API 2026-12-17) | License | Core Scope & Scale | Compressed Kernel (`< 18 KB`) | Automated Invariant Tests | Outcome Benchmark | Multi-Host & Air-Gapped Bundle |
 | :--- | ---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | MIT | `13.8 KB` micro-kernel (`95` lines) + `27` graph-linked skills (`63` refs, `4` scripts) | **Yes** (`13.8 KB`) | **Yes** (`78` pytest + shell + `41` bench tests) | **Yes** (`prereg-v1`, `LOCK.json`, κ=`0.7711`) | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
-| [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | `284` (API 2026-12-19) | MIT | One token-efficiency skill (`3.1 KB`) + agentic cost benchmark (`16` SWE-Bench Pro tasks, `5` models) | **Yes** (`3.1 KB`) | Benchmark-submission validation only | Partial (Opus run preregistered; no placebo arm) | Claude Code, Codex, Antigravity, Gemini plugins + Cursor, Windsurf, Cline, Copilot, Kiro rule files |
-| [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | MIT | Agentic engineering methodology (`15` skills: TDD, debugging, worktrees) | No (plugin shims) | Yes (`tests/` sync, smoke, layout) | No | Multi-host plugins (no air-gapped bash bundle) |
+| **Precept** | — | MIT | `13.8 KB` micro-kernel (`95` lines) + `27` graph-linked skills (`63` refs, `4` scripts) | **Yes** (`13.8 KB`) | **Yes** (`78` pytest + shell + `58` bench tests) | Partial: 4 arms with a placebo; protocol is a draft, `test` not run, no gain shown in agent work | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | `284` (API 2026-12-19) | MITNC-1.0 (since 2026-12-20) | One token-efficiency skill (`3.1 KB`) + agentic cost benchmark (`16` SWE-Bench Pro tasks, `6` models) | **Yes** (`3.1 KB`) | Benchmark-submission validation only | Yes: `18%` to `42%` lower token cost at equal or one more solved task than no skill (self-reported, one run per task, no placebo) | Claude Code, Codex, Antigravity, Gemini plugins + Cursor, Windsurf, Cline, Copilot, Kiro rule files |
+| [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | MIT | Agentic engineering methodology (`15` skills: TDD, debugging, worktrees) | No (plugin shims) | Yes (`tests/` sync, smoke, layout) | Behavioural eval lab on real agents ([`superpowers-evals`](https://github.com/prime-radiant-inc/superpowers-evals)); we found no published with/without result | Multi-host plugins (no air-gapped bash bundle) |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | MIT | Harness optimization ecosystem (`328` skills, hooks, instincts, agents) | No (broad catalog) | Yes (`tests/` hooks, config, integration) | No | Multi-host (Node/plugin ecosystem) |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | — | Official reference `SKILL.md` catalog (`19` skills) + spec | No | No | No | Claude / open `agentskills.io` format |
 | [`github/spec-kit`](https://github.com/github/spec-kit) | `155,908` | MIT | Spec-Driven Development CLI toolkit | No | Yes (`tests/`) | No | Multi-agent CLI (SDD-focused) |
@@ -24,14 +24,14 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 ## 2. Five Technical Differentiators of Precept
 
-1. **Truncation-Safe Micro-Kernel (`13.8 KB`, Zero Restatement)**
-   Host agents truncate or deprioritize oversized global rules files, and small models degrade when every prompt carries redundant prose. Precept keeps `rules/AGENTS.md` at `13,850` bytes (`95` lines) — compressed `43.9%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
+1. **Small Rules File (`13.8 KB`, Zero Restatement)**
+   Some hosts truncate oversized global rules files. In our tests a long system prompt also made GPT-5.4 nano open fewer skills; stronger models were not tested without the rules. Precept keeps `rules/AGENTS.md` at `13,849` bytes (`95` lines) — compressed `43.9%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
 
-2. **Causal 4-Arm Placebo-Controlled Benchmarking (`prereg-v1`)**
-   Prompt packs rarely prove they outperform generic instruction padding of equal token length. `benchmarks/precept_bench/` evaluates every case across `bare`, `agents`, length-matched cross-cluster `placebo`, and `skill`, scored by a blinded cross-vendor judge (`google/gemini-3.6-flash`, Phase D `Cohen's kappa = 0.7711` at `88.67%` agreement on `n = 150`).
+2. **4-Arm Placebo-Controlled Benchmark Design**
+   Prompt packs rarely prove they outperform generic instruction padding of equal token length. `benchmarks/precept_bench/` evaluates every case across `bare`, `agents`, length-matched cross-cluster `placebo`, and `skill`, scored by a blinded cross-vendor judge (`google/gemini-3.6-flash`, `Cohen's kappa = 0.7711` against a second AI rater, not a person, on `n = 150`). The design is the difference, not the outcome: the confirmatory `test` split has not been run, and no study here shows better agent results.
 
-3. **Data-Driven Consolidation & Structural Graph Invariants**
-   Precept pruned `44 -> 28` skills based on empirical session telemetry (`2,247` real sessions), enforcing `>= 2` incoming and outgoing `## Related Skills` handoffs, AST nesting depth `<= 3`, and strict HTML/CSP/accessibility gates across `78` repository invariant tests.
+3. **Smaller Catalog & Structural Graph Invariants**
+   Precept went from `44` to `27` skills, guided by skill use in `2,247` of the author's sessions (data not published). Tests enforce `>= 2` incoming and outgoing `## Related Skills` handoffs, AST nesting depth `<= 3`, and strict HTML/CSP/accessibility gates across `78` repository invariant tests.
 
 4. **Built-In Code-Graph Routing & Zen Minimalism Reporting Pipeline**
    Code-graph routing (`engram-first`) lives in the companion `engram` repository so CLI/MCP flags stay single-sourced. Downstream reporting skills (`data-science`, `data-visualization`, `technical-reporting`, `html-report`, `ui-accessibility`, `ux-critic`) share one 3-tier token system and blocking structural validator (`check_html_report.py`).
@@ -47,7 +47,7 @@ Precept is opinionated around Python, Rust, Flutter/Dart, data science, and disc
 
 | Your Goal | Better Fit | Why |
 | :--- | :--- | :--- |
-| Lowest billed tokens per task from one small skill, measured in agent loops | [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | Single `3.1 KB` skill with published cost results across five models; Precept has no published cost result yet (see `benchmarks/AGENTIC.md`). |
+| Lowest billed tokens per task from one small skill, measured in agent loops | [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | Single `3.1 KB` skill with published cost results across six models (license is not plain MIT); Precept's own agent study measured `1.65x` cost with skills and no score gain, on `3` of `27` skills and tasks that were too easy to show one (see `benchmarks/AGENTIC.md`). |
 | Install single community skills on demand across 70+ harnesses | [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | Purpose-built `npx skills` package manager with broad community registry. |
 | Lightweight TDD/worktree process with maximum community adoption | [`obra/superpowers`](https://github.com/obra/superpowers) | Focused 15-skill engineering loop, native plugin shims, largest ecosystem mindshare. |
 | Exhaustive Claude Code hooks, instincts, and subagent presets | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | Deep harness-specific hooks (`PreToolUse`/`PostToolUse`) and 328 specialized skills. |
@@ -59,5 +59,5 @@ Precept is opinionated around Python, Rust, Flutter/Dart, data science, and disc
 
 ## 4. Empirical & Methodology Context
 
-- **Open `AGENTS.md` Standard & Context-File Bloat**: Precept adopts the [`agentsmd/agents.md`](https://github.com/agentsmd/agents.md) convention while enforcing an empirical size ceiling (`< 18 KB`). In Precept's `dev` benchmark history, the uncompressed `24.7 KB` rules file caused `agents - bare` regressions on `gpt-5.4-nano` (`-7.7 pp` on `python-pro`, `-4.0 pp` on `code-minimalism`); compressing `rules/AGENTS.md` to `13.1 KB` eliminated those regressions (`82.4% vs 81.0%`, `89.7% vs 88.4%`, `95.0% vs 83.3%` in the `v5.0.0` regression check).
-- **Placebo-Controlled Skill Evaluation**: Inspired by modular skill evaluation literature (e.g., *SkillsBench*) and clinical A/B methodology, `benchmarks/PREREGISTRATION.md` separates `dev` iteration from the SHA-256-locked `test` split (`LOCK.json`, `816` AB + `224` Routing, leakage `dev 0.9%` / `test 1.9%`), preventing overfitting to evaluation prompts.
+- **Open `AGENTS.md` Standard & Context-File Bloat**: Precept adopts the [`agentsmd/agents.md`](https://github.com/agentsmd/agents.md) convention while enforcing an empirical size ceiling (`< 18 KB`). In Precept's `dev` runs on `gpt-5.4-nano`, the `24.7 KB` rules file scored below no rules on `python-pro` (`-7.7 pp`) and `code-minimalism` (`-4.0 pp`), with `30` cases each. With the shorter file, in the wording that was kept, the differences were `-0.8 pp` and `+0.2 pp` on `20` cases each: no gain. That wording was the better of two candidates, and the one before it gave `-7.3 pp` and `-0.2 pp`. An earlier version of this page claimed a recovery from a check with unequal sets of cases.
+- **Placebo-Controlled Skill Evaluation**: Inspired by modular skill evaluation literature (e.g., *SkillsBench*) and clinical A/B methodology, `benchmarks/PREREGISTRATION.md` separates `dev` iteration from the SHA-256-locked `test` split (`LOCK.json`, `756` AB + `215` Routing, leakage `dev 1.0%` / `test 1.9%`), preventing overfitting to evaluation prompts.

@@ -18,7 +18,10 @@
 
 ## 2. Sample Sizes (27-Skill Catalog)
 
-- `n_core9_test`: **60 items/skill** (540 items total; `40` blind synthetic + `20` sanitized real-world cases; `60 >= 58` required for `>= 80%` power).
+- `n_core9_test`: **60 items/skill** (540 items total; `40` blind synthetic + `20` sanitized real-world cases).
+  - Power at the worst-case Holm step (`alpha = 0.0028`, one-sided, true lift `10 pp`): `84%` if the per-item SD of `D` is `0.205`, the pooled value of the four core skills measured on `dev`. It is `41%` if the SD is `0.305`, where `80%` needs `122` items.
+  - The `>= +10 pp` rule is stricter. If the true lift is exactly `10 pp`, the estimate reaches the threshold only about half the time at any sample size. With SD `0.205`, passing both rules with `80%` probability needs a true lift of about `12 pp`.
+  - *Correction (`2026-12-24`)*: this line used to say that `58` items give `80%` power. That ignored the Holm correction.
 - `n_noncore18_test`: **12 items/skill** (216 items total; exploratory, Benjamini-Hochberg FDR `q = 0.10`).
 - `n_routing_test`: **8 items/skill** (215 items total across 27 skills: `3` positive, `2` near_miss, `3` negative_guard; `deprecation-migration` has `7`).
 
@@ -36,8 +39,8 @@
 ## 4b. Judge Calibration (Phase D) & `v5.0.0` `dev` Baseline
 
 - **Protocol**: `n = 150` stratified `dev` responses (15 per Core 10 skill) evaluated via **Blinded High-Reasoning Agent Calibration** (`Gemini 4 Carbon`, blinded to `key.json`, arm, `skills/`, and `rules/`) against `google/gemini-3.6-flash` on `judge_criteria`.
-- **Calibration Result**: Agreement = **`88.7%` (`133/150`)**, **`Cohen's kappa = 0.7711`** (`>= 0.70` gate **PASS**; `tp=74, tn=59, fp=10, fn=7`).
-- **`v5.0.0` `dev` Baseline (`fast`)**: Routing Top-1 = `167/224 = 74.6%` (`95% CI [68.5%, 79.8%]`); compact `dev` AB regression check (`57/72` cached judge hits) confirmed `agents - bare` recovery (`python-pro`: `82.4%` vs `81.0%`, `code-minimalism`: `89.7%` vs `88.4%`, `code-review`: `95.0%` vs `83.3%`).
+- **Calibration Result**: Agreement = **`88.7%` (`133/150`)**, **`Cohen's kappa = 0.7711`** (`>= 0.70` gate **PASS**; `tp=74, tn=59, fp=10, fn=7`). Both raters are Google models, so this is agreement between two AI raters, not agreement with a person.
+- **`v5.0.0` `dev` Baseline (`fast`)**: Routing Top-1 = `167/224 = 74.6%` (`95% CI [68.5%, 79.8%]`); compact `dev` AB check of `3` skills, `6` cases each. *Correction (`2026-12-24`)*: this line used to say that the check confirmed an `agents - bare` recovery. It compared `4` to `5` judged `agents` cases with `6` `bare` cases. On matched cases the differences are `-3.3 pp` (`python-pro`, `n=5`), `-3.6 pp` (`code-minimalism`, `n=4`), and `+10.0 pp` (`code-review`, `n=4`), so it confirms nothing. Later `dev` runs with `n=20` per skill (`2026-12-20`) gave `-7.3 pp` (`python-pro`) and `-0.2 pp` (`code-minimalism`) for the rules at that time, and `-0.8 pp` and `+0.2 pp` for the wording that was then kept. An earlier routing run minutes before this one gave `161/224 = 71.9%`.
 
 ## 5. Pinned Parameters
 

@@ -484,7 +484,7 @@ CHART_ROWS = (
     ("Sonnet 5, all skills", ("sonnet-rules",), False),
     ("Codex, 6 weakest skills", ("codex-weak-dev",), False),
     ("3 agents, old descriptions", tuple(f"{host}-fresh-baseline" for host in ("codex", "sonnet", "nano")), False),
-    ("3 agents, new descriptions", tuple(f"{host}-fresh-edited" for host in ("codex", "sonnet", "nano")), True),
+    ("3 agents, 6 new descriptions", tuple(f"{host}-fresh-edited" for host in ("codex", "sonnet", "nano")), True),
 )
 CHART_ARMS = (("No skill", "none"), ("Unrelated skill in prompt", "placebo"),
               ("Agent picks a skill", "self"), ("Right skill in prompt", "forced"))

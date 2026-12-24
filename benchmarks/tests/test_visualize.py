@@ -8,8 +8,9 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from precept_bench import probe
 from precept_bench.stats import wilson_ci
-from precept_bench.visualize import build_skill_study_svg, generate_visuals
+from precept_bench.visualize import build_skill_forest_svg, build_skill_study_svg, generate_visuals
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHECK_HTML_SCRIPT = REPO_ROOT / "skills" / "html-report" / "scripts" / "check_html_report.py"
@@ -98,6 +99,9 @@ def test_visualize_generates_valid_svgs_and_passing_html(tmp_path: Path) -> None
         root = ET.fromstring(svg_text)
         assert root.attrib.get("viewBox"), f"{svg_name} missing viewBox"
         assert "NaN" not in svg_text
+        assert "Human" not in svg_text  # the second rater was a model
+    arms_text = "".join(ET.parse(svg_dir / "ab_arms_trajectory.svg").getroot().itertext())
+    assert "skill - placebo: +50.00 pp (95% CI" in arms_text
 
     html_text = html_out.read_text(encoding="utf-8")
     assert len(html_text.encode("utf-8")) < 300_000
@@ -121,3 +125,17 @@ def test_skill_study_svg_shows_counts_and_costs() -> None:
     text = "".join(root.itertext())
     assert "nano & rules" in text and "3/187" in text and "score 0.94" in text and "1.65x cost" in text
     assert "NaN" not in svg
+
+
+def test_forest_marks_skills_that_left_the_catalog() -> None:
+    row = {"tier": "Non-core", "n": 30, "lift_pp": 4.7, "ci_low_pp": -2.0, "ci_high_pp": 12.7}
+    svg = build_skill_forest_svg([{"skill": "verify-and-stop", **row}, {"skill": "polars-duckdb", **row}], "DEV BASELINE")
+    texts = [node.text for node in ET.fromstring(svg).iter() if node.text]
+    assert texts[texts.index("verify-and-stop") + 1] == "OLD"
+    assert texts[texts.index("polars-duckdb") + 1] == "EXP"
+
+
+def test_probe_sends_nothing_without_execute(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(probe, "_list_cli_slugs", lambda: (_ for _ in ()).throw(AssertionError("called")))
+    assert probe.main([]) == 0
+    assert "Dry run" in capsys.readouterr().out

@@ -51,10 +51,18 @@ final class TodoListNotifier extends AsyncNotifier<List<TodoItem>> {
         if (item.id == id) item.copyWith(completed: updatedCompleted) else item,
     ]);
 
-    state = await AsyncValue.guard(() async {
+    try {
       await ref.read(todoRepositoryProvider).toggleTodo(id, completed: updatedCompleted);
-      return state.requireValue;
-    });
+    } catch (_) {
+      // Undo only this item, so another toggle in flight is kept. The view shows the error.
+      if (ref.mounted) {
+        state = AsyncData([
+          for (final item in state.value ?? currentList)
+            if (item.id == id) target else item,
+        ]);
+      }
+      rethrow;
+    }
   }
 }
 
@@ -69,14 +77,17 @@ class TodoListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Listen for errors to show SnackBar without rebuilding
-    ref.listen<AsyncValue<List<TodoItem>>>(todoListProvider, (prev, next) {
-      if (next.hasError && !next.isLoading) {
+    // A failed toggle keeps the list on screen and reports the error in a SnackBar
+    Future<void> toggle(String id) async {
+      try {
+        await ref.read(todoListProvider.notifier).toggle(id);
+      } catch (error) {
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${next.error}')),
+          SnackBar(content: Text('Error: $error')),
         );
       }
-    });
+    }
 
     final todosAsync = ref.watch(todoListProvider);
 
@@ -93,7 +104,7 @@ class TodoListScreen extends ConsumerWidget {
                 key: ValueKey(item.id),
                 title: Text(item.title),
                 value: item.completed,
-                onChanged: (_) => ref.read(todoListProvider.notifier).toggle(item.id),
+                onChanged: (_) => toggle(item.id),
               );
             },
           ),

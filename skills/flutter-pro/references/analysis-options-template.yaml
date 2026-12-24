@@ -25,7 +25,7 @@ linter:
     - avoid_dynamic_calls
     - avoid_empty_else
     - avoid_print
-    - avoid_Redundant_argument_values
+    - avoid_redundant_argument_values
     - avoid_slow_async_io
     - avoid_type_to_string
     - avoid_unnecessary_containers
@@ -49,7 +49,6 @@ linter:
     - sized_box_shrink_expand
     - sort_child_properties_last
     - unawaited_futures
-    - unnecessary_await_in_return
     - unnecessary_breaks
     - unnecessary_lambdas
     - unnecessary_null_aware_assignments
@@ -61,9 +60,8 @@ linter:
     - use_decorated_box
     - use_enums
     - use_full_hex_values_for_flutter_colors
-    - use_if_null_to_convert_nulls_to_bools
     - use_is_even_rather_than_modulo
-    - use_Key_in_widget_constructors
+    - use_key_in_widget_constructors
     - use_named_constants
     - use_super_parameters
     - valid_regexps
