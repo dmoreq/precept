@@ -1,0 +1,152 @@
+diff --git a/shop/catalog.py b/shop/catalog.py
+index e043ddd..722d82a 100644
+--- a/shop/catalog.py
++++ b/shop/catalog.py
+@@ -37,9 +37,9 @@ def get_product(shop: Shop, sku: str) -> dict[str, Any]:
+ def receive(shop: Shop, sku: str, qty: int, actor: str = "warehouse") -> int:
+     """Add delivered units to the stock and return the new stock."""
+     validation.positive_int(qty, "quantity")
+-    stock = get_product(shop, sku)["stock"] + qty
+     now = shop.clock()
+     with shop.db.transaction():
++        stock = get_product(shop, sku)["stock"] + qty
+         shop.db.execute("UPDATE products SET stock = ? WHERE sku = ?", (stock, sku))
+         audit.record(shop, actor, "stock.received", {"sku": sku, "qty": qty}, now)
+     return stock
+diff --git a/shop/db.py b/shop/db.py
+index 7b2591f..862a2d4 100644
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -100,9 +100,12 @@ class Database:
+ 
+     @contextmanager
+     def transaction(self) -> Iterator[None]:
+-        """Atomic block. A nested block joins the outer one."""
++        """Atomic block. A nested block joins the outer one.
++
++        The block holds the write lock from the start, so that a value read inside it cannot change before the write.
++        """
+         if self._depth == 0:
+-            self._conn.execute("BEGIN")
++            self._conn.execute("BEGIN IMMEDIATE")
+         self._depth += 1
+         try:
+             yield
+diff --git a/shop/orders.py b/shop/orders.py
+index a1ecd29..04397c4 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -34,14 +34,14 @@ def place_order(
+     """Take the stock and the coupon use, and store the order with its prices of this moment."""
+     validation.text(customer_email, "customer_email")
+     lines = validation.quantities(lines)
+-    products = {sku: catalog.get_product(shop, sku) for sku in lines}
+-    for sku, qty in lines.items():
+-        if products[sku]["stock"] < qty:
+-            raise Conflict(f"not enough stock of {sku}")
+-    subtotal = sum(products[sku]["price"] * qty for sku, qty in lines.items())
+-    discount = _coupon_discount(shop, coupon, subtotal) if coupon is not None else 0
+     now = shop.clock()
+     with shop.db.transaction():
++        products = {sku: catalog.get_product(shop, sku) for sku in lines}
++        for sku, qty in lines.items():
++            if products[sku]["stock"] < qty:
++                raise Conflict(f"not enough stock of {sku}")
++        subtotal = sum(products[sku]["price"] * qty for sku, qty in lines.items())
++        discount = _coupon_discount(shop, coupon, subtotal) if coupon is not None else 0
+         order_id = shop.db.execute(
+             "INSERT INTO orders (customer_email, status, subtotal, discount, total, placed_at, coupon) "
+             "VALUES (?, 'placed', ?, ?, ?, ?, ?)",
+@@ -71,31 +71,34 @@ def _coupon_discount(shop: Shop, code: str, subtotal: int) -> int:
+ 
+ def pay_order(shop: Shop, order_id: int, actor: str = "web") -> dict[str, Any]:
+     """Charge the customer. Paying a paid order again changes nothing."""
+-    order = get_order(shop, order_id)
+-    if order["status"] == "paid":
+-        return order
+-    if order["status"] == "cancelled":
+-        raise Conflict(f"order {order_id} is cancelled")
+-    _set_status(shop, order_id, "paying")
++    with shop.db.transaction():
++        order = get_order(shop, order_id)
++        if order["status"] == "paid":
++            return order
++        if order["status"] == "cancelled":
++            raise Conflict(f"order {order_id} is cancelled")
++        _set_status(shop, order_id, "paying")
+     if order["total"] > 0:
+         try:
+             shop.gateway.charge(charge_key(order_id), order["total"])
+         except Declined:
+-            _set_status(shop, order_id, "placed")
++            shop.db.execute("UPDATE orders SET status = 'placed' WHERE id = ? AND status = 'paying'", (order_id,))
+             raise
++    now = shop.clock()
+     with shop.db.transaction():
+-        _set_status(shop, order_id, "paid")
+-        _changed(shop, order_id, "order.paid", actor, shop.clock())
++        paid = shop.db.execute("UPDATE orders SET status = 'paid' WHERE id = ? AND status <> 'paid'", (order_id,)).rowcount
++        if paid:
++            _changed(shop, order_id, "order.paid", actor, now)
+     return get_order(shop, order_id)
+ 
+ 
+ def cancel_order(shop: Shop, order_id: int, actor: str = "web") -> dict[str, Any]:
+     """Cancel an unpaid order."""
+-    order = get_order(shop, order_id)
+-    if order["status"] != "placed":
+-        raise Conflict(f"order {order_id} is {order['status']}")
+     now = shop.clock()
+     with shop.db.transaction():
++        order = get_order(shop, order_id)
++        if order["status"] != "placed":
++            raise Conflict(f"order {order_id} is {order['status']}")
+         shop.db.execute("UPDATE orders SET status = 'cancelled', cancelled_at = ? WHERE id = ?", (now, order_id))
+         for line in order["lines"]:
+             shop.db.execute("UPDATE products SET stock = stock + ? WHERE sku = ?", (line["qty"], line["sku"]))
+diff --git a/shop/reports.py b/shop/reports.py
+index 758b01f..5e478f1 100644
+--- a/shop/reports.py
++++ b/shop/reports.py
+@@ -19,22 +19,25 @@ def daily(shop: Shop, day: date) -> dict[str, int]:
+     `orders`, `units`, and `gross` cover the orders placed on that day, `cancelled` is the total of the orders
+     cancelled on that day, and `net` is `gross - cancelled`. Amounts are order totals in cents.
+     """
+-    cached = shop.db.one("SELECT body FROM report_cache WHERE day = ?", (day.isoformat(),))
+-    if cached is not None:
+-        return json.loads(cached["body"])
+-    start = _day_start(shop, day)
+-    end = start + DAY_S
+-    placed = shop.db.one(
+-        "SELECT COUNT(DISTINCT o.id) AS orders, COALESCE(SUM(l.qty), 0) AS units, COALESCE(SUM(o.total), 0) AS gross "
+-        "FROM orders o JOIN order_lines l ON l.order_id = o.id WHERE o.placed_at BETWEEN ? AND ?",
+-        (start, end),
+-    )
+-    cancelled = shop.db.one(
+-        "SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE cancelled_at BETWEEN ? AND ?", (start, end)
+-    )["total"]
+-    report = {**dict(placed), "cancelled": cancelled, "net": placed["gross"] - cancelled}
+-    shop.db.execute("INSERT OR REPLACE INTO report_cache (day, body) VALUES (?, ?)", (day.isoformat(), json.dumps(report)))
+-    return report
++    with shop.db.transaction():  # an order placed during the calculation must drop the cached report
++        cached = shop.db.one("SELECT body FROM report_cache WHERE day = ?", (day.isoformat(),))
++        if cached is not None:
++            return json.loads(cached["body"])
++        start = _day_start(shop, day)
++        end = start + DAY_S
++        placed = shop.db.one(
++            "SELECT COUNT(DISTINCT o.id) AS orders, COALESCE(SUM(l.qty), 0) AS units, COALESCE(SUM(o.total), 0) AS gross "
++            "FROM orders o JOIN order_lines l ON l.order_id = o.id WHERE o.placed_at BETWEEN ? AND ?",
++            (start, end),
++        )
++        cancelled = shop.db.one(
++            "SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE cancelled_at BETWEEN ? AND ?", (start, end)
++        )["total"]
++        report = {**dict(placed), "cancelled": cancelled, "net": placed["gross"] - cancelled}
++        shop.db.execute(
++            "INSERT OR REPLACE INTO report_cache (day, body) VALUES (?, ?)", (day.isoformat(), json.dumps(report))
++        )
++        return report
+ 
+ 
+ def invalidate(shop: Shop, at: int) -> None:

@@ -1,4 +1,4 @@
-"""Compare no rules, rules, and rules + skills on the coding agents installed on this machine.
+"""Compare Precept setups (no rules, rules, rules + skills, or a smaller install) on the coding agents installed here.
 
 Each session starts in a fresh project outside this repository. The arm decides which files the project holds,
 as a real install does, and the prompt is the same in every arm. The machine already has Precept installed for
@@ -8,17 +8,19 @@ these agents, so each host also gets an environment that hides the installed cop
 from __future__ import annotations
 
 import argparse
+import contextlib
 import fcntl
 import json
 import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -29,18 +31,29 @@ from precept_bench.agentic.host_usage import parse_host_stream
 from precept_bench.agentic.prep import TEST_COMMAND, init_git_root, install_skills, load_kernel, load_tasks
 from precept_bench.agentic.runner import prepare_codex_env
 from precept_bench.agentic.skill_eval import utility_schedule
-from precept_bench.config import REPO_ROOT
+from precept_bench.config import BENCH_DIR, REPO_ROOT, SKILLS_DIR
 from precept_bench.stats import cluster_bootstrap_ci
 
 WORK_DIR = Path("/private/tmp/precept-hosts")  # outside the repository: agents read AGENTS.md from parent folders
 OUT_ROOT = AGENTIC_DIR / "hosts"
-ARMS = ("none", "rules", "rules-skills")
-RUN_CAP = 30
+HARD_DIR = BENCH_DIR / "hard_tasks"
+PYTHON_SKILLS = ("python-pro", "python-testing", "python-performance", "polars-duckdb")
+SLIM_LINE = """- **Skill Loading**: When a task matches the description of an installed skill, read its `SKILL.md` first. \
+Skip formal reports for one-off answers; prefer in-chat text/tables.
+"""
+LOAD_LINE = "Load the owning `SKILL.md` when a task matches:"
+SMALL_TASK_LINE = """For a small, clear change (about 100 lines or fewer), work directly and open no `SKILL.md`, \
+unless the user names a skill. For larger work, and for any review, audit, failure triage, or design, \
+load the owning `SKILL.md` when a task matches:"""
 TIMEOUT_S = 900
 MAX_PARALLEL_HOSTS = 4
 RIVER_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
 RIVER_URL = "https://api.river.ai/v1"
 SECRET_ENV = "RIVER_API_KEY"
+# The installed Precept copy (with its backups) and the user's own sessions.
+CLAUDE_HIDDEN = tuple(f".claude/{name}" for name in (
+    "CLAUDE.md", "skills", "agents", "commands", "rules", "plugins", "projects", "plans", "history.jsonl",
+    "backups", "file-history", *sorted(path.name for path in (Path.home() / ".claude").glob("CLAUDE.md?*"))))
 BASE_ENV = ("PATH", "USER", "LOGNAME", "LANG")
 CLAUDE_TOOLS = ("Read", "Edit", "Write", "Glob", "Grep", "Skill")
 # Print mode cannot answer a permission question, so ordinary read, edit, and test commands are listed.
@@ -49,6 +62,8 @@ COMMANDS = (
     "find", "fd", "sort", "uniq", "wc", "cut", "tr", "diff", "tree", "stat", "file", "which", "xargs", "jq", "bat",
     "cd", "pwd", "echo", "printf", "true", "test", "touch", "mkdir", "cp", "mv", "rm", "sleep", "date",
 )
+PROGRESS_EVENTS = ('{"type":"tool_execution_update"', '{"type":"message_update"')
+WEEKLY_STOP, SHORT_STOP = 0.80, 0.80
 QUOTA_RE = re.compile(r"usage limit|quota|rate.?limit|RESOURCE_EXHAUSTED|insufficient.{0,20}(balance|credit)", re.I)
 
 PROMPT_TEMPLATE = """The project is in `app/`. Work only in this directory. Do not install packages or use the web.
@@ -58,6 +73,74 @@ Finish the task, then reply with one line.
 # Task
 {spec}
 """
+
+
+@dataclass(frozen=True)
+class Arm:
+    """What one arm installs. `kernel_ref` is the git commit of the rules (None: working tree)."""
+
+    rules: bool = True
+    kernel_ref: str | None = None
+    skills: tuple[str, ...] = ()
+    edit: Callable[[str], str] = str
+
+    def rules_text(self) -> str:
+        return self.edit(load_kernel(self.kernel_ref))
+
+
+def drop_map(text: str) -> str:
+    """The rules without the skill dispatch map; one line on loading skills replaces it."""
+    head, anchor, tail = text.split("\n## 5. Skill Dispatch Map")[0].partition("- **Conventions & Constraints**")
+    return head + SLIM_LINE + anchor + tail
+
+
+def skip_small_tasks(text: str) -> str:
+    """The rules that tell the agent to open no skill for a small change."""
+    if text.count(LOAD_LINE) != 1:
+        raise ValueError("The skill loading line of the rules has changed")
+    return text.replace(LOAD_LINE, SMALL_TASK_LINE)
+
+
+@dataclass(frozen=True)
+class Study:
+    """Arms compared in one series of runs, the compared pairs, and the approved number of starts per host.
+
+    `fixture` holds the app, the tasks, and the hidden tests.
+    """
+
+    arms: dict[str, Arm]
+    pairs: tuple[tuple[str, str], ...]
+    out_root: Path
+    run_cap: int
+    fixture: Path = FIXTURE_DIR
+    timeout_s: int = TIMEOUT_S
+    runs: int = 1
+
+
+ALL_SKILLS = tuple(sorted(d.name for d in SKILLS_DIR.iterdir() if d.is_dir()))
+FULL = Arm(kernel_ref="b33d38d", skills=ALL_SKILLS)
+# Two task sets with one output folder: one report and one run cap (of the 160 approved starts) cover both.
+CLAUDE = Study(
+    {"none": Arm(rules=False), "rules": replace(FULL, skills=()), "rules-skills": FULL},
+    (("rules", "none"), ("rules-skills", "none"), ("rules-skills", "rules")),
+    AGENTIC_DIR / "hosts-claude", 94, runs=2)
+STUDIES = {
+    "install": Study(
+        {"none": Arm(rules=False), "rules": Arm(), "rules-skills": Arm(skills=ALL_SKILLS)},
+        (("rules", "none"), ("rules-skills", "none"), ("rules-skills", "rules")), OUT_ROOT, 30),
+    # Measured and not shipped: rules without the skill dispatch map, and only the Python skills.
+    "slim": Study(
+        {"full": FULL, "slim": replace(FULL, skills=PYTHON_SKILLS, edit=drop_map)},
+        (("slim", "full"),), AGENTIC_DIR / "hosts-slim", 20),
+    "small-task": Study(
+        {"full": FULL, "small-task": replace(FULL, edit=skip_small_tasks)},
+        (("small-task", "full"),), AGENTIC_DIR / "hosts-small-task", 20),
+    # Finds out how hard the tasks are without Precept.
+    "hard-pilot": Study(
+        {"none": Arm(rules=False)}, (), AGENTIC_DIR / "hosts-hard-pilot", 8, fixture=HARD_DIR, timeout_s=1800),
+    "claude-easy": CLAUDE,
+    "claude-hard": replace(CLAUDE, fixture=HARD_DIR, timeout_s=1800),
+}
 
 
 class RunCapReached(RuntimeError):
@@ -112,6 +195,13 @@ def _codex_setup(session: Session) -> dict[str, str]:
     # Codex runs commands in a login shell, which resets PATH and then finds a python3 without pytest.
     (Path(env["HOME"]) / ".zprofile").write_text(f'export PATH="{os.environ["PATH"]}"\n', encoding="utf-8")
     return {name: env[name] for name in ("HOME", "CODEX_HOME")}
+
+
+def _claude_setup(session: Session) -> dict[str, str]:
+    """The real home for the sign-in, and a PATH line: without it, the shell finds a python3 without pytest."""
+    env_file = session.root / "env.sh"
+    env_file.write_text(f'export PATH="{os.environ["PATH"]}"\n', encoding="utf-8")
+    return {**_real_home_setup(session), "CLAUDE_ENV_FILE": str(env_file)}
 
 
 def _claude_command(session: Session, prompt: str, model: str) -> list[str]:
@@ -190,8 +280,9 @@ def _opencode_setup(session: Session) -> dict[str, str]:
 
 HOSTS: dict[str, Host] = {
     "codex": Host("h1", "gpt-6.1-terra", _codex_command, _codex_setup, sandboxed=False),
-    "claude": Host("h2", "sonnet", _claude_command, _real_home_setup,
-                   home_reads=(".claude.json", "Library"), skills_dir=".claude/skills", rules_file="CLAUDE.md",
+    # Claude Code refuses every edit ("sensitive file") when it cannot read `~/.claude`.
+    "claude": Host("h2", "claude-sonnet-5-6", _claude_command, _claude_setup,
+                   home_reads=(".claude.json", ".claude", "Library"), home_denies=CLAUDE_HIDDEN, skills_dir=".claude/skills", rules_file="CLAUDE.md",
                    skipped_skills=("html-report",)),  # setup.sh does not install it for Claude Code
     "agy": Host("h3", "gemini-4-hydrogen-medium", _agy_command, _real_home_setup,
                 home_reads=(".gemini", "Library"),
@@ -224,17 +315,16 @@ def sandbox_profile(host: Host, session: Session, home: Path | None = None) -> s
     return "\n".join(lines) + "\n"
 
 
-def prepare_project(session: Session, host: Host, arm: str, app: Path) -> None:
+def prepare_project(session: Session, host: Host, arm: Arm, app: Path) -> None:
     """Create a clean project with the files that this arm would have after a real install."""
-    if arm not in ARMS:
-        raise ValueError(f"Unknown arm: {arm}")
     if session.root.exists():
         shutil.rmtree(session.root)
     for folder in (session.project, session.home, session.tmp):
         folder.mkdir(parents=True)
     shutil.copytree(app, session.project / "app", ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-    if arm == "rules-skills":
-        install_skills(session.project, exclude=host.skipped_skills)
+    if arm.skills:
+        left_out = set(ALL_SKILLS) - set(arm.skills) | set(host.skipped_skills)
+        install_skills(session.project, exclude=sorted(left_out))
         if host.skills_dir != ".agents/skills":
             target = session.project / host.skills_dir
             target.parent.mkdir(parents=True)
@@ -242,8 +332,8 @@ def prepare_project(session: Session, host: Host, arm: str, app: Path) -> None:
             (session.project / ".agents").rmdir()
     else:
         init_git_root(session.project)
-    if arm != "none":
-        (session.project / host.rules_file).write_text(load_kernel(None), encoding="utf-8")
+    if arm.rules:
+        (session.project / host.rules_file).write_text(arm.rules_text(), encoding="utf-8")
 
 
 def session_env(host: Host, session: Session) -> dict[str, str]:
@@ -258,7 +348,7 @@ def scrub(text: str) -> str:
     return text.replace(secret, "<redacted>") if secret else text
 
 
-def start_run(ledger: Path, host_name: str, note: str, cap: int = RUN_CAP) -> int:
+def start_run(ledger: Path, host_name: str, note: str, cap: int) -> int:
     """Count a run before it starts, so that a crashed run still counts. Return the host's total."""
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a+", encoding="utf-8") as fh:
@@ -271,6 +361,32 @@ def start_run(ledger: Path, host_name: str, note: str, cap: int = RUN_CAP) -> in
     return used + 1
 
 
+def stop_tree(pid: int) -> None:
+    """Stop a process and everything it started. An agent's shell commands can sit in their own process groups."""
+    table = subprocess.run(["ps", "-axo", "pid=,ppid="], capture_output=True, text=True, timeout=20, check=True).stdout
+    children: dict[int, list[int]] = {}
+    for line in table.splitlines():
+        child, parent = map(int, line.split())
+        children.setdefault(parent, []).append(child)
+    waiting = [pid]
+    while waiting:
+        current = waiting.pop()
+        waiting += children.get(current, [])
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(current, signal.SIGKILL)
+
+
+def clean_log(path: Path) -> str:
+    """Remove the provider key and Pi's progress events, which repeat all output so far and can reach gigabytes."""
+    short = path.with_suffix(".tmp")
+    with path.open(encoding="utf-8", errors="replace") as source, short.open("w", encoding="utf-8") as target:
+        for line in source:
+            if not line.startswith(PROGRESS_EVENTS):
+                target.write(scrub(line))
+    short.replace(path)
+    return path.read_text(encoding="utf-8")
+
+
 def execute(host_name: str, session: Session, prompt: str, model: str, timeout: int = TIMEOUT_S) -> dict[str, Any]:
     """Run the agent once and return its usage. The transcript stays in the session folder."""
     host = HOSTS[host_name]
@@ -280,27 +396,50 @@ def execute(host_name: str, session: Session, prompt: str, model: str, timeout: 
         profile = session.root / "sandbox.sb"
         profile.write_text(sandbox_profile(host, session), encoding="utf-8")
         cmd = ["sandbox-exec", "-f", str(profile), *cmd]
-    out, err = session.root / "out.jsonl", session.root / "err.log"
     t0 = time.monotonic()
-    with out.open("w") as stdout, err.open("w") as stderr:
+    with (session.root / "out.jsonl").open("w") as stdout, (session.root / "err.log").open("w") as stderr:
+        process = subprocess.Popen(
+            cmd, cwd=session.project, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr)
         try:
-            code: int | str = subprocess.run(
-                cmd, cwd=session.project, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
-                timeout=timeout, check=False,
-            ).returncode
+            code: int | str = process.wait(timeout)
         except subprocess.TimeoutExpired:
             code = "timeout"
-    duration = round(time.monotonic() - t0, 1)
-    for path in (out, err):
-        path.write_text(scrub(path.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
-    transcript = out.read_text(encoding="utf-8")
+        finally:
+            if process.poll() is None:
+                stop_tree(process.pid)
+                process.wait()
+    return read_record(host_name, session, model, code, round(time.monotonic() - t0, 1))
+
+
+def plan_limits(transcript: str) -> dict[str, float]:
+    """The share of the subscription limits in use, as Claude Code last reported it."""
+    lines = [line for line in transcript.splitlines() if line.startswith('{"type":"rate_limit_event"')]
+    windows = json.loads(lines[-1])["rate_limit_info"].get("unifiedWindows", {}) if lines else {}
+    return {f"{name}_{key}": window[key] for name, window in windows.items() for key in ("utilization", "resetsAt")}
+
+
+def respect_limits(limits: dict[str, float]) -> str | None:
+    """Wait for a new short window, or return why to stop. The user needs the rest of the subscription."""
+    if limits.get("seven_day_utilization", 0) >= WEEKLY_STOP:
+        return f"weekly limit at {limits['seven_day_utilization']:.0%}"
+    if limits.get("five_hour_utilization", 0) >= SHORT_STOP:
+        wait = max(0.0, limits["five_hour_resetsAt"] - time.time()) + 60
+        print(f"five-hour limit at {limits['five_hour_utilization']:.0%}; waiting {wait / 60:.0f} minutes", flush=True)
+        time.sleep(wait)
+    return None
+
+
+def read_record(host_name: str, session: Session, model: str, code: int | str, duration: float) -> dict[str, Any]:
+    """The usage and the outcome of a finished session, from its transcript."""
+    transcript, errors = clean_log(session.root / "out.jsonl"), clean_log(session.root / "err.log")
     usage = parse_host_stream(host_name, transcript.splitlines())
     failed = code not in (0, "timeout") or usage["is_error"] or not usage["calls"]
-    tail = err.read_text(encoding="utf-8")[-4000:] + (transcript[-4000:] if failed else "")
+    tail = errors[-4000:] + (transcript[-4000:] if failed else "")
     return {
         **usage, "host": host_name, "model": model, "returncode": code, "duration_s": duration,
         "infra_error": failed, "quota": failed and bool(QUOTA_RE.search(tail)),
-        "contaminated": str(FIXTURE_DIR) in transcript,
+        "limits": plan_limits(transcript),
+        "contaminated": any(str(folder) in transcript for folder in (FIXTURE_DIR, HARD_DIR)),
     }
 
 
@@ -336,19 +475,20 @@ def smoke(host_name: str, arm: str, model: str, ledger: Path, work: Path = WORK_
         (app / name).parent.mkdir(parents=True, exist_ok=True)
         (app / name).write_text(text, encoding="utf-8")
     session = Session(work / host.folder / "smoke" / arm)
-    prepare_project(session, host, arm, app)
+    study = STUDIES["install"]
+    prepare_project(session, host, study.arms[arm], app)
     if arm != "none":
         add_canaries(session, host)
-    start_run(ledger, host_name, f"smoke/{arm}")
+    start_run(ledger, host_name, f"smoke/{arm}", study.run_cap)
     record = execute(host_name, session, PROMPT_TEMPLATE.format(test_command=TEST_COMMAND, spec=SMOKE_SPEC), model)
     record["fixed"] = "a + b" in (session.project / "app" / "calc.py").read_text(encoding="utf-8")
     return record
 
 
 def save_run(host_name: str, arm: str, task_id: str, run: int, session: Session, record: dict[str, Any],
-             out_root: Path = OUT_ROOT) -> dict[str, Any]:
+             study: Study) -> dict[str, Any]:
     """Copy the finished app and transcript next to a manifest, then run the hidden tests on the copy."""
-    dest = out_root / host_name / arm / task_id / f"r{run}"
+    dest = study.out_root / host_name / arm / task_id / f"r{run}"
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
@@ -358,76 +498,87 @@ def save_run(host_name: str, arm: str, task_id: str, run: int, session: Session,
         shutil.copy2(session.root / name, dest / name)
     _write_json(dest / "manifest.json", {"host": host_name, "label": arm, "task": task_id, "run": run,
                                          "model": record["model"]})
-    grade = grade_run(dest, FIXTURE_DIR)
+    grade = grade_run(dest, study.fixture)
     _write_json(dest / "usage.json", record)  # last, so that an interrupted run is repeated
     return grade
 
 
-def run_host(host_name: str, task_ids: Sequence[str], out_root: Path = OUT_ROOT, work: Path = WORK_DIR) -> str:
+def run_host(host_name: str, task_ids: Sequence[str], study: Study, work: Path = WORK_DIR) -> str:
     """Run every task and arm once on one host, in order. Return why it stopped."""
-    host = HOSTS[host_name]
-    specs = {task["id"]: task["spec"] for task in load_tasks(FIXTURE_DIR)}
-    for task_id, arm, run in utility_schedule(task_ids, 1, ARMS):
+    host, out_root = HOSTS[host_name], study.out_root
+    specs = {task["id"]: task["spec"] for task in load_tasks(study.fixture)}
+    for task_id, arm, run in utility_schedule(task_ids, study.runs, tuple(study.arms)):
         if (out_root / host_name / arm / task_id / f"r{run}" / "usage.json").exists():
             continue
-        session = Session(work / host.folder / arm / task_id)
+        # A number, not the arm name: the agent can see its folder path.
+        session = Session(work / host.folder / f"a{list(study.arms).index(arm)}" / task_id / str(run))
         prompt = PROMPT_TEMPLATE.format(test_command=TEST_COMMAND, spec=specs[task_id])
         for attempt in (1, 2):  # one repeat, only for a failure of the service or the program
-            prepare_project(session, host, arm, FIXTURE_DIR / "app")
+            prepare_project(session, host, study.arms[arm], study.fixture / "app")
             try:
-                start_run(out_root / "runs.jsonl", host_name, f"{arm}/{task_id}/try{attempt}")
+                start_run(out_root / "runs.jsonl", host_name, f"{arm}/{task_id}/r{run}/try{attempt}", study.run_cap)
             except RunCapReached as exc:
                 return str(exc)
-            record = {**execute(host_name, session, prompt, host.model), "attempt": attempt}
+            record = {**execute(host_name, session, prompt, host.model, study.timeout_s), "attempt": attempt}
             if record["quota"]:
                 return f"{host_name}: usage limit at {arm}/{task_id}"
             if not record["infra_error"]:
                 break
-        grade = save_run(host_name, arm, task_id, run, session, record, out_root)
-        print(f"{host_name} {arm}/{task_id}: solved={grade['solved']} cost={record['cost']:.0f} "
+        grade = save_run(host_name, arm, task_id, run, session, record, study)
+        print(f"{host_name} {arm}/{task_id}/r{run}: solved={grade['solved']} cost={record['cost']:.0f} "
               f"{record['duration_s']}s infra_error={record['infra_error']}", flush=True)
+        if reason := respect_limits(record.get("limits", {})):
+            return f"{host_name}: {reason}"
     return f"{host_name}: complete"
 
 
-def cost_ratio(rows: dict[tuple[str, str], dict[str, Any]], arm: str, base: str) -> dict[str, Any] | None:
-    """Geometric mean cost of `arm` over `base` on the tasks that both finished, with a 95% task bootstrap."""
-    tasks = sorted({task for a, task in rows if a == arm} & {task for a, task in rows if a == base})
-    if not tasks:
+Rows = dict[tuple[str, str, int], dict[str, Any]]
+RATIOS = {"Cost": "cost", "Output tokens": "output", "Changed lines": "changed_lines", "Seconds": "duration_s"}
+
+
+def paired_ratio(rows: Rows, arm: str, base: str, key: str = "cost") -> dict[str, Any] | None:
+    """Geometric mean of `arm / base` over the same task and run, with a 95% bootstrap over tasks."""
+    pairs = sorted((task, run) for a, task, run in rows if a == arm and (base, task, run) in rows)
+    if not pairs:
         return None
-    logs = [math.log(rows[arm, task]["cost"] / rows[base, task]["cost"]) for task in tasks]
+    logs = [math.log(max(rows[arm, *pair][key], 1) / max(rows[base, *pair][key], 1)) for pair in pairs]
+    tasks = [task for task, _ in pairs]
     low, high = cluster_bootstrap_ci(logs, tasks)
-    return {"tasks": len(tasks), "ratio": math.exp(sum(logs) / len(logs)), "low": math.exp(low), "high": math.exp(high)}
+    means = [sum(log for log, t in zip(logs, tasks, strict=True) if t == task) / tasks.count(task) for task in set(tasks)]
+    return {"tasks": len(means), "ratio": math.exp(sum(means) / len(means)), "low": math.exp(low), "high": math.exp(high)}
 
 
-def load_host(host_name: str, out_root: Path = OUT_ROOT) -> dict[tuple[str, str], dict[str, Any]]:
-    """`{(arm, task): record + grade}`; runs that failed for a technical reason are left out."""
-    rows: dict[tuple[str, str], dict[str, Any]] = {}
+def load_host(host_name: str, out_root: Path) -> Rows:
+    """`{(arm, task, run): record + grade}`; runs that failed for a technical reason are left out."""
+    rows: Rows = {}
     for path in sorted((out_root / host_name).glob("*/*/r*/usage.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
         if not record["infra_error"]:
             grade = json.loads(path.with_name("grade.json").read_text(encoding="utf-8"))
-            rows[path.parts[-4], path.parts[-3]] = {**record, **grade}
+            changed = grade.get("loc_added", 0) + grade.get("loc_deleted", 0)
+            rows[path.parts[-4], path.parts[-3], int(path.parts[-2][1:])] = {**record, **grade, "changed_lines": changed}
     return rows
 
 
-def report(host_names: Sequence[str], out_root: Path = OUT_ROOT) -> str:
+def report(host_names: Sequence[str], study: Study) -> str:
     lines = ["| Host | Arm | Solved | Weighted tokens | Calls | Seconds | Runs that opened a skill |",
              "| :--- | :--- | ---: | ---: | ---: | ---: | ---: |"]
-    ratios = ["", "| Host | Comparison | Tasks | Cost ratio (95% CI) |", "| :--- | :--- | ---: | ---: |"]
+    ratios = ["", f"| Host | Comparison (95% CI) | Tasks | {' | '.join(RATIOS)} |",
+              "| :--- | :--- | ---: |" + " ---: |" * len(RATIOS)]
     for host_name in host_names:
-        rows = load_host(host_name, out_root)
-        for arm in ARMS:
-            runs = [row for (a, _), row in rows.items() if a == arm]
+        rows = load_host(host_name, study.out_root)
+        for arm in study.arms:
+            runs = [row for (a, *_), row in rows.items() if a == arm]
             if runs:
                 mean = {key: sum(r[key] for r in runs) / len(runs) for key in ("cost", "calls", "duration_s")}
                 lines.append(
                     f"| {host_name} | {arm} | {sum(r['solved'] for r in runs)}/{len(runs)} | {mean['cost']:,.0f} | "
                     f"{mean['calls']:.1f} | {mean['duration_s']:.0f} | {sum(bool(r['skills_opened']) for r in runs)} |")
-        for arm, base in (("rules", "none"), ("rules-skills", "none"), ("rules-skills", "rules")):
-            result = cost_ratio(rows, arm, base)
-            if result:
-                ratios.append(f"| {host_name} | {arm} / {base} | {result['tasks']} | "
-                              f"{result['ratio']:.2f} ({result['low']:.2f} to {result['high']:.2f}) |")
+        for arm, base in study.pairs:
+            results = [paired_ratio(rows, arm, base, key) for key in RATIOS.values()]
+            if results[0]:
+                cells = " | ".join(f"{r['ratio']:.2f} ({r['low']:.2f} to {r['high']:.2f})" for r in results)
+                ratios.append(f"| {host_name} | {arm} / {base} | {results[0]['tasks']} | {cells} |")
     return "\n".join(lines + ratios)
 
 
@@ -435,25 +586,27 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("smoke", "run", "report"))
     parser.add_argument("--hosts", default=",".join(HOSTS), help="comma-separated host names")
+    parser.add_argument("--study", choices=STUDIES, default="install", help="which arms `run` and `report` use")
     parser.add_argument("--execute", action="store_true", help="start the agents; without it, print the plan only")
     args = parser.parse_args(argv)
-    names = args.hosts.split(",")
+    names, study = args.hosts.split(","), STUDIES[args.study]
     unknown = sorted(set(names) - set(HOSTS))
     if unknown:
         parser.error(f"unknown hosts: {', '.join(unknown)}")
     if args.command == "report":
-        print(report(names))
+        print(report(names, study))
         return
-    task_ids = [task["id"] for task in load_tasks(FIXTURE_DIR)]
-    per_host = len(SMOKE_ARMS) if args.command == "smoke" else len(task_ids) * len(ARMS)
-    print(f"{args.command}: {len(names)} hosts x {per_host} runs; cap {RUN_CAP} per host. Pass --execute to run.")
+    task_ids = [task["id"] for task in load_tasks(study.fixture)]
+    per_host = len(SMOKE_ARMS) if args.command == "smoke" else len(task_ids) * len(study.arms) * study.runs
+    print(f"{args.command}: {len(names)} hosts x {per_host} runs; cap {study.run_cap} per host. Pass --execute to run.")
     if not args.execute:
         return
-    verify_fixtures(FIXTURE_DIR)
+    if study.fixture == FIXTURE_DIR:  # downloaded files; the others are in this repository
+        verify_fixtures(FIXTURE_DIR)
 
     def one(name: str) -> str:
         if args.command == "run":
-            return run_host(name, task_ids)
+            return run_host(name, task_ids, study)
         records = [smoke(name, arm, HOSTS[name].model, OUT_ROOT / "runs.jsonl") for arm in SMOKE_ARMS]
         return "\n".join(f"{name}: {json.dumps(record)}" for record in records)
 

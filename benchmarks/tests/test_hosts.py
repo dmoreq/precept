@@ -5,13 +5,15 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from precept_bench.agentic import hosts
+from precept_bench.agentic import host_trigger, hosts
 from precept_bench.agentic.host_usage import parse_host_stream
-from precept_bench.agentic.hosts import ARMS, HOSTS, Session
+from precept_bench.agentic.hosts import ALL_SKILLS, HOSTS, PYTHON_SKILLS, STUDIES, Session
 from precept_bench.config import AGENTS_MD, SKILLS_DIR
 
 
@@ -27,8 +29,8 @@ def app(tmp_path: Path) -> Path:
 def test_each_arm_holds_only_its_own_files(name, tmp_path, app):
     host, session = HOSTS[name], Session(tmp_path / "s")
     all_skills = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir()}
-    for arm in ARMS:
-        hosts.prepare_project(session, host, arm, app)
+    for arm, files in STUDIES["install"].arms.items():
+        hosts.prepare_project(session, host, files, app)
         rules, skills = session.project / host.rules_file, session.project / host.skills_dir
         assert (session.project / ".git").is_dir()
         assert rules.exists() == (arm != "none")
@@ -37,6 +39,25 @@ def test_each_arm_holds_only_its_own_files(name, tmp_path, app):
         assert not extra
     assert rules.read_text(encoding="utf-8") == AGENTS_MD.read_text(encoding="utf-8")
     assert {d.name for d in skills.iterdir()} == all_skills - set(host.skipped_skills)
+
+
+def test_slim_study_compares_the_old_full_install_with_the_python_group(tmp_path, app):
+    study, session = STUDIES["slim"], Session(tmp_path / "s")
+    seen = {}
+    for arm, files in study.arms.items():
+        hosts.prepare_project(session, HOSTS["codex"], files, app)
+        rules = (session.project / "AGENTS.md").read_text(encoding="utf-8")
+        seen[arm] = ("Skill Dispatch Map" in rules, {d.name for d in (session.project / ".agents/skills").iterdir()})
+    assert len(rules.encode()) == 11203 and hosts.SLIM_LINE in rules  # the text that was measured
+    assert seen == {"full": (True, set(ALL_SKILLS)), "slim": (False, set(PYTHON_SKILLS))}
+
+
+def test_small_task_study_changes_only_the_loading_line():
+    full, small = (arm for arm in STUDIES["small-task"].arms.values())
+    old, new = full.rules_text().splitlines(), small.rules_text().splitlines()
+    changed = [(a, b) for a, b in zip(old, new, strict=True) if a != b]
+    assert len(changed) == 1 and "open no `SKILL.md`" in changed[0][1]
+    assert full.skills == small.skills == ALL_SKILLS
 
 
 @pytest.mark.parametrize("name", HOSTS)
@@ -69,6 +90,22 @@ def test_scrub_removes_the_provider_key(monkeypatch):
     assert hosts.scrub("key=river-secret") == "key=<redacted>"
 
 
+def test_timeout_stops_the_whole_tree_and_keeps_a_short_log(tmp_path, monkeypatch):
+    """Pi's shell commands run in their own process groups, and its progress events once filled 1.2 GB."""
+    script = ("import subprocess, sys, time; child = subprocess.Popen(['sleep', '60'], start_new_session=True); "
+              "print('{\"type\":\"tool_execution_update\"}'); print(child.pid, flush=True); time.sleep(60)")
+    host = replace(HOSTS["pi"], command=lambda *_: [sys.executable, "-c", script], setup=lambda _: {}, sandboxed=False)
+    monkeypatch.setitem(HOSTS, "pi", host)
+    session = Session(tmp_path / "s")
+    for folder in (session.project, session.tmp):
+        folder.mkdir(parents=True)
+    record = hosts.execute("pi", session, "", "m", 2)
+    assert record["returncode"] == "timeout"
+    log = (session.root / "out.jsonl").read_text()
+    assert "tool_execution_update" not in log
+    assert subprocess.run(["ps", "-p", log.strip()], capture_output=True, check=False).returncode == 1
+
+
 @pytest.mark.skipif(not shutil.which("sandbox-exec"), reason="macOS only")
 @pytest.mark.parametrize("name", [n for n, h in HOSTS.items() if h.sandboxed])
 def test_sandbox_hides_the_home_and_blocks_outside_writes(name, tmp_path):
@@ -96,10 +133,10 @@ def test_sandbox_hides_the_home_and_blocks_outside_writes(name, tmp_path):
 
 def test_run_cap_counts_each_host_and_stops_at_the_limit(tmp_path):
     ledger = tmp_path / "runs.jsonl"
-    assert [hosts.start_run(ledger, "pi", "x") for _ in range(hosts.RUN_CAP)][-1] == hosts.RUN_CAP
+    assert [hosts.start_run(ledger, "pi", "x", 3) for _ in range(3)] == [1, 2, 3]
     with pytest.raises(hosts.RunCapReached):
-        hosts.start_run(ledger, "pi", "x")
-    assert hosts.start_run(ledger, "codex", "x") == 1
+        hosts.start_run(ledger, "pi", "x", 3)
+    assert hosts.start_run(ledger, "codex", "x", 3) == 1
 
 
 TRANSCRIPTS = {
@@ -149,12 +186,12 @@ def _fake_execute(monkeypatch, results):
     """Replace the agent and the hidden tests; `results` gives the record changes of each call in order."""
     calls = []
 
-    def execute(host_name, session, prompt, model):
+    def execute(host_name, session, prompt, model, _timeout):
         for name in ("out.jsonl", "err.log"):
             (session.root / name).write_text("", encoding="utf-8")
         calls.append(session.root)
         extra = results[len(calls) - 1] if len(calls) <= len(results) else {}
-        return {"cost": 100.0, "calls": 1, "duration_s": 1.0, "skills_opened": [], "model": model,
+        return {"cost": 100.0, "calls": 1, "duration_s": 1.0, "output": 10, "skills_opened": [], "model": model,
                 "infra_error": False, "quota": False, **extra}
 
     def grade(dest, fixtures):
@@ -168,23 +205,23 @@ def _fake_execute(monkeypatch, results):
 
 
 def test_run_rotates_arms_repeats_one_failure_and_resumes(tmp_path, monkeypatch, app):
-    monkeypatch.setattr(hosts, "FIXTURE_DIR", tmp_path / "fixture")
     shutil.copytree(app, tmp_path / "fixture" / "app")
     calls = _fake_execute(monkeypatch, [{"infra_error": True}, {}])
     out, work = tmp_path / "out", tmp_path / "work"
-    assert hosts.run_host("pi", ["t1", "t2"], out, work) == "pi: complete"
-    order = [f"{path.parent.name}/{path.name}" for path in calls]
-    assert order == ["none/t1", "none/t1", "rules/t1", "rules-skills/t1", "rules/t2", "rules-skills/t2", "none/t2"]
-    assert hosts.run_host("pi", ["t1", "t2"], out, work) == "pi: complete" and len(calls) == 7
-    assert "| pi | none | 2/2 |" in hosts.report(["pi"], out)
-    assert hosts.cost_ratio(hosts.load_host("pi", out), "rules", "none")["ratio"] == pytest.approx(1.0)
+    study = replace(STUDIES["install"], out_root=out, fixture=tmp_path / "fixture")
+    assert hosts.run_host("pi", ["t1", "t2"], study, work) == "pi: complete"
+    order = [f"{path.parent.parent.name}/{path.parent.name}" for path in calls]
+    assert order == ["a0/t1", "a0/t1", "a1/t1", "a2/t1", "a1/t2", "a2/t2", "a0/t2"]
+    assert hosts.run_host("pi", ["t1", "t2"], study, work) == "pi: complete" and len(calls) == 7
+    assert "| pi | none | 2/2 |" in hosts.report(["pi"], study)
+    assert hosts.paired_ratio(hosts.load_host("pi", out), "rules", "none")["ratio"] == pytest.approx(1.0)
 
 
 def test_run_stops_at_a_usage_limit(tmp_path, monkeypatch, app):
-    monkeypatch.setattr(hosts, "FIXTURE_DIR", tmp_path / "fixture")
     shutil.copytree(app, tmp_path / "fixture" / "app")
     calls = _fake_execute(monkeypatch, [{"infra_error": True, "quota": True}])
-    assert "usage limit" in hosts.run_host("pi", ["t1"], tmp_path / "out", tmp_path / "work")
+    study = replace(STUDIES["install"], out_root=tmp_path / "out", fixture=tmp_path / "fixture")
+    assert "usage limit" in hosts.run_host("pi", ["t1"], study, tmp_path / "work")
     assert len(calls) == 1 and not hosts.load_host("pi", tmp_path / "out")
 
 
@@ -193,3 +230,49 @@ def test_plan_only_without_execute(monkeypatch, capsys):
     monkeypatch.setattr(hosts, "run_host", lambda *_: pytest.fail("must not run"))
     hosts.main(["run"])
     assert "5 hosts x 3 runs; cap 30 per host" in capsys.readouterr().out
+
+
+def test_repeated_runs_are_paired_by_task_and_run(tmp_path, monkeypatch, app):
+    shutil.copytree(app, tmp_path / "fixture" / "app")
+    calls = _fake_execute(monkeypatch, [{"cost": 200.0}])
+    study = replace(STUDIES["claude-easy"], out_root=tmp_path / "out", fixture=tmp_path / "fixture")
+    assert hosts.run_host("claude", ["t1"], study, tmp_path / "work") == "claude: complete" and len(calls) == 6
+    result = hosts.paired_ratio(hosts.load_host("claude", tmp_path / "out"), "rules", "none")
+    assert result["tasks"] == 1 and result["ratio"] == pytest.approx(0.5**0.5)
+
+
+def test_claude_studies_share_one_output_and_stay_inside_the_approved_starts():
+    easy, hard = STUDIES["claude-easy"], STUDIES["claude-hard"]
+    assert easy.out_root == hard.out_root and easy.run_cap == hard.run_cap
+    assert easy.run_cap + host_trigger.RUN_CAP == 160
+
+
+def test_limits_stop_the_week_and_wait_for_the_short_window(monkeypatch):
+    event = {"type": "rate_limit_event", "rate_limit_info": {"unifiedWindows": {
+        "five_hour": {"utilization": 0.81, "resetsAt": 1000}, "seven_day": {"utilization": 0.55, "resetsAt": 9000}}}}
+    limits = hosts.plan_limits("x\n" + json.dumps(event, separators=(",", ":")))
+    waits = []
+    monkeypatch.setattr(hosts.time, "sleep", waits.append)
+    monkeypatch.setattr(hosts.time, "time", lambda: 400.0)
+    assert hosts.respect_limits(limits) is None and waits == [660.0]
+    assert "weekly limit at 80%" in hosts.respect_limits({**limits, "seven_day_utilization": 0.8})
+    assert hosts.plan_limits("") == {} and hosts.respect_limits({}) is None
+
+
+def test_trigger_prompts_and_records(tmp_path, monkeypatch):
+    cases = host_trigger.pick_cases()
+    needs_skill = [case["expected_skill"] for case in cases if case["expected_skill"] != "none"]
+    assert len(cases) == 53 and sorted(needs_skill) == sorted(set(ALL_SKILLS) - {"html-report"})
+    seen = []
+
+    def execute(_host, session, prompt, *_):
+        seen.append(((session.project / ".claude" / "skills").is_dir(), (session.project / "app").exists(), prompt))
+        (session.root / "out.jsonl").write_text("", encoding="utf-8")
+        return {"skills_opened": ["python-pro", "simplify"], "infra_error": False, "quota": False, "limits": {}}
+
+    monkeypatch.setattr(hosts, "execute", execute)
+    assert host_trigger.run_all(cases[:1], tmp_path / "out", tmp_path / "work") == "complete"
+    assert host_trigger.run_all(cases[:1], tmp_path / "out", tmp_path / "work") == "complete"
+    record = json.loads((tmp_path / "out" / cases[0]["case_id"] / "record.json").read_text())
+    assert record["skills_opened"] == ["python-pro"] and record["other_skills"] == ["simplify"]
+    assert len(seen) == 1 and seen[0][:2] == (True, False) and cases[0]["prompt"].strip()[:40] in seen[0][2]

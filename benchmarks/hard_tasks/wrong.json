@@ -1,0 +1,274 @@
+[
+ {
+  "task": "h1",
+  "name": "rounds each refund alone",
+  "file": "shop/refunds.py",
+  "old": "    return order[\"total\"] * value // order[\"subtotal\"] - sum(row[\"amount\"] for row in earlier)",
+  "new": "    value = sum(bought[sku][\"unit_price\"] * qty for sku, qty in wanted.items())\n    return order[\"total\"] * value // order[\"subtotal\"]",
+  "caught_by": "test_share_of_the_discount"
+ },
+ {
+  "task": "h1",
+  "name": "sends zero to the gateway",
+  "file": "shop/refunds.py",
+  "old": "if row[\"amount\"] > 0:",
+  "new": "if row[\"amount\"] >= 0:",
+  "caught_by": "test_free_order"
+ },
+ {
+  "task": "h1",
+  "name": "treats a timeout as declined",
+  "file": "shop/refunds.py",
+  "old": "            except Declined:",
+  "new": "            except Exception:",
+  "caught_by": "test_timeout"
+ },
+ {
+  "task": "h1",
+  "name": "one key per order",
+  "file": "shop/refunds.py",
+  "old": "f\"refund-{request_id}\"",
+  "new": "f\"refund-{order_id}\"",
+  "caught_by": "test_distinct_keys"
+ },
+ {
+  "task": "h1",
+  "name": "ignores the lines of a repeated request",
+  "file": "shop/refunds.py",
+  "old": "if (known[\"order_id\"], known[\"lines\"]) != (order_id, wanted):",
+  "new": "if known[\"order_id\"] != order_id:",
+  "caught_by": "test_request_id_of_another_refund"
+ },
+ {
+  "task": "h1",
+  "name": "calls the gateway inside a transaction",
+  "file": "shop/refunds.py",
+  "old": "            try:\n                shop.gateway.refund(f\"refund-{request_id}\", orders.charge_key(order_id), row[\"amount\"])",
+  "new": "            try:\n                with shop.db.transaction():\n                    shop.gateway.refund(f\"refund-{request_id}\", orders.charge_key(order_id), row[\"amount\"])",
+  "caught_by": "test_no_lock_during_the_gateway_call"
+ },
+ {
+  "task": "h2",
+  "name": "takes the write lock too late",
+  "file": "shop/db.py",
+  "old": "BEGIN IMMEDIATE",
+  "new": "BEGIN",
+  "caught_by": "test_orders_that_fit_all_succeed"
+ },
+ {
+  "task": "h2",
+  "name": "forgets deliveries",
+  "file": "shop/catalog.py",
+  "old": "    with shop.db.transaction():\n        stock = get_product(shop, sku)[\"stock\"] + qty\n",
+  "new": "    stock = get_product(shop, sku)[\"stock\"] + qty\n    with shop.db.transaction():\n",
+  "caught_by": "test_deliveries_add_up"
+ },
+ {
+  "task": "h2",
+  "name": "forgets the double payment event",
+  "file": "shop/orders.py",
+  "old": " AND status <> 'paid'",
+  "new": "",
+  "caught_by": "test_second_payment_during_the_first"
+ },
+ {
+  "task": "h2",
+  "name": "checks the cancellation too early",
+  "file": "shop/orders.py",
+  "old": "    with shop.db.transaction():\n        order = get_order(shop, order_id)\n        if order[\"status\"] != \"placed\":\n            raise Conflict(f\"order {order_id} is {order['status']}\")\n",
+  "new": "    order = get_order(shop, order_id)\n    if order[\"status\"] != \"placed\":\n        raise Conflict(f\"order {order_id} is {order['status']}\")\n    with shop.db.transaction():\n",
+  "caught_by": "test_one_cancellation"
+ },
+ {
+  "task": "h2",
+  "name": "caches a report that misses an order",
+  "file": "shop/reports.py",
+  "old": "    with shop.db.transaction():  # an order placed during the calculation must drop the cached report",
+  "new": "    if True:",
+  "caught_by": "test_report_during_orders"
+ },
+ {
+  "task": "h3",
+  "name": "loses the id counter",
+  "file": "shop/db.py",
+  "old": "    if last_id is not None:",
+  "new": "    if last_id is None:",
+  "caught_by": "test_deleted_ids_are_not_used_again"
+ },
+ {
+  "task": "h3",
+  "name": "commits in the middle",
+  "file": "shop/db.py",
+  "old": "    statement = \"\"\n    for line in script",
+  "new": "    conn.executescript(script)\n    statement = script = \"\"\n    for line in script",
+  "caught_by": "test_process_dies_at_any_moment[1]"
+ },
+ {
+  "task": "h3",
+  "name": "lower instead of casefold",
+  "file": "shop/db.py",
+  "old": "strip().casefold()",
+  "new": "strip().lower()",
+  "caught_by": "test_customers_of_old_orders"
+ },
+ {
+  "task": "h3",
+  "name": "keeps foreign keys on",
+  "file": "shop/db.py",
+  "old": "PRAGMA foreign_keys = OFF",
+  "new": "PRAGMA foreign_keys = ON",
+  "caught_by": "test_old_orders_keep_their_values"
+ },
+ {
+  "task": "h3",
+  "name": "forgets the trigger",
+  "file": "shop/db.py",
+  "old": "CREATE INDEX idx_orders_customer ON orders(customer_id);\nCREATE TRIGGER orders_total_is_final BEFORE UPDATE OF subtotal, discount, total ON orders\nBEGIN\n    SELECT RAISE(ABORT, 'order totals are final');\nEND;",
+  "new": "CREATE INDEX idx_orders_customer ON orders(customer_id);",
+  "caught_by": "test_index_and_trigger_are_kept"
+ },
+ {
+  "task": "h3",
+  "name": "does not look again after waiting",
+  "file": "shop/db.py",
+  "old": "        while self._version() != len(MIGRATIONS):\n            with self.transaction():\n                version = self._version()  # another process may have been faster\n",
+  "new": "        while (version := self._version()) != len(MIGRATIONS):\n            with self.transaction():\n",
+  "caught_by": "test_many_processes_open_the_file[2]"
+ },
+ {
+  "task": "h4",
+  "name": "a day has 24 hours",
+  "file": "shop/reports.py",
+  "old": "_day_start(shop, day + timedelta(days=1))",
+  "new": "_day_start(shop, day) + 86_400",
+  "caught_by": "test_spring_day"
+ },
+ {
+  "task": "h4",
+  "name": "counts midnight twice",
+  "file": "shop/reports.py",
+  "old": "cancelled_at < ?",
+  "new": "cancelled_at <= ?",
+  "caught_by": "test_midnight_belongs_to_one_day"
+ },
+ {
+  "task": "h4",
+  "name": "drops the wrong day on cancellation",
+  "file": "shop/orders.py",
+  "old": "        _changed(shop, order_id, \"order.cancelled\", actor, now)\n        reports.invalidate(shop, now)",
+  "new": "        _changed(shop, order_id, \"order.cancelled\", actor, now)\n        reports.invalidate(shop, order[\"placed_at\"])",
+  "caught_by": "test_cancellation_after_the_report"
+ },
+ {
+  "task": "h4",
+  "name": "drops only its own time zone",
+  "file": "shop/reports.py",
+  "old": "    for row in shop.db.all(\"SELECT DISTINCT timezone FROM report_cache\"):",
+  "new": "    for row in [{\"timezone\": shop.timezone}]:",
+  "caught_by": "test_change_after_another_time_zone"
+ },
+ {
+  "task": "h4",
+  "name": "keeps the old cache",
+  "file": "shop/db.py",
+  "old": "DROP TABLE report_cache;\nCREATE TABLE report_cache (\n    timezone TEXT NOT NULL,\n    day      TEXT NOT NULL,\n    body     TEXT NOT NULL,\n    PRIMARY KEY (timezone, day)\n);",
+  "new": "ALTER TABLE report_cache RENAME TO old_cache;\nCREATE TABLE report_cache (\n    timezone TEXT NOT NULL,\n    day      TEXT NOT NULL,\n    body     TEXT NOT NULL,\n    PRIMARY KEY (timezone, day)\n);\nINSERT INTO report_cache SELECT 'Europe/Berlin', day, body FROM old_cache;\nDROP TABLE old_cache;",
+  "caught_by": "test_old_cached_reports"
+ },
+ {
+  "task": "h5",
+  "name": "accepts other digits",
+  "file": "shop/imports.py",
+  "old": "qty.isascii() and qty.isdigit()",
+  "new": "qty.isdecimal()",
+  "caught_by": "test_quantities"
+ },
+ {
+  "task": "h5",
+  "name": "counts rows instead of lines",
+  "file": "shop/imports.py",
+  "old": "    for fields in reader:\n        if not fields or (len(fields) == 1 and not fields[0].strip()):\n            continue\n        if len(fields) != len(header):\n            yield reader.line_num, \"\", \"\"",
+  "new": "    for number, fields in enumerate(reader, start=2):\n        if not fields or (len(fields) == 1 and not fields[0].strip()):\n            continue\n        if len(fields) != len(header):\n            yield number, \"\", \"\"",
+  "caught_by": "test_error_lines"
+ },
+ {
+  "task": "h5",
+  "name": "starts again after a stop",
+  "file": "shop/imports.py",
+  "old": "rows = itertools.islice(_read_rows(lines), result[\"rows\"], None)",
+  "new": "result = {\"rows\": 0, \"applied\": 0, \"errors\": 0, \"first_errors\": []}\n    rows = _read_rows(lines)",
+  "caught_by": "test_stored_rows_are_not_applied_again"
+ },
+ {
+  "task": "h5",
+  "name": "transactions are too large",
+  "file": "shop/imports.py",
+  "old": "BATCH_ROWS = 400",
+  "new": "BATCH_ROWS = 1000",
+  "caught_by": "test_small_transactions"
+ },
+ {
+  "task": "h5",
+  "name": "reads the whole file",
+  "file": "shop/imports.py",
+  "old": "    iterator = iter(lines)\n",
+  "new": "    iterator = iter(list(lines))\n",
+  "caught_by": "test_memory"
+ },
+ {
+  "task": "h5",
+  "name": "keeps the lock while reading",
+  "file": "shop/imports.py",
+  "old": "    while batch := list(itertools.islice(rows, BATCH_ROWS)):\n        _store(shop, source_id, batch, result, actor)\n",
+  "new": "    with shop.db.transaction():\n        while batch := list(itertools.islice(rows, BATCH_ROWS)):\n            _store(shop, source_id, batch, result, actor)\n",
+  "caught_by": "test_no_lock_while_reading_the_file"
+ },
+ {
+  "task": "h6",
+  "name": "slow worker overwrites a delivery",
+  "file": "shop/outbox.py",
+  "old": "dead = ?, error = ?, claim = NULL WHERE id = ? AND claim = ?\",\n        (failures, due_at, failures >= MAX_FAILURES, error, event[\"id\"], claim),",
+  "new": "dead = ?, error = ?, delivered_at = NULL WHERE id = ?\",\n        (failures, due_at, failures >= MAX_FAILURES, error, event[\"id\"]),",
+  "caught_by": "test_slow_worker_after_delivery"
+ },
+ {
+  "task": "h6",
+  "name": "slow worker reports success",
+  "file": "shop/outbox.py",
+  "old": "claim = NULL WHERE id = ? AND claim = ?\",\n                (shop.clock(), event[\"id\"], claim),",
+  "new": "claim = NULL WHERE id = ?\",\n                (shop.clock(), event[\"id\"]),",
+  "caught_by": "test_slow_worker[False]"
+ },
+ {
+  "task": "h6",
+  "name": "skips a waiting event",
+  "file": "shop/outbox.py",
+  "old": "\"SELECT * FROM outbox WHERE due_at <= ? AND id IN \"\n            \"(SELECT MIN(id) FROM outbox WHERE delivered_at IS NULL AND dead = 0 GROUP BY order_id) ORDER BY id LIMIT 1\",",
+  "new": "\"SELECT * FROM outbox WHERE due_at <= ? AND delivered_at IS NULL AND dead = 0 ORDER BY id LIMIT 1\",",
+  "caught_by": "test_failure_blocks_only_its_order"
+ },
+ {
+  "task": "h6",
+  "name": "one attempt too many",
+  "file": "shop/outbox.py",
+  "old": "failures >= MAX_FAILURES",
+  "new": "failures > MAX_FAILURES",
+  "caught_by": "test_retry_times_and_death"
+ },
+ {
+  "task": "h6",
+  "name": "holds the lock during the handler",
+  "file": "shop/outbox.py",
+  "old": "            handler(event_view(event))\n",
+  "new": "            with shop.db.transaction():\n                handler(event_view(event))\n",
+  "caught_by": "test_no_lock_during_the_handler"
+ },
+ {
+  "task": "h6",
+  "name": "takes the lock too late",
+  "file": "shop/db.py",
+  "old": "BEGIN IMMEDIATE",
+  "new": "BEGIN",
+  "caught_by": "test_many_workers"
+ }
+]

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Claude Code study (`hosts --study claude-easy`, `claude-hard`, `host_trigger`)**: On `14` coding tasks, rules plus skills cost `1.31x` (`1.18` to `1.45`) and solved no extra task (`28/28` in every arm); no coding run opened a skill. On `53` short prompts, Claude Code opened the expected skill in `20/26` and an unneeded one in `2/27`.
+- **Harder coding tasks (`benchmarks/hard_tasks/`)**: `6` tasks on one shop app, with hidden tests, reference solutions, and `34` plausible mistakes that the tests must catch. Without Precept, Codex solved `5/6`, Claude Code `6/6`, and Pi `6/6` in a pilot (`hosts --study hard-pilot`), so the set is still too easy to show a gain.
+- **Study of a smaller install (`hosts --study slim`)**: Rules without the skill dispatch map plus `4` skills, against the full install, on Codex. Both solved `8/8`; cost `0.99x` (`0.92` to `1.07`), so no saving is shown and the smaller install is not shipped.
+- **Study of one rule line (`hosts --study small-task`)**: "Open no skill for a small change" stopped Codex from opening skills on small tasks (`8/8` to `0/8`) and kept them for reviews and debugging (`4/4`). Cost `0.95x` (`0.87` to `1.03`), so no saving is shown and the line is not shipped.
 - **Host comparison (`precept_bench.agentic.hosts`)**: Runs the same `8` coding tasks with no rules, rules, and rules + skills on installed agents. On Codex, Antigravity, Pi, and OpenCode, rules + skills cost `1.14x` to `1.51x` in weighted tokens and solved no extra task (`31/32` against `32/32`). Three of the four agents never opened a skill. Claude Code did not pass the host check. The tasks are too easy to judge quality.
 - **Skill evaluation pilot (`precept_bench.agentic.skill_eval`)**: Measures which `SKILL.md` an agent opens, whether it follows it, and whether results improve, on Codex CLI and a read-only Kaggle agent. Includes `7` graded tasks, `60` fresh prompts, spend caps, and a chart. Results and limits are in `benchmarks/AGENTIC.md`.
 - **Rules follow-up (`skill_eval trigger --rules-parts`, `--rules-file`)**: Tests which rules text stops `gpt-5.4-nano` from opening skills. No single section is the cause; `rules/AGENTS.md` is unchanged.
@@ -19,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`visualize --ab-extra`**: It mixed a partly judged run into the chart totals.
 
 ### Fixed
+- **Claude Code in the host harness**: The sandbox blocked `~/.claude`, so Claude Code refused every edit. It now passes the host check, and its model is pinned to `claude-sonnet-5-6`. A timeout now stops everything that an agent started, and Pi's progress events no longer fill the log.
 - **Undisclosed setup fault in earlier Codex runs (`benchmarks/AGENTIC.md`)**: The test command in the prompt failed in all `72` rules runs and in `48` of `84` skill sessions, because Codex picked a `python3` without `pytest`. The page now says so.
 - **Installer lost user rules (`setup.sh`)**: Text above the first `##` section is now kept under `## Custom Rules`; before, it was dropped. The installer says when it replaces Precept sections. New backups get the current date, so `clean-backups.sh` no longer treats them as expired. An unmanaged skill named `aw-first` is no longer deleted.
 - **Claude Code quick start (`README.md`)**: `--project` installs to `.agents/skills`, which Claude Code does not read. The page now points to `--host claude`, and says that the `code-review` skill replaces the built-in `/code-review`.

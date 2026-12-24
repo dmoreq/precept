@@ -9,6 +9,7 @@ Thumbs.db
 
 # Local reports and designs
 docs/
+!benchmarks/hard_tasks/app/docs/
 
 # Secrets
 .env

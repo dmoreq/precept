@@ -1,0 +1,115 @@
+diff --git a/shop/db.py b/shop/db.py
+index 7b2591f..a774476 100644
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -69,7 +69,16 @@ CREATE TABLE report_cache (
+ );
+ """
+ 
+-MIGRATIONS = [V1, V2]
++V3 = """
++ALTER TABLE outbox ADD COLUMN failures INTEGER NOT NULL DEFAULT 0;
++ALTER TABLE outbox ADD COLUMN due_at INTEGER NOT NULL DEFAULT 0;
++ALTER TABLE outbox ADD COLUMN claim TEXT;
++ALTER TABLE outbox ADD COLUMN error TEXT;
++ALTER TABLE outbox ADD COLUMN dead INTEGER NOT NULL DEFAULT 0;
++CREATE INDEX idx_outbox_open ON outbox(order_id, id) WHERE delivered_at IS NULL AND dead = 0;
++"""
++
++MIGRATIONS = [V1, V2, V3]
+ 
+ 
+ class Database:
+@@ -102,7 +111,7 @@ class Database:
+     def transaction(self) -> Iterator[None]:
+         """Atomic block. A nested block joins the outer one."""
+         if self._depth == 0:
+-            self._conn.execute("BEGIN")
++            self._conn.execute("BEGIN IMMEDIATE")
+         self._depth += 1
+         try:
+             yield
+diff --git a/shop/outbox.py b/shop/outbox.py
+index 1ffcc4c..3961ee4 100644
+--- a/shop/outbox.py
++++ b/shop/outbox.py
+@@ -3,11 +3,17 @@
+ from __future__ import annotations
+ 
+ import json
++import uuid
++from collections.abc import Callable
+ from typing import TYPE_CHECKING, Any
+ 
+ if TYPE_CHECKING:
+     from . import Shop
+ 
++LEASE_S = 60
++FIRST_RETRY_S = 10
++MAX_FAILURES = 5
++
+ 
+ def add(shop: Shop, order_id: int, name: str, payload: dict[str, Any], at: int) -> None:
+     """Store one event. Call it inside the transaction of the change."""
+@@ -18,10 +24,59 @@ def add(shop: Shop, order_id: int, name: str, payload: dict[str, Any], at: int)
+ 
+ 
+ def pending(shop: Shop) -> list[dict[str, Any]]:
+-    """Events that are not delivered yet, oldest first."""
+-    rows = shop.db.all("SELECT * FROM outbox WHERE delivered_at IS NULL ORDER BY id")
++    """Events that are not delivered yet, oldest first. Dead events are not included."""
++    rows = shop.db.all("SELECT * FROM outbox WHERE delivered_at IS NULL AND dead = 0 ORDER BY id")
+     return [event_view(row) for row in rows]
+ 
+ 
++def dead(shop: Shop) -> list[dict[str, Any]]:
++    """Events that failed too often, oldest first."""
++    rows = shop.db.all("SELECT * FROM outbox WHERE dead = 1 ORDER BY id")
++    return [{**event_view(row), "error": row["error"]} for row in rows]
++
++
++def dispatch(shop: Shop, handler: Callable[[dict[str, Any]], None], limit: int = 100) -> int:
++    """Hand due events to `handler`, at most `limit` times, and return the number of delivered events."""
++    delivered = 0
++    for _ in range(limit):
++        claim = uuid.uuid4().hex
++        event = _claim_next(shop, claim)
++        if event is None:
++            break
++        try:
++            handler(event_view(event))
++        except Exception as error:  # noqa: BLE001 - any handler error means "try again later"
++            _record_failure(shop, event, claim, str(error))
++        else:
++            delivered += shop.db.execute(
++                "UPDATE outbox SET delivered_at = ?, claim = NULL WHERE id = ? AND claim = ?",
++                (shop.clock(), event["id"], claim),
++            ).rowcount
++    return delivered
++
++
++def _claim_next(shop: Shop, claim: str) -> Any:
++    """Reserve the oldest due event that is the first open event of its order. `due_at` is the end of the lease."""
++    now = shop.clock()
++    with shop.db.transaction():
++        row = shop.db.one(
++            "SELECT * FROM outbox WHERE due_at <= ? AND id IN "
++            "(SELECT MIN(id) FROM outbox WHERE delivered_at IS NULL AND dead = 0 GROUP BY order_id) ORDER BY id LIMIT 1",
++            (now,),
++        )
++        if row is not None:
++            shop.db.execute("UPDATE outbox SET claim = ?, due_at = ? WHERE id = ?", (claim, now + LEASE_S, row["id"]))
++    return row
++
++
++def _record_failure(shop: Shop, event: Any, claim: str, error: str) -> None:
++    failures = event["failures"] + 1
++    due_at = shop.clock() + FIRST_RETRY_S * 2 ** (failures - 1)
++    shop.db.execute(
++        "UPDATE outbox SET failures = ?, due_at = ?, dead = ?, error = ?, claim = NULL WHERE id = ? AND claim = ?",
++        (failures, due_at, failures >= MAX_FAILURES, error, event["id"], claim),
++    )
++
++
+ def event_view(row: Any) -> dict[str, Any]:
+     return {"id": row["id"], "order_id": row["order_id"], "name": row["name"], "payload": json.loads(row["payload"])}

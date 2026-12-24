@@ -1,0 +1,123 @@
+diff --git a/shop/db.py b/shop/db.py
+index 7b2591f..7d0eb37 100644
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -69,7 +69,15 @@ CREATE TABLE report_cache (
+ );
+ """
+ 
+-MIGRATIONS = [V1, V2]
++V3 = """
++CREATE TABLE imports (
++    source_id TEXT PRIMARY KEY,
++    done      INTEGER NOT NULL DEFAULT 0,
++    result    TEXT NOT NULL
++);
++"""
++
++MIGRATIONS = [V1, V2, V3]
+ 
+ 
+ class Database:
+@@ -102,7 +110,7 @@ class Database:
+     def transaction(self) -> Iterator[None]:
+         """Atomic block. A nested block joins the outer one."""
+         if self._depth == 0:
+-            self._conn.execute("BEGIN")
++            self._conn.execute("BEGIN IMMEDIATE")
+         self._depth += 1
+         try:
+             yield
+diff --git a/shop/imports.py b/shop/imports.py
+new file mode 100644
+index 0000000..f7bc142
+--- /dev/null
++++ b/shop/imports.py
+@@ -0,0 +1,87 @@
++"""Stock import from CSV files. Progress is stored with each batch, so that a stopped import can go on."""
++
++from __future__ import annotations
++
++import csv
++import itertools
++import json
++from collections.abc import Iterable, Iterator
++from typing import TYPE_CHECKING, Any
++
++from . import audit, validation
++from .errors import ValidationError
++
++if TYPE_CHECKING:
++    from . import Shop
++
++BATCH_ROWS = 400  # below the limit of 500 changed rows, with room for the progress and audit rows
++MAX_FIRST_ERRORS = 100
++Row = tuple[int, str, str]  # line, sku, qty; an empty sku marks a wrong number of fields
++
++
++def import_stock(shop: Shop, source_id: str, lines: Iterable[str], actor: str = "warehouse") -> dict[str, Any]:
++    """Set the stock of each product in `lines`."""
++    validation.text(source_id, "source_id")
++    known = shop.db.one("SELECT done, result FROM imports WHERE source_id = ?", (source_id,))
++    if known is not None and known["done"]:
++        return json.loads(known["result"])
++    result = json.loads(known["result"]) if known else {"rows": 0, "applied": 0, "errors": 0, "first_errors": []}
++    rows = itertools.islice(_read_rows(lines), result["rows"], None)
++    while batch := list(itertools.islice(rows, BATCH_ROWS)):
++        _store(shop, source_id, batch, result, actor)
++    with shop.db.transaction():
++        _save_progress(shop, source_id, result, done=1)
++    return result
++
++
++def _read_rows(lines: Iterable[str]) -> Iterator[Row]:
++    iterator = iter(lines)
++    first = next(iterator, "").removeprefix("\ufeff")
++    reader = csv.reader(itertools.chain([first], iterator))
++    header = [name.strip() for name in next(reader, [])]
++    if "sku" not in header or "qty" not in header:
++        raise ValidationError("the header must contain sku and qty")
++    sku_at, qty_at = header.index("sku"), header.index("qty")
++    for fields in reader:
++        if not fields or (len(fields) == 1 and not fields[0].strip()):
++            continue
++        if len(fields) != len(header):
++            yield reader.line_num, "", ""
++        else:
++            yield reader.line_num, fields[sku_at].strip(), fields[qty_at].strip()
++
++
++def _store(shop: Shop, source_id: str, batch: list[Row], result: dict[str, Any], actor: str) -> None:
++    now = shop.clock()
++    applied = 0
++    with shop.db.transaction():
++        for line, sku, qty in batch:
++            reason = _problem(sku, qty)
++            if reason is None:
++                changed = shop.db.execute("UPDATE products SET stock = ? WHERE sku = ?", (int(qty), sku)).rowcount
++                applied += changed
++                reason = None if changed else "unknown sku"
++            if reason is not None:
++                result["errors"] += 1
++                if len(result["first_errors"]) < MAX_FIRST_ERRORS:
++                    result["first_errors"].append([line, reason])
++        result["rows"] += len(batch)
++        result["applied"] += applied
++        _save_progress(shop, source_id, result, done=0)
++        audit.record(shop, actor, "stock.imported", {"source_id": source_id, "applied": applied}, now)
++
++
++def _problem(sku: str, qty: str) -> str | None:
++    if not sku:
++        return "wrong number of fields or empty sku"
++    if not (qty.isascii() and qty.isdigit()) or len(qty.lstrip("0")) > 7 or int(qty) > validation.MAX_QTY:
++        return "invalid qty"
++    return None
++
++
++def _save_progress(shop: Shop, source_id: str, result: dict[str, Any], done: int) -> None:
++    shop.db.execute(
++        "INSERT INTO imports (source_id, done, result) VALUES (?, ?, ?) "
++        "ON CONFLICT (source_id) DO UPDATE SET done = excluded.done, result = excluded.result",
++        (source_id, done, json.dumps(result)),
++    )

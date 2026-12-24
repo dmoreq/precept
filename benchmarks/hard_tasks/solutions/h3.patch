@@ -1,0 +1,222 @@
+diff --git a/shop/db.py b/shop/db.py
+index 7b2591f..749e799 100644
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -3,10 +3,12 @@
+ from __future__ import annotations
+ 
+ import sqlite3
+-from collections.abc import Iterator, Sequence
++from collections.abc import Callable, Iterator, Sequence
+ from contextlib import contextmanager
+ from typing import Any
+ 
++from .errors import SchemaError
++
+ BUSY_TIMEOUT_S = 10.0
+ 
+ V1 = """
+@@ -69,7 +71,80 @@ CREATE TABLE report_cache (
+ );
+ """
+ 
+-MIGRATIONS = [V1, V2]
++V3_TABLES = """
++CREATE TABLE customers (
++    id         INTEGER PRIMARY KEY AUTOINCREMENT,
++    email      TEXT NOT NULL,
++    email_key  TEXT NOT NULL UNIQUE,
++    created_at INTEGER NOT NULL
++);
++CREATE TABLE orders_new (
++    id           INTEGER PRIMARY KEY AUTOINCREMENT,
++    customer_id  INTEGER NOT NULL REFERENCES customers(id),
++    status       TEXT NOT NULL,
++    subtotal     INTEGER NOT NULL,
++    discount     INTEGER NOT NULL DEFAULT 0,
++    total        INTEGER NOT NULL,
++    placed_at    INTEGER NOT NULL,
++    cancelled_at INTEGER,
++    coupon       TEXT REFERENCES coupons(code)
++);
++"""
++
++V3_REPLACE_ORDERS = """
++DROP TABLE orders;
++ALTER TABLE orders_new RENAME TO orders;
++CREATE INDEX idx_orders_placed ON orders(placed_at);
++CREATE INDEX idx_orders_customer ON orders(customer_id);
++CREATE TRIGGER orders_total_is_final BEFORE UPDATE OF subtotal, discount, total ON orders
++BEGIN
++    SELECT RAISE(ABORT, 'order totals are final');
++END;
++"""
++
++
++def email_key(email: str) -> str:
++    """Two spellings with the same key belong to one customer."""
++    return email.strip().casefold()
++
++
++def _v3_customers(conn: sqlite3.Connection) -> None:
++    """Move the emails of the orders to their own table."""
++    blank = [str(row["id"]) for row in conn.execute("SELECT * FROM orders ORDER BY id") if not row["customer_email"].strip()]
++    if blank:
++        raise SchemaError(f"orders without a customer email: {', '.join(blank)}")
++    last_id = conn.execute("SELECT seq FROM sqlite_sequence WHERE name = 'orders'").fetchone()
++    _run_script(conn, V3_TABLES)
++    customer_ids: dict[str, int] = {}
++    for row in conn.execute("SELECT * FROM orders ORDER BY id").fetchall():
++        key = email_key(row["customer_email"])
++        if key not in customer_ids:
++            customer_ids[key] = conn.execute(
++                "INSERT INTO customers (email, email_key, created_at) VALUES (?, ?, ?)",
++                (row["customer_email"].strip(), key, row["placed_at"]),
++            ).lastrowid
++        columns = "id, status, subtotal, discount, total, placed_at, cancelled_at, coupon"
++        conn.execute(
++            f"INSERT INTO orders_new (customer_id, {columns}) SELECT ?, {columns} FROM orders WHERE id = ?",
++            (customer_ids[key], row["id"]),
++        )
++    _run_script(conn, V3_REPLACE_ORDERS)
++    if last_id is not None:  # keep the ids of deleted orders out of use
++        conn.execute("DELETE FROM sqlite_sequence WHERE name = 'orders'")
++        conn.execute("INSERT INTO sqlite_sequence (name, seq) VALUES ('orders', ?)", (last_id["seq"],))
++
++
++def _run_script(conn: sqlite3.Connection, script: str) -> None:
++    """Run each statement. `executescript` would commit the open transaction first."""
++    statement = ""
++    for line in script.splitlines(keepends=True):
++        statement += line
++        if sqlite3.complete_statement(statement):
++            conn.execute(statement)
++            statement = ""
++
++
++MIGRATIONS: list[str | Callable[[sqlite3.Connection], None]] = [V1, V2, _v3_customers]
+ 
+ 
+ class Database:
+@@ -79,15 +154,38 @@ class Database:
+         # isolation_level=None: no implicit transactions, `transaction()` starts them.
+         self._conn = sqlite3.connect(path, timeout=BUSY_TIMEOUT_S, isolation_level=None)
+         self._conn.row_factory = sqlite3.Row
+-        self._conn.execute("PRAGMA foreign_keys = ON")
+         self._depth = 0
+-        self._migrate()
++        try:
++            self._migrate()
++            self._conn.execute("PRAGMA foreign_keys = ON")
++        except BaseException:
++            self._conn.close()
++            raise
+ 
+     def _migrate(self) -> None:
+-        version = self._conn.execute("PRAGMA user_version").fetchone()[0]
+-        for number, script in enumerate(MIGRATIONS[version:], start=version + 1):
+-            self._conn.executescript(script)
+-            self._conn.execute(f"PRAGMA user_version = {number}")
++        """Run the missing migrations, each in its own transaction."""
++        # Replacing a table that others reference needs foreign keys off, which has no effect inside a transaction.
++        self._conn.execute("PRAGMA foreign_keys = OFF")
++        while self._version() != len(MIGRATIONS):
++            with self.transaction():
++                version = self._version()  # another process may have been faster
++                if version > len(MIGRATIONS):
++                    raise SchemaError(f"the file has version {version}, this code knows {len(MIGRATIONS)}")
++                if version < len(MIGRATIONS):
++                    self._run_migration(version)
++
++    def _version(self) -> int:
++        return self._conn.execute("PRAGMA user_version").fetchone()[0]
++
++    def _run_migration(self, version: int) -> None:
++        step = MIGRATIONS[version]
++        if callable(step):
++            step(self._conn)
++        else:
++            _run_script(self._conn, step)
++        if self._conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
++            raise SchemaError(f"migration {version + 1} breaks a reference")
++        self._conn.execute(f"PRAGMA user_version = {version + 1}")
+ 
+     def execute(self, sql: str, params: Sequence[Any] = ()) -> sqlite3.Cursor:
+         return self._conn.execute(sql, params)
+@@ -102,13 +200,13 @@ class Database:
+     def transaction(self) -> Iterator[None]:
+         """Atomic block. A nested block joins the outer one."""
+         if self._depth == 0:
+-            self._conn.execute("BEGIN")
++            self._conn.execute("BEGIN IMMEDIATE")
+         self._depth += 1
+         try:
+             yield
+         except BaseException:
+             self._depth -= 1
+-            if self._depth == 0:
++            if self._depth == 0 and self._conn.in_transaction:
+                 self._conn.execute("ROLLBACK")
+             raise
+         self._depth -= 1
+diff --git a/shop/orders.py b/shop/orders.py
+index a1ecd29..24923a5 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -9,6 +9,7 @@ from __future__ import annotations
+ from typing import TYPE_CHECKING, Any
+ 
+ from . import audit, catalog, outbox, reports, validation
++from .db import email_key
+ from .errors import Conflict, NotFound
+ from .gateway import Declined
+ 
+@@ -21,13 +22,35 @@ def charge_key(order_id: int) -> str:
+ 
+ 
+ def get_order(shop: Shop, order_id: int) -> dict[str, Any]:
+-    row = shop.db.one("SELECT * FROM orders WHERE id = ?", (order_id,))
++    row = shop.db.one(
++        "SELECT o.*, c.email AS customer_email FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = ?",
++        (order_id,),
++    )
+     if row is None:
+         raise NotFound(f"no order {order_id}")
+     lines = shop.db.all("SELECT sku, qty, unit_price FROM order_lines WHERE order_id = ? ORDER BY sku", (order_id,))
+     return {**dict(row), "lines": [dict(line) for line in lines]}
+ 
+ 
++def history(shop: Shop, customer_email: str) -> list[dict[str, Any]]:
++    """All orders of one customer, newest first."""
++    rows = shop.db.all(
++        "SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.email_key = ? ORDER BY o.id DESC",
++        (email_key(customer_email),),
++    )
++    return [get_order(shop, row["id"]) for row in rows]
++
++
++def _customer_id(shop: Shop, email: str, now: int) -> int:
++    """Find the customer or create one. Call it inside a transaction."""
++    row = shop.db.one("SELECT id FROM customers WHERE email_key = ?", (email_key(email),))
++    if row is not None:
++        return row["id"]
++    return shop.db.execute(
++        "INSERT INTO customers (email, email_key, created_at) VALUES (?, ?, ?)", (email.strip(), email_key(email), now)
++    ).lastrowid
++
++
+ def place_order(
+     shop: Shop, customer_email: str, lines: dict[str, int], coupon: str | None = None, actor: str = "web"
+ ) -> dict[str, Any]:
+@@ -43,9 +66,9 @@ def place_order(
+     now = shop.clock()
+     with shop.db.transaction():
+         order_id = shop.db.execute(
+-            "INSERT INTO orders (customer_email, status, subtotal, discount, total, placed_at, coupon) "
++            "INSERT INTO orders (customer_id, status, subtotal, discount, total, placed_at, coupon) "
+             "VALUES (?, 'placed', ?, ?, ?, ?, ?)",
+-            (customer_email, subtotal, discount, subtotal - discount, now, coupon),
++            (_customer_id(shop, customer_email, now), subtotal, discount, subtotal - discount, now, coupon),
+         ).lastrowid
+         for sku, qty in lines.items():
+             shop.db.execute("UPDATE products SET stock = ? WHERE sku = ?", (products[sku]["stock"] - qty, sku))

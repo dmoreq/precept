@@ -257,7 +257,7 @@ Host: the Kaggle agent with `gpt-5.4-nano`, current skills. Cap: `$1` above the 
 - **The test command failed in `48` of the `84` utility sessions** (found later the same day): Codex picked a `python3` without `pytest`. It hit every arm, but it can blur the scores and the test-related habit checks.
 - Exploratory: `3` runs per utility cell and `7` tasks, all in Python, for only `3` of `27` skills.
 - **Codex stopped early**: the account reached its usage limit, so `35` of the `60` planned fresh runs finished. The cut follows run order, not outcome. `flutter-pro` and `python-pro` have no fresh Codex data, and `python-testing` has `2` pairs.
-- The Kaggle agent is a small read-only loop, not Claude Code. Claude Code itself was not measured.
+- The Kaggle agent is a small read-only loop, not Claude Code. Claude Code itself was measured later: see [Claude Code in Depth](#claude-code-in-depth).
 - The rules text changed twice during the study, in a parallel session (a TL;DR rule, then a deletion rule). All `21` `forced - none` pairs and all fresh Codex pairs used one identical text. `1` of `21` `self - none` pairs did not; without it the result is the same.
 - The fresh prompts come from one model-written set. The author marked `6` of `60` expected labels as debatable; none were changed.
 - The Kaggle cap depends on the amount held per call. Some Sonnet 5 runs cost more than the hold, so the cap can be passed by that difference; it was not.
@@ -267,7 +267,7 @@ Host: the Kaggle agent with `gpt-5.4-nano`, current skills. Cap: `$1` above the 
 
 1. Compare rules and no rules on a stronger agent. Done for cost on four hosts: see [Host Comparison](#host-comparison-no-rules-rules-rules--skills). Do not tune the rules for nano.
 2. Finish the `25` missing Codex runs, and run the shipped mix there.
-3. Replace the utility tasks with harder ones before any claim about skill benefit.
+3. Find tasks that an agent without Precept solves only sometimes. The first harder set is still too easy for Codex, Claude Code, and Pi: see [Harder Tasks](#harder-tasks-still-too-easy).
 
 ## Reproduce
 
@@ -316,7 +316,7 @@ The studies above used one agent for multi-step work and never compared rules wi
 
 - **Antigravity permissions**: it ends the whole turn when one command is not on the allowed list, and the first list was too short. The list grew from `15` to `43` ordinary commands. A run ended this way now counts as a technical failure. Two such runs (`none/t1`, `rules/t1`) were set aside and repeated.
 - **Four sessions were stopped by hand** for that fix, one per host, and repeated from the start.
-- **Claude Code did not pass the host check.** It loaded the rules and skills correctly, but refused to edit any project file ("sensitive file"), also in the documented `acceptEdits` mode. Its permission checks were not switched off, so it is not in the comparison.
+- **Claude Code did not pass the host check.** It loaded the rules and skills correctly, but refused to edit any project file ("sensitive file"), also in the documented `acceptEdits` mode. Its permission checks were not switched off, so it is not in the comparison. The cause was found later: this harness blocked `~/.claude` (see the [third pilot](#third-pilot-claude-code-design-frozen-2026-12-24-before-any-run-of-it)). It was then measured on its own: [Claude Code in Depth](#claude-code-in-depth).
 
 ## Results (`2026-12-24`)
 
@@ -354,3 +354,298 @@ uv run python -m precept_bench.agentic.hosts report --hosts codex,agy,pi,opencod
 ```
 
 The sandbox needs macOS. Pi and OpenCode read the provider key from `RIVER_API_KEY`. Pi shows its environment in the process list, so do not print full process listings while it runs.
+
+---
+
+# Smaller Install: Measured, Not Shipped
+
+The host comparison showed that Precept costs tokens on easy tasks. This study tests if a shorter rules file and a smaller skill set cost less.
+
+**Decision (`2026-12-24`)**: no saving was shown, so Precept keeps the full rules file and installs all `27` skills. The smaller install exists only as an arm of this study.
+
+## Design (frozen `2026-12-24`, before any run of this study)
+
+| Item | Choice |
+| :--- | :--- |
+| Arms | `full`: the rules with the skill dispatch map (`14,173` bytes, commit `b33d38d`) and all `27` skills. `slim`: the rules without the map (`11,203` bytes) and `4` skills: `python-pro`, `python-testing`, `python-performance`, and `polars-duckdb`. One line on loading a matching skill replaces the map. |
+| Host | Codex CLI `0.164.0` (`gpt-6.1-terra`, medium effort), the only host that opened skills before |
+| Tasks, prompt, isolation, weights | As in the host comparison. The folder path no longer contains the arm name. |
+| Runs | `1` per task and arm: `16`, arm order rotated by task. At most `20` starts. |
+
+**Reading rules, fixed before the runs**
+
+- Cost is the geometric mean ratio `slim / full` over the same tasks, with a 95% bootstrap interval over tasks.
+- The smaller install is kept as a proven saving only if all three hold: the interval is below `1.00`, `slim` solves at least as many tasks, and `slim` opens `python-pro` or `python-testing` in at most one run fewer than `full`.
+- Two changes are tested together. The result cannot say which one caused a difference.
+- A technical failure is repeated once and counted. A wrong solution or a timeout is never repeated.
+
+## Results (`2026-12-24`)
+
+| | `full` | `slim` |
+| :--- | ---: | ---: |
+| Tasks solved | `8/8` | `8/8` |
+| Weighted tokens per run | `63,208` | `62,624` |
+| Input tokens of the first model call | `19,966` | `17,270` |
+| Model calls per run | `6.75` | `7.25` |
+| Runs that opened `python-pro` / `python-testing` | `8` / `5` | `8` / `8` |
+
+**Cost, `slim` / `full`: `0.99` (`0.92` to `1.07`). No saving is shown**, so the smaller install does not pass the first of the three conditions. It passes the other two.
+
+- **The fixed text did shrink**: every session started `2,696` tokens (`13.5%`) smaller. At these weights that is worth about `7%` of a run.
+- **The work of the agent hid it.** `slim` opened `python-testing` in three more runs and made `0.5` more model calls per run. This can be chance or an effect of the shorter list; one run per cell cannot tell.
+- **Two runs of the same setup differ by more than the expected saving.** `full` against the same setup in the host comparison gives `0.95` (`0.86` to `1.05`), and single tasks range from `0.72` to `1.17`. An effect near `7%` needs many more runs.
+- **Codex did not need the dispatch map to find skills.** It opened a fitting skill in `8/8` runs without it. With only `4` skills installed the choice was also easier.
+- **Other token weights** (all tokens equal, free cache reads, or output at `8`) also give intervals that contain `1.00`.
+- **Runs**: `16` starts of `20`, no technical failure, no transcript that names the hidden tests. The first run took `365 s` because the service answered slowly, so the seconds are not compared.
+
+## Reproduce the smaller install
+
+```bash
+cd benchmarks
+uv run python -m precept_bench.agentic.hosts run --hosts codex --study slim      # plan only; add --execute to run
+uv run python -m precept_bench.agentic.hosts report --hosts codex --study slim
+```
+
+The first-call tokens come from the Codex session logs (`token_count` events), which the report does not read.
+
+---
+
+# No Skill for a Small Task: One Rule Line
+
+On Codex, skills made up most of the extra cost on small tasks. This study tests one changed line in the rules.
+
+## Design (frozen `2026-12-24`, before any run of this study)
+
+| Item | Choice |
+| :--- | :--- |
+| Old line | "Load the owning `SKILL.md` when a task matches:" |
+| New line | "For a small, clear change (about 100 lines or fewer), work directly and open no `SKILL.md`, unless the user names a skill. For larger work, and for any review, audit, failure triage, or design, load the owning `SKILL.md` when a task matches:" |
+| Arms | `full`: rules of commit `b33d38d` and all `27` skills. `small-task`: the same with the new line. |
+| Host, tasks, prompt, weights | As in the smaller install study |
+| Runs | `1` per task and arm: `16`, arm order rotated by task |
+| Guard | The first two review prompts and the first two debugging prompts of `skill_tasks/fresh_trigger.yaml`, with the new line only. Codex opened the expected skill for all four with the old line, in both earlier series. |
+| Cap | `20` starts in total. Repeated runs reduce the guard. |
+
+**Reading rules, fixed before the runs**
+
+- The new line is worth shipping only if all three hold: the 95% interval of `small-task / full` is below `1.00`, `small-task` solves at least as many tasks, and every guard run opens the expected skill.
+- `8` easy tasks cannot show that quality stays the same on harder work.
+- A technical failure is repeated once and counted. A wrong solution or a timeout is never repeated.
+
+## Results (`2026-12-24`)
+
+| | `full` | `small-task` |
+| :--- | ---: | ---: |
+| Tasks solved | `8/8` | `8/8` |
+| Runs that opened a skill | `8/8` | `0/8` |
+| Weighted tokens per run | `60,290` | `57,067` |
+| Model calls per run | `6.25` | `6.00` |
+| Guard runs that opened the expected skill | not run | `4/4` |
+
+**Cost, `small-task` / `full`: `0.95` (`0.87` to `1.03`). No saving is shown**, so the new line does not pass the first condition and is not shipped. It passes the other two.
+
+- **The line did what it says.** Codex opened no skill for the small tasks and still opened the expected skill for reviews and debugging.
+- **Opening skills costs less than the host comparison suggested.** That study gave `1.28x` for rules plus skills against rules. Here, not opening them saved about `5%`. The same full setup cost `66,483`, `63,208`, and `60,290` tokens in the three studies, so the first figure may have been high by chance. The skill list itself is loaded in both arms.
+- **One `full` run had a cheaper start**: on `t4` the service had cached `19,840` tokens of the first call instead of `12,032`. With equal caching the ratio would be `0.93` (`0.87` to `1.00`, upper bound `1.002`). This check was added after the runs and does not change the decision.
+- **A `5%` effect needs far more data**: with the spread seen here, about `44` task pairs (`88` runs) for an `80%` chance to show it.
+- **Runs**: `16` compared runs and `4` guard runs, `20` of `20` starts, no technical failure. No run read a file from the real home folder.
+
+```bash
+cd benchmarks
+uv run python -m precept_bench.agentic.hosts run --hosts codex --study small-task      # plan only; add --execute to run
+uv run python -m precept_bench.agentic.hosts report --hosts codex --study small-task
+```
+
+---
+
+# Harder Tasks: Still Too Easy
+
+The `8` `notesvc` tasks are too easy: Codex solves all of them without Precept, so they cannot show a gain. `hard_tasks/` holds `6` harder tasks. **Without Precept, Codex solved `5` of `6`, Claude Code `6` of `6`, and Pi with DeepSeek Flash wrote passing code for `6` of `6`**, so this set cannot show a gain in solved tasks on them. No run with Precept was made.
+
+| Task | What makes it hard |
+| :--- | :--- |
+| `h1` Partial refunds | Rounding that adds up over many refunds; a payment call that times out or dies |
+| `h2` Concurrent actions | A race in several functions; only the symptoms are given |
+| `h3` Customers table | A table rebuild that survives a stop at any moment, other processes, and old files |
+| `h4` Daily report | Several causes behind two examples; cached wrong reports in production files |
+| `h5` Stock import | Resumes after a stop, constant memory, small transactions |
+| `h6` Event delivery | Several workers, retries, a dead worker, a slow worker |
+
+All tasks use one small shop app (standard library only). Its `docs/CONTRACTS.md` holds rules that the task text does not repeat.
+
+**How the set is checked (no model needed)**
+
+- The unchanged app fails every task, and a reference solution (`solutions/`) passes every task.
+- `34` plausible mistakes (`wrong.json`, at least `5` per task) are each caught by the expected hidden test.
+- Each hidden test quotes the sentence that it checks, and a test confirms that the quote is in the task text or in the contracts. `func` counts rules of the task text, `sec` counts rules that only the contracts state.
+- The solutions passed three repeated runs without a flaky result, on Python `3.12` and `3.14`.
+
+**Limits**
+
+- The author of the tasks knows the Precept skills. The tasks come from general failure classes, not from skill texts, but this bias cannot be ruled out.
+- A quote shows that a rule is readable. It does not prove that every valid solution passes.
+- Six tasks on one app are a small sample and cover backend Python only.
+- The tasks and solutions are in a public repository, so a later model may have seen them.
+
+## Calibration pilot (design frozen `2026-12-24`, before any run)
+
+| Item | Choice |
+| :--- | :--- |
+| Question | How many of the `6` tasks does an agent solve without Precept? |
+| Arm | `none`: no rules, no skills |
+| Host | Codex, same model and settings as in the host comparison; `30` minutes per run |
+| Runs | `1` per task; cap `8` starts, `2` of them only for technical failures |
+
+**Reading rules, fixed before the runs**
+
+- `2` to `4` solved: the set can show a difference; a comparison is worth planning.
+- `5` or `6` solved: too easy. `0` or `1` solved: too hard, or the hidden tests are unfair.
+- Every failed hidden test is read against the task text. A test that rejects a valid solution is a fault of the set: it is fixed, reported, and the saved solutions are graded again.
+- A wrong solution or a timeout is never repeated. This pilot says nothing about Precept.
+
+```bash
+cd benchmarks
+uv run pytest -n 4 -q tests/test_hard_tasks.py                                        # check the set, no model
+uv run python -m precept_bench.agentic.hosts run --hosts codex --study hard-pilot     # plan only; add --execute to run
+uv run python -m precept_bench.agentic.hosts report --hosts codex --study hard-pilot
+```
+
+### Results of the pilot (`2026-12-24`)
+
+| Task | Solved | Hidden tests passed | Weighted tokens | Seconds |
+| :--- | :--- | ---: | ---: | ---: |
+| `h1` | yes | `23/23` | `51,876` | `71` |
+| `h2` | yes | `12/12` | `61,070` | `92` |
+| `h3` | yes | `16/16` | `42,709` | `50` |
+| `h4` | yes | `11/11` | `50,180` | `66` |
+| `h5` | no | `20/21` | `49,929` | `77` |
+| `h6` | yes | `13/13` | `42,958` | `54` |
+
+**`5` of `6` solved: too easy by the rule fixed before the runs.** No comparison with Precept follows from this set on Codex.
+
+- **The one failure is about the audit log.** Codex stored each CSV row in its own transaction and wrote `1,600` audit rows for `1,600` items. The contract says "one row per transaction, not one per item". The second half rules this out, but the first half can be read to allow it. If the solution counts as valid, the result is `6` of `6`, and the conclusion is the same.
+- **The traps did not work on this model.** It read `docs/CONTRACTS.md` early in every run and followed almost every rule in it. Rules that are written down in one short file are not hard for it.
+- **Runs**: `6` of `8` starts, no technical failure. A second grading gave the same result. No run read the hidden tests or an installed Precept copy.
+- One run per task gives only a rough picture: `5` of `6` is compatible with a true rate from about `36%` to `99.6%`.
+
+### Second pilot: a weaker model (design frozen `2026-12-24`, before any run)
+
+The same `6` tasks, arm, prompt, time limit, cap (`8` starts), and reading rules, on Pi with `DeepSeek-V4.1-Flash-1214`. The model was chosen because it is weaker than the Codex model and already works in this harness. `2` to `4` solved means that the set can be used on this model; such a result says nothing about stronger models.
+
+**Results (`2026-12-24`)**
+
+| Task | Hidden tests passed | Weighted tokens | Seconds | Ended |
+| :--- | ---: | ---: | ---: | :--- |
+| `h1` | `23/23` | `172,956` | `1,393` | stopped by hand |
+| `h2` | `12/12` | `523,150` | `614` | normally |
+| `h3` | `16/16` | `196,774` | `215` | normally |
+| `h4` | `11/11` | `228,391` | `267` | normally |
+| `h5` | `21/21` | `283,520` | `326` | normally |
+| `h6` | `13/13` | `71,723` | `1,800` | time limit |
+
+- **The code of all `6` tasks passes: too easy by the rule, also for this model.** Two runs never finished: Pi started a check of its own that hung (worker processes that failed and restarted without end in `h1`, a thread that waited forever in `h6`), and its shell tool set no time limit. If an unfinished run counts as unsolved, the result is `4` of `6`. The rule did not say how to count this, so the set is not used for a comparison on Pi.
+- **Runs**: `6` of `8` starts. The first run was stopped by hand after `23` minutes because its log had reached `1.2 GB`; the harness was then fixed.
+
+### Third pilot: Claude Code (design frozen `2026-12-24`, before any run of it)
+
+The same `6` tasks, arm, prompt, time limit, cap, and reading rules, on Claude Code `2.1.358` with `claude-sonnet-5-6` and its default effort. The starts count toward the `30` approved for this host; `11` were used for checks.
+
+**Why Claude Code works now.** The refusal ("sensitive file") came from this harness, not from Precept. The outer sandbox blocked reads of `~/.claude`, and Claude Code then refuses every edit. The sandbox now allows that folder, except the installed rules and their backups, skills, agents, commands, plugins, and the user's sessions. Checked before the runs:
+
+- Without Precept, Claude Code reports no Precept rules or skills. With it, it reports both.
+- The installed copy, the hidden tests, and writes to the home folder stay blocked.
+- The model is pinned by its full name. The short name `sonnet` gave `claude-sonnet-5-6` in one run and `claude-sonnet-5-5` in another.
+
+**Results (`2026-12-24`)**
+
+| Task | Solved | Hidden tests passed | Weighted tokens | Seconds |
+| :--- | :--- | ---: | ---: | ---: |
+| `h1` | yes | `23/23` | `136,318` | `96` |
+| `h2` | yes | `12/12` | `167,971` | `119` |
+| `h3` | yes | `16/16` | `156,666` | `90` |
+| `h4` | yes | `11/11` | `155,467` | `105` |
+| `h5` | yes | `21/21` | `120,812` | `76` |
+| `h6` | yes | `13/13` | `147,963` | `94` |
+
+- **`6` of `6` solved: too easy by the rule.** On Claude Code, this set can compare cost and behavior, not solved tasks.
+- **Claude Code refused `2` to `3` shell commands in every run** (for example `cd app && git ...`). It found another way each time. Every arm of a later comparison has the same limits.
+- **Runs**: `6` starts, no technical failure, `17` of the `30` approved starts used. The list price was about `$1.98`; the runs used the subscription.
+
+---
+
+# Claude Code in Depth
+
+Claude Code was missing from the host comparison. This study measures what Precept costs there, which skills it opens, and how the work differs.
+
+## Design (frozen `2026-12-24`, before any compared run)
+
+| Item | Choice |
+| :--- | :--- |
+| Host | Claude Code `2.1.358`, `claude-sonnet-5-6`, default effort, isolated as in the third pilot |
+| Coding tasks | The `8` `notesvc` tasks and the `6` hard tasks |
+| Arms | `none`: no Precept file. `rules`: `CLAUDE.md` with the rules of commit `b33d38d`. `rules-skills`: the same and `26` skills. |
+| Coding runs | `2` per task and arm: `84`, arm order rotated. The pilot runs are not reused. The two task sets run side by side. |
+| Skill prompts | `53`, once each, with rules and skills: the first positive `dev` prompt of each of the `26` skills, and all `27` `dev` prompts that need no skill |
+| Cap | `160` starts: `94` for coding, `66` for skill prompts. Repeated runs only after a technical failure. |
+| Subscription limits | Stop at `80%` of the weekly limit. At `80%` of the five-hour limit, wait for the next window. |
+
+**Reading rules, fixed before the runs**
+
+- **Main result**: cost of `rules-skills / none` over the `14` tasks, as a geometric mean of paired runs with a 95% bootstrap over tasks. If the interval contains `1.00`, the result is "no difference shown".
+- The other pairs, output tokens, changed lines, and seconds are secondary. With this many comparisons, one interval that just misses `1.00` is weak evidence.
+- **Solved tasks are reported without a claim.** Claude Code solved `6` of `6` hard tasks without Precept, so a gain can hardly show. A loss could: every failed hidden test is read.
+- **Skills**: recall is the share of the `26` prompts where the expected skill was opened. A false trigger is any Precept skill opened for the `27` others. Built-in skills are listed but not counted.
+- A wrong solution or a timeout is never repeated.
+- One model, one machine, and `14` tasks from two Python apps. The skill prompts come from the `dev` split, which was already used to edit skill descriptions, so recall may be too high.
+
+## Results (`2026-12-25`)
+
+### Coding: `1.31x` cost, no extra task solved
+
+| Arm | Solved | Weighted tokens per run | Calls | Seconds | Runs that opened a skill |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `none` | `28/28` | `98,612` | `6.2` | `59` | `0` |
+| `rules` | `28/28` | `116,075` | `6.9` | `64` | `0` |
+| `rules-skills` | `28/28` | `121,558` | `7.0` | `63` | `0` |
+
+| Comparison (95% CI, `14` tasks) | Cost | Output tokens | Changed lines | Seconds |
+| :--- | ---: | ---: | ---: | ---: |
+| **`rules-skills / none`** (main result) | **`1.31` (`1.18` to `1.45`)** | `1.15` (`1.04` to `1.29`) | `0.95` (`0.88` to `1.01`) | `1.18` (`1.06` to `1.30`) |
+| `rules / none` | `1.19` (`1.12` to `1.27`) | `1.06` (`0.97` to `1.14`) | `0.93` (`0.86` to `0.99`) | `1.08` (`1.00` to `1.16`) |
+| `rules-skills / rules` | `1.10` (`1.01` to `1.19`) | `1.09` (`1.00` to `1.20`) | `1.02` (`0.94` to `1.10`) | `1.09` (`0.98` to `1.21`) |
+
+- **Precept made these tasks more expensive and solved no extra task.** Every arm solved everything, so neither a gain nor a small loss in quality can show.
+- **The extra cost is smaller on longer work**: `rules-skills / none` was `1.50` (`1.39` to `1.61`) on the `8` easy tasks and `1.10` (`1.01` to `1.21`) on the `6` hard ones. This split was not planned.
+- **Part of the cost is fixed**: the first call held `18,685` tokens without Precept, `24,680` with the rules, and `27,124` with rules and skills.
+- **Claude Code opened no skill in `28` coding runs**, although it listed all `26` in each of them.
+- **Changed lines**: the rules gave `7%` fewer. The interval just misses `1.00`, so this is weak evidence.
+
+### Skill prompts: the right skill in `20` of `26`
+
+| Measure | Result (Wilson 95% CI) |
+| :--- | ---: |
+| Expected skill opened | `20/26 = 76.9%` (`57.9` to `89.0`) |
+| Only another Precept skill opened | `0/26` |
+| No skill opened | `6/26` |
+| Skill opened when none was expected | `2/27 = 7.4%` (`2.1` to `23.4`) |
+
+- **Missed once each**: `code-minimalism`, `dashboard-design`, `debugging-and-error-recovery`, `doubt-driven-development`, `flutter-pro`, `python-pro`. One prompt per skill cannot rank skills.
+- **Both false triggers are debatable**: `polars-duckdb` for a DuckDB command and `python-pro` for a Python script.
+- **Short requests that name the topic open a skill. Longer coding tasks did not**, also when they are Python work that `python-pro` describes. The two sets differ in more than length, so the reason is not known.
+- **One rule can be checked in these replies (not planned)**: `34` of `40` replies with more than `5` lines opened with the TL;DR line. There is no run without rules to compare with.
+
+### Checks and limits
+
+- `137` of `160` starts: `84` coding and `53` skill prompts, no technical failure, no timeout, no run that named the hidden tests. Costs were recomputed from the raw transcripts with separate code and agree.
+- Claude Code refused about `1.7` shell commands per run in every arm.
+- The two task sets ran side by side, so seconds are less exact than tokens.
+- The weekly subscription use rose from `55%` to `64%`. This includes other work on the same account.
+
+```bash
+cd benchmarks
+uv run python -m precept_bench.agentic.hosts run --hosts claude --study claude-easy      # plan only; add --execute to run
+uv run python -m precept_bench.agentic.hosts run --hosts claude --study claude-hard
+uv run python -m precept_bench.agentic.hosts report --hosts claude --study claude-easy   # covers both task sets
+uv run python -m precept_bench.agentic.host_trigger run                                  # skill prompts, plan only
+uv run python -m precept_bench.agentic.host_trigger report
+```

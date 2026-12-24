@@ -1,0 +1,124 @@
+diff --git a/shop/db.py b/shop/db.py
+index 7b2591f..f90a29e 100644
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -69,7 +69,17 @@ CREATE TABLE report_cache (
+ );
+ """
+ 
+-MIGRATIONS = [V1, V2]
++V3 = """
++DROP TABLE report_cache;
++CREATE TABLE report_cache (
++    timezone TEXT NOT NULL,
++    day      TEXT NOT NULL,
++    body     TEXT NOT NULL,
++    PRIMARY KEY (timezone, day)
++);
++"""
++
++MIGRATIONS = [V1, V2, V3]
+ 
+ 
+ class Database:
+@@ -102,7 +112,7 @@ class Database:
+     def transaction(self) -> Iterator[None]:
+         """Atomic block. A nested block joins the outer one."""
+         if self._depth == 0:
+-            self._conn.execute("BEGIN")
++            self._conn.execute("BEGIN IMMEDIATE")
+         self._depth += 1
+         try:
+             yield
+diff --git a/shop/orders.py b/shop/orders.py
+index a1ecd29..6c93291 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -102,7 +102,7 @@ def cancel_order(shop: Shop, order_id: int, actor: str = "web") -> dict[str, Any
+         if order["coupon"] is not None:
+             shop.db.execute("UPDATE coupons SET used = used - 1 WHERE code = ?", (order["coupon"],))
+         _changed(shop, order_id, "order.cancelled", actor, now)
+-        reports.invalidate(shop, order["placed_at"])
++        reports.invalidate(shop, now)
+     return get_order(shop, order_id)
+ 
+ 
+diff --git a/shop/reports.py b/shop/reports.py
+index 758b01f..89958e9 100644
+--- a/shop/reports.py
++++ b/shop/reports.py
+@@ -3,15 +3,13 @@
+ from __future__ import annotations
+ 
+ import json
+-from datetime import UTC, date, datetime, time
++from datetime import date, datetime, time, timedelta
+ from typing import TYPE_CHECKING
+ from zoneinfo import ZoneInfo
+ 
+ if TYPE_CHECKING:
+     from . import Shop
+ 
+-DAY_S = 86_400
+-
+ 
+ def daily(shop: Shop, day: date) -> dict[str, int]:
+     """Report of one day.
+@@ -19,28 +17,43 @@ def daily(shop: Shop, day: date) -> dict[str, int]:
+     `orders`, `units`, and `gross` cover the orders placed on that day, `cancelled` is the total of the orders
+     cancelled on that day, and `net` is `gross - cancelled`. Amounts are order totals in cents.
+     """
+-    cached = shop.db.one("SELECT body FROM report_cache WHERE day = ?", (day.isoformat(),))
+-    if cached is not None:
+-        return json.loads(cached["body"])
+-    start = _day_start(shop, day)
+-    end = start + DAY_S
++    with shop.db.transaction():
++        cached = shop.db.one(
++            "SELECT body FROM report_cache WHERE timezone = ? AND day = ?", (shop.timezone, day.isoformat())
++        )
++        if cached is not None:
++            return json.loads(cached["body"])
++        report = _compute(shop, _day_start(shop, day), _day_start(shop, day + timedelta(days=1)))
++        shop.db.execute(
++            "INSERT INTO report_cache (timezone, day, body) VALUES (?, ?, ?)",
++            (shop.timezone, day.isoformat(), json.dumps(report)),
++        )
++    return report
++
++
++def _compute(shop: Shop, start: int, end: int) -> dict[str, int]:
++    """Totals of the moments from `start` up to, not including, `end`."""
+     placed = shop.db.one(
+-        "SELECT COUNT(DISTINCT o.id) AS orders, COALESCE(SUM(l.qty), 0) AS units, COALESCE(SUM(o.total), 0) AS gross "
+-        "FROM orders o JOIN order_lines l ON l.order_id = o.id WHERE o.placed_at BETWEEN ? AND ?",
++        "SELECT COUNT(*) AS orders, COALESCE(SUM(total), 0) AS gross FROM orders WHERE placed_at >= ? AND placed_at < ?",
+         (start, end),
+     )
++    units = shop.db.one(
++        "SELECT COALESCE(SUM(l.qty), 0) AS units FROM orders o JOIN order_lines l ON l.order_id = o.id "
++        "WHERE o.placed_at >= ? AND o.placed_at < ?",
++        (start, end),
++    )["units"]
+     cancelled = shop.db.one(
+-        "SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE cancelled_at BETWEEN ? AND ?", (start, end)
++        "SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE cancelled_at >= ? AND cancelled_at < ?", (start, end)
+     )["total"]
+-    report = {**dict(placed), "cancelled": cancelled, "net": placed["gross"] - cancelled}
+-    shop.db.execute("INSERT OR REPLACE INTO report_cache (day, body) VALUES (?, ?)", (day.isoformat(), json.dumps(report)))
+-    return report
++    gross = placed["gross"]
++    return {"orders": placed["orders"], "units": units, "gross": gross, "cancelled": cancelled, "net": gross - cancelled}
+ 
+ 
+ def invalidate(shop: Shop, at: int) -> None:
+-    """Drop the cached report of the day that contains `at`. Call it inside the transaction of the change."""
+-    day = datetime.fromtimestamp(at, UTC).date()
+-    shop.db.execute("DELETE FROM report_cache WHERE day = ?", (day.isoformat(),))
++    """Drop the cached reports that contain `at`, in every time zone. Call it inside the transaction of the change."""
++    for row in shop.db.all("SELECT DISTINCT timezone FROM report_cache"):
++        day = datetime.fromtimestamp(at, ZoneInfo(row["timezone"])).date()
++        shop.db.execute("DELETE FROM report_cache WHERE timezone = ? AND day = ?", (row["timezone"], day.isoformat()))
+ 
+ 
+ def _day_start(shop: Shop, day: date) -> int:
