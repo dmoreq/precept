@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`precept_bench.cases verify`**: Checks locked hashes, checks that every active case names a current skill, and prints active and skipped counts per suite. The README already documented this command.
+- **`benchmarks/PREREGISTRATION_V2.md`**: Draft amendment for the `27`-skill catalog (Core 9, `756` AB + `215` routing `test` cases). `PREREGISTRATION.md`, the case files, and `LOCK.json` are unchanged.
+
+### Fixed
+- **Benchmark harness after the `engram-first` migration**: `run --suite ab` no longer fails with `FileNotFoundError`. Cases that depend on `EXTERNAL_SKILLS` (`engram-first`, `release-workflow`) are skipped, unknown skills stop a run before any model call, and `placebo_map.yaml` no longer uses `engram-first` as a placebo.
+
 ## [5.0.2] - 2026-12-23
 
 ### Removed

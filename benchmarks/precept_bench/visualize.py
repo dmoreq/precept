@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from precept_bench.config import CORE_10_SKILLS, GATE_ROUTING_TOP1
+from precept_bench.config import CORE_SKILLS, GATE_ROUTING_TOP1
 from precept_bench.report import (
     _is_test_incomplete,
     _is_unusable_ab_record,
@@ -164,7 +164,7 @@ def _compute_skill_rows(records: list[dict[str, Any]], h_res: dict[str, Any]) ->
         for arm, rec in arms.items():
             arm_scores[(model, str(rec.get("skill", "")), arm)].append(_rec_score(rec))
 
-    core_set = set(CORE_10_SKILLS)
+    core_set = set(CORE_SKILLS)
     rows: list[dict[str, Any]] = []
     for model, pairs in sorted(by_model_pairs.items()):
         by_sk: dict[str, list[float]] = defaultdict(list)
@@ -178,7 +178,7 @@ def _compute_skill_rows(records: list[dict[str, Any]], h_res: dict[str, Any]) ->
                 {
                     "model": model,
                     "skill": sk,
-                    "tier": "Core 10" if sk in core_set else "Non-core",
+                    "tier": "Core" if sk in core_set else "Non-core",
                     "n": len(diffs),
                     "bare": float(np.mean(arm_scores[(model, sk, "bare")] or [0.0])),
                     "agents": float(np.mean(arm_scores[(model, sk, "agents")] or [0.0])),
@@ -191,7 +191,7 @@ def _compute_skill_rows(records: list[dict[str, Any]], h_res: dict[str, Any]) ->
                     "sig": sig,
                 }
             )
-    rows.sort(key=lambda r: (r["tier"] != "Core 10", -r["lift_pp"], r["skill"]))
+    rows.sort(key=lambda r: (r["tier"] != "Core", -r["lift_pp"], r["skill"]))
     return rows
 
 
@@ -412,8 +412,8 @@ def build_skill_forest_svg(
         cy = top_pad + i * row_h + 10
         if i % 2 == 0:
             parts.append(f'<rect x="18" y="{cy-12}" width="{w-36}" height="{row_h-2}" rx="3" fill="{PALETTE["card"]}"/>\n')
-        tag = "C10" if r["tier"] == "Core 10" else "EXP"
-        tag_col = PALETTE["primary"] if tag == "C10" else PALETTE["context"]
+        tag = "CORE" if r["tier"] == "Core" else "EXP"
+        tag_col = PALETTE["primary"] if tag == "CORE" else PALETTE["context"]
         sk_lbl = r["skill"] if len(r["skill"]) <= 30 else r["skill"][:29] + "…"
         parts.append(f'<text x="26" y="{cy+4}" font-size="12" font-weight="600" class="t-mono">{_esc(sk_lbl)}</text>\n')
         parts.append(f'<text x="268" y="{cy+4}" font-size="11" font-weight="600" fill="{tag_col}" class="t-mono">{tag}</text>\n')
@@ -442,7 +442,8 @@ def build_routing_svg(
     w, h = 920, 360
     parts = [_svg_header(w, h, f"Skill Routing Top-1 Breakdown ({split_label})")]
     parts.append('<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">Skill Routing Top-1 Accuracy &amp; Confusion Hotspots</text>\n')
-    parts.append('<text x="24" y="54" font-size="12" class="t-muted">28-skill catalog routing across positive, near-miss, and negative-guard prompts</text>\n')
+    n_skills = len({r.get("skill") or r.get("expected_skill") for r in routing_records})
+    parts.append(f'<text x="24" y="54" font-size="12" class="t-muted">{n_skills}-skill catalog routing across positive, near-miss, and negative-guard prompts</text>\n')
     parts.append(_badge_svg(w - max(120, len(split_label) * 7 + 36), 18, split_label))
 
     h3 = compute_routing_metrics(routing_records)
@@ -812,7 +813,7 @@ summary {{ cursor: pointer; font-weight: 600; }}
       <h2>04 · Per-Skill Results Table</h2>
       <div class="filters no-print">
         <select id="filter-model" aria-label="Filter by model"><option value="">All models</option>{model_opts}</select>
-        <select id="filter-tier" aria-label="Filter by tier"><option value="">All tiers</option><option value="Core 10">Core 10</option><option value="Non-core">Non-core</option></select>
+        <select id="filter-tier" aria-label="Filter by tier"><option value="">All tiers</option><option value="Core">Core</option><option value="Non-core">Non-core</option></select>
         <input id="filter-skill" type="search" placeholder="Search skill..." aria-label="Search skill">
       </div>
       <div class="table-wrap">

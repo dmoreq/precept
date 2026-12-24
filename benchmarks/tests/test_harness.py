@@ -14,7 +14,7 @@ from precept_bench.budget import (
 )
 from precept_bench.cases import load_cases, write_lock
 from precept_bench.catalog import generate_placebo_map, load_catalog, load_skill_body, skill_to_cluster_map
-from precept_bench.config import CORE_10_SKILLS, ModelSpec
+from precept_bench.config import CORE_SKILLS, ModelSpec
 from precept_bench.graders import compute_case_score, grade_check
 from precept_bench.leakage import check_case_leakage
 from precept_bench.ledger import Ledger, make_cache_key
@@ -64,7 +64,7 @@ def test_catalog_and_placebo_map() -> None:
         assert clusters[skill] != clusters[placebo]
         assert not re.search(rf"(?<![A-Za-z0-9_-]){re.escape(skill)}(?![A-Za-z0-9_-])", load_skill_body(placebo))
         assert not re.search(rf"(?<![A-Za-z0-9_-]){re.escape(placebo)}(?![A-Za-z0-9_-])", load_skill_body(skill))
-        if skill in CORE_10_SKILLS:
+        if skill in CORE_SKILLS:
             assert entry["rel_len_diff"] <= 0.25
             assert "warning" not in entry
 
@@ -339,3 +339,52 @@ def test_materialize_ablation_kernel_and_arm_subset(tmp_path):
     )
     assert [p.arm for p in planned] == ["bare", "agents"]
     assert "After targeted tests pass" in planned[1].system_prompt
+
+
+@pytest.mark.parametrize("split", ["dev", "test"])
+@pytest.mark.parametrize("suite", ["routing", "ab"])
+def test_locked_suites_plan_against_current_catalog(suite: str, split: str) -> None:
+    from precept_bench.cases import discover_suite_files, validate_case_skills
+    from precept_bench.config import EXTERNAL_SKILLS
+    from precept_bench.run import ARMS, build_planned_calls
+
+    catalog = load_catalog()
+    cases = load_cases(discover_suite_files(suite, split=split))
+    validate_case_skills(cases, catalog)
+    assert {c["skill"] for c in cases} == {item["name"] for item in catalog}
+    assert not {c.get("expected_skill") for c in cases} & set(EXTERNAL_SKILLS)
+    planned = build_planned_calls(suite, cases, ["fast"], catalog)
+    assert len(planned) == len(cases) * (len(ARMS) if suite == "ab" else 1)
+
+
+def test_catalog_config_and_placebo_map_stay_in_sync() -> None:
+    from precept_bench.catalog import load_placebo_map
+    from precept_bench.config import EXTERNAL_SKILLS
+
+    names = {item["name"] for item in load_catalog()}
+    assert not names & set(EXTERNAL_SKILLS)
+    assert set(skill_to_cluster_map()) == names
+    assert set(CORE_SKILLS) <= names
+    placebos = {skill: entry["placebo"] for skill, entry in load_placebo_map().items()}
+    expected = {skill: entry["placebo"] for skill, entry in generate_placebo_map(out_path=None).items()}
+    assert placebos == expected
+
+
+def test_validate_case_skills_rejects_unknown_skill() -> None:
+    from precept_bench.cases import validate_case_skills
+
+    catalog = [{"name": "python-pro", "description": ""}]
+    validate_case_skills([{"case_id": "ok", "skill": "python-pro", "expected_skill": "none"}], catalog)
+    with pytest.raises(ValueError, match="gone-skill"):
+        validate_case_skills([{"case_id": "c1", "skill": "gone-skill"}], catalog)
+    with pytest.raises(ValueError, match="gone-skill"):
+        validate_case_skills([{"case_id": "c2", "skill": "python-pro", "expected_skill": "gone-skill"}], catalog)
+
+
+def test_cases_verify_command(capsys: pytest.CaptureFixture[str]) -> None:
+    from precept_bench.cases import main
+
+    assert main(["verify"]) == 0
+    out = capsys.readouterr().out
+    assert "test/ab: 756 active, 60 skipped" in out
+    assert "test/routing: 215 active, 9 skipped" in out

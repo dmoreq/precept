@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from precept_bench.config import CASES_DIR, CORE_10_SKILLS
+from precept_bench.config import CASES_DIR, CORE_SKILLS
 
 INCOMING_DIR = CASES_DIR / "_incoming"
 
@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=20261216)
     args = parser.parse_args(argv)
 
-    core_set = set(CORE_10_SKILLS)
+    core_set = set(CORE_SKILLS)
 
     # Split AB
     ab_in = INCOMING_DIR / "ab"

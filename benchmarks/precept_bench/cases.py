@@ -10,7 +10,8 @@ from typing import Any
 
 import yaml
 
-from precept_bench.config import CASES_DIR, LOCK_FILE
+from precept_bench.catalog import load_catalog
+from precept_bench.config import CASES_DIR, LOCK_FILE, EXTERNAL_SKILLS
 
 VALID_KINDS = {"routing", "ab", "tool_trace"}
 VALID_TYPES = {"positive", "near_miss", "negative_guard", "healthy_guard"}
@@ -87,8 +88,9 @@ def load_cases(
     verify: bool = True,
     lock_file: Path = LOCK_FILE,
     base_dir: Path = CASES_DIR,
+    include_external: bool = False,
 ) -> list[dict[str, Any]]:
-    """Load and validate cases from YAML files, enforcing LOCK.json when verify=True."""
+    """Load and validate cases, enforcing LOCK.json when verify=True and skipping external-skill cases by default."""
     if not paths:
         raise ValueError("No case files provided")
     if verify:
@@ -114,8 +116,40 @@ def load_cases(
                 raise ValueError(f"Invalid kind '{kind}' in {cid}")
             if ctype not in VALID_TYPES:
                 raise ValueError(f"Invalid type '{ctype}' in {cid}")
-            cases.append(item)
+            if include_external or not _is_external_case(item):
+                cases.append(item)
     return cases
+
+
+def _case_skills(case: dict[str, Any]) -> set[str]:
+    """Return the skills a case depends on: its owner and its expected routing answer."""
+    return {str(case[key]) for key in ("skill", "expected_skill") if case.get(key)} - {"none"}
+
+
+def _is_external_case(case: dict[str, Any]) -> bool:
+    return not _case_skills(case).isdisjoint(EXTERNAL_SKILLS)
+
+
+def validate_case_skills(cases: list[dict[str, Any]], catalog: list[dict[str, str]]) -> None:
+    """Raise ValueError if any case names a skill missing from the catalog, so no call is spent on it."""
+    names = {item["name"] for item in catalog}
+    missing = sorted({skill for case in cases for skill in _case_skills(case) - names})
+    if missing:
+        raise ValueError(
+            f"Cases reference skills missing from the catalog: {missing}. "
+            "Restore the skill or add it to EXTERNAL_SKILLS in config.py."
+        )
+
+
+def verify_suites() -> None:
+    """Check hashes and catalog consistency of the dev and test suites, then print case counts."""
+    catalog = load_catalog()
+    for split in ("dev", "test"):
+        for suite in ("ab", "routing"):
+            every = load_cases(discover_suite_files(suite, split=split), include_external=True)
+            active = [case for case in every if not _is_external_case(case)]
+            validate_case_skills(active, catalog)
+            print(f"{split}/{suite}: {len(active)} active, {len(every) - len(active)} skipped")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -124,9 +158,12 @@ def main(argv: list[str] | None = None) -> int:
     lock_cmd = sub.add_parser("lock", help="Record SHA-256 hashes of approved case files.")
     lock_cmd.add_argument("--split", choices=["dev", "test", "all"], default="test")
     lock_cmd.add_argument("--suite", choices=["routing", "ab", "all"], default="all")
+    sub.add_parser("verify", help="Check locked hashes and that every active case names a current skill.")
     args = parser.parse_args(argv)
 
-    if args.command == "lock":
+    if args.command == "verify":
+        verify_suites()
+    elif args.command == "lock":
         splits = ["dev", "test"] if args.split == "all" else [args.split]
         suites = ["routing", "ab"] if args.suite == "all" else [args.suite]
         files: list[Path] = []

@@ -21,7 +21,7 @@ from precept_bench.budget import (
     fetch_quota,
     format_budget_table,
 )
-from precept_bench.cases import discover_suite_files, load_cases
+from precept_bench.cases import discover_suite_files, load_cases, validate_case_skills
 from precept_bench.catalog import load_catalog
 from precept_bench.config import AGENTS_MD, MAX_OUTPUT_TOKENS, RUNS_DIR, WORK_DIR, ModelSpec, load_models_config
 from precept_bench.ledger import Ledger
@@ -175,6 +175,7 @@ def execute_suite(
                 sliced.append(c)
         cases = sliced
     catalog = load_catalog()
+    validate_case_skills(cases, catalog)
     planned = build_planned_calls(
         suite, cases, model_aliases, catalog, seed=seed, reasoning=reasoning,
         agents_md_path=agents_md_path, arms=arms,

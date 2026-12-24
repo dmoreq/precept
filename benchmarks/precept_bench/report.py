@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from precept_bench.config import CORE_10_SKILLS, GATE_MIN_LIFT_PP, GATE_ROUTING_TOP1, SKILLS_DIR
+from precept_bench.config import CORE_SKILLS, GATE_MIN_LIFT_PP, GATE_ROUTING_TOP1, SKILLS_DIR
 from precept_bench.graders import _extract_json_object
 from precept_bench.stats import (
     bh,
@@ -157,10 +157,10 @@ def compute_h1_to_h4(records: list[dict[str, Any]]) -> dict[str, Any]:
         r["p_holm"] = padj
         r["sig"] = padj < 0.05
 
-    # H2: Core 10 confirmatory (20 tests: 10 skills x 2 models, Holm)
+    # H2: core-skill confirmatory (one test per core skill and model, Holm)
     h2_raw: list[dict[str, Any]] = []
     for m in models:
-        for sk in CORE_10_SKILLS:
+        for sk in CORE_SKILLS:
             d = [r["diff"] for r in by_model_pairs[m] if r["skill"] == sk]
             if not d:
                 continue
@@ -177,9 +177,9 @@ def compute_h1_to_h4(records: list[dict[str, Any]]) -> dict[str, Any]:
     guard_diffs = [r["diff"] for rows in guard_pairs.values() for r in rows if r["type"] == "healthy_guard"]
     h4 = noninferiority(guard_diffs) if guard_diffs else None
 
-    # Exploratory: 18 non-core skills (BH q=0.10)
+    # Exploratory: non-core skills (BH q=0.10)
     non_core_raw: list[dict[str, Any]] = []
-    core_set = set(CORE_10_SKILLS)
+    core_set = set(CORE_SKILLS)
     for m in models:
         other_skills = sorted({r["skill"] for r in by_model_pairs[m] if r["skill"] not in core_set})
         for sk in other_skills:
@@ -236,7 +236,7 @@ def render_markdown_report(
         lines.append("")
 
     if res["h2"]:
-        lines.extend(["## H2 — Core 10 Confirmatory (Holm)", "| Model | Skill | n | Lift vs Placebo (pp) | p (Holm) | Effective (>=+10pp & sig) |", "| :--- | :--- | ---: | ---: | ---: | :---: |"])
+        lines.extend(["## H2 — Core Skills Confirmatory (Holm)", "| Model | Skill | n | Lift vs Placebo (pp) | p (Holm) | Effective (>=+10pp & sig) |", "| :--- | :--- | ---: | ---: | ---: | :---: |"])
         for r in res["h2"]:
             lines.append(f"| `{r['model']}` | `{r['skill']}` | {r['n']} | {r['effect']*100:+.1f} | {r['p_holm']:.4f} | {'YES' if r['effective'] else 'NO'} |")
         lines.append("")

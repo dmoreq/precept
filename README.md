@@ -127,10 +127,10 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | :--- | :--- | :--- |
 | **Micro-Kernel Size** | `13,850` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | **Empirical Skill Pack** | `27` skills (`64` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
-| **Automated Invariants** | `80` repository pytest invariants + `34` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
-| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
+| **Automated Invariants** | `80` repository pytest invariants + `41` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
+| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md), draft [`v2` amendment](benchmarks/PREREGISTRATION_V2.md) |
 
-> **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
+> **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing; `756` + `215` active for the current `27` skills, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
 
 | Evaluation Slice | Status | Verified Result |
 | :--- | :--- | :--- |
