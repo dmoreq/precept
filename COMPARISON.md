@@ -47,7 +47,7 @@ Precept is opinionated around Python, Rust, Flutter/Dart, data science, and disc
 
 | Your Goal | Better Fit | Why |
 | :--- | :--- | :--- |
-| Lowest billed tokens per task from one small skill, measured in agent loops | [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | Single `3.1 KB` skill with published cost results across six models (license is not plain MIT); Precept's own agent study measured `1.65x` cost with skills and no score gain, on `3` of `27` skills and tasks that were too easy to show one (see `benchmarks/AGENTIC.md`). |
+| Lowest billed tokens per task from one small skill, measured in agent loops | [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | Single `3.1 KB` skill with published cost results across six models (license is not plain MIT); Precept's own agent studies measured `1.65x` cost with skills (`3` of `27` skills) and `1.14x` to `1.51x` with rules plus skills on four agents, with no score gain, on tasks that were too easy to show one (see `benchmarks/AGENTIC.md`). |
 | Install single community skills on demand across 70+ harnesses | [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | Purpose-built `npx skills` package manager with broad community registry. |
 | Lightweight TDD/worktree process with maximum community adoption | [`obra/superpowers`](https://github.com/obra/superpowers) | Focused 15-skill engineering loop, native plugin shims, largest ecosystem mindshare. |
 | Exhaustive Claude Code hooks, instincts, and subagent presets | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | Deep harness-specific hooks (`PreToolUse`/`PostToolUse`) and 328 specialized skills. |

@@ -2,7 +2,7 @@
 
 Local-first 4-arm benchmark harness for `precept` using the `kaggle-benchmarks` SDK and Kaggle Model Proxy. Hypotheses and the draft protocol live in [`PREREGISTRATION.md`](PREREGISTRATION.md).
 
-> **In plain words**: we have not shown that the rules or the skills make an agent's work better. In older one-turn tests with a small model, putting a skill in the prompt scored slightly higher than unrelated text of the same length. When real agents chose skills themselves, scores did not rise and cost was `1.65x`.
+> **In plain words**: we have not shown that the rules or the skills make an agent's work better. In older one-turn tests with a small model, putting a skill in the prompt scored slightly higher than unrelated text of the same length. When real agents chose skills themselves, scores did not rise and cost was `1.65x`. In a later run on four agents, rules plus skills cost `1.14x` to `1.51x` and solved no extra task.
 
 > **Data status**: the first four charts show exploratory `dev` results from GPT-5.4 nano. The arm, per-skill, and non-inferiority charts use one fully judged `v4.5.3` run (`300` cases, `10` skills, `4` of them no longer in the catalog). Routing is from `v5.0.0`. The judge was compared with a second AI rater, not a person. The `test` split (`756` AB + `215` routing) is locked in [`cases/LOCK.json`](cases/LOCK.json) and has not been run.
 
@@ -54,6 +54,7 @@ visualize (4 SVGs + HTML Explorer) ◄── report (H1-H4) ◄── judge (cro
 | `precept_bench.report` | Compute H1–H4 + exploratory stats with blinding guard |
 | `precept_bench.visualize` | Generate 4 Zen Minimalism SVGs + single-file HTML Benchmark Explorer |
 | `precept_bench.agentic` | Agentic cost harness: multi-call agent runs on a pinned fixture app, graded by hidden tests; see [`AGENTIC.md`](AGENTIC.md) |
+| `precept_bench.agentic.hosts` | No rules, rules, and rules + skills on installed agents (Codex, Antigravity, Pi, OpenCode), isolated from the installed Precept copy; `30` runs per host; see [`AGENTIC.md`](AGENTIC.md#host-comparison-no-rules-rules-rules--skills) |
 | `precept_bench.agentic.skill_eval` | Skill study: which `SKILL.md` an agent opens, compliance, and graded utility tasks (`skill_tasks/`), with spend caps; see [`AGENTIC.md`](AGENTIC.md#skill-evaluation-pilot) |
 
 ---

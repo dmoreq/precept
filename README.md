@@ -10,7 +10,7 @@
 
 **One set of engineering rules and skills for every coding agent you use.**
 
-> **Not shown to improve results yet.** Install it for shared conventions. In our one agent study, skills cost `1.65x` in tokens with no score gain. See [Empirical Effectiveness](#empirical-effectiveness).
+> **Not shown to improve results yet.** Install it for shared conventions. On `8` easy coding tasks, rules plus skills cost `1.14x` to `1.51x` in tokens on four agents and solved no extra task. See [Empirical Effectiveness](#empirical-effectiveness).
 
 Precept is a portable rules kernel (`14.2 KB`) and `27`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
 
@@ -133,10 +133,10 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | :--- | :--- | :--- |
 | **Rules file size** | `14,173` B (`96` lines, `-42.6%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | **Skill catalog** | `27` skills (`63` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
-| **Automated Invariants** | `78` repository pytest invariants + `58` benchmark tests + shell setup/package suites | [`tests/`](tests/), [`benchmarks/tests/`](benchmarks/tests/) |
+| **Automated Invariants** | `78` repository pytest invariants + `82` benchmark tests + shell setup/package suites | [`tests/`](tests/), [`benchmarks/tests/`](benchmarks/tests/) |
 | **Benchmark protocol** | 4 arms with a placebo (`bare`, `agents`, `placebo`, `skill`). The protocol for the current catalog is a draft; its `test` split is locked and not run | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
-> **Better results are not proven.** Precept offers one consistent set of conventions. No study here shows that the rules or the skills improve the work of a coding agent. Rules against no rules has not been measured on agent coding tasks. The one agent study of skills found no gain at `1.65x` cost; it covered `3` of `27` skills on `7` small Python tasks. Claude Code itself was not measured, and Rust, Flutter, UI, and TypeScript work has no outcome data. There is no TypeScript skill.
+> **Better results are not proven.** Precept offers one consistent set of conventions. No study here shows that the rules or the skills improve the work of a coding agent. On `8` easy tasks, four agents solved `32/32` without Precept, `31/32` with the rules, and `31/32` with rules and skills. The earlier skill study found no gain at `1.65x` cost; it covered `3` of `27` skills on `7` small Python tasks. Claude Code itself was not measured, and Rust, Flutter, UI, and TypeScript work has no outcome data. There is no TypeScript skill.
 >
 > The table and charts below are older exploratory results: one-turn answers from GPT-5.4 nano on `dev` prompts, with the skill text placed in the prompt. The confirmatory `test` split (`756` AB + `215` routing cases) is SHA-256 locked in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and has not been run. Raw run records are not published yet, so these numbers cannot be recomputed from a clone.
 
@@ -157,6 +157,19 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 <p align="center">
   <img src="assets/benchmarks/skill_lift_forest.svg" alt="Per-Skill Lift vs Length-Matched Placebo Forest Plot (DEV BASELINE)" width="100%">
 </p>
+
+### What does Precept cost on real agents? (exploratory, `2026-12-24`)
+
+Same `8` coding tasks and prompt, one run each, with Precept installed as project files. Cost is weighted tokens against no Precept, with a 95% interval.
+
+| Agent | Rules only | Rules + skills | Runs that opened a skill |
+| :--- | ---: | ---: | ---: |
+| Codex CLI | `1.14x` (`0.96` to `1.36`) | `1.46x` (`1.25` to `1.74`) | `8/8` |
+| Antigravity CLI | `1.11x` (`1.00` to `1.23`) | `1.14x` (`1.08` to `1.20`) | `0/8` |
+| Pi | `1.42x` (`1.28` to `1.56`) | `1.47x` (`1.25` to `1.69`) | `0/8` |
+| OpenCode | `1.23x` (`0.95` to `1.52`) | `1.51x` (`1.19` to `1.78`) | `0/8` |
+
+The tasks were too easy to show a quality gain: every agent solved all of them without Precept. Three agents paid for the skill list and never opened a skill. Claude Code is not included because it refused to edit files in the test setup. Details: [`AGENTIC.md`](benchmarks/AGENTIC.md#host-comparison-no-rules-rules-rules--skills).
 
 ### Do agents open and use the skills? (`PILOT`, `2026-12-24`)
 

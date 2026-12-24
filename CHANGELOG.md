@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Host comparison (`precept_bench.agentic.hosts`)**: Runs the same `8` coding tasks with no rules, rules, and rules + skills on installed agents. On Codex, Antigravity, Pi, and OpenCode, rules + skills cost `1.14x` to `1.51x` in weighted tokens and solved no extra task (`31/32` against `32/32`). Three of the four agents never opened a skill. Claude Code did not pass the host check. The tasks are too easy to judge quality.
 - **Skill evaluation pilot (`precept_bench.agentic.skill_eval`)**: Measures which `SKILL.md` an agent opens, whether it follows it, and whether results improve, on Codex CLI and a read-only Kaggle agent. Includes `7` graded tasks, `60` fresh prompts, spend caps, and a chart. Results and limits are in `benchmarks/AGENTIC.md`.
 - **Rules follow-up (`skill_eval trigger --rules-parts`, `--rules-file`)**: Tests which rules text stops `gpt-5.4-nano` from opening skills. No single section is the cause; `rules/AGENTS.md` is unchanged.
 
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`visualize --ab-extra`**: It mixed a partly judged run into the chart totals.
 
 ### Fixed
+- **Undisclosed setup fault in earlier Codex runs (`benchmarks/AGENTIC.md`)**: The test command in the prompt failed in all `72` rules runs and in `48` of `84` skill sessions, because Codex picked a `python3` without `pytest`. The page now says so.
 - **Installer lost user rules (`setup.sh`)**: Text above the first `##` section is now kept under `## Custom Rules`; before, it was dropped. The installer says when it replaces Precept sections. New backups get the current date, so `clean-backups.sh` no longer treats them as expired. An unmanaged skill named `aw-first` is no longer deleted.
 - **Claude Code quick start (`README.md`)**: `--project` installs to `.agents/skills`, which Claude Code does not read. The page now points to `--host claude`, and says that the `code-review` skill replaces the built-in `/code-review`.
 - **`flutter-pro`**: Two lint names had wrong capitals and two lints were deprecated. The router example decoded a parameter twice, a failed optimistic update was not undone, `Isolate.run` does not work on web, and the test harness missed a Riverpod 3 import. The CI file now has the code generation and obfuscated release steps that the skill promised.

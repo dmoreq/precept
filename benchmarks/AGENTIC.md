@@ -59,6 +59,8 @@ uv run python -m precept_bench.agentic report --base agents-v5.0.0 --new agents-
 
 **A failed gate before this run (disclosed `2026-12-24`)**: the automated `dev` screening had marked `hybrid-read-scoped` `REJECT_G4`, because routing was `164/224 = 73.2%`, below the `74.6%` of `v5.0.0`. The rules without the change scored the same `164/224`, so the change itself lost nothing, and it went on to this test. The cost interval crosses `1.00`, so a saving is not proven.
 
+**A setup fault in these runs (found `2026-12-24`)**: the test command in the prompt failed in all `72` runs. Codex starts commands in a login shell, which picked a `python3` without `pytest`. The agents looked for another way, and tests visibly passed before the end in `57` of `72` runs (`17/24` for `agents@HEAD`, `18/24` for `term-lag`, `22/24` for `hybrid-read-scoped`). The fault was the same in every arm, but the search adds calls and noise, so read both cost ratios with extra caution. Later runs (`hosts.py`) do not have it.
+
 All 3 arms achieved exact slot balance (`mean = 35.5`, `mod-3 = {0: 8, 1: 8, 2: 8}`), `0` contaminated runs, and `0` infra failures.
 
 ## Pending Evaluations
@@ -252,6 +254,7 @@ Host: the Kaggle agent with `gpt-5.4-nano`, current skills. Cap: `$1` above the 
 
 ## Limits
 
+- **The test command failed in `48` of the `84` utility sessions** (found later the same day): Codex picked a `python3` without `pytest`. It hit every arm, but it can blur the scores and the test-related habit checks.
 - Exploratory: `3` runs per utility cell and `7` tasks, all in Python, for only `3` of `27` skills.
 - **Codex stopped early**: the account reached its usage limit, so `35` of the `60` planned fresh runs finished. The cut follows run order, not outcome. `flutter-pro` and `python-pro` have no fresh Codex data, and `python-testing` has `2` pairs.
 - The Kaggle agent is a small read-only loop, not Claude Code. Claude Code itself was not measured.
@@ -262,7 +265,7 @@ Host: the Kaggle agent with `gpt-5.4-nano`, current skills. Cap: `$1` above the 
 
 ## Next Steps
 
-1. Compare rules and no rules on Codex or Sonnet 5, with the same opening line in both prompts. Do not tune the rules for nano.
+1. Compare rules and no rules on a stronger agent. Done for cost on four hosts: see [Host Comparison](#host-comparison-no-rules-rules-rules--skills). Do not tune the rules for nano.
 2. Finish the `25` missing Codex runs, and run the shipped mix there.
 3. Replace the utility tasks with harder ones before any claim about skill benefit.
 
@@ -282,3 +285,72 @@ uv run python -m precept_bench.agentic.skill_eval chart --svg ../assets/benchmar
 The follow-up uses the same command with `--no-rules`, `--rules-parts 1,2,4,5`, or `--rules-file FILE`.
 
 `trigger` and `utility` print the plan only; add `--execute` to spend quota. `report`, `compare`, and `chart` read the run records in `.tmp/benchmarks/`, which git ignores.
+
+---
+
+# Host Comparison: No Rules, Rules, Rules + Skills
+
+The studies above used one agent for multi-step work and never compared rules with no rules. This one runs the agents installed on one machine and installs Precept as project files, as a user does.
+
+## Design (frozen `2026-12-24`, before any compared run)
+
+| Item | Choice |
+| :--- | :--- |
+| Tasks | The `8` `notesvc` tasks, graded by hidden tests. They are easy: Codex solved `24/24` in every arm before. |
+| Arms | `none`: no Precept file. `rules`: `rules/AGENTS.md` (`14,173` bytes, last changed in `b33d38d`). `rules-skills`: the same file and all `27` skills (`26` on Claude Code, where `setup.sh` leaves out `html-report`). |
+| Prompt | Identical in every arm. It does not mention rules or skills. |
+| Hosts | Codex CLI `0.164.0` (`gpt-6.1-terra`, medium effort), Antigravity CLI `1.5.28` (`gemini-4-hydrogen-medium`), Pi `1.10.0` and OpenCode `2.2.5` (both `deepseek-ai/DeepSeek-V4.1-Flash-1214` through River), Claude Code `2.1.351` (`sonnet`) if it passes the check below |
+| Runs | `1` per task and arm: `24` per host, arm order rotated by task. At most `30` starts per host, trial sessions included. |
+| Host check | Before the comparison, each host had to fix a file, run a test, show no Precept rule or skill in `none`, and show a marker word from both the rules and a skill in `rules-skills`. |
+| Isolation | Projects sit outside this repository. Codex, Pi, and OpenCode get an empty home. Antigravity and Claude Code need the real home for sign-in, so a macOS sandbox hides the installed rules and skills. All hosts except Codex run in that sandbox, which also blocks the hidden tests and writes outside the session. Codex uses its own sandbox. |
+| Result | Tasks solved, weighted tokens (weights as above), calls, seconds, and skills opened. |
+
+**Reading rules, fixed before the runs**
+
+- Compare arms only inside one host. Token counts are not comparable between hosts.
+- Cost is the geometric mean ratio over the same tasks, with a 95% bootstrap interval over tasks. If the interval contains `1.00`, the result is "no difference shown".
+- `8` easy tasks cannot show a quality gain or loss. Solved counts are reported without a claim.
+- A technical failure is repeated once and counted. A wrong solution or a timeout (`900 s`) is never repeated.
+
+**Changes after the first `11` finished runs**
+
+- **Antigravity permissions**: it ends the whole turn when one command is not on the allowed list, and the first list was too short. The list grew from `15` to `43` ordinary commands. A run ended this way now counts as a technical failure. Two such runs (`none/t1`, `rules/t1`) were set aside and repeated.
+- **Four sessions were stopped by hand** for that fix, one per host, and repeated from the start.
+- **Claude Code did not pass the host check.** It loaded the rules and skills correctly, but refused to edit any project file ("sensitive file"), also in the documented `acceptEdits` mode. Its permission checks were not switched off, so it is not in the comparison.
+
+## Results (`2026-12-24`)
+
+| Host | Solved: none / rules / rules + skills | Cost, rules / none | Cost, rules + skills / none | Runs that opened a skill |
+| :--- | :---: | ---: | ---: | ---: |
+| Codex CLI | `8/8` / `8/8` / `8/8` | `1.14` (`0.96` to `1.36`) | `1.46` (`1.25` to `1.74`) | `8/8` |
+| Antigravity CLI | `8/8` / `8/8` / `8/8` | `1.11` (`1.00` to `1.23`) | `1.14` (`1.08` to `1.20`) | `0/8` |
+| Pi | `8/8` / `8/8` / `8/8` | `1.42` (`1.28` to `1.56`) | `1.47` (`1.25` to `1.69`) | `0/8` |
+| OpenCode | `8/8` / `7/8` / `7/8` | `1.23` (`0.95` to `1.52`) | `1.51` (`1.19` to `1.78`) | `0/8` |
+
+- **Precept cost more tokens and solved no extra task.** Rules plus skills cost `1.14x` to `1.51x` on all four hosts, and every interval is above `1.00`. The baseline already solved everything, so a quality gain could not appear.
+- **Rules alone**: more expensive on Pi. On the other three hosts the interval contains `1.00` (Antigravity's lower bound is `0.9996`), so no difference is shown.
+- **Three of four hosts never opened a skill.** They saw the list, as the host check confirmed, and paid for it. The tasks were small Python features, for which `python-pro` and `python-testing` are written. Codex opened `python-pro` in all `8` runs and `python-testing` in `6`.
+- **Two failures, both with rules**: OpenCode missed one of `12` hidden checks on `t7` in both rules arms (an oversized request was accepted), and passed it without rules. One run per cell cannot separate this from chance.
+- **Other token weights** (all tokens equal, free cache reads, or output at `8`) keep every rules + skills interval above `1.00`.
+- **Runs**: `96` compared runs, no technical failure, no transcript that names the hidden tests. `115` starts in total: `13` trial sessions, `2` set aside, and `4` stopped by hand make up the rest. The highest count was `30` of `30`, on Antigravity.
+
+## Limits of the host comparison
+
+- `8` easy Python tasks on one small app, one run per cell. It measures cost and behavior, not quality.
+- Pi and OpenCode used the same model, so they are not two independent models.
+- The folder path contained the arm name (`rules-skills`), so an agent could see it.
+- Hosts ran at the same time, so the seconds are rough.
+- The weights are an assumption, not the price list of any provider.
+- The rules name tools and skills. In the `rules` arm the named skills are not installed, as with a rules-only install.
+
+## Reproduce the host comparison
+
+```bash
+cd benchmarks
+uv run python -m precept_bench.agentic fetch
+uv run python -m precept_bench.agentic.hosts smoke --hosts codex          # plan only; add --execute to run
+uv run python -m precept_bench.agentic.hosts run --hosts codex,agy,pi,opencode
+uv run python -m precept_bench.agentic.hosts report --hosts codex,agy,pi,opencode
+```
+
+The sandbox needs macOS. Pi and OpenCode read the provider key from `RIVER_API_KEY`. Pi shows its environment in the process list, so do not print full process listings while it runs.
