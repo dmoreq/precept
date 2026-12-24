@@ -103,6 +103,12 @@ def test_case_lock_rejects_missing_or_modified(tmp_path: Path) -> None:
     write_lock([case_file], lock_file=lock_file, base_dir=tmp_path)
     assert len(load_cases([case_file], verify=True, lock_file=lock_file, base_dir=tmp_path)) == 1
 
+    gone = tmp_path / "gone.yaml"
+    gone.write_text("cases: []\n", encoding="utf-8")
+    write_lock([gone], lock_file=lock_file, base_dir=tmp_path)
+    gone.unlink()
+    assert set(write_lock([case_file], lock_file=lock_file, base_dir=tmp_path)) == {"sample.yaml"}
+
     case_file.write_text(case_file.read_text(encoding="utf-8") + "    max_output_tokens: 500\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Hash mismatch"):
         load_cases([case_file], verify=True, lock_file=lock_file, base_dir=tmp_path)
@@ -345,24 +351,20 @@ def test_materialize_ablation_kernel_and_arm_subset(tmp_path):
 @pytest.mark.parametrize("suite", ["routing", "ab"])
 def test_locked_suites_plan_against_current_catalog(suite: str, split: str) -> None:
     from precept_bench.cases import discover_suite_files, validate_case_skills
-    from precept_bench.config import EXTERNAL_SKILLS
     from precept_bench.run import ARMS, build_planned_calls
 
     catalog = load_catalog()
     cases = load_cases(discover_suite_files(suite, split=split))
     validate_case_skills(cases, catalog)
     assert {c["skill"] for c in cases} == {item["name"] for item in catalog}
-    assert not {c.get("expected_skill") for c in cases} & set(EXTERNAL_SKILLS)
     planned = build_planned_calls(suite, cases, ["fast"], catalog)
     assert len(planned) == len(cases) * (len(ARMS) if suite == "ab" else 1)
 
 
 def test_catalog_config_and_placebo_map_stay_in_sync() -> None:
     from precept_bench.catalog import load_placebo_map
-    from precept_bench.config import EXTERNAL_SKILLS
 
     names = {item["name"] for item in load_catalog()}
-    assert not names & set(EXTERNAL_SKILLS)
     assert set(skill_to_cluster_map()) == names
     assert set(CORE_SKILLS) <= names
     placebos = {skill: entry["placebo"] for skill, entry in load_placebo_map().items()}
@@ -386,5 +388,5 @@ def test_cases_verify_command(capsys: pytest.CaptureFixture[str]) -> None:
 
     assert main(["verify"]) == 0
     out = capsys.readouterr().out
-    assert "test/ab: 756 active, 60 skipped" in out
-    assert "test/routing: 215 active, 9 skipped" in out
+    assert "test/ab: 756 cases" in out
+    assert "test/routing: 215 cases" in out

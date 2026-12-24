@@ -128,9 +128,9 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | **Micro-Kernel Size** | `13,850` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | **Empirical Skill Pack** | `27` skills (`64` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
 | **Automated Invariants** | `80` repository pytest invariants + `41` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
-| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md), draft [`v2` amendment](benchmarks/PREREGISTRATION_V2.md) |
+| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
-> **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing; `756` + `215` active for the current `27` skills, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
+> **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`756` AB + `215` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
 
 | Evaluation Slice | Status | Verified Result |
 | :--- | :--- | :--- |
@@ -140,7 +140,7 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | **`v5.0.0` Kernel Compression (`13.1 KB` vs `24.7 KB`)** | `DEV BASELINE` | Eliminated `agents - bare` nano regressions (`82.4% vs 81.0%` `python-pro`, `89.7% vs 88.4%` `code-minimalism`, `95.0% vs 83.3%` `code-review`) |
 | **`v5.0.0` Routing Top-1 (`dev`, `28` skills)** | `DEV BASELINE` | `167/224 = 74.6%` (`95% CI [68.5%, 79.8%]`) |
 | **Phase D Blinded Judge Calibration (`n=150`)** | `VERIFIED` | **`88.7%` agreement (`133/150`)**, **`Cohen's kappa = 0.7711`** (`>= 0.70` gate PASS) |
-| **Locked Confirmatory Test (`prereg-v1`)** | `LOCKED / PENDING` | Phase F unblinding pending (`816` AB + `224` Routing); regenerate charts with `precept_bench.visualize --unblind` |
+| **Locked Confirmatory Test** | `LOCKED / PENDING` | Phase F unblinding pending (`756` AB + `215` Routing); regenerate charts with `precept_bench.visualize --unblind` |
 
 <p align="center">
   <img src="assets/benchmarks/ab_arms_trajectory.svg" alt="4-Arm Accuracy Trajectory and Case-Type Breakdown (DEV BASELINE)" width="100%">

@@ -11,7 +11,7 @@ from typing import Any
 import yaml
 
 from precept_bench.catalog import load_catalog
-from precept_bench.config import CASES_DIR, LOCK_FILE, EXTERNAL_SKILLS
+from precept_bench.config import CASES_DIR, LOCK_FILE
 
 VALID_KINDS = {"routing", "ab", "tool_trace"}
 VALID_TYPES = {"positive", "near_miss", "negative_guard", "healthy_guard"}
@@ -57,10 +57,11 @@ def discover_suite_files(
 
 
 def write_lock(paths: list[Path], lock_file: Path = LOCK_FILE, base_dir: Path = CASES_DIR) -> dict[str, str]:
-    """Compute SHA-256 hashes for case files and write LOCK.json."""
+    """Compute SHA-256 hashes for case files and write LOCK.json, dropping entries whose file is gone."""
     existing: dict[str, str] = {}
     if lock_file.is_file():
-        existing = json.loads(lock_file.read_text(encoding="utf-8"))
+        recorded: dict[str, str] = json.loads(lock_file.read_text(encoding="utf-8"))
+        existing = {rel: digest for rel, digest in recorded.items() if (base_dir / rel).is_file()}
     for path in paths:
         rel = path.resolve().relative_to(base_dir.resolve()).as_posix()
         existing[rel] = sha256_file(path)
@@ -88,9 +89,8 @@ def load_cases(
     verify: bool = True,
     lock_file: Path = LOCK_FILE,
     base_dir: Path = CASES_DIR,
-    include_external: bool = False,
 ) -> list[dict[str, Any]]:
-    """Load and validate cases, enforcing LOCK.json when verify=True and skipping external-skill cases by default."""
+    """Load and validate cases from YAML files, enforcing LOCK.json when verify=True."""
     if not paths:
         raise ValueError("No case files provided")
     if verify:
@@ -116,18 +116,13 @@ def load_cases(
                 raise ValueError(f"Invalid kind '{kind}' in {cid}")
             if ctype not in VALID_TYPES:
                 raise ValueError(f"Invalid type '{ctype}' in {cid}")
-            if include_external or not _is_external_case(item):
-                cases.append(item)
+            cases.append(item)
     return cases
 
 
 def _case_skills(case: dict[str, Any]) -> set[str]:
     """Return the skills a case depends on: its owner and its expected routing answer."""
     return {str(case[key]) for key in ("skill", "expected_skill") if case.get(key)} - {"none"}
-
-
-def _is_external_case(case: dict[str, Any]) -> bool:
-    return not _case_skills(case).isdisjoint(EXTERNAL_SKILLS)
 
 
 def validate_case_skills(cases: list[dict[str, Any]], catalog: list[dict[str, str]]) -> None:
@@ -137,7 +132,7 @@ def validate_case_skills(cases: list[dict[str, Any]], catalog: list[dict[str, st
     if missing:
         raise ValueError(
             f"Cases reference skills missing from the catalog: {missing}. "
-            "Restore the skill or add it to EXTERNAL_SKILLS in config.py."
+            "Restore the skill or remove those cases and rerun 'cases lock'."
         )
 
 
@@ -146,10 +141,9 @@ def verify_suites() -> None:
     catalog = load_catalog()
     for split in ("dev", "test"):
         for suite in ("ab", "routing"):
-            every = load_cases(discover_suite_files(suite, split=split), include_external=True)
-            active = [case for case in every if not _is_external_case(case)]
-            validate_case_skills(active, catalog)
-            print(f"{split}/{suite}: {len(active)} active, {len(every) - len(active)} skipped")
+            cases = load_cases(discover_suite_files(suite, split=split))
+            validate_case_skills(cases, catalog)
+            print(f"{split}/{suite}: {len(cases)} cases")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -158,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     lock_cmd = sub.add_parser("lock", help="Record SHA-256 hashes of approved case files.")
     lock_cmd.add_argument("--split", choices=["dev", "test", "all"], default="test")
     lock_cmd.add_argument("--suite", choices=["routing", "ab", "all"], default="all")
-    sub.add_parser("verify", help="Check locked hashes and that every active case names a current skill.")
+    sub.add_parser("verify", help="Check locked hashes and that every case names a current skill.")
     args = parser.parse_args(argv)
 
     if args.command == "verify":

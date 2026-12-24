@@ -8,11 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **`precept_bench.cases verify`**: Checks locked hashes, checks that every active case names a current skill, and prints active and skipped counts per suite. The README already documented this command.
-- **`benchmarks/PREREGISTRATION_V2.md`**: Draft amendment for the `27`-skill catalog (Core 9, `756` AB + `215` routing `test` cases). `PREREGISTRATION.md`, the case files, and `LOCK.json` are unchanged.
+- **`precept_bench.cases verify`**: Checks locked hashes, checks that every case names a current skill, and prints case counts per suite. The README already documented this command.
+
+### Changed
+- **`benchmarks/PREREGISTRATION.md` for the `27`-skill catalog**: Updated in place as the single current protocol (Core 9, `756` AB + `215` routing `test` cases). It is a draft until its commit is tagged `prereg-v2`; the `28`-skill protocol and its cases stay available at tag `prereg-v1`.
 
 ### Fixed
-- **Benchmark harness after the `engram-first` migration**: `run --suite ab` no longer fails with `FileNotFoundError`. Cases that depend on `EXTERNAL_SKILLS` (`engram-first`, `release-workflow`) are skipped, unknown skills stop a run before any model call, and `placebo_map.yaml` no longer uses `engram-first` as a placebo.
+- **Benchmark harness after the `engram-first` migration**: `run --suite ab` no longer fails with `FileNotFoundError`. Removed the `engram-first` case files and three routing cases that expected a skill outside this repository, and regenerated `placebo_map.yaml`. Unknown skills now stop a run before any model call.
+- **Stale lock entries**: `cases lock` drops entries whose file no longer exists (`34` were left from the `44 -> 28` consolidation).
 
 ## [5.0.2] - 2026-12-23
 

@@ -37,10 +37,6 @@ GATE_ROUTING_TOP1 = 0.90
 GATE_MIN_LIFT_PP = 10.0
 GATE_NONINFERIORITY_MARGIN = -0.05
 
-# Skills that locked prereg-v1 cases name but this repo does not ship: engram-first moved to the engram repo,
-# release-workflow never existed here. Their cases stay on disk unchanged and are skipped at load time.
-EXTERNAL_SKILLS: tuple[str, ...] = ("engram-first", "release-workflow")
-
 CORE_SKILLS: tuple[str, ...] = (
     "code-review",
     "algorithm-optimization",

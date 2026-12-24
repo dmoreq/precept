@@ -47,15 +47,6 @@ cases:
     int` without breaking consumers.'
   deterministic_checks:
   - type: json_skill_equals
-- case_id: rt-dmig-neg-3
-  skill: deprecation-migration
-  kind: routing
-  type: negative_guard
-  expected_skill: release-workflow
-  prompt: Rebase local commits onto origin/master, update CHANGELOG.md, and create
-    a release MR.
-  deterministic_checks:
-  - type: json_skill_equals
 - case_id: rt-dmig-neg-2
   skill: deprecation-migration
   kind: routing

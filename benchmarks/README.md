@@ -1,8 +1,8 @@
 # Precept Skill Benchmarks
 
-Local-first, preregistered 4-arm benchmark harness for `precept` using the `kaggle-benchmarks` SDK and Kaggle Model Proxy. Protocol lock and statistical hypotheses live in [`PREREGISTRATION.md`](PREREGISTRATION.md) (`prereg-v1`), amended for the `27`-skill catalog by [`PREREGISTRATION_V2.md`](PREREGISTRATION_V2.md).
+Local-first, preregistered 4-arm benchmark harness for `precept` using the `kaggle-benchmarks` SDK and Kaggle Model Proxy. Protocol lock and statistical hypotheses live in [`PREREGISTRATION.md`](PREREGISTRATION.md).
 
-> **Data Status (`2026-12-17`)**: Charts below reflect the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs + Phase D judge calibration). The confirmatory `test` split (`756` AB + `215` Routing active; `60` + `9` locked `prereg-v1` cases skipped) is **SHA-256 locked** in [`cases/LOCK.json`](cases/LOCK.json) and awaits Phase F execution.
+> **Data Status (`2026-12-17`)**: Charts below reflect the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs + Phase D judge calibration). The confirmatory `test` split (`756` AB + `215` Routing) is **SHA-256 locked** in [`cases/LOCK.json`](cases/LOCK.json) and awaits Phase F execution.
 
 ---
 
@@ -39,7 +39,7 @@ visualize (4 SVGs + HTML Explorer) ◄── report (H1-H4) ◄── judge (cro
 | `precept_bench.probe` | Probe working subject & judge models on Kaggle Model Proxy |
 | `precept_bench.smoke` | Run minimal end-to-end smoke check on `legacy` cases |
 | `precept_bench.mine_real_cases` | Sample & sanitize real-world prompts (`dev`/`test` core skills) |
-| `precept_bench.cases` | Lock (`LOCK.json`) and verify SHA-256 hashes; check that every active case names a current skill |
+| `precept_bench.cases` | Lock (`LOCK.json`) and verify SHA-256 hashes; check that every case names a current skill |
 | `precept_bench.leakage` | Measure n-gram prompt overlap against `skills/` and `rules/` |
 | `precept_bench.run` | Execute budget-guarded `routing` or 4-arm `ab` runs (`ledger.sqlite` cache) |
 | `precept_bench.judge` | Run single shuffled cross-vendor judge pass (`google/gemini-3.6-flash`) |

@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
             test_text = yaml.safe_dump({"cases": test}, sort_keys=False, allow_unicode=True)
             if skill in core_set:
                 test_text += (
-                    "\n# TODO(user): Append 20 real-world user cases here before locking prereg-v1 "
+                    "\n# TODO(user): Append 20 real-world user cases here before locking the test split "
                     "(target total = 100 items for confirmatory H2).\n"
                 )
             test_out.write_text(test_text, encoding="utf-8")

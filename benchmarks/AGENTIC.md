@@ -1,12 +1,12 @@
 # Agentic Cost Benchmark
 
-Measures what a rules kernel costs and changes inside a multi-call agent loop. This is a separate study from the single-turn `prereg-v1` suite ([`PREREGISTRATION.md`](PREREGISTRATION.md)). `prereg-v1`, `cases/LOCK.json`, and every existing case are unchanged.
+Measures what a rules kernel costs and changes inside a multi-call agent loop. This is a separate study from the single-turn suite ([`PREREGISTRATION.md`](PREREGISTRATION.md)).
 
 > **Status (`2026-12-20`)**: 72-run interleaved Codex benchmark complete (`notesvc`, `R = 3`, `24/24` solved on all arms, `0` contaminated, `0` security regressions). Promoted `hybrid-read-scoped` (`PROVISIONAL_KEEP`, 2/2 peer review); rejected `term-lag` (2/2 peer review). Claude Code `--bare` run remains unexecuted (needs `ANTHROPIC_API_KEY`).
 
 ## Why a second benchmark
 
-`prereg-v1` scores one-turn answers with a blinded judge. It does not record how many model calls a task needs or what the context re-reads cost. A study of agent cost ([`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman)) reports that calls and context growth dominate the bill, and that two plausible rules (a formal math objective, mid-run restart) raised cost. Precept needs its own measurement before it claims a cost effect.
+The single-turn suite scores one-turn answers with a blinded judge. It does not record how many model calls a task needs or what the context re-reads cost. A study of agent cost ([`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman)) reports that calls and context growth dominate the bill, and that two plausible rules (a formal math objective, mid-run restart) raised cost. Precept needs its own measurement before it claims a cost effect.
 
 ## Design
 

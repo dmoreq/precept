@@ -762,7 +762,7 @@ summary {{ cursor: pointer; font-weight: 600; }}
     <div>
       <span class="badge">{_esc(split_label)}</span>
       <h1>Precept Skill Benchmark Explorer</h1>
-      <p class="meta">Placebo-controlled 4-arm evaluation · Locked protocol: <code>benchmarks/PREREGISTRATION.md</code> (<code>prereg-v1</code>)</p>
+      <p class="meta">Placebo-controlled 4-arm evaluation · Locked protocol: <code>benchmarks/PREREGISTRATION.md</code></p>
     </div>
     <button type="button" id="theme-toggle" class="no-print" aria-label="Toggle color theme" aria-pressed="false">Toggle theme</button>
   </header>
