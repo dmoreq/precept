@@ -56,14 +56,3 @@ tracemalloc.stop()
 ```bash
 kernprof -l -v script.py   # functions decorated with @profile
 ```
-
-## High-leverage fixes (only after a profile)
-
-- Better complexity / data structure (set/dict membership, not list scans)
-- Batch I/O and DB writes; fix N+1
-- Generators/streaming for large data
-- Vectorized table/array work: **Polars** or NumPy if the repo already uses them
-- `functools.lru_cache` for pure expensive functions
-- I/O concurrency → `python-pro`; remaining CPU hotspot → `rust-pro`
-
-Do not: inline functions for speed, prefer `map(lambda)` over listcomps, or jump to Cython/PyPy without `tech-research`.

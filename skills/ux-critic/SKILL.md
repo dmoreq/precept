@@ -41,7 +41,7 @@ Review the rendered interface as a hostile design director. Find what is weak, m
 4. If screenshots are unavailable, stop and request them. Do not critique from source code alone.
 
 ### Step 2: Run the Six-Dimension Audit
-The full dimension table, heuristic mapping, and steering commands are in `references/heuristic-critique.md`.
+The full dimension table and heuristic mapping are in `references/heuristic-critique.md`.
 
 | Dimension | Question | Failure signal |
 | :--- | :--- | :--- |
@@ -53,25 +53,7 @@ The full dimension table, heuristic mapping, and steering commands are in `refer
 | YAGNI and signifier honesty | Did an unrequested widget, decorative icon, or vanity metric appear? Are controls recognizable without hover? | Hallucinated chrome; ghost buttons; false minimalism |
 
 ### Step 3: Apply Dieter Rams, Zen Minimalism, and Nielsen
-Before Nielsen, score the screen against five Rams principles and Zen Minimalism tenets:
-- **#4 Good design is understandable**: the primary action is obvious without a manual.
-- **#5 Unobtrusive (*Shibumi* & *Seijaku*)**: decoration and color never shout or compete with the task.
-- **#6 Honest**: states and affordances do not overpromise.
-- **#8 Thorough down to the last detail**: alignment, states, tabular numerals, and edge cases are complete.
-- **#10 Less, but better (*Kanso* & *Ma*)**: remove non-essential elements and prose filler before you add; preserve purposeful emptiness around focal insights.
-
-Then apply Nielsen's Ten Heuristics:
-Evaluate each heuristic against the screenshots and record evidence:
-1. Visibility of system status.
-2. Match between system and the real world.
-3. User control and freedom.
-4. Consistency and standards.
-5. Error prevention.
-6. Recognition rather than recall.
-7. Flexibility and efficiency of use.
-8. Aesthetic and minimalist design.
-9. Help users recognize, diagnose, and recover from errors.
-10. Help and documentation.
+Load `references/heuristic-critique.md`. Score the five Dieter Rams principles (section 2), then Nielsen's Ten Heuristics (section 4), against the screenshots and record evidence for each.
 
 A heuristic that does not apply is marked `Not applicable`, not `Pass`.
 

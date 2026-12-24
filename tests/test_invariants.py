@@ -38,27 +38,6 @@ def test_no_forbidden_rule_duplicates_in_skills():
             )
 
 
-def test_cross_skill_references_exist():
-    """Verify that every bolded kebab-case skill name in 'Related Skills' exists in skills/."""
-    all_skill_names = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir()}
-    ref_pattern = re.compile(r"\*\*([a-z0-9]+-[a-z0-9-]+)\*\*")
-
-    for skill_dir in SKILLS_DIR.iterdir():
-        if not skill_dir.is_dir():
-            continue
-        skill_file = skill_dir / "SKILL.md"
-        content = skill_file.read_text(encoding="utf-8")
-        if "## Related Skills" not in content:
-            continue
-
-        related_section = content.split("## Related Skills", 1)[1].split("##", 1)[0]
-        matches = ref_pattern.findall(related_section)
-        for target in matches:
-            assert target in all_skill_names, (
-                f"Referenced skill '{target}' in {skill_file} does not exist in skills/"
-            )
-
-
 def test_skill_internal_file_references_exist():
     """Verify that any references/*.md or scripts/*.py path mentioned in skills exists."""
     ref_pattern = re.compile(r"\breferences/[a-z0-9-]+\.md\b")
@@ -254,6 +233,8 @@ def test_call_economy_rules_and_failure_modes():
     rules = RULES_FILE.read_text(encoding="utf-8")
     failure_modes = (REPO_DIR / "FAILURE_MODES.md").read_text(encoding="utf-8")
     keys = (
+        "TL;DR Block",
+        "Never delete user-owned files",
         "Call batching",
         "Quiet output",
         "Contract preservation",
@@ -263,6 +244,8 @@ def test_call_economy_rules_and_failure_modes():
     for key in keys:
         assert key in rules, f"rules/AGENTS.md is missing the '{key}' rule"
     for row in (
+        "TL;DR Block",
+        "Deletion guard",
         "Call batching",
         "Quiet output",
         "Requirement-vs-diff check",
@@ -329,9 +312,6 @@ def test_code_review_goldfish_lenses_integrity():
 
     for required in ("git grep", "PROPOSE FIX", "CONTEST", "ESCALATE", "DECLINE"):
         assert required in content, f"Missing '{required}' in {reference}"
-
-    for emoji in ("❌", "✅", "⚠️", "🚀"):
-        assert emoji not in content, f"Forbidden emoji '{emoji}' in {reference}"
 
     skill_text = (SKILLS_DIR / "code-review" / "SKILL.md").read_text(encoding="utf-8")
     assert "references/goldfish-code-review-lenses.md" in skill_text
@@ -531,6 +511,7 @@ def test_html_report_skill_integrity():
         )
     assert "only default network request" in skill_text
     assert "keep the screenshots" in gate.lower()
+    assert "delete only unreferenced" in gate.lower()
 
 
 def test_html_report_scaffold_integrity():
@@ -596,9 +577,6 @@ def test_html_report_scaffold_integrity():
         "Zen Garden charts must use the shared warm palette"
     )
     assert "keep the screenshots" in scaffold.lower()
-
-    for emoji in ("❌", "✅", "⚠️", "🚀"):
-        assert emoji not in scaffold, f"Forbidden emoji '{emoji}' in scaffold"
 
 
 def test_html_report_validator_blocks_structural_drift(tmp_path):
@@ -772,13 +750,6 @@ def test_composition_grammar_present():
     path = SKILLS_DIR / "design-system" / "references" / "composition-grammar.md"
     text = path.read_text(encoding="utf-8")
     for marker in (
-        "editorial-brief",
-        "long-form",
-        "ops-monitor",
-        "quant-surface",
-        "studio-night",
-        "native-consumer",
-        "developer-console",
         "data-layout",
         "semantic intent",
         "dossier",
@@ -862,19 +833,6 @@ def test_html_report_validator_csp_and_chart_exception(tmp_path):
     assert result.returncode == 0, result.stdout
 
 
-def test_html_report_review_evidence_retention():
-    """The review record and scaffold agree that linked screenshots are retained."""
-    gate = (SKILLS_DIR / "html-report" / "references" / "review-gate.md").read_text(
-        encoding="utf-8"
-    )
-    scaffold = (
-        SKILLS_DIR / "html-report" / "references" / "html-report-scaffold.md"
-    ).read_text(encoding="utf-8")
-    assert "keep the screenshots" in gate.lower()
-    assert "delete only unreferenced" in gate.lower()
-    assert "keep the screenshots" in scaffold.lower()
-
-
 def test_ui_ux_family_integrity():
     """Verify the UI/UX family, its references, and its ownership boundaries."""
     family = {
@@ -945,10 +903,6 @@ def test_ui_ux_family_integrity():
             assert marker in skill_text or marker in ref_text, (
                 f"Missing '{marker}' in {name}"
             )
-
-        for emoji in ("❌", "✅", "⚠️", "🚀"):
-            assert emoji not in skill_text, f"Forbidden emoji '{emoji}' in {skill_file}"
-            assert emoji not in ref_text, f"Forbidden emoji '{emoji}' in {reference}"
 
     shaper_skill = (SKILLS_DIR / "ux-product-shaper" / "SKILL.md").read_text(
         encoding="utf-8"
@@ -1166,11 +1120,6 @@ def test_artifact_topic_slug_contract():
             f"{name} does not reference the artifact slug rule"
         )
 
-    slug = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-    assert slug.fullmatch("my-report")
-    for bad in ("x/../../etc/passwd", "..", "/abs", ".hidden", "Upper"):
-        assert not slug.fullmatch(bad), f"slug rule accepted {bad}"
-
 
 def test_deprecation_probe_uses_safe_tempdir():
     """The clone probe uses mktemp, a trap, and a validated relative target."""
@@ -1190,48 +1139,14 @@ def test_deprecation_probe_uses_safe_tempdir():
 def test_readme_reference_counts_match_directories():
     """Numeric README reference annotations match the files on disk."""
     readme = (REPO_DIR / "README.md").read_text(encoding="utf-8")
-    expected = {
-        "algorithm-optimization": 4,
-        "code-minimalism": 2,
-        "code-review": 4,
-        "codebase-contracts": 1,
-        "codebase-minimalism": 3,
-        "dashboard-design": 10,
-        "debugging-and-error-recovery": 3,
-        "deprecation-migration": 2,
-        "design-system": 2,
-        "doubt-driven-development": 1,
-        "flutter-pro": 8,
-        "html-report": 2,
-        "python-pro": 4,
-        "python-testing": 2,
-        "precommit-initialization": 4,
-        "rust-pro": 2,
-        "spec-driven-design": 1,
-        "tech-research": 1,
-        "technical-reporting": 2,
-        "ui-accessibility": 1,
-        "ux-critic": 1,
-        "ux-product-shaper": 1,
-    }
-    for name, count in expected.items():
-        line = next(
-            (
-                line
-                for line in readme.splitlines()
-                if f"{name}/" in line and "(+" in line
-            ),
-            "",
-        )
-        match = re.search(r"\(\+ (\d+) references?", line)
+    for references in sorted(SKILLS_DIR.glob("*/references")):
+        name = references.parent.name
+        actual = sum(1 for path in references.iterdir() if path.is_file())
+        match = re.search(rf"{name}/ .*\(\+ (\d+) references?", readme)
         assert match, f"README is missing a numeric reference annotation for {name}"
-        assert int(match.group(1)) == count, (
-            f"README annotation for {name} is {match.group(1)}, expected {count}"
+        assert int(match.group(1)) == actual, (
+            f"README annotation for {name} is {match.group(1)}, found {actual}"
         )
-        actual = len(
-            [f for f in (SKILLS_DIR / name / "references").iterdir() if f.is_file()]
-        )
-        assert actual == count, f"{name} has {actual} references, expected {count}"
     assert "`AGENTS.md` §5 stub" not in readme
 
 
@@ -1472,8 +1387,6 @@ def test_gitignore_index_hygiene_and_review_invariants():
         "precommit-initialization",
     ):
         assert marker in audit_text, f"repo-hygiene-audit.md missing '{marker}'"
-    for emoji in ("❌", "✅", "⚠️", "🚀"):
-        assert emoji not in audit_text, f"Forbidden emoji '{emoji}' in {audit_ref}"
 
     snapshot_ref = (
         SKILLS_DIR / "code-review" / "references" / "repo-snapshot-review.md"

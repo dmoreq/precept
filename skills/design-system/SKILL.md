@@ -49,7 +49,7 @@ Own the visual contract between product intent and implementation: tokens, palet
    - Declare at most 2 primary font families per active view plus one monospace data face (`--font-mono`).
    - Select one of the 4 voices in `references/token-and-component-specs.md`: **V1 Editorial Authority** (`Fraunces`/`Newsreader` + `Inter`), **V2 Classical Lyrical** (`Cormorant Garamond`/`Instrument Serif` + `Plus Jakarta Sans`/`Inter`), **V3 Technical Shibumi** (`IBM Plex Sans`/`Space Grotesk` + `IBM Plex Mono`), or **V4 Humanist Clarity** (`DM Sans`/`Inter` + `JetBrains Mono`).
    - Use at most 5 size tokens for product UI, or the 9 editorial roles in the reference for reports.
-   - Use display weights `300`/`350`/`400` (or `500`-`600` for sans-dominant `V3`/`V4`), body `400`, UI `500`, and emphasis `600`. Apply tight letter-spacing (`-0.02em`) and `font-optical-sizing: auto` on display headings and hero figures.
+   - Use display weights `300`/`350`/`400` (or `500`-`600` for sans-dominant `V3`/`V4`, and up to `700` on display and hero headings for bold expressiveness), body `400`, UI `500`, and emphasis `600`. Apply tight letter-spacing (`-0.02em`) and `font-optical-sizing: auto` on display headings and hero figures.
    - Size hero KPI figures at `2.5x-3x` body; page-title display may reach `3x+` body.
    - Apply `font-variant-numeric: tabular-nums` and `--font-mono` to numeric columns, deltas, and SVG chart axes. Keep prose paragraphs to 2-3 sentences (`<= 60 words`, `60ch-70ch` measure, target `66ch`).
 5. **Spatial Rhythm & Six Layout Architectures**: use `L1`–`L6` in `references/token-and-component-specs.md`. Use 3.5-5.25rem macro spacing between sections and 0.5-1rem micro spacing inside groups. Prefer a 1px hairline or tonal surface shift over nested bordered cards. Legal mixes are in `references/composition-grammar.md`.
@@ -83,7 +83,7 @@ Required semantic roles:
 Every component spec contains:
 - Anatomy, semantic variants (prefer `variant="danger"` over boolean flags), props/slots, and states (`default`, `hover`, `active`, `focus-visible`, `disabled`, `loading`, `error`, `empty`).
 - Usage rules, do/do not examples, and visual/behavioral/accessibility acceptance criteria.
-- **YAGNI handoff**: native primitives first (`dialog`, `details`/`summary`, `input type="date"`, native `select`, CSS Grid/Flex, `@container`), Rule of Three before extracting wrappers, compound components over boolean mode props (more than 3 boolean props is a design smell), and zero nested bordered cards.
+- **YAGNI handoff**: native primitives first (`dialog`, `details`/`summary`, `input type="date"`, native `select` for 7 or fewer options, CSS Grid/Flex, `@container`), Rule of Three before extracting wrappers, compound components over boolean mode props (more than 3 boolean props is a design smell), and zero nested bordered cards.
 
 ### Step 5: Define Responsive Layout Rules
 - Use CSS Grid with `auto-fit` and `minmax()` for macro layout; Flexbox for local alignment; `@container` for reusable components.

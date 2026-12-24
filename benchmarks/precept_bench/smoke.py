@@ -32,13 +32,13 @@ def main(argv: list[str] | None = None) -> int:
 
     ab_cases = [
         c
-        for c in load_cases(discover_suite_files("ab", split="legacy"), verify=False)
-        if c["case_id"] == "cr-01-pos-sql-injection-and-resource-leak"
+        for c in load_cases(discover_suite_files("ab", split="dev"))
+        if c["case_id"] == "cr-033"
     ]
     rt_cases = [
         c
-        for c in load_cases(discover_suite_files("routing", split="legacy"), verify=False)
-        if c["case_id"] == "rt-code-review-pos"
+        for c in load_cases(discover_suite_files("routing", split="dev"))
+        if c["case_id"] == "cr-r-002"
     ]
 
     ledger = Ledger()
@@ -54,20 +54,19 @@ def main(argv: list[str] | None = None) -> int:
                 catalog=catalog,
                 model_slug=spec.slug,
                 ledger=ledger,
-                split="legacy",
+                split="dev",
                 seed=0,
             ).result
             rt_rows.append(rt_res)
             for arm in ARMS:
                 ab_res = run_skill_arm_case.run(
                     llm=llm,
-                    judge_llm=None,
                     case=ab_cases[0],
                     arm=arm,
                     model_slug=spec.slug,
                     ledger=ledger,
                     catalog=catalog,
-                    split="legacy",
+                    split="dev",
                     seed=0,
                 ).result
                 ab_rows.append(ab_res)
@@ -91,19 +90,18 @@ def main(argv: list[str] | None = None) -> int:
             spec = models[alias]
             llm = _resolve_kbench_llm(spec.slug)
             r2 = run_routing_case.run(
-                llm=llm, case=rt_cases[0], catalog=catalog, model_slug=spec.slug, ledger=ledger, split="legacy", seed=0
+                llm=llm, case=rt_cases[0], catalog=catalog, model_slug=spec.slug, ledger=ledger, split="dev", seed=0
             ).result
             subj_hits += int(bool(r2["cache_hit"]))
             for arm in ARMS:
                 a2 = run_skill_arm_case.run(
                     llm=llm,
-                    judge_llm=None,
                     case=ab_cases[0],
                     arm=arm,
                     model_slug=spec.slug,
                     ledger=ledger,
                     catalog=catalog,
-                    split="legacy",
+                    split="dev",
                     seed=0,
                 ).result
                 subj_hits += int(bool(a2["cache_hit"]))

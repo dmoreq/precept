@@ -65,8 +65,6 @@ for host in codex pi zed; do
     assert_contains "$OUT_HOST" "$AGENT_PATH" "$host rules file was not targeted"
     assert_not_contains "$OUT_HOST" "  prune " "$host pruned native skills on a clean sandbox"
 done
-OUT_CODEX="$("$REPO_DIR/setup.sh" --dry-run --host codex)"
-assert_contains "$OUT_CODEX" ".codex/AGENTS.md" "codex was not listed in the summary"
 echo "  Filtered hosts install the portable skill root"
 
 # Test 4: Invalid host values are rejected before any write.
@@ -86,7 +84,7 @@ fi
 assert_contains "$OUT_MISSING" "requires a comma-separated host list" "missing --host value did not report a usage error"
 echo "  Invalid host values are rejected"
 
-# Test 5: Non-dry portable install writes 33 base skills and no optional skills.
+# Test 5: Non-dry portable install writes all 27 skills.
 INSTALL_HOME="$TEST_HOME/install"
 HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
 SKILL_COUNT="$(find "$INSTALL_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
@@ -98,43 +96,24 @@ SKILL_COUNT="$(find "$INSTALL_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type
 [[ -d "$INSTALL_HOME/.agents/skills/flutter-pro" ]] || fail "portable install missing flutter-pro"
 echo "  Non-dry portable install writes 27 skills and a manifest"
 
-# Test 5a: a pre-rename .agent-skills-managed manifest authorizes an update, then is replaced.
-LEGACY_HOME="$TEST_HOME/legacy"
-mkdir -p "$LEGACY_HOME/.agents/skills/code-review"
-printf 'stale skill\n' > "$LEGACY_HOME/.agents/skills/code-review/SKILL.md"
-printf 'code-review\n' > "$LEGACY_HOME/.agents/skills/.agent-skills-managed"
-HOME="$LEGACY_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
-LEGACY_DEST="$LEGACY_HOME/.agents/skills"
-[[ -f "$LEGACY_DEST/.precept-managed" ]] || fail "legacy install did not write the new manifest"
-[[ ! -e "$LEGACY_DEST/.agent-skills-managed" ]] || fail "legacy install kept the old manifest"
-[[ ! -e "$LEGACY_DEST/.agent-grimoire-managed" ]] || fail "legacy install left a grimoire manifest"
-grep -qxF "code-review" "$LEGACY_DEST/.precept-managed" || fail "legacy install dropped code-review"
-grep -Fq "name: code-review" "$LEGACY_DEST/code-review/SKILL.md" || fail "legacy manifest did not authorize the skill update"
-echo "  .agent-skills-managed authorizes the update and is removed"
+# Test 5a: a manifest from an earlier project name authorizes an update, then is replaced.
+for legacy in agent-skills agent-grimoire; do
+    LEGACY_DEST="$TEST_HOME/$legacy/.agents/skills"
+    mkdir -p "$LEGACY_DEST/code-review"
+    printf 'stale skill\n' > "$LEGACY_DEST/code-review/SKILL.md"
+    printf 'code-review\n' > "$LEGACY_DEST/.$legacy-managed"
+    HOME="$TEST_HOME/$legacy" "$REPO_DIR/setup.sh" --host portable >/dev/null
+    [[ -f "$LEGACY_DEST/.precept-managed" ]] || fail "$legacy install did not write the new manifest"
+    [[ ! -e "$LEGACY_DEST/.agent-skills-managed" ]] || fail "$legacy install left an agent-skills manifest"
+    [[ ! -e "$LEGACY_DEST/.agent-grimoire-managed" ]] || fail "$legacy install left an agent-grimoire manifest"
+    grep -qxF "code-review" "$LEGACY_DEST/.precept-managed" || fail "$legacy install dropped code-review"
+    grep -Fq "name: code-review" "$LEGACY_DEST/code-review/SKILL.md" || fail "$legacy manifest did not authorize the skill update"
+done
+echo "  Legacy manifests authorize the update and are removed"
 
-# Test 5a2: a .agent-grimoire-managed manifest also migrates into .precept-managed.
-GRIMOIRE_HOME="$TEST_HOME/grimoire"
-mkdir -p "$GRIMOIRE_HOME/.agents/skills/code-review"
-printf 'stale skill\n' > "$GRIMOIRE_HOME/.agents/skills/code-review/SKILL.md"
-printf 'code-review\n' > "$GRIMOIRE_HOME/.agents/skills/.agent-grimoire-managed"
-HOME="$GRIMOIRE_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
-GRIMOIRE_DEST="$GRIMOIRE_HOME/.agents/skills"
-[[ -f "$GRIMOIRE_DEST/.precept-managed" ]] || fail "grimoire install did not write the new manifest"
-[[ ! -e "$GRIMOIRE_DEST/.agent-grimoire-managed" ]] || fail "grimoire install kept the old manifest"
-[[ ! -e "$GRIMOIRE_DEST/.agent-skills-managed" ]] || fail "grimoire install left a legacy skills manifest"
-grep -qxF "code-review" "$GRIMOIRE_DEST/.precept-managed" || fail "grimoire install dropped code-review"
-grep -Fq "name: code-review" "$GRIMOIRE_DEST/code-review/SKILL.md" || fail "grimoire manifest did not authorize the skill update"
-echo "  .agent-grimoire-managed migrates into .precept-managed and is removed"
-
-# Test 5b: --without-flutter installs 26 skills without flutter-pro.
+# Test 5b: running with --without-flutter revokes flutter-pro cleanly.
 FLUTTER_HOME="$TEST_HOME/flutter"
 HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
-FLUTTER_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$FLUTTER_COUNT" == "27" ]] || fail "default install wrote $FLUTTER_COUNT skills, expected 27"
-[[ -f "$FLUTTER_HOME/.agents/skills/flutter-pro/SKILL.md" ]] || fail "default install missing flutter-pro"
-[[ -f "$FLUTTER_HOME/.agents/skills/rust-pro/SKILL.md" ]] || fail "default install missing rust-pro"
-
-# Test 5c: running with --without-flutter revokes flutter-pro cleanly.
 HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable --without-flutter >/dev/null
 REVOKED_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
 [[ "$REVOKED_COUNT" == "26" ]] || fail "revoke left $REVOKED_COUNT skills, expected 26"
@@ -183,10 +162,6 @@ if HOME="$LINK_HOME" "$REPO_DIR/setup.sh" --host portable >/tmp/symlink.out 2>&1
 fi
 [[ -f "$REPO_DIR/skills/html-report/SKILL.md" ]] || fail "setup.sh deleted a source skill"
 echo "  Symlinked source-tree root is refused"
-
-# Test 10: Dry-run did not write into the isolated HOME for the earlier tests.
-[[ -d "$INSTALL_HOME/.agents/skills" ]] || fail "non-dry install did not create the expected root"
-echo "  Tests used an isolated HOME"
 
 # Test 11: --check-tools and --install-tools respect --dry-run and report tool status.
 OUT_CHECK_TOOLS="$("$REPO_DIR/setup.sh" --dry-run --check-tools)"

@@ -98,7 +98,8 @@ Run the audit against a directory of specs or READMEs.
 - [ ] Verification command discovered from the root manifest
 - [ ] Tree walked breadth-first without recursive search
 - [ ] Safety gate honored above 15 directories
-- [ ] Every contract has Interface, Invariants, and Side Effects
+- [ ] Every contract has Interface, Invariants, and Side Effects, with no template placeholder left
 - [ ] Every relative link resolves on disk
 - [ ] Drift report contains divergences only and uses an ISO-dated path
+- [ ] Every drift row names a vector, a location, and a checkable observation
 - [ ] No source code and no VCS mutation

@@ -11,9 +11,8 @@ from typing import Any
 
 import numpy as np
 
-from precept_bench.config import CORE_10_SKILLS, GATE_ROUTING_TOP1
+from precept_bench.config import CORE_SKILLS, GATE_ROUTING_TOP1
 from precept_bench.report import (
-    _is_test_incomplete,
     _is_unusable_ab_record,
     _paired_diffs,
     compute_h1_to_h4,
@@ -119,31 +118,6 @@ def _compute_arm_stats(records: list[dict[str, Any]]) -> dict[str, dict[str, dic
     return dict(out)
 
 
-def _compute_v5_check_rows(records: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
-    """Summarize per-skill bare vs agents vs skill accuracy from compact v5.0.0 check."""
-    if not records:
-        return []
-    by_skill: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
-    for r in records:
-        if _is_unusable_ab_record(r):
-            continue
-        arm = str(r.get("arm", ""))
-        if arm in ARM_ORDER:
-            by_skill[str(r.get("skill", "unknown"))][arm].append(_rec_score(r))
-    rows: list[dict[str, Any]] = []
-    for sk, arms in sorted(by_skill.items()):
-        rows.append(
-            {
-                "skill": sk,
-                "bare": float(np.mean(arms["bare"])) if arms["bare"] else 0.0,
-                "agents": float(np.mean(arms["agents"])) if arms["agents"] else 0.0,
-                "skill_arm": float(np.mean(arms["skill"])) if arms["skill"] else 0.0,
-                "n": len(arms["bare"]),
-            }
-        )
-    return rows
-
-
 def _compute_skill_rows(records: list[dict[str, Any]], h_res: dict[str, Any]) -> list[dict[str, Any]]:
     """Compute per-(model, skill) 4-arm means, lift vs placebo, 95% CI, and significance."""
     by_model_pairs, _ = _paired_diffs(records, "skill", "placebo")
@@ -164,7 +138,7 @@ def _compute_skill_rows(records: list[dict[str, Any]], h_res: dict[str, Any]) ->
         for arm, rec in arms.items():
             arm_scores[(model, str(rec.get("skill", "")), arm)].append(_rec_score(rec))
 
-    core_set = set(CORE_10_SKILLS)
+    core_set = set(CORE_SKILLS)
     rows: list[dict[str, Any]] = []
     for model, pairs in sorted(by_model_pairs.items()):
         by_sk: dict[str, list[float]] = defaultdict(list)
@@ -178,7 +152,7 @@ def _compute_skill_rows(records: list[dict[str, Any]], h_res: dict[str, Any]) ->
                 {
                     "model": model,
                     "skill": sk,
-                    "tier": "Core 10" if sk in core_set else "Non-core",
+                    "tier": "Core" if sk in core_set else "Non-core",
                     "n": len(diffs),
                     "bare": float(np.mean(arm_scores[(model, sk, "bare")] or [0.0])),
                     "agents": float(np.mean(arm_scores[(model, sk, "agents")] or [0.0])),
@@ -191,7 +165,7 @@ def _compute_skill_rows(records: list[dict[str, Any]], h_res: dict[str, Any]) ->
                     "sig": sig,
                 }
             )
-    rows.sort(key=lambda r: (r["tier"] != "Core 10", -r["lift_pp"], r["skill"]))
+    rows.sort(key=lambda r: (r["tier"] != "Core", -r["lift_pp"], r["skill"]))
     return rows
 
 
@@ -412,8 +386,8 @@ def build_skill_forest_svg(
         cy = top_pad + i * row_h + 10
         if i % 2 == 0:
             parts.append(f'<rect x="18" y="{cy-12}" width="{w-36}" height="{row_h-2}" rx="3" fill="{PALETTE["card"]}"/>\n')
-        tag = "C10" if r["tier"] == "Core 10" else "EXP"
-        tag_col = PALETTE["primary"] if tag == "C10" else PALETTE["context"]
+        tag = "CORE" if r["tier"] == "Core" else "EXP"
+        tag_col = PALETTE["primary"] if tag == "CORE" else PALETTE["context"]
         sk_lbl = r["skill"] if len(r["skill"]) <= 30 else r["skill"][:29] + "…"
         parts.append(f'<text x="26" y="{cy+4}" font-size="12" font-weight="600" class="t-mono">{_esc(sk_lbl)}</text>\n')
         parts.append(f'<text x="268" y="{cy+4}" font-size="11" font-weight="600" fill="{tag_col}" class="t-mono">{tag}</text>\n')
@@ -442,7 +416,8 @@ def build_routing_svg(
     w, h = 920, 360
     parts = [_svg_header(w, h, f"Skill Routing Top-1 Breakdown ({split_label})")]
     parts.append('<text x="24" y="34" font-size="16" font-weight="600" class="t-sans">Skill Routing Top-1 Accuracy &amp; Confusion Hotspots</text>\n')
-    parts.append('<text x="24" y="54" font-size="12" class="t-muted">28-skill catalog routing across positive, near-miss, and negative-guard prompts</text>\n')
+    n_skills = len({r.get("skill") or r.get("expected_skill") for r in routing_records})
+    parts.append(f'<text x="24" y="54" font-size="12" class="t-muted">{n_skills}-skill catalog routing across positive, near-miss, and negative-guard prompts</text>\n')
     parts.append(_badge_svg(w - max(120, len(split_label) * 7 + 36), 18, split_label))
 
     h3 = compute_routing_metrics(routing_records)
@@ -761,7 +736,7 @@ summary {{ cursor: pointer; font-weight: 600; }}
     <div>
       <span class="badge">{_esc(split_label)}</span>
       <h1>Precept Skill Benchmark Explorer</h1>
-      <p class="meta">Placebo-controlled 4-arm evaluation · Locked protocol: <code>benchmarks/PREREGISTRATION.md</code> (<code>prereg-v1</code>)</p>
+      <p class="meta">Placebo-controlled 4-arm evaluation · Locked protocol: <code>benchmarks/PREREGISTRATION.md</code></p>
     </div>
     <button type="button" id="theme-toggle" class="no-print" aria-label="Toggle color theme" aria-pressed="false">Toggle theme</button>
   </header>
@@ -812,7 +787,7 @@ summary {{ cursor: pointer; font-weight: 600; }}
       <h2>04 · Per-Skill Results Table</h2>
       <div class="filters no-print">
         <select id="filter-model" aria-label="Filter by model"><option value="">All models</option>{model_opts}</select>
-        <select id="filter-tier" aria-label="Filter by tier"><option value="">All tiers</option><option value="Core 10">Core 10</option><option value="Non-core">Non-core</option></select>
+        <select id="filter-tier" aria-label="Filter by tier"><option value="">All tiers</option><option value="Core">Core</option><option value="Non-core">Non-core</option></select>
         <input id="filter-skill" type="search" placeholder="Search skill..." aria-label="Search skill">
       </div>
       <div class="table-wrap">
@@ -955,7 +930,6 @@ def generate_visuals(
     svg_dir: Path,
     html_path: Path | None = None,
     ab_extra_path: Path | None = None,
-    ab_v5_check_path: Path | None = None,
     routing_path: Path | None = None,
     calibration_path: Path | None = None,
     split_label: str | None = None,
@@ -966,17 +940,6 @@ def generate_visuals(
     records = load_results(ab_path)
     svg_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-
-    if not unblind and _is_test_incomplete(records, expected_total):
-        blind_svg = build_blinded_progress_svg(records, expected_total)
-        out_svg = svg_dir / "blinded_progress.svg"
-        out_svg.write_text(blind_svg, encoding="utf-8")
-        written.append(out_svg)
-        if html_path:
-            html_path.parent.mkdir(parents=True, exist_ok=True)
-            html_path.write_text(build_blinded_html(records, expected_total), encoding="utf-8")
-            written.append(html_path)
-        return written
 
     if any(r.get("split") == "test" for r in records) and not unblind:
         blind_svg = build_blinded_progress_svg(records, expected_total)
@@ -991,7 +954,6 @@ def generate_visuals(
 
     extra_records = load_results(ab_extra_path) if ab_extra_path else []
     combined_ab = records + extra_records
-    v5_records = load_results(ab_v5_check_path) if ab_v5_check_path else None
     routing_records = load_results(routing_path) if routing_path else []
     calib = json.loads(calibration_path.read_text(encoding="utf-8")) if calibration_path else None
 
@@ -1001,15 +963,9 @@ def generate_visuals(
         h_res["h3"] = compute_routing_metrics(routing_records)
 
     arm_stats = _compute_arm_stats(records)
-    v5_rows = _compute_v5_check_rows(v5_records)
-    if v5_rows:
-        right_rows = v5_rows
-        right_title = "v5.0.0 Compressed Kernel (13.1 KB) Recovery"
-        right_subtitle = "Bare vs Agents Kernel vs Target Skill (Core slice)"
-    else:
-        right_rows = _compute_type_arm_breakdown(combined_ab)
-        right_title = "4-Arm Accuracy by Case Type"
-        right_subtitle = "Positive vs Near Miss vs Healthy Guard (judged items)"
+    right_rows = _compute_type_arm_breakdown(combined_ab)
+    right_title = "4-Arm Accuracy by Case Type"
+    right_subtitle = "Positive vs Near Miss vs Healthy Guard (judged items)"
     skill_rows = _compute_skill_rows(combined_ab, h_res)
     truncations = _compute_truncations(combined_ab)
 
@@ -1047,7 +1003,6 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate benchmark SVG charts and HTML explorer.")
     parser.add_argument("--ab", type=Path, required=True, help="Primary judged AB JSONL")
     parser.add_argument("--ab-extra", type=Path, default=None, help="Optional extra AB JSONL (non-core)")
-    parser.add_argument("--ab-v5-check", type=Path, default=None, help="Optional v5.0.0 compressed-kernel AB JSONL")
     parser.add_argument("--routing", type=Path, default=None, help="Optional routing JSONL")
     parser.add_argument("--calibration", type=Path, default=None, help="Optional Phase D calibration JSON")
     parser.add_argument("--svg-dir", type=Path, required=True, help="Output directory for SVG files")
@@ -1062,7 +1017,6 @@ def main(argv: list[str] | None = None) -> int:
         svg_dir=args.svg_dir,
         html_path=args.html,
         ab_extra_path=args.ab_extra,
-        ab_v5_check_path=args.ab_v5_check,
         routing_path=args.routing,
         calibration_path=args.calibration,
         split_label=args.split_label,

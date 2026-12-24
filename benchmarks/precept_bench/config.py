@@ -25,7 +25,6 @@ RUNS_DIR = OUT_DIR / "runs"
 
 MAX_OUTPUT_TOKENS: dict[str, int] = {
     "routing": 200,
-    "tool_trace": 300,
     "ab": 2000,
     "judge": 600,
 }
@@ -35,11 +34,9 @@ MONTHLY_RESERVE_USD = 5.0
 
 GATE_ROUTING_TOP1 = 0.90
 GATE_MIN_LIFT_PP = 10.0
-GATE_NONINFERIORITY_MARGIN = -0.05
 
-CORE_10_SKILLS: tuple[str, ...] = (
+CORE_SKILLS: tuple[str, ...] = (
     "code-review",
-    "engram-first",
     "algorithm-optimization",
     "codebase-minimalism",
     "doubt-driven-development",
@@ -66,7 +63,6 @@ SKILL_CLUSTERS: dict[str, tuple[str, ...]] = {
         "precommit-initialization",
     ),
     "process": (
-        "engram-first",
         "debugging-and-error-recovery",
         "doubt-driven-development",
         "spec-driven-design",

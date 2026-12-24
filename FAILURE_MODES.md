@@ -10,6 +10,8 @@ Each call-economy rule in `rules/AGENTS.md` removes work, so each can break a co
 | Quiet output: `-q`, `tail`, `head` | The decisive failing line is cut off | "never cut the decisive failing line" |
 | Requirement-vs-diff check | An unmet requirement ships because the check was skipped | Check each requirement against the diff before the final reply, at no extra call |
 | Contract preservation | Terse code renames fields or drops a case the spec names | "keep exact names, keys, error strings, and every case the spec names" |
+| TL;DR Block: long replies open with the outcome | The summary overstates the body or hides a failed or skipped step; short replies gain filler | The line states the outcome only; replies of about 5 lines or fewer omit it; `Payload integrity` keeps negations |
+| Deletion guard: no unconfirmed deletes | The agent stops to confirm files it created itself, or leaves requested deletions undone | Covers user-owned files, source, and deliverables only; an explicit request counts as consent; temp files and expired backups are exempt |
 | Scoped direct-read bypass (`1–2` short files `<= 800` lines) | Model generalizes direct reads to skip `engram-first` on indexed repos or when caller/reuse lookups are needed (`0/24` `eg` probes, `1/24` `.engram` checks on unindexed `notesvc`) | Scoped explicitly to `with no caller/reuse lookup needed (and never skipping Compliance Gate checks when .engram/index.db exists)` |
 
 ## Candidate rules not adopted

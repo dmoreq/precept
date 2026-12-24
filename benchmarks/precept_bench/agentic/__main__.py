@@ -120,7 +120,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--kernel-ref", default=None, help="git ref for the agents-arm kernel (default: working tree)")
     run.add_argument(
         "--specs", default="",
-        help="comma-separated specs (e.g. agents@HEAD,agents@HEAD+loop-redirect); overrides --arms/--kernel-ref",
+        help="comma-separated specs (e.g. agents@HEAD,agents@HEAD+term-lag); overrides --arms/--kernel-ref",
     )
     run.add_argument("--order", choices=("interleaved", "sequential"), default="interleaved")
     run.add_argument("--tasks", default="", help="comma-separated task ids (default: all)")

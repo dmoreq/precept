@@ -31,7 +31,7 @@ abstract interface class TodoRepository {
 }
 
 // Feature AsyncNotifier
-final class TodoListNotifier extends AutoDisposeAsyncNotifier<List<TodoItem>> {
+final class TodoListNotifier extends AsyncNotifier<List<TodoItem>> {
   @override
   Future<List<TodoItem>> build() async {
     final repo = ref.watch(todoRepositoryProvider);
@@ -39,7 +39,7 @@ final class TodoListNotifier extends AutoDisposeAsyncNotifier<List<TodoItem>> {
   }
 
   Future<void> toggle(String id) async {
-    final currentList = state.valueOrNull;
+    final currentList = state.value;
     if (currentList == null) return;
 
     final target = currentList.firstWhere((item) => item.id == id);

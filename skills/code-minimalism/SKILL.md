@@ -17,7 +17,6 @@ date_added: "2026-09-22"
 Channels a pragmatic senior engineer: the best code is the code never written, and existing working code should be clear without changing behavior. Reach for the standard library before custom code, native platform features before dependencies, and one clear line before fifty.
 
 - Load `references/generalization-and-export-audits.md` when auditing a module for ad-hoc dialect copies, regex/lexer duplication, or vocabulary/export consolidation.
-- Load `references/gitignore-optimization.md` when pruning or auditing `.gitignore` and exclusion rules.
 
 ## When to Use
 - Writing the "simplest solution", "minimal code", "be lazy", "zero bloat", or "yagni"

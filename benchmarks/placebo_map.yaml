@@ -3,58 +3,58 @@ placebo_map:
     placebo: ui-accessibility
     skill_cluster: process
     placebo_cluster: ui
-    skill_chars: 8295
-    placebo_chars: 8375
-    rel_len_diff: 0.0096
+    skill_chars: 8185
+    placebo_chars: 8335
+    rel_len_diff: 0.0183
   code-minimalism:
     placebo: polars-duckdb
     skill_cluster: review-refactor
     placebo_cluster: python-core
-    skill_chars: 6167
+    skill_chars: 5962
     placebo_chars: 7006
-    rel_len_diff: 0.136
+    rel_len_diff: 0.1751
   code-review:
     placebo: ux-product-shaper
     skill_cluster: review-refactor
     placebo_cluster: ui
-    skill_chars: 11893
-    placebo_chars: 11580
-    rel_len_diff: 0.0263
+    skill_chars: 11752
+    placebo_chars: 11642
+    rel_len_diff: 0.0094
   codebase-contracts:
     placebo: python-testing
     skill_cluster: review-refactor
     placebo_cluster: python-core
-    skill_chars: 5509
+    skill_chars: 5622
     placebo_chars: 5510
-    rel_len_diff: 0.0002
+    rel_len_diff: 0.0199
   codebase-minimalism:
     placebo: python-pro
     skill_cluster: review-refactor
     placebo_cluster: python-core
-    skill_chars: 4690
+    skill_chars: 4596
     placebo_chars: 5454
-    rel_len_diff: 0.1629
+    rel_len_diff: 0.1867
   dashboard-design:
-    placebo: spec-driven-design
+    placebo: data-science
     skill_cluster: ui
-    placebo_cluster: process
+    placebo_cluster: data
     skill_chars: 7719
-    placebo_chars: 7814
-    rel_len_diff: 0.0123
+    placebo_chars: 7613
+    rel_len_diff: 0.0137
   data-science:
     placebo: precommit-initialization
     skill_cluster: data
     placebo_cluster: review-refactor
     skill_chars: 7613
-    placebo_chars: 7589
-    rel_len_diff: 0.0032
+    placebo_chars: 7551
+    rel_len_diff: 0.0081
   data-visualization:
-    placebo: doubt-driven-development
+    placebo: ux-critic
     skill_cluster: data
-    placebo_cluster: process
+    placebo_cluster: ui
     skill_chars: 8784
-    placebo_chars: 9258
-    rel_len_diff: 0.054
+    placebo_chars: 9116
+    rel_len_diff: 0.0378
   debugging-and-error-recovery:
     placebo: polars-duckdb
     skill_cluster: process
@@ -74,9 +74,9 @@ placebo_map:
     placebo: code-review
     skill_cluster: ui
     placebo_cluster: review-refactor
-    skill_chars: 11520
-    placebo_chars: 11893
-    rel_len_diff: 0.0324
+    skill_chars: 11613
+    placebo_chars: 11752
+    rel_len_diff: 0.012
   doubt-driven-development:
     placebo: data-visualization
     skill_cluster: process
@@ -84,117 +84,110 @@ placebo_map:
     skill_chars: 9258
     placebo_chars: 8784
     rel_len_diff: 0.0512
-  engram-first:
-    placebo: precommit-initialization
-    skill_cluster: process
-    placebo_cluster: review-refactor
-    skill_chars: 7539
-    placebo_chars: 7589
-    rel_len_diff: 0.0066
   flutter-pro:
     placebo: codebase-minimalism
     skill_cluster: polyglot
     placebo_cluster: review-refactor
     skill_chars: 3603
-    placebo_chars: 4690
-    rel_len_diff: 0.3017
-    warning: length diff 30.2% exceeds 25%
+    placebo_chars: 4596
+    rel_len_diff: 0.2756
+    warning: length diff 27.6% exceeds 25%
   html-report:
     placebo: tech-research
     skill_cluster: data
     placebo_cluster: process
-    skill_chars: 11460
+    skill_chars: 11426
     placebo_chars: 10804
-    rel_len_diff: 0.0572
+    rel_len_diff: 0.0544
   plotly-dash:
     placebo: ui-accessibility
     skill_cluster: data
     placebo_cluster: ui
     skill_chars: 8747
-    placebo_chars: 8375
-    rel_len_diff: 0.0425
+    placebo_chars: 8335
+    rel_len_diff: 0.0471
   polars-duckdb:
-    placebo: engram-first
+    placebo: precommit-initialization
     skill_cluster: python-core
-    placebo_cluster: process
+    placebo_cluster: review-refactor
     skill_chars: 7006
-    placebo_chars: 7539
-    rel_len_diff: 0.0761
+    placebo_chars: 7551
+    rel_len_diff: 0.0778
   precommit-initialization:
     placebo: data-science
     skill_cluster: review-refactor
     placebo_cluster: data
-    skill_chars: 7589
+    skill_chars: 7551
     placebo_chars: 7613
-    rel_len_diff: 0.0032
+    rel_len_diff: 0.0082
   python-performance:
     placebo: spec-driven-design
     skill_cluster: python-core
     placebo_cluster: process
-    skill_chars: 7889
-    placebo_chars: 7814
-    rel_len_diff: 0.0095
+    skill_chars: 7954
+    placebo_chars: 7855
+    rel_len_diff: 0.0124
   python-pro:
     placebo: codebase-minimalism
     skill_cluster: python-core
     placebo_cluster: review-refactor
     skill_chars: 5454
-    placebo_chars: 4690
-    rel_len_diff: 0.1401
+    placebo_chars: 4596
+    rel_len_diff: 0.1573
   python-testing:
     placebo: codebase-contracts
     skill_cluster: python-core
     placebo_cluster: review-refactor
     skill_chars: 5510
-    placebo_chars: 5509
-    rel_len_diff: 0.0002
+    placebo_chars: 5622
+    rel_len_diff: 0.0203
   rust-pro:
     placebo: codebase-minimalism
     skill_cluster: polyglot
     placebo_cluster: review-refactor
     skill_chars: 2958
-    placebo_chars: 4690
-    rel_len_diff: 0.5855
-    warning: length diff 58.6% exceeds 25%
+    placebo_chars: 4596
+    rel_len_diff: 0.5538
+    warning: length diff 55.4% exceeds 25%
   spec-driven-design:
     placebo: python-performance
     skill_cluster: process
     placebo_cluster: python-core
-    skill_chars: 7814
-    placebo_chars: 7889
-    rel_len_diff: 0.0096
+    skill_chars: 7855
+    placebo_chars: 7954
+    rel_len_diff: 0.0126
   tech-research:
     placebo: html-report
     skill_cluster: process
     placebo_cluster: data
     skill_chars: 10804
-    placebo_chars: 11460
-    rel_len_diff: 0.0607
+    placebo_chars: 11426
+    rel_len_diff: 0.0576
   technical-reporting:
     placebo: ux-critic
     skill_cluster: data
     placebo_cluster: ui
-    skill_chars: 10095
-    placebo_chars: 10019
-    rel_len_diff: 0.0075
+    skill_chars: 9844
+    placebo_chars: 9116
+    rel_len_diff: 0.074
   ui-accessibility:
     placebo: algorithm-optimization
     skill_cluster: ui
     placebo_cluster: process
-    skill_chars: 8375
-    placebo_chars: 8295
-    rel_len_diff: 0.0096
+    skill_chars: 8335
+    placebo_chars: 8185
+    rel_len_diff: 0.018
   ux-critic:
-    placebo: technical-reporting
+    placebo: data-visualization
     skill_cluster: ui
     placebo_cluster: data
-    skill_chars: 10019
-    placebo_chars: 10095
-    rel_len_diff: 0.0076
+    skill_chars: 9116
+    placebo_chars: 8784
+    rel_len_diff: 0.0364
   ux-product-shaper:
     placebo: code-review
     skill_cluster: ui
     placebo_cluster: review-refactor
-    skill_chars: 11580
-    placebo_chars: 11893
-    rel_len_diff: 0.027
+    skill_chars: 11642
+    placebo_chars: 11752
+    rel_len_diff: 0.0094

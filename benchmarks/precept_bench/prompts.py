@@ -82,9 +82,4 @@ def build_user_prompt(case: dict[str, Any]) -> str:
                 parts.append(f"\n### Fixture: `{fname}`\n```\n{str(content).strip()}\n```")
         else:
             parts.append(f"\n### Context\n{str(fixtures).strip()}")
-    if case.get("kind") == "tool_trace":
-        parts.append(
-            "\nRespond ONLY with a single JSON object representing your next tool call: "
-            '{"tool": "<tool_name>", "args": {<arguments>}}.'
-        )
     return "\n".join(parts)

@@ -67,7 +67,7 @@ Use `time.perf_counter` / `timeit`, never `time.time()`. Warm lazy caches, time 
 
 ### 4. Apply Fixes (in Order of Leverage)
 1. **Better algorithm or data structure** (replace linear scan with `dict`/`set`, positional matching over slicing copies).
-2. **Do less work** (`@functools.lru_cache`, column projection in Parquet scans, batching).
+2. **Do less work** (`@functools.lru_cache`, column projection in Parquet scans, batched I/O and DB writes, no N+1 queries, generators for large data).
 3. **Drop-in SIMD / Native Accelerators**:
    - JSON serialization: `orjson` (5x–10x faster than stdlib `json`).
    - Fuzzy matching: `rapidfuzz` (10x–50x faster than pure Python).
@@ -78,6 +78,8 @@ Use `time.perf_counter` / `timeit`, never `time.time()`. Warm lazy caches, time 
    - Large static lookup tables (`>1M` keys): Re-encode `dict[str, int]` (~100 B/entry in RSS) into `marisa_trie.BytesTrie` or sorted arrays + `numpy.searchsorted` (up to 25x RSS reduction with zero accuracy loss; always measure RSS in a fresh process).
 4. **Concurrency or parallelism** when workload matches (`python-pro`).
 5. **Rust native extension** (`rust-pro`) last, only after Python options are exhausted.
+
+Do not inline functions for speed, prefer `map(lambda)` over list comprehensions, or move to Cython or PyPy without `tech-research`.
 
 ### 5. Validate
 Run the exact baseline benchmark on the same inputs, verify bit-for-bit or parity correctness, and confirm the speedup or RSS reduction justifies the added code complexity.

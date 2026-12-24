@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.3] - 2026-12-24
+
+### Added
+- **`precept_bench.cases verify`**: Checks locked hashes, checks that every case names a current skill, and prints case counts per suite. The README already documented this command.
+- **TL;DR Block (`rules/AGENTS.md` §1)**: Replies longer than about 5 lines open with a one-line outcome in the user's language. The response-language protocol removal on 2026-10-29 had also dropped the earlier TL;DR rule; an invariant test now guards it.
+- **Deletion guard (`rules/AGENTS.md` §4)**: Restored the ban on deleting user-owned files, project source, or final deliverables without an explicit request or confirmation. The `v5.0.0` compression had dropped it; an invariant test now guards it.
+
+### Changed
+- **`benchmarks/PREREGISTRATION.md` for the `27`-skill catalog**: Updated in place as the single current protocol (Core 9, `756` AB + `215` routing `test` cases). It is a draft until its commit is tagged `prereg-v2`; the `28`-skill protocol and its cases stay available at tag `prereg-v1`.
+
+### Removed
+- **Dead benchmark code**: The unused `tool_trace` case kind and `tool_call_equals` check, `visualize --ab-v5-check`, inline judging in `run_skill_arm_case` (`precept_bench.judge` owns it), the duplicate `score_det` field, and unread `AblationSpec` metadata.
+- **Duplicate skill guidance**: `code-minimalism/references/gitignore-optimization.md` merged into `deprecation-migration/references/ignore-rule-audit.md`, and checklists or tables that repeated their own `SKILL.md` in nine reference files (`64 -> 63` references).
+- **Duplicate tests**: Two invariant tests and repeated assertions already covered elsewhere (`80 -> 78` repository tests). `tests/test_skills_schema.py` now requires PyYAML, which CI already installs.
+- **`legacy` benchmark split (`benchmarks/cases/dev/legacy/`)**: `4` pilot files for the `44`-skill catalog. `precept_bench.smoke` now uses two locked `dev` cases (`cr-033`, `cr-r-002`).
+- **`precept_bench.split_cases`**: One-time `prereg-v1` splitter whose input directory no longer exists; a rerun would overwrite locked case files.
+- **`GATE_NONINFERIORITY_MARGIN`**: Unused duplicate of the `noninferiority()` default margin.
+
+### Fixed
+- **Contradictory skill guidance**: `html-report` documents all `13` presets its validator accepts, `spec-driven-design` states `4` or `7` lenses everywhere, `precommit-initialization` stacks share one Ruff version and baseline hook set, `design-system` display weights and `dashboard-design` KPI counts match across files, and the `flutter-pro` Riverpod example uses the 3.x API.
+- **Benchmark harness after the `engram-first` migration**: `run --suite ab` no longer fails with `FileNotFoundError`. Removed the `engram-first` case files and three routing cases that expected a skill outside this repository, and regenerated `placebo_map.yaml`. Unknown skills now stop a run before any model call.
+- **Stale lock entries**: `cases lock` drops entries whose file no longer exists (`34` were left from the `44 -> 28` consolidation).
+
 ## [5.0.2] - 2026-12-23
 
 ### Removed

@@ -112,7 +112,8 @@ Hand the brief to `design-system` for tokens, component specs, and responsive ru
 - [ ] A YAGNI exclusions list exists and bans unrequested chrome.
 - [ ] Each screen has one named focal point and one primary CTA.
 - [ ] Section leads (`<= 25 words`) and paragraphs (`2-3 sentences`, `<= 60 words`) obey *Kanso* and *Ma* wording budgets.
-- [ ] The primary flow includes a recovery path.
+- [ ] The primary flow includes completion and a recovery path.
+- [ ] Success metrics name an event or signal.
 - [ ] All eight states are defined with realistic data.
 - [ ] The brief uses an ISO-dated path under `docs/designs/`.
 - [ ] The handoff to `design-system` is explicit.

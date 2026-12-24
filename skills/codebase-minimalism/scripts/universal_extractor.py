@@ -586,7 +586,6 @@ def _token_index(functions: list[Symbol], synonyms: dict[str, str]) -> dict[str,
 def detect_function_function(symbols: list[Symbol], synonyms: dict[str, str], cap: int) -> list[Alert]:
     functions = [s for s in symbols if s.kind == "function"]
     index = _token_index(functions, synonyms)
-    seen: set[tuple[int, int]] = set()
     alerts: list[Alert] = []
     for i, fn_a in enumerate(functions):
         tokens_a = expand_tokens(tokenize_name(fn_a.name), synonyms)
@@ -595,13 +594,8 @@ def detect_function_function(symbols: list[Symbol], synonyms: dict[str, str], ca
         candidates = {j for token in tokens_a for j in index[token] if j > i}
         for j in candidates:
             pair = _fn_pair_alert(fn_a, functions[j], tokens_a, synonyms)
-            if pair is None:
-                continue
-            key = (i, j)
-            if key in seen:
-                continue
-            seen.add(key)
-            alerts.append(pair)
+            if pair is not None:
+                alerts.append(pair)
     alerts.sort(key=lambda a: (a.primary_file, a.shadow_file, a.primary_entity))
     return alerts[:cap]
 
@@ -916,46 +910,26 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run_audit(
-    root: Path,
-    out_dir: Path,
-    output: Path | None,
-    summary: Path | None,
-    full_symbols: bool,
-    synonyms_path: Path | None,
-    alert_cap: int,
-) -> int:
-    if not root.is_dir():
-        print(f"root does not exist: {root}", file=sys.stderr)
+def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    args = build_parser().parse_args(argv)
+    if not args.root.is_dir():
+        print(f"root does not exist: {args.root}", file=sys.stderr)
         return 1
     try:
-        manifest_path, summary_path = resolve_outputs(out_dir, output, summary)
-        synonyms = load_synonyms(synonyms_path)
+        manifest_path, summary_path = resolve_outputs(args.out_dir, args.output, args.summary)
+        synonyms = load_synonyms(args.synonyms)
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    symbols = harvest(root)
-    alerts, wrappers, dead = collect_alerts(symbols, synonyms, alert_cap)
+    symbols = harvest(args.root)
+    alerts, wrappers, dead = collect_alerts(symbols, synonyms, args.alert_cap)
     summary_counts = summarize(symbols, alerts)
-    write_manifest(manifest_path, summary_counts, alerts, wrappers, dead, symbols, full_symbols)
+    write_manifest(manifest_path, summary_counts, alerts, wrappers, dead, symbols, args.full_symbols)
     write_summary(summary_path, summary_counts, alerts, wrappers, dead)
     print(f"Manifest written to {manifest_path}")
     print(f"Summary written to {summary_path}")
     return 0
-
-
-def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    args = build_parser().parse_args(argv)
-    return run_audit(
-        root=args.root,
-        out_dir=args.out_dir,
-        output=args.output,
-        summary=args.summary,
-        full_symbols=args.full_symbols,
-        synonyms_path=args.synonyms,
-        alert_cap=args.alert_cap,
-    )
 
 
 if __name__ == "__main__":

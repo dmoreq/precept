@@ -9,6 +9,7 @@ Apply these rules in every workspace. Repository-specific conventions live in th
   - One word = one meaning: preserve exact identifiers; never invent fake shorthand (`cfg`, `req`, `impl`, `res`, `fn`). Use plain text, Unicode (`<=`, `>=`, `≈`, `±`, `×`, `÷`, `²`, `√`), or backticks (`O(n log n)`) over LaTeX unless formal math is ambiguous.
 - **Adaptive Brevity & Information Density**:
   - Lead with the outcome, then reasoning, then required actions. Never restate the prompt, narrate thought processes, or add recaps.
+  - **TL;DR Block**: Open replies longer than about 5 lines with one line, `**TL;DR:** <outcome in 1-2 sentences>`, in the user's language. Omit it for shorter replies. Never repeat it at the end.
   - Scale depth to task complexity (1–3 lines for simple fixes; tables/deep-dives for architecture or root-cause analysis), never to background work volume.
   - Quantify claims with exact metrics (`N`, `%`, latency, deltas).
   - Payload integrity: never drop negations (`not`, `never`, `no`, `only`, `except`). Keep code, diffs, commands, paths, identifiers, and decisive errors verbatim. **Contract preservation**: brevity never applies to the contract; keep exact names, keys, error strings, and every case the spec names.
@@ -57,7 +58,7 @@ Apply these rules in every workspace. Repository-specific conventions live in th
 - **Subprocess & Memory Safety**: Verify on small samples (100–1,000 rows) first. Stream/chunk large files; bound workers `<= 4`; set explicit timeouts; stop and tune if host RAM `>= 85%` or swap grows rapidly.
 - **Progress Visibility for Long Tasks**: Loops/jobs `> 5s` or `> 100` iterations must emit flushed progress (`tqdm`/logging). Emit telemetry every `1m` in-script and report every `5m` to the user with: (1) current results, (2) `%` completed, (3) `ETA`, (4) host RAM & OOM risk status.
 - **Strict .gitignore & Language-Server Index Hygiene**: Tighten `.gitignore` before installs/builds/datasets. **Directory-First Pruning**: prune heavy dirs with trailing slashes (`dir/`) across caches, build outputs, datasets/models, logs/backups, and `.engram/`/`.worktrees/`/`.env` (`precommit-initialization` / `code-review` hold stack catalogs). **Preserve Pruning**: avoid broad `/*` + `!/*/` negations; never ignore tracked source, lockfiles, `AGENTS.md`, or `.agents/`. Verify via `git ls-files -ci --exclude-standard` and `git check-ignore`.
-- **Temporary File Strategy**: Place transient files in gitignored `.tmp/` or conversation scratch dirs; keep final deliverables in project paths; clean up temp files when done.
+- **Temporary File Strategy**: Place transient files in gitignored `.tmp/` or conversation scratch dirs; keep final deliverables in project paths; clean up temp files when done. Never delete user-owned files, source, or deliverables unless the user explicitly asks or confirms (expired backups excepted).
 - **Backup Expiry & Cleanup**: Delete untracked backups older than `24 hours` matching `*.bak.<8+ digits>` (or `*.bak` in `~/.config`, `~/.local`, `.tmp/`) after confirming `git ls-files --error-unmatch` fails—Never match git-tracked files, `.git/`, toolchains, or user-kept backups (`scripts/clean-backups.sh --yes` if installed). Skip deletion in read-only reviews.
 - **Artifact Path Containment**: Generated paths with `<topic>`/`<feature>` slugs must match `^[a-z0-9]+(-[a-z0-9]+)*$` (reject `/`, `\`, `..`, leading `.`, drive prefixes) and confirm resolved path stays inside `docs/reports/` or `docs/designs/`.
 
@@ -78,7 +79,7 @@ Skip formal reports for one-off answers; prefer in-chat text/tables. Load the ow
 | | `precommit-initialization` | Pre-commit/pre-push hook pipelines, `.gitignore` bloat catalogs, hygiene gates |
 | **Process & Research** | `debugging-and-error-recovery` | Failure triage (`reproduce -> localize -> reduce -> fix -> guard`) and verify-and-stop |
 | | `doubt-driven-development` | Adversarial pre-commit/pre-lock stress testing of non-trivial decisions |
-| | `spec-driven-design` | Clarification, 6-lens brainstorm, and `FeatureRange`/`DetailedRange` design specs |
+| | `spec-driven-design` | Clarification, 7-lens brainstorm, and `FeatureRange`/`DetailedRange` design specs |
 | | `tech-research` | SOTA/approach surveys, external benchmarks, and Context7 library doc lookups |
 | | `algorithm-optimization` | Measurable quality KPI loops (accuracy, F1, Hit@K) with healthy guardrails |
 | **Data & Reporting** | `data-science` | EDA, statistical inference, A/B testing, causal analysis, forecasting, tabular ML |

@@ -16,7 +16,7 @@ import kaggle_benchmarks as kbench  # noqa: E402
 from precept_bench.auth import ensure_fresh_proxy_auth  # noqa: E402
 from precept_bench.budget import estimate_tokens  # noqa: E402
 from precept_bench.config import AGENTS_MD, MAX_OUTPUT_TOKENS  # noqa: E402
-from precept_bench.graders import compute_case_score, run_deterministic_checks, run_judge_checks  # noqa: E402
+from precept_bench.graders import compute_case_score, run_deterministic_checks  # noqa: E402
 from precept_bench.ledger import Ledger, make_cache_key  # noqa: E402
 from precept_bench.prompts import build_system_prompt, build_user_prompt  # noqa: E402
 
@@ -156,7 +156,6 @@ def run_routing_case(
 @kbench.task(name="precept_skill_arm_case", store_task=False, store_run=False)
 def run_skill_arm_case(
     llm: Any,
-    judge_llm: Any,
     case: dict[str, Any],
     arm: str,
     model_slug: str,
@@ -167,10 +166,8 @@ def run_skill_arm_case(
     reasoning: str | None = None,
     agents_md_path: Path = AGENTS_MD,
 ) -> dict:
-    """Evaluate a single ab or tool_trace case under one arm (bare | agents | placebo | skill)."""
-    kind = str(case["kind"])
-    default_tok = MAX_OUTPUT_TOKENS.get(kind, MAX_OUTPUT_TOKENS["ab"])
-    max_tok = int(case.get("max_output_tokens") or default_tok)
+    """Evaluate a single ab case under one arm; `precept_bench.judge` scores judge criteria later."""
+    max_tok = int(case.get("max_output_tokens") or MAX_OUTPUT_TOKENS["ab"])
     system_prompt = build_system_prompt(
         arm=arm, skill_name=case["skill"], catalog=catalog, agents_md_path=agents_md_path
     )
@@ -202,25 +199,20 @@ def run_skill_arm_case(
         else []
     )
     criteria = case.get("judge_criteria") or []
-    judge_results = (
-        run_judge_checks(response_text, criteria, judge_llm=judge_llm, user_prompt=user_prompt)
-        if not error_msg and judge_llm is not None and criteria
-        else None
-    )
     if error_msg:
         score: float | None = 0.0
         all_pass: bool | None = False
-    elif criteria and judge_results is None:
+    elif criteria:
         score = None
         all_pass = None
     else:
-        score, all_pass = compute_case_score(det_results, judge_results or [])
+        score, all_pass = compute_case_score(det_results, [])
     truncated = out_tok >= 0.95 * max_tok
     return {
         "case_id": case["case_id"],
         "skill": case["skill"],
         "expected_skill": case.get("expected_skill", case["skill"]),
-        "kind": kind,
+        "kind": case["kind"],
         "type": case["type"],
         "split": split,
         "seed": seed,
@@ -231,11 +223,10 @@ def run_skill_arm_case(
         "truncated": truncated,
         "error": error_msg,
         "user_prompt": user_prompt,
-        "judge_criteria": case.get("judge_criteria") or [],
+        "judge_criteria": criteria,
         "response": response_text,
         "deterministic": det_results,
-        "judge": judge_results,
-        "score_det": score,
+        "judge": None,
         "score": score,
         "all_pass": all_pass,
         "passed": all_pass,

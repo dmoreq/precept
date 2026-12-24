@@ -22,7 +22,7 @@ Zen Minimalism is not restricted to a single warm-beige palette. It spans seven 
 
 - **Organic & Mineral Neutral Ramp + Accents**: at least 90% of the viewport uses a calm neutral surface ramp tinted toward natural paper, limestone, rice paper, mineral mist, or obsidian charcoal. Reserve one primary intentional accent hue for the primary CTA, numbered chapter index, and active focus ring, allowing controlled secondary accents (such as warm gold, subdued indigo, or muted moss) for layered depth or secondary tags. Reserve status colors for live system feedback, never decorative badges.
 - **Ma (Whitespace over boxes) & Tactile Depth**: treat emptiness as an active design material. Use 3.5-5.25rem macro spacing between sections (or `1px` exposed hairlines in `shoji-bento` grids) and 0.5-1rem micro spacing inside groups. Subtle box shadows and soft border depth (e.g. `box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03)`) provide tactile elegance and card elevation. Prefer a 1px hairline or subtle shadow over heavy nested borders. Never place a bordered or shadowed card inside another.
-- **Shibumi (Understated Typography & Prose Rhythm)**: use at most 2 primary font families (an editorial serif plus a UI sans, or a technical grotesk plus a humanist sans) and one monospace data face. Use at most 5 size tokens for product UI or the 9 editorial report roles below for reports. Hero KPI metrics may reach 2.5x-3x body; a page-title display may reach 3x+. Use display weights 300/350/400 (or 500 for sans-dominant voices, and up to 700 on display/hero headings `--font-display` for bold expressiveness), body 400, UI 500, and emphasis 600. Keep left-aligned axes, 60ch-70ch measure, and `tabular-nums` on numeric data. Cap prose paragraphs at 2-3 sentences (`<= 60 words`) so copy reads with calm authority.
+- **Shibumi (Understated Typography & Prose Rhythm)**: use at most 2 primary font families (an editorial serif plus a UI sans, or a technical grotesk plus a humanist sans) and one monospace data face. Use at most 5 size tokens for product UI or the 9 editorial report roles below for reports. Hero KPI metrics may reach 2.5x-3x body; a page-title display may reach 3x+. Use display weights 300/350/400 (or 500-600 for sans-dominant `V3`/`V4`, and up to 700 on display/hero headings `--font-display` for bold expressiveness), body 400, UI 500, and emphasis 600. Keep left-aligned axes, 60ch-70ch measure, and `tabular-nums` on numeric data. Cap prose paragraphs at 2-3 sentences (`<= 60 words`) so copy reads with calm authority.
 - **Kanso (Typography as the primary graphic)**: do not add decorative illustrations, gradient blobs, floating 3D shapes, glassmorphism, or icon tiles above headings.
 - No unmotivated purple-to-blue gradient: avoid `#8b5cf6` to `#3b82f6` as a default hero.
 - No neon cyberpunk glow on B2B, admin, or data surfaces.
@@ -241,14 +241,7 @@ Handoff checklist:
 - A token rename with no migration path.
 - A component spec without states or acceptance criteria.
 
-## 9. YAGNI Token and Prop Diet
-
-- Emit at most 20-25 semantic tokens for a standalone app.
-- No unused tokens or 10-step color ramps with no callers.
-- Add component tokens only when a state transition cannot be expressed with semantic tokens.
-- Native primitives first: `dialog`, `details`/`summary`, `input type="date"`, native `select` for 7 or fewer options, CSS Grid/Flex, and `@container` before custom JS or a UI library.
-- Rule of Three: keep markup inline until the same visual and behavioral pattern repeats at least 3 times.
-- Compound components over boolean props. More than three boolean mode props is a smell.
+## 9. Anti-Rationalization
 
 | Rationalization | Reality |
 | :--- | :--- |
@@ -256,14 +249,3 @@ Handoff checklist:
 | Wrap each metric in a shadowed card with an icon badge. | Nested cards and decorative icons reduce the data-ink ratio. Use whitespace and type hierarchy. |
 | Build a reusable component with 10 configuration props for future flexibility. | Premature abstraction violates the Rule of Three. Write concrete inline code until the pattern repeats. |
 | Skip empty, error, and focus states to keep the code minimal. | Minimalism removes decoration, never usability scaffolding, state honesty, or accessibility. |
-
-## 10. Static Minimalism Gate
-
-- [ ] Every declared token has an active caller.
-- [ ] No raw hex, rgb, or arbitrary pixel value outside the token files.
-- [ ] No bordered or shadowed card inside another.
-- [ ] No wrapper chain longer than three layout-neutral divs.
-- [ ] Destructive actions use `--intent-danger`.
-- [ ] At most one primary-filled CTA per view.
-- [ ] At most three boolean mode props per component.
-- [ ] At most 2 primary font families plus one monospace data face; 5 product sizes or 9 editorial report roles.
