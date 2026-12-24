@@ -233,6 +233,8 @@ def test_call_economy_rules_and_failure_modes():
     rules = RULES_FILE.read_text(encoding="utf-8")
     failure_modes = (REPO_DIR / "FAILURE_MODES.md").read_text(encoding="utf-8")
     keys = (
+        "TL;DR Block",
+        "Never delete user-owned files",
         "Call batching",
         "Quiet output",
         "Contract preservation",
@@ -242,6 +244,8 @@ def test_call_economy_rules_and_failure_modes():
     for key in keys:
         assert key in rules, f"rules/AGENTS.md is missing the '{key}' rule"
     for row in (
+        "TL;DR Block",
+        "Deletion guard",
         "Call batching",
         "Quiet output",
         "Requirement-vs-diff check",

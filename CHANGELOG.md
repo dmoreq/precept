@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.3] - 2026-12-24
+
 ### Added
 - **`precept_bench.cases verify`**: Checks locked hashes, checks that every case names a current skill, and prints case counts per suite. The README already documented this command.
+- **TL;DR Block (`rules/AGENTS.md` §1)**: Replies longer than about 5 lines open with a one-line outcome in the user's language. The response-language protocol removal on 2026-10-29 had also dropped the earlier TL;DR rule; an invariant test now guards it.
+- **Deletion guard (`rules/AGENTS.md` §4)**: Restored the ban on deleting user-owned files, project source, or final deliverables without an explicit request or confirmation. The `v5.0.0` compression had dropped it; an invariant test now guards it.
 
 ### Changed
 - **`benchmarks/PREREGISTRATION.md` for the `27`-skill catalog**: Updated in place as the single current protocol (Core 9, `756` AB + `215` routing `test` cases). It is a draft until its commit is tagged `prereg-v2`; the `28`-skill protocol and its cases stay available at tag `prereg-v1`.
