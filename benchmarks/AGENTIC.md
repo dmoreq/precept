@@ -237,6 +237,7 @@ Host: the Kaggle agent with `gpt-5.4-nano`, current skills. Cap: `$1` above the 
 - **No single section is the cause.** Unrelated text lowers opening too. Against the title-only control, sections 3 and 4 lower it further (`11` to `0` and `2`, Holm `p = 0.005` and `0.012`); this comparison was not planned. Taking section 3 out of the full rules did not help.
 - **An explicit reminder did not help either.** No wording change met the rule for a proposal, so none is proposed.
 - **Nano mostly stops exploring.** With all rules it used any tool in `9/34` prompts, against `32/34` without rules.
+- **Rules version**: these runs used the `13,849`-byte file. `v5.0.3` later added two rules (`14,173` bytes), which were not measured.
 - **Scope**: one small model in a minimal agent. In the pilot, Sonnet 5 opened the right skill in `21/27` prompts with all rules present, so this is not evidence that the rules block skills on stronger models. It does show that nano is a poor host for testing skill opening with a long system prompt.
 - **Spend**: `$0.98` of the `$1` cap, `0` failed runs.
 

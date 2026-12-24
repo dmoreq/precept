@@ -12,13 +12,13 @@
 
 > **Not shown to improve results yet.** Install it for shared conventions. In our one agent study, skills cost `1.65x` in tokens with no score gain. See [Empirical Effectiveness](#empirical-effectiveness).
 
-Precept is a portable rules kernel (`13.8 KB`) and `27`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
+Precept is a portable rules kernel (`14.2 KB`) and `27`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
 
 ## Try it in 30 seconds
 
 ```bash
 git clone https://github.com/dmoreq/precept && mkdir my-repo && cd my-repo
-../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (27 skills), nothing else
+../precept/setup.sh --project    # writes ./AGENTS.md (14 KB) + ./.agents/skills (27 skills), nothing else
 ```
 
 Open the folder in Codex, OpenCode, Pi, Zed, or ZCode, and ask which skills are available. To use one, describe the task or name the skill, for example "use python-testing".
@@ -131,7 +131,7 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 
 | What is in the repository | Value | Source |
 | :--- | :--- | :--- |
-| **Rules file size** | `13,849` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| **Rules file size** | `14,173` B (`96` lines, `-42.6%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
 | **Skill catalog** | `27` skills (`63` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
 | **Automated Invariants** | `78` repository pytest invariants + `58` benchmark tests + shell setup/package suites | [`tests/`](tests/), [`benchmarks/tests/`](benchmarks/tests/) |
 | **Benchmark protocol** | 4 arms with a placebo (`bare`, `agents`, `placebo`, `skill`). The protocol for the current catalog is a draft; its `test` split is locked and not run | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
@@ -166,7 +166,7 @@ The charts above put the skill in the prompt. This pilot lets the agent decide, 
 - **A long rules file can stop a small model from opening skills.** On `28` prompts it had already handled once without our rules, GPT-5.4 nano opened the expected skill in `13` without them and in `2` with them. No single section is the cause, and unrelated text lowers it too. Rules against no rules was not tested on stronger models.
 - **Skills did not raise task scores in this pilot, and cost `1.65x` in weighted tokens.** Codex scored `0.94` with and without skills on `7` tasks, which were too easy to show a gain. Skills did change format: required steps followed rose from `7/39` to `13/39` when the agent chose, and `17/39` with the skill in the prompt. Half or more of that is severity labels in reviews.
 - **Clearer descriptions helped on new prompts, but the shipped set was tested only on nano.** Six rewritten descriptions raised opening from `19/83` to `40/83` across three agents. Only four ship; two failed the keep rule. The shipped set opened the expected skill in `12/54` prompts on nano, against `2/54` before. The gain did not appear on the older `dev` prompts.
-- **Names and descriptions are always loaded.** They add about `8 KB` to every session, on top of the `13.8 KB` rules file.
+- **Names and descriptions are always loaded.** They add about `8 KB` to every session, on top of the `14.2 KB` rules file.
 - **The pilot found a real defect.** Codex could not load three skills because of a broken frontmatter fence since `v5.0.0`. This is fixed and tested.
 
 <p align="center">
@@ -185,7 +185,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 
 | Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
 | :--- | ---: | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`13.8 KB`)** | **Yes (`78` tests)** | **Yes (draft, `test` not run)** | **Yes (`setup.sh` + `package.sh`)** |
+| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`14.2 KB`)** | **Yes (`78` tests)** | **Yes (draft, `test` not run)** | **Yes (`setup.sh` + `package.sh`)** |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
@@ -201,7 +201,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 ```text
 precept/
 ├── rules/
-│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.8 KB)
+│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (14.2 KB)
 ├── skills/
 │   ├── algorithm-optimization/        # Systematic KPI & algorithm improvement loop (+ 4 references)
 │   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 1 reference)

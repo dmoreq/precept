@@ -8,7 +8,7 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 | Repository | Stars (API 2026-12-17) | License | Core Scope & Scale | Compressed Kernel (`< 18 KB`) | Automated Invariant Tests | Outcome Benchmark | Multi-Host & Air-Gapped Bundle |
 | :--- | ---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | MIT | `13.8 KB` micro-kernel (`95` lines) + `27` graph-linked skills (`63` refs, `4` scripts) | **Yes** (`13.8 KB`) | **Yes** (`78` pytest + shell + `58` bench tests) | Partial: 4 arms with a placebo; protocol is a draft, `test` not run, no gain shown in agent work | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
+| **Precept** | — | MIT | `14.2 KB` micro-kernel (`96` lines) + `27` graph-linked skills (`63` refs, `4` scripts) | **Yes** (`14.2 KB`) | **Yes** (`78` pytest + shell + `58` bench tests) | Partial: 4 arms with a placebo; protocol is a draft, `test` not run, no gain shown in agent work | **Yes** (`setup.sh` 7 hosts + `package.sh` zero-dep) |
 | [`nagisanzenin/nonhuman`](https://github.com/nagisanzenin/nonhuman) | `284` (API 2026-12-19) | MITNC-1.0 (since 2026-12-20) | One token-efficiency skill (`3.1 KB`) + agentic cost benchmark (`16` SWE-Bench Pro tasks, `6` models) | **Yes** (`3.1 KB`) | Benchmark-submission validation only | Yes: `18%` to `42%` lower token cost at equal or one more solved task than no skill (self-reported, one run per task, no placebo) | Claude Code, Codex, Antigravity, Gemini plugins + Cursor, Windsurf, Cline, Copilot, Kiro rule files |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | MIT | Agentic engineering methodology (`15` skills: TDD, debugging, worktrees) | No (plugin shims) | Yes (`tests/` sync, smoke, layout) | Behavioural eval lab on real agents ([`superpowers-evals`](https://github.com/prime-radiant-inc/superpowers-evals)); we found no published with/without result | Multi-host plugins (no air-gapped bash bundle) |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | MIT | Harness optimization ecosystem (`328` skills, hooks, instincts, agents) | No (broad catalog) | Yes (`tests/` hooks, config, integration) | No | Multi-host (Node/plugin ecosystem) |
@@ -24,8 +24,8 @@ Snapshot verified via GitHub API on **2026-12-17**. Every claim below is grounde
 
 ## 2. Five Technical Differentiators of Precept
 
-1. **Small Rules File (`13.8 KB`, Zero Restatement)**
-   Some hosts truncate oversized global rules files. In our tests a long system prompt also made GPT-5.4 nano open fewer skills; stronger models were not tested without the rules. Precept keeps `rules/AGENTS.md` at `13,849` bytes (`95` lines) — compressed `43.9%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
+1. **Small Rules File (`14.2 KB`, Zero Restatement)**
+   Some hosts truncate oversized global rules files. In our tests a long system prompt also made GPT-5.4 nano open fewer skills; stronger models were not tested without the rules. Precept keeps `rules/AGENTS.md` at `14,173` bytes (`96` lines) — compressed `42.6%` from `24.7 KB` — and forbids skills from restating kernel rules (`tests/test_invariants.py`).
 
 2. **4-Arm Placebo-Controlled Benchmark Design**
    Prompt packs rarely prove they outperform generic instruction padding of equal token length. `benchmarks/precept_bench/` evaluates every case across `bare`, `agents`, length-matched cross-cluster `placebo`, and `skill`, scored by a blinded cross-vendor judge (`google/gemini-3.6-flash`, `Cohen's kappa = 0.7711` against a second AI rater, not a person, on `n = 150`). The design is the difference, not the outcome: the confirmatory `test` split has not been run, and no study here shows better agent results.
