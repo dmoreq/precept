@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`visualize --ab-extra`**: It mixed a partly judged run into the chart totals.
 
 ### Fixed
+- **`precommit-initialization` gate scripts**: The three bash scripts used Makefile-style `$$` and did not parse. The write-path pattern had an unclosed group, so `grep` failed and the gate passed on every input; a `grep` error now exits `2`. `tests/test_embedded_scripts.py` parses and runs the embedded scripts.
+- **`html-report` print and dark theme**: Closed `<details>` stayed hidden in print; the scaffold now uses `::details-content` and the validator requires it. The scaffold hardcoded `data-theme="light"`, so the OS dark theme never applied. The attribute is now optional (absent follows the OS), the validator rejects unknown values, and the OS dark theme stays out of print.
+- **`flutter-pro` CI**: `flutter test --randomize-ordering-seed` does not exist and failed the job; the flag is `--test-randomize-ordering-seed`.
 - **Claude Code in the host harness**: The sandbox blocked `~/.claude`, so Claude Code refused every edit. It now passes the host check, and its model is pinned to `claude-sonnet-5-6`. A timeout now stops everything that an agent started, and Pi's progress events no longer fill the log.
 - **Undisclosed setup fault in earlier Codex runs (`benchmarks/AGENTIC.md`)**: The test command in the prompt failed in all `72` rules runs and in `48` of `84` skill sessions, because Codex picked a `python3` without `pytest`. The page now says so.
 - **Installer lost user rules (`setup.sh`)**: Text above the first `##` section is now kept under `## Custom Rules`; before, it was dropped. The installer says when it replaces Precept sections. New backups get the current date, so `clean-backups.sh` no longer treats them as expired. An unmanaged skill named `aw-first` is no longer deleted.

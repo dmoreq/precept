@@ -33,11 +33,13 @@ A generated report keeps **exactly one** preset token block and deletes the othe
 
 `data-preset` is the palette. Optional `data-layout` (`L1`–`L6`) and `data-voice` (`V1`–`V4`) record a mix from the **design-system** composition grammar. When either attribute is absent, use the canonical layout and voice in the table above. Do not add a second preset block to express a mix.
 
+Leave `data-theme` off `<html>`. An absent attribute follows the OS color scheme; the Theme control and the stored choice set `light` or `dark`. A hardcoded value disables the OS dark theme.
+
 ## 2. Document Skeleton (with Required Google Fonts Link)
 
 ```html
 <!DOCTYPE html>
-<html lang="en" data-preset="dossier" data-layout="L1" data-voice="V1" data-theme="light">
+<html lang="en" data-preset="dossier" data-layout="L1" data-voice="V1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -392,8 +394,8 @@ A generated report keeps **exactly one** preset token block and deletes the othe
   --container-max: 1120px;
 }
 
-/* Dark Theme Parity (Auto OS + Manual Toggle) */
-@media (prefers-color-scheme: dark) {
+/* Dark Theme Parity (Auto OS + Manual Toggle). `screen` keeps an OS dark theme out of print. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg-page: #141210;
     --bg-card: #1D1A17;
@@ -657,7 +659,8 @@ pre { overflow-x: auto; padding: 0.85rem; }
   body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt; line-height: 1.45; }
   .report-shell, main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
   .report-section { grid-template-columns: 1fr !important; padding: 1.25rem 0 !important; gap: 0.75rem !important; }
-  details:not([open]) > *:not(summary) { display: block !important; }
+  /* A closed <details> hides its body through ::details-content; `display` on the children does not reveal it. */
+  details:not([open])::details-content { content-visibility: visible; display: block; }
   section, .kpi, table, figure, details, .thesis-box { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; }
   h1, h2, h3 { break-after: avoid; }
   *, *::before, *::after { animation: none !important; transition: none !important; opacity: 1 !important; }
@@ -679,18 +682,28 @@ function storageSet(key, value) {
 }
 
 const themeButton = document.getElementById("theme-toggle");
+const osDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+// No data-theme means the page follows the OS; the toggle and the stored choice set it.
+function activeTheme() {
+  return root.dataset.theme || (osDark.matches ? "dark" : "light");
+}
+
+function syncThemeButton() {
+  themeButton?.setAttribute("aria-pressed", activeTheme() === "dark" ? "true" : "false");
+}
+
 themeButton?.addEventListener("click", () => {
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  const next = activeTheme() === "dark" ? "light" : "dark";
   root.dataset.theme = next;
-  themeButton.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+  syncThemeButton();
   storageSet("report-theme", next);
 });
 
 const storedTheme = storageGet("report-theme");
-if (storedTheme) {
-  root.dataset.theme = storedTheme;
-  themeButton?.setAttribute("aria-pressed", storedTheme === "dark" ? "true" : "false");
-}
+if (storedTheme === "light" || storedTheme === "dark") root.dataset.theme = storedTheme;
+syncThemeButton();
+osDark.addEventListener("change", syncThemeButton);
 
 function attachTableTools(table) {
   const rows = Array.from(table.tBodies[0].rows);

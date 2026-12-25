@@ -397,7 +397,7 @@ HTML_REPORT_FIXTURE = """<!DOCTYPE html>
 :root[data-theme="dark"] { --ink: #EDE8DF; }
 @media (prefers-color-scheme: dark) { :root { --ink: #EDE8DF; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none; } }
-@media print { details:not([open]) > * { display: block; } @page { margin: 16mm 14mm; } }
+@media print { details:not([open])::details-content { content-visibility: visible; display: block; } @page { margin: 16mm 14mm; } }
 .num { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 :focus-visible { outline: 2px solid #9E583B; }
 </style>
@@ -686,7 +686,7 @@ def test_html_report_validator_io_bounds(tmp_path):
 def test_html_report_validator_css_and_preset_parsing(tmp_path):
     """Comments, quoting, duplicates, and layout overrides must parse correctly."""
     commented_print = HTML_REPORT_FIXTURE.replace(
-        "@media print { details:not([open]) > * { display: block; } @page { margin: 16mm 14mm; } }",
+        "@media print { details:not([open])::details-content { content-visibility: visible; display: block; } @page { margin: 16mm 14mm; } }",
         "/* @media print */\n@page { margin: 16mm 14mm; }",
     )
     result = _run_html_report_validator(tmp_path, commented_print)
@@ -714,6 +714,76 @@ def test_html_report_validator_css_and_preset_parsing(tmp_path):
         "missing preset token block" in result.stdout
         or "missing token block for chosen preset" in result.stdout
     )
+
+
+def test_html_report_print_expands_closed_details(tmp_path):
+    """Print CSS must use ::details-content; `display` on the children leaves the body hidden."""
+    scaffold = (
+        SKILLS_DIR / "html-report" / "references" / "html-report-scaffold.md"
+    ).read_text(encoding="utf-8")
+    rule = "details:not([open])::details-content"
+    print_block = scaffold.split("@media print {", 1)[1].split("@page", 1)[0]
+    assert rule in print_block, "Scaffold print CSS does not expand closed details"
+    assert "details:not([open]) > *" not in scaffold, (
+        "Scaffold still carries the print rule that leaves closed details hidden"
+    )
+
+    with_details = HTML_REPORT_FIXTURE.replace(
+        "<h1>Report</h1>",
+        "<h1>Report</h1><details><summary>More</summary><p>Body</p></details>",
+    )
+    passed = _run_html_report_validator(tmp_path, with_details)
+    assert passed.returncode == 0, passed.stdout + passed.stderr
+
+    legacy = with_details.replace(
+        f"{rule} {{ content-visibility: visible; display: block; }}",
+        "details:not([open]) > * { display: block; }",
+    )
+    assert legacy != with_details
+    failed = _run_html_report_validator(tmp_path, legacy)
+    assert failed.returncode == 1, failed.stdout + failed.stderr
+    assert "does not expand closed details" in failed.stdout
+
+
+def test_html_report_theme_follows_os_by_default(tmp_path):
+    """An absent data-theme follows the OS; a hardcoded value made the OS dark theme unreachable."""
+    scaffold = (
+        SKILLS_DIR / "html-report" / "references" / "html-report-scaffold.md"
+    ).read_text(encoding="utf-8")
+    html_tag = re.search(r"<html\b[^>]*>", scaffold)
+    assert html_tag, "Scaffold has no <html> tag"
+    assert "data-theme" not in html_tag.group(0), (
+        "Scaffold <html> hardcodes data-theme, which disables the OS dark theme"
+    )
+    assert ':root:not([data-theme="light"])' in scaffold
+    assert "osDark.matches" in scaffold, (
+        "Theme toggle must resolve the active theme when data-theme is absent"
+    )
+
+    absent = HTML_REPORT_FIXTURE.replace(' data-theme="light">', ">", 1)
+    assert absent != HTML_REPORT_FIXTURE
+    passed = _run_html_report_validator(tmp_path, absent)
+    assert passed.returncode == 0, passed.stdout + passed.stderr
+
+    unknown = HTML_REPORT_FIXTURE.replace(' data-theme="light">', ' data-theme="auto">', 1)
+    failed = _run_html_report_validator(tmp_path, unknown)
+    assert failed.returncode == 1, failed.stdout + failed.stderr
+    assert "data-theme must be absent" in failed.stdout
+
+
+def test_flutter_ci_uses_existing_test_flags():
+    """`flutter test` only has --test-randomize-ordering-seed; the unprefixed flag fails the job."""
+    for path in sorted((SKILLS_DIR / "flutter-pro").rglob("*")):
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"(?<!test-)randomize-ordering-seed", text), (
+            f"{path} uses a flag that `flutter test` does not have"
+        )
+    ci = (
+        SKILLS_DIR / "flutter-pro" / "references" / "github-actions-ci.yml"
+    ).read_text(encoding="utf-8")
+    assert "--test-randomize-ordering-seed=random" in ci
 
 
 def test_html_report_validator_accepts_composition_axes(tmp_path):
