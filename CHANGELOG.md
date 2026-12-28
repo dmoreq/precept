@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.4] - 2026-12-28
+
 ### Added
+- **Tech & Approach Selection Gate (`rules/AGENTS.md` §2) & `tech-research` tracks**: Requires evaluating `>= 3` structurally distinct, viable options across `Tech`, `Academic`, or `Hybrid` tracks before adding external dependencies, choosing unestablished algorithms/approaches, or replacing stack components (keeping `Architecture Ownership` unranked for open product/system-architecture trade-offs). Adds `skills/tech-research/references/academic-literature-lookup.md`, Hard-Constraint Pass/Fail Gate, reversal triggers, reversibility-tiered decision authority, and invariant test `test_tech_approach_selection_gate_and_research_tracks`.
 - **Claude Code study (`hosts --study claude-easy`, `claude-hard`, `host_trigger`)**: On `14` coding tasks, rules plus skills cost `1.31x` (`1.18` to `1.45`) and solved no extra task (`28/28` in every arm); no coding run opened a skill. On `53` short prompts, Claude Code opened the expected skill in `20/26` and an unneeded one in `2/27`.
 - **Harder coding tasks (`benchmarks/hard_tasks/`)**: `6` tasks on one shop app, with hidden tests, reference solutions, and `34` plausible mistakes that the tests must catch. Without Precept, Codex solved `5/6`, Claude Code `6/6`, and Pi `6/6` in a pilot (`hosts --study hard-pilot`), so the set is still too easy to show a gain.
 - **Study of a smaller install (`hosts --study slim`)**: Rules without the skill dispatch map plus `4` skills, against the full install, on Codex. Both solved `8/8`; cost `0.99x` (`0.92` to `1.07`), so no saving is shown and the smaller install is not shipped.
@@ -23,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`visualize --ab-extra`**: It mixed a partly judged run into the chart totals.
 
 ### Fixed
+- **Benchmark HTML report print CSS & kernel byte cap (`benchmarks/precept_bench/visualize.py`, `ablations.py`)**: Updated `@media print` to expand closed `<details>` via `details:not([open])::details-content` (matching `check_html_report.py`), and raised `KERNEL_BYTE_CAP` from `14,336` B to `15,360` B (`15.0 KiB`) to accommodate the new selection gate.
 - **`precommit-initialization` gate scripts**: The three bash scripts used Makefile-style `$$` and did not parse. The write-path pattern had an unclosed group, so `grep` failed and the gate passed on every input; a `grep` error now exits `2`. `tests/test_embedded_scripts.py` parses and runs the embedded scripts.
 - **`html-report` print and dark theme**: Closed `<details>` stayed hidden in print; the scaffold now uses `::details-content` and the validator requires it. The scaffold hardcoded `data-theme="light"`, so the OS dark theme never applied. The attribute is now optional (absent follows the OS), the validator rejects unknown values, and the OS dark theme stays out of print.
 - **`flutter-pro` CI**: `flutter test --randomize-ordering-seed` does not exist and failed the job; the flag is `--test-randomize-ordering-seed`.
