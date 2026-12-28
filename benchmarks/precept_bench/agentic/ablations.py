@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-KERNEL_BYTE_CAP = 14_336  # 14.0 KiB ceiling for rules/AGENTS.md with ablations applied.
+KERNEL_BYTE_CAP = 15_360  # 15.0 KiB ceiling for rules/AGENTS.md with ablations applied.
 
 
 @dataclass(frozen=True, slots=True)

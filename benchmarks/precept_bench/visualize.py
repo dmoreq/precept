@@ -750,7 +750,7 @@ def build_html_explorer(
 @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ transition: none !important; animation: none !important; }} }}
 @media print {{
   .no-print {{ display: none !important; }}
-  details:not([open]) > * {{ display: block; }}
+  details:not([open])::details-content {{ content-visibility: visible; display: block; }}
   @page {{ margin: 16mm 14mm; }}
 }}
 * {{ box-sizing: border-box; }}
@@ -973,7 +973,7 @@ def build_blinded_html(records: list[dict[str, Any]], expected_total: int | None
         ":root[data-theme=\"light\"] { --bg:#F7F4EE; } :root[data-theme=\"dark\"] { --bg:#151412; } "
         "@media (prefers-color-scheme: dark) { :root { --bg:#151412; } } "
         "@media (prefers-reduced-motion: reduce) { * { animation:none; } } "
-        "@media print { details:not([open]) > * { display:block; } @page { margin:16mm 14mm; } } "
+        "@media print { details:not([open])::details-content { content-visibility:visible; display:block; } @page { margin:16mm 14mm; } } "
         ".num { font-variant-numeric: tabular-nums; font-optical-sizing: auto; } "
         ":focus-visible { outline: 2px solid #9E583B; }</style>\n"
         "</head>\n<body>\n<h1>Blinded Benchmark Progress</h1>\n"
