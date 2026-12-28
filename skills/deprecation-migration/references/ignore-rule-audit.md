@@ -42,7 +42,17 @@ mechanism, never by how generic it looks.
     stages a multi-MB database on the next tool run.
   - A subdirectory's own ignore file may repeat a root rule. Keep the root rule
     anyway when a checkout opens at the root; that is the case the root rule
-    covers.
+    covers. List nested files with
+    `find . -name .gitignore -not -path './.git/*' -not -path '*/node_modules/*'`,
+    and run `git check-ignore -v <path>` to see which file and line won.
+- **Use `--no-index` with `--stdin` for tracked files.** `git check-ignore -q` in a
+  loop reports hits for ignored paths only; it cannot show that a rule hides a
+  tracked file.
+- **Confirm the directory name a tool writes.** `.pyre/` and `.pytype/` are template
+  residue when the project runs `.pyright/`.
+- **Never ignore a source directory to quiet `git status`.** The rule does nothing on
+  tracked files. Untracking with `git rm -r --cached` is a deletion: audit it against
+  a clean `git archive HEAD` clone first.
 - **Anchor intentional directories.** `/.tmp/` scopes to the repo root;
   unanchored `.tmp/` also matches a nested `src/.tmp/`. Anchor the ones you mean
   to be root-only, and check with the baseline in step 1.

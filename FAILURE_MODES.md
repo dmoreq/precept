@@ -10,6 +10,8 @@ Each call-economy rule in `rules/AGENTS.md` removes work, so each can break a co
 | Quiet output: `-q`, `tail`, `head` | The decisive failing line is cut off | "never cut the decisive failing line" |
 | Requirement-vs-diff check | An unmet requirement ships because the check was skipped | Check each requirement against the diff before the final reply, at no extra call |
 | Contract preservation | Terse code renames fields or drops a case the spec names | "keep exact names, keys, error strings, and every case the spec names" |
+| TL;DR Block: long replies open with the outcome | The summary overstates the body or hides a failed or skipped step; short replies gain filler | The line states the outcome only; replies of about 5 lines or fewer omit it; `Payload integrity` keeps negations |
+| Deletion guard: no unconfirmed deletes | The agent stops to confirm files it created itself, or leaves requested deletions undone | Covers user-owned files, source, and deliverables only; an explicit request counts as consent; temp files and expired backups are exempt |
 | Scoped direct-read bypass (`1–2` short files `<= 800` lines) | Model generalizes direct reads to skip `engram-first` on indexed repos or when caller/reuse lookups are needed (`0/24` `eg` probes, `1/24` `.engram` checks on unindexed `notesvc`) | Scoped explicitly to `with no caller/reuse lookup needed (and never skipping Compliance Gate checks when .engram/index.db exists)` |
 
 ## Candidate rules not adopted
@@ -18,6 +20,9 @@ Each call-economy rule in `rules/AGENTS.md` removes work, so each can break a co
 | :--- | :--- | :--- |
 | Formal math objective in the prompt | `nonhuman` measured `+15.6%` total cost and `12/16` vs `13/16` resolved on DeepSeek V4.1 Flash-1214 | `nagisanzenin/nonhuman`, `results/ablation_v13_math/RESULT.md` |
 | Proactive mid-run restart or compaction | `nonhuman` measured `+26.9%` net cost, `4/5` runs worse | `nagisanzenin/nonhuman`, `results/ablation_clean_restart/RESULT.md` |
+| "Use when ... even for one assert" description for `python-testing` | Opening rose `1/11` to `5/11` on fresh prompts, but one prompt newly opened `python-pro`, which the keep rule does not allow | `benchmarks/AGENTIC.md`, Skill Evaluation Pilot |
+| "Skills First" section at the end of `rules/AGENTS.md` | No gain on `gpt-5.4-nano`: `1/28` against `0/28` | `benchmarks/AGENTIC.md`, rules follow-up |
+| The same description pattern for `code-minimalism` | No gain: `4/12` before and after | `benchmarks/AGENTIC.md`, Skill Evaluation Pilot |
 | Reply capped at 3 lines | Conflicts with `Adaptive Brevity` and the `eg` call disclosure rule | precept decision |
 | At most 1 test per task | Conflicts with the regression-guard step in `debugging-and-error-recovery` | precept decision |
 | Loop-redirect after 2 identical failures (with targeted read/print) | Dev single-turn screening (`gpt-5.4-nano`, `gemini-3.6-flash` judge): Routing `73.2%` (`< 74.6%` `v5.0.0` baseline), AB `-5.12 pp` vs `HEAD` (`77.1%` vs `82.2%`), `engram-first` `-16.7 pp` vs bare (`eg-039` `1.00->0.00`, `eg-040` switched `eg_callers` -> `read_file`); 2/2 independent peer reviewers rejected | precept dev screening (2026-12-20); `arXiv:2610.22732v1` §2.2 (72% successful runs repeat errors) |

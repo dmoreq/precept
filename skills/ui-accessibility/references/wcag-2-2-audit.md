@@ -90,30 +90,7 @@ A conformance claim is valid only for the scope actually tested. State untested 
 - `aria-labelledby` pointing to a missing or duplicate ID.
 - Positive `tabindex` values that break natural order.
 
-## 5. Optional Runtime Commands
-
-Use only if the project already has the tools. Do not install dependencies without approval.
-
-```bash
-# Playwright end-to-end checks, if configured
-npx playwright test
-
-# axe-core scan, if available
-npx axe <url>
-
-# Static HTML checks with axe CLI, if installed
-npx @axe-core/cli <url>
-```
-
-In the browser console, for reflow:
-
-```js
-document.documentElement.scrollWidth > window.innerWidth
-```
-
-If the tools are absent, state that the runtime check was not executed. Do not imply a browser audit occurred.
-
-## 6. Severity
+## 5. Severity
 
 | Severity | Definition | Release effect |
 | :--- | :--- | :--- |
@@ -122,7 +99,7 @@ If the tools are absent, state that the runtime check was not executed. Do not i
 | Suggestion | Better semantics or usability with no conformance failure | Schedule |
 | Nit | Minor polish | Optional |
 
-## 7. Audit Report Template
+## 6. Audit Report Template
 
 Save as `docs/reports/YYYY-MM-DD_a11y-audit_<topic>.md`.
 
@@ -175,23 +152,14 @@ Save as `docs/reports/YYYY-MM-DD_a11y-audit_<topic>.md`.
 - Blocking findings:
 ```
 
-## 8. Gate Rules
+## 7. Gate Rules
 
 - `Pass` requires zero Critical and zero Important findings, or an explicit accepted risk with an owner and expiry.
 - `Fail` blocks delivery. The report must list the blocking findings.
 - A `Not tested` criterion is not a pass. State it in the summary.
 - Re-run the affected checks after a fix and record the new revision.
 
-## 9. False Minimalism
-
-Minimalism removes decoration, never access. Fail the audit when any of these are missing:
-
-- Clickability signifiers: fill contrast, border definition, cursor pointer, hover/active feedback.
-- A visible `:focus-visible` ring in every theme.
-- Labels, helper text, and error association.
-- Empty, loading, error, disabled, and overflow states.
-- A 24x24px minimum target.
-- 4.5:1 body text and 3.0:1 UI boundary contrast in every state.
+## 8. False Minimalism Evidence
 
 ### State-Aware Contrast
 
@@ -213,5 +181,3 @@ Minimalism removes decoration, never access. Fail the audit when any of these ar
 | Use color alone for status because it is simpler. | WCAG 1.4.1 requires a second signal: text, icon, or pattern. |
 | Hide controls until hover to reduce visual noise. | Keyboard and touch users cannot discover or operate them. |
 | Treat an untested route as a pass. | `Not tested` is not `Pass`; report the gap. |
-
-**Lazy, Not Negligent**: YAGNI never cuts WCAG 2.2 AA, the 8 states, validation, or target size.

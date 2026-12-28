@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.4] - 2026-12-28
+
+### Added
+- **Tech & Approach Selection Gate (`rules/AGENTS.md` §2) & `tech-research` tracks**: Requires evaluating `>= 3` structurally distinct, viable options across `Tech`, `Academic`, or `Hybrid` tracks before adding external dependencies, choosing unestablished algorithms/approaches, or replacing stack components (keeping `Architecture Ownership` unranked for open product/system-architecture trade-offs). Adds `skills/tech-research/references/academic-literature-lookup.md`, Hard-Constraint Pass/Fail Gate, reversal triggers, reversibility-tiered decision authority, and invariant test `test_tech_approach_selection_gate_and_research_tracks`.
+- **Claude Code study (`hosts --study claude-easy`, `claude-hard`, `host_trigger`)**: On `14` coding tasks, rules plus skills cost `1.31x` (`1.18` to `1.45`) and solved no extra task (`28/28` in every arm); no coding run opened a skill. On `53` short prompts, Claude Code opened the expected skill in `20/26` and an unneeded one in `2/27`.
+- **Harder coding tasks (`benchmarks/hard_tasks/`)**: `6` tasks on one shop app, with hidden tests, reference solutions, and `34` plausible mistakes that the tests must catch. Without Precept, Codex solved `5/6`, Claude Code `6/6`, and Pi `6/6` in a pilot (`hosts --study hard-pilot`), so the set is still too easy to show a gain.
+- **Study of a smaller install (`hosts --study slim`)**: Rules without the skill dispatch map plus `4` skills, against the full install, on Codex. Both solved `8/8`; cost `0.99x` (`0.92` to `1.07`), so no saving is shown and the smaller install is not shipped.
+- **Study of one rule line (`hosts --study small-task`)**: "Open no skill for a small change" stopped Codex from opening skills on small tasks (`8/8` to `0/8`) and kept them for reviews and debugging (`4/4`). Cost `0.95x` (`0.87` to `1.03`), so no saving is shown and the line is not shipped.
+- **Host comparison (`precept_bench.agentic.hosts`)**: Runs the same `8` coding tasks with no rules, rules, and rules + skills on installed agents. On Codex, Antigravity, Pi, and OpenCode, rules + skills cost `1.14x` to `1.51x` in weighted tokens and solved no extra task (`31/32` against `32/32`). Three of the four agents never opened a skill. Claude Code did not pass the host check. The tasks are too easy to judge quality.
+- **Skill evaluation pilot (`precept_bench.agentic.skill_eval`)**: Measures which `SKILL.md` an agent opens, whether it follows it, and whether results improve, on Codex CLI and a read-only Kaggle agent. Includes `7` graded tasks, `60` fresh prompts, spend caps, and a chart. Results and limits are in `benchmarks/AGENTIC.md`.
+- **Rules follow-up (`skill_eval trigger --rules-parts`, `--rules-file`)**: Tests which rules text stops `gpt-5.4-nano` from opening skills. No single section is the cause; `rules/AGENTS.md` is unchanged.
+
+### Changed
+- **Skill descriptions**: `code-review`, `debugging-and-error-recovery`, `flutter-pro`, and `python-pro` now start with the situation and cover snippets and quick questions. Two similar edits (`code-minimalism`, `python-testing`) failed the keep rule and were reverted.
+
+### Removed
+- **`visualize --ab-extra`**: It mixed a partly judged run into the chart totals.
+
+### Fixed
+- **Benchmark HTML report print CSS & kernel byte cap (`benchmarks/precept_bench/visualize.py`, `ablations.py`)**: Updated `@media print` to expand closed `<details>` via `details:not([open])::details-content` (matching `check_html_report.py`), and raised `KERNEL_BYTE_CAP` from `14,336` B to `15,360` B (`15.0 KiB`) to accommodate the new selection gate.
+- **`precommit-initialization` gate scripts**: The three bash scripts used Makefile-style `$$` and did not parse. The write-path pattern had an unclosed group, so `grep` failed and the gate passed on every input; a `grep` error now exits `2`. `tests/test_embedded_scripts.py` parses and runs the embedded scripts.
+- **`html-report` print and dark theme**: Closed `<details>` stayed hidden in print; the scaffold now uses `::details-content` and the validator requires it. The scaffold hardcoded `data-theme="light"`, so the OS dark theme never applied. The attribute is now optional (absent follows the OS), the validator rejects unknown values, and the OS dark theme stays out of print.
+- **`flutter-pro` CI**: `flutter test --randomize-ordering-seed` does not exist and failed the job; the flag is `--test-randomize-ordering-seed`.
+- **Claude Code in the host harness**: The sandbox blocked `~/.claude`, so Claude Code refused every edit. It now passes the host check, and its model is pinned to `claude-sonnet-5-6`. A timeout now stops everything that an agent started, and Pi's progress events no longer fill the log.
+- **Undisclosed setup fault in earlier Codex runs (`benchmarks/AGENTIC.md`)**: The test command in the prompt failed in all `72` rules runs and in `48` of `84` skill sessions, because Codex picked a `python3` without `pytest`. The page now says so.
+- **Installer lost user rules (`setup.sh`)**: Text above the first `##` section is now kept under `## Custom Rules`; before, it was dropped. The installer says when it replaces Precept sections. New backups get the current date, so `clean-backups.sh` no longer treats them as expired. An unmanaged skill named `aw-first` is no longer deleted.
+- **Claude Code quick start (`README.md`)**: `--project` installs to `.agents/skills`, which Claude Code does not read. The page now points to `--host claude`, and says that the `code-review` skill replaces the built-in `/code-review`.
+- **`flutter-pro`**: Two lint names had wrong capitals and two lints were deprecated. The router example decoded a parameter twice, a failed optimistic update was not undone, `Isolate.run` does not work on web, and the test harness missed a Riverpod 3 import. The CI file now has the code generation and obfuscated release steps that the skill promised.
+- **`rust-pro`**: PyO3 0.26 renamed `allow_threads` to `detach`. The skill now says which `clippy` settings turn on the complexity and nesting checks.
+- **Power claim (`benchmarks/PREREGISTRATION.md`)**: `80%` power at `58` items ignored the Holm correction. The draft now gives power for two measured or assumed spreads.
+- **Missing results**: `README.md` now reports the `n=20` rules checks, the harm margin without retired skills, the shipped description set (`12/54` on nano), and what was never measured. `AGENTIC.md` discloses a routing gate that `hybrid-read-scoped` failed. `COMPARISON.md` corrects the `nonhuman` license and the `superpowers` evaluation entry.
+- **Wrong and mismatched benchmark claims**: `README.md`, `COMPARISON.md`, and `PREREGISTRATION.md` said that the shorter rules file eliminated regressions. The check compared unequal sets of cases; on matched cases two of three skills are still lower. The README now says that better results are not proven, and gives intervals and the results without retired skills.
+- **Benchmark charts**: All `v4.5.3` figures now come from one fully judged run, so charts and tables agree (`+3.37 pp`, not `+5.57 pp`). Retired skills are marked `OLD`, and the judge's second rater is labelled as an AI model, not `Human`.
+- **`precept_bench.probe`**: `--help` no longer starts paid calls. The probe is a dry run unless `--execute` is given.
+- **Skills that Codex could not load**: `dashboard-design`, `design-system`, and `ux-critic` had `---` on the same line as `date_added` since `v5.0.0`. Reinstall with `./setup.sh` to get the fix. `tests/test_skills_schema.py` now requires the closing fence on its own line.
+
+## [5.0.3] - 2026-12-24
+
+### Added
+- **`precept_bench.cases verify`**: Checks locked hashes, checks that every case names a current skill, and prints case counts per suite. The README already documented this command.
+- **TL;DR Block (`rules/AGENTS.md` §1)**: Replies longer than about 5 lines open with a one-line outcome in the user's language. The response-language protocol removal on 2026-10-29 had also dropped the earlier TL;DR rule; an invariant test now guards it.
+- **Deletion guard (`rules/AGENTS.md` §4)**: Restored the ban on deleting user-owned files, project source, or final deliverables without an explicit request or confirmation. The `v5.0.0` compression had dropped it; an invariant test now guards it.
+
+### Changed
+- **`benchmarks/PREREGISTRATION.md` for the `27`-skill catalog**: Updated in place as the single current protocol (Core 9, `756` AB + `215` routing `test` cases). It is a draft until its commit is tagged `prereg-v2`; the `28`-skill protocol and its cases stay available at tag `prereg-v1`.
+
+### Removed
+- **Dead benchmark code**: The unused `tool_trace` case kind and `tool_call_equals` check, `visualize --ab-v5-check`, inline judging in `run_skill_arm_case` (`precept_bench.judge` owns it), the duplicate `score_det` field, and unread `AblationSpec` metadata.
+- **Duplicate skill guidance**: `code-minimalism/references/gitignore-optimization.md` merged into `deprecation-migration/references/ignore-rule-audit.md`, and checklists or tables that repeated their own `SKILL.md` in nine reference files (`64 -> 63` references).
+- **Duplicate tests**: Two invariant tests and repeated assertions already covered elsewhere (`80 -> 78` repository tests). `tests/test_skills_schema.py` now requires PyYAML, which CI already installs.
+- **`legacy` benchmark split (`benchmarks/cases/dev/legacy/`)**: `4` pilot files for the `44`-skill catalog. `precept_bench.smoke` now uses two locked `dev` cases (`cr-033`, `cr-r-002`).
+- **`precept_bench.split_cases`**: One-time `prereg-v1` splitter whose input directory no longer exists; a rerun would overwrite locked case files.
+- **`GATE_NONINFERIORITY_MARGIN`**: Unused duplicate of the `noninferiority()` default margin.
+
+### Fixed
+- **Contradictory skill guidance**: `html-report` documents all `13` presets its validator accepts, `spec-driven-design` states `4` or `7` lenses everywhere, `precommit-initialization` stacks share one Ruff version and baseline hook set, `design-system` display weights and `dashboard-design` KPI counts match across files, and the `flutter-pro` Riverpod example uses the 3.x API.
+- **Benchmark harness after the `engram-first` migration**: `run --suite ab` no longer fails with `FileNotFoundError`. Removed the `engram-first` case files and three routing cases that expected a skill outside this repository, and regenerated `placebo_map.yaml`. Unknown skills now stop a run before any model call.
+- **Stale lock entries**: `cases lock` drops entries whose file no longer exists (`34` were left from the `44 -> 28` consolidation).
+
 ## [5.0.2] - 2026-12-23
 
 ### Removed
@@ -24,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [5.0.1] - 2026-12-21
 
 ### Added
-- **Call-economy kernel rules (`rules/AGENTS.md`)**: `Call batching`, `Quiet output`, `Contract preservation`, requirement-vs-diff check in `Verify-and-Stop Invariant`, and the empirically validated scoped direct-read bypass (`hybrid-read-scoped`, `1–2` known short files `<= 800` lines with no caller/reuse lookup needed, preserving Compliance Gate checks when `.engram/index.db` exists). Micro-kernel grows from `13,145` to `13,918` bytes (`13.9 KB`, `96` lines, `< 18 KB` host cap unchanged).
+- **Call-economy kernel rules (`rules/AGENTS.md`)**: `Call batching`, `Quiet output`, `Contract preservation`, requirement-vs-diff check in `Verify-and-Stop Invariant`, and the provisionally kept scoped direct-read bypass (`hybrid-read-scoped`, `1–2` known short files `<= 800` lines with no caller/reuse lookup needed, preserving Compliance Gate checks when `.engram/index.db` exists). Micro-kernel grows from `13,145` to `13,918` bytes (`13.9 KB`, `96` lines, `< 18 KB` host cap unchanged).
 - **Scoped bypass in `engram-first` (`skills/engram-first/SKILL.md`)**: Documented the direct-read bypass matching `rules/AGENTS.md` §3 while keeping Compliance Gate checks mandatory on indexed repositories.
 - **`FAILURE_MODES.md`**: Rule, failure mode, and guard table for all call-economy rules (including `Scoped direct-read bypass`) plus measured rejection ledger (`loop-redirect`, hard 2-strike loop-break, unscoped `minimal-hybrid`, `caveman mode`, `term-lag`, `minimal-only`); enforced by `test_call_economy_rules_and_failure_modes`.
 - **Agentic cost harness (`benchmarks/precept_bench/agentic/`, `benchmarks/AGENTIC.md`)**: Paired multi-call agent runs on a SHA-256-pinned `notesvc` fixture with `--runner {claude,codex}` (isolated `HOME` and `CODEX_HOME`), `--order interleaved` slot rotation, in-memory single-variable `ablations.py`, mechanism telemetry (`post_last_edit_calls`, `repeated_error_signatures`, `reread_same_file_calls`, `loc_added`, `cost_1h_cache`), G1–G5 gates with `--json`, and `--ablation`/`--agents-md`/`--arms` flags on the single-turn runner (`34` benchmark tests).
@@ -51,7 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Merged `data-storytelling` into `technical-reporting` (`references/stakeholder-narrative.md`).
   - Merged `rust-async-patterns` and `pyo3-maturin` into `rust-pro` (`references/async-tokio.md`, `references/pyo3-maturin.md`).
   - Consolidated all 8 Dart/Flutter skills into `flutter-pro` with all 8 modules in `references/`.
-- **Global Rules Compression (`rules/AGENTS.md`)**: Compressed from 24,695 bytes to 13,145 bytes (13.1 KB, below Antigravity's ~23.9 KB truncation cap) while preserving all quantitative thresholds, safety gates, and negations, and expanded Section 5 into a 28-skill Kernel Dispatch Map.
+- **Global Rules Compression (`rules/AGENTS.md`)**: Compressed from 24,695 bytes to 13,145 bytes (13.1 KB, below Antigravity's ~23.9 KB truncation cap) and expanded Section 5 into a 28-skill Kernel Dispatch Map. *Correction (2026-12-24)*: this entry used to say that all safety gates were kept. The compression dropped the ban on deleting user-owned files.
 - **Skill Sync & Quality Fixes**:
   - Synced `engram-first` with the live Pillar 0–3 + Stop-and-Answer Budget policy and removed broken relative doc links.
   - Added Adaptive Depth output formatting to `code-review` (`SKILL.md`).

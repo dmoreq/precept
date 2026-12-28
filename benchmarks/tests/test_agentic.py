@@ -4,13 +4,26 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 from pathlib import Path
 
 import pytest
 
+from precept_bench.agentic import skill_eval, skill_tasks
 from precept_bench.agentic.grade import grade_run, parse_hidden_output, task_solved
+from precept_bench.agentic.kaggle_runner import build_tools
 from precept_bench.agentic.prep import arm_label, load_kernel, prep_run
 from precept_bench.agentic.report import compare, format_report, load_runs
+from precept_bench.agentic.skill_eval import (
+    Budget,
+    BudgetReached,
+    masked_checks,
+    run_trigger,
+    trigger_metrics,
+    utility_schedule,
+)
+from precept_bench.agentic.skill_tasks import ARMS, TASKS_DIR, score_run
+from precept_bench.agentic.skill_tasks import load_tasks as load_skill_tasks
 from precept_bench.agentic.usage import DEFAULT_WEIGHTS, parse_stream
 from precept_bench.prompts import BARE_SYSTEM_PROMPT
 
@@ -400,3 +413,189 @@ def test_codex_runner_command_env_and_execute(tmp_path, monkeypatch):
     usage = runner.execute_run(run_dir, runner="codex")
     assert usage["runner"] == "codex" and usage["input"] == 40 and usage["cache_read"] == 60
     assert "started_at_utc" in usage and "duration_s" in usage
+
+
+def _codex_line(command: str, item_id: str = "i1", exit_code: int = 0) -> str:
+    return json.dumps({"type": "item.completed", "item": {
+        "id": item_id, "type": "command_execution", "command": command, "exit_code": exit_code}})
+
+
+def test_parse_stream_records_opened_skills_for_both_hosts():
+    codex = parse_stream([
+        _codex_line("cat .agents/skills/code-review/SKILL.md", "a"),
+        _codex_line("cat .agents/skills/code-review/references/x.md .agents/skills/rust-pro/SKILL.md", "b"),
+        _codex_line("cat .agents/skills/code-review/SKILL.md", "c"),
+    ])
+    assert codex.skills_opened == ["code-review", "rust-pro"]
+    claude = parse_stream([json.dumps({"type": "assistant", "message": {"id": "m", "content": [
+        {"type": "tool_use", "id": "t1", "name": "Read", "input": {"file_path": "/w/.claude/skills/ux-critic/SKILL.md"}},
+        {"type": "tool_use", "id": "t2", "name": "Grep", "input": {"path": "/w/.claude/skills/rust-pro/SKILL.md"}},
+    ]}})])
+    assert claude.skills_opened == ["ux-critic"]
+
+
+def test_trigger_metrics_separate_missed_wrong_and_false_opens():
+    def row(expected, *opened):
+        return {"expected": expected, "skills_opened": list(opened)}
+
+    result = trigger_metrics([
+        row("a", "a"), row("a", "b", "a"), row("a", "b"), row("a"), row("none"), row("none", "b"),
+        {**row("a"), "error": "boom"},
+    ])
+    counts = {key: (result[key]["k"], result[key]["n"]) for key in
+              ("recall", "first_open_correct", "wrong", "missed", "false_trigger")}
+    assert counts == {"recall": (2, 4), "first_open_correct": (1, 4), "wrong": (1, 4),
+                      "missed": (1, 4), "false_trigger": (1, 2)}
+    assert result["confusion"] == [["a", "b", 1]]
+
+
+def test_budget_limits_hold_across_instances(tmp_path):
+    log = tmp_path / "budget.jsonl"
+    first = Budget(log, codex_cap=2, kaggle_cap=0.10)
+    second = Budget(log, codex_cap=2, kaggle_cap=0.10)
+    first.start_codex("x")
+    second.start_codex("y")
+    with pytest.raises(BudgetReached):
+        first.start_codex("z")
+    first.hold_kaggle(0.06)
+    with pytest.raises(BudgetReached):
+        second.hold_kaggle(0.06)
+    first.settle_kaggle(0.06, 0.05, "x")
+    with pytest.raises(BudgetReached):
+        second.hold_kaggle(0.06)
+
+
+def test_run_trigger_removes_neighbour_retries_errors_and_resumes(tmp_path):
+    seen = []
+
+    def call(case, workspace):
+        seen.append(sorted(p.name for p in (workspace / ".agents" / "skills").iterdir()))
+        if len(seen) == 1:
+            raise RuntimeError("proxy down")
+        return {"skills_opened": ["rust-pro"], "cost_usd": 0.01}
+
+    skills = tmp_path / "skills"
+    for name in ("rust-pro", "python-pro"):
+        (skills / name).mkdir(parents=True)
+        (skills / name / "SKILL.md").write_text("---\nname: x\n---\n")
+    case = {"case_id": "c1", "skill": "rust-pro", "type": "positive", "expected_skill": "rust-pro", "prompt": "p"}
+    budget = Budget(tmp_path / "b.jsonl")
+
+    def go():
+        return run_trigger("kaggle", "lab", [case], call, budget, skills_dir=skills,
+                           exclude={"rust-pro": ["python-pro"]}, out_root=tmp_path / "out")
+
+    assert go()[0]["error"].startswith("RuntimeError")
+    assert go()[0]["skills_opened"] == ["rust-pro"]
+    assert go()[0]["error"] is None
+    assert seen == [["rust-pro"], ["rust-pro"]]
+
+
+def test_kaggle_tools_stay_in_workspace_and_record_opens(tmp_path):
+    root = tmp_path / "w"
+    skill = root / ".agents" / "skills" / "rust-pro"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("alpha\nbeta\n")
+    (tmp_path / "secret.txt").write_text("no")
+    opened: list[str] = []
+    read_file, list_files, search_text = build_tools(root, opened)
+    assert list_files(".agents/skills") == "rust-pro"
+    assert search_text("beta", ".") == ".agents/skills/rust-pro/SKILL.md:2: beta"
+    assert opened == []
+    assert read_file(".agents/skills/rust-pro/SKILL.md").startswith("alpha")
+    assert opened == ["rust-pro"]
+    with pytest.raises(ValueError):
+        read_file("../secret.txt")
+
+
+def test_utility_schedule_rotates_every_arm_through_every_slot():
+    plan = utility_schedule(["t1", "t2"], runs=4)
+    assert len(plan) == len(set(plan)) == 32
+    first_slots = [plan[i][1] for i in range(0, 32, 4)]
+    assert {arm: first_slots.count(arm) for arm in set(first_slots)} == dict.fromkeys(ARMS, 2)
+
+
+def test_every_utility_task_scores_untouched_work_low_and_has_valid_fixtures(tmp_path):
+    for task_id, task in load_skill_tasks().items():
+        source = (TASKS_DIR / task_id / "app" / task["module"]).read_text()
+        hidden = TASKS_DIR / task_id / "hidden"
+        if task["kind"] == "mutants":
+            assert all(old in source and old != new for old, new in json.loads((hidden / "mutants.json").read_text()))
+        if task["kind"] == "review":
+            assert all(source.count(d["snippet"]) == 1 for d in json.loads((hidden / "defects.json").read_text()))
+        if task["kind"] == "hidden_tests":
+            solved = tmp_path / task_id / "app"
+            solved.mkdir(parents=True)
+            shutil.copy(TASKS_DIR / task_id / "solution" / task["module"], solved)
+            assert score_run(solved.parent, task)["score"] == 1.0
+        run_dir = tmp_path / f"{task_id}-raw"
+        shutil.copytree(TASKS_DIR / task_id / "app", run_dir / "app")
+        assert score_run(run_dir, task)["score"] < 0.35
+
+
+def test_review_score_penalizes_extra_findings(tmp_path):
+    task = load_skill_tasks()["cr-orders"]
+    (tmp_path / "findings.json").write_text(json.dumps([
+        {"line": 16, "summary": "SQL injection through status"}, {"line": 58, "summary": "unrelated"}]))
+    result = score_run(tmp_path, task)
+    assert (result["found"], result["extra"]) == (["sql-injection"], 1)
+    assert result["score"] == pytest.approx(2 / 7)
+
+
+def test_masked_checks_drop_what_the_no_skill_arm_already_does():
+    def row(arm, **checks):
+        base = dict.fromkeys(("severity-labels", "location", "failure-scenario", "correction", "read-only", "no-emoji"), False)
+        return {"arm": arm, "skill": "code-review", "checks": {**base, **checks}}
+
+    masked = masked_checks([row("none", location=True), row("none", location=True), row("none"),
+                            row("forced", correction=True)])
+    assert masked["code-review"] == {"location"}
+
+
+def test_failed_read_counts_only_skills_that_were_printed():
+    item = {"id": "i1", "type": "command_execution", "exit_code": 1,
+            "command": "cat .agents/skills/gone/SKILL.md .agents/skills/rust-pro/SKILL.md",
+            "aggregated_output": "cat: gone: No such file\n---\nname: rust-pro\n"}
+    usage = parse_stream([json.dumps({"type": "item.completed", "item": item})])
+    assert usage.skills_opened == ["rust-pro"]
+
+
+def test_hidden_tests_score_zero_when_the_module_hangs_or_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(skill_tasks, "TEST_TIMEOUT_S", 3)
+    task = {"id": "t", "module": "m.py"}
+    hidden = tmp_path / "tasks" / "t" / "hidden"
+    hidden.mkdir(parents=True)
+    (hidden / "test_hidden.py").write_text("import m\n\ndef test_a():\n    m.run()\n")
+    app = tmp_path / "app"
+    app.mkdir()
+    assert skill_tasks.score_hidden_tests(app, task, tmp_path / "tasks")["error"] == "FileNotFoundError"
+    (app / "m.py").write_text("def run():\n    while True:\n        pass\n")
+    assert skill_tasks.score_hidden_tests(app, task, tmp_path / "tasks")["error"] == "TimeoutExpired"
+
+
+def test_label_refuses_another_setup(tmp_path):
+    skill_eval.claim_label(tmp_path / "lab", {"model": "a"})
+    skill_eval.claim_label(tmp_path / "lab", {"model": "a"})
+    with pytest.raises(ValueError, match="another setup"):
+        skill_eval.claim_label(tmp_path / "lab", {"model": "b"})
+
+
+def test_compare_versions_uses_only_runs_that_both_finished():
+    def row(case, expected, *opened):
+        return {"case_id": case, "run": 1, "expected": expected, "skills_opened": list(opened)}
+
+    old = [row("1", "a"), row("2", "a", "a"), row("3", "none"), row("4", "a", "a")]
+    new = [row("1", "a", "a"), row("2", "a", "b"), row("3", "none", "a")]
+    result = skill_eval.compare_versions(list(zip(*skill_eval.paired_records(old, new), strict=True)))
+    assert (result["pairs"], result["old"], result["new"]) == (2, 1, 1)
+    assert (result["gains"], result["losses"], result["wrong_or_false"]) == (1, 1, [0, 2])
+    assert result["per_skill_old_new_n"] == {"a": [1, 1, 2]}
+
+
+def test_rules_text_keeps_only_the_named_sections(tmp_path):
+    rules = tmp_path / "AGENTS.md"
+    rules.write_text("# T\n\n## 1. A\na\n\n## 2. B\nb\n\n## 3. C\nc\n", encoding="utf-8")
+    assert skill_eval.rules_text((), rules) == rules.read_text(encoding="utf-8")
+    assert skill_eval.rules_text(("3", "1"), rules) == "# T\n\n## 1. A\na\n\n## 3. C\nc\n"
+    with pytest.raises(ValueError, match="9"):
+        skill_eval.rules_text(("9",), rules)

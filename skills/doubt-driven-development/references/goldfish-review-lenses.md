@@ -208,14 +208,3 @@ Save the consolidated report as `docs/reports/YYYY-MM-DD_goldfish-review_<topic>
 | :--- | :--- | :--- |
 | <id> | PROPOSE FIX / CONTEST / ESCALATE / DECLINE | <file and symbol, clause, or command output> |
 ```
-
-## Reconciliation Rules
-
-- `PROPOSE FIX`: the finding is valid. Record the exact edit.
-- `CONTEST`: cite checkable evidence. A design intention without a readable artifact is not evidence.
-- `ESCALATE`: the proof lives outside every readable artifact. Ask the owner.
-- `DECLINE`: the finding is a Nit with no worthwhile fix. Record it.
-- Never downgrade a severity while contesting.
-- Never contest a comprehension gap.
-- Re-read the artifact after fixes and before the next audit.
-- Stop when the spec/design review bound in `rules/AGENTS.md` §1 is reached, or when residual risk is explicitly accepted.

@@ -10,6 +10,11 @@ MANIFEST_NAME=".precept-managed"
 LEGACY_MANIFEST_NAMES=(".agent-grimoire-managed" ".agent-skills-managed")
 # Sections this repo used to ship; installs remove them instead of keeping them as custom.
 RETIRED_RULE_HEADINGS=("## 5. Reporting & Visual Assets")
+# Opening lines this repo used to ship above the first section.
+RETIRED_RULE_INTRO="These rules apply to every workspace. Stack-specific conventions live in the
+repository's \`AGENTS.md\`, not here.
+repository (\`.agents/rules/\`, \`GEMINI.md\`, \`AGENTS.md\`), not here."
+CUSTOM_RULES_HEADING="## Custom Rules"
 
 SCOPE="user"          # user | project
 MODE="copy"           # copy | link
@@ -23,12 +28,6 @@ WITH_RUST=true        # include Rust skill (rust-pro) by default
 WITH_FLUTTER=true     # include Flutter/Dart skill (flutter-pro) by default
 CHECK_TOOLS=false     # opt-in CLI tool status check
 INSTALL_TOOLS=false   # opt-in CLI tool installation
-
-# Rust skill controlled by --with-rust / --without-rust
-RUST_SKILLS=("rust-pro")
-
-# Flutter/Dart skill controlled by --with-flutter / --without-flutter
-FLUTTER_SKILLS=("flutter-pro")
 
 # Claude Code builds HTML reports natively; html-report only adds tokens and time there.
 CLAUDE_SKIPPED_SKILLS=("html-report")
@@ -73,10 +72,6 @@ log() { printf '%s\n' "$*"; }
 
 have_cmd() { command -v "$1" >/dev/null 2>&1; }
 
-detected_antigravity() {
-    [[ -d "$HOME/.gemini" ]] || have_cmd agy || have_cmd gemini || have_cmd antigravity
-}
-
 detected_claude() {
     [[ -d "$HOME/.claude" ]] || have_cmd claude
 }
@@ -101,31 +96,12 @@ detected_zcode() {
     [[ -d "$HOME/.zcode" ]] || [[ -d "/Applications/ZCode.app" ]]
 }
 
-is_rust_skill() {
-    local name="$1"
-    for r in "${RUST_SKILLS[@]}"; do
-        [[ "$name" == "$r" ]] && return 0
-    done
-    return 1
-}
-
-is_flutter_skill() {
-    local name="$1"
-    for f in "${FLUTTER_SKILLS[@]}"; do
-        [[ "$name" == "$f" ]] && return 0
-    done
-    return 1
-}
-
 should_skip_skill() {
-    local name="$1"
-    if ! $WITH_RUST && is_rust_skill "$name"; then
-        return 0
-    fi
-    if ! $WITH_FLUTTER && is_flutter_skill "$name"; then
-        return 0
-    fi
-    return 1
+    case "$1" in
+        rust-pro)    ! $WITH_RUST ;;
+        flutter-pro) ! $WITH_FLUTTER ;;
+        *)           return 1 ;;
+    esac
 }
 
 host_wanted() {
@@ -210,13 +186,20 @@ is_managed_copy() {
     [[ -f "$dest_skill/SKILL.md" ]] && cmp -s "$skill/SKILL.md" "$dest_skill/SKILL.md"
 }
 
+# Drop manifests written under earlier project names once their entries are migrated.
+remove_legacy_manifests() {
+    local dest="$1" manifest_name
+    for manifest_name in "${LEGACY_MANIFEST_NAMES[@]}"; do
+        rm -f -- "$dest/$manifest_name"
+    done
+}
+
 # Remove this repo's skill names from a dest (keeps unrelated user skills).
 prune_our_skills() {
     local dest="$1"
     [[ -d "$dest" ]] || return 0
     assert_not_source_tree "$dest"
     local manifest="$dest/$MANIFEST_NAME"
-    local legacy_name
     local skill name dest_skill
     for skill in "$SKILLS_DIR"/*; do
         [[ -d "$skill" ]] || continue
@@ -236,12 +219,9 @@ prune_our_skills() {
     if ! $DRY_RUN; then
         local tmp="$manifest.tmp.$$"
         : > "$tmp"
-        local source_manifest
-        local manifests=("$manifest")
-        for legacy_name in "${LEGACY_MANIFEST_NAMES[@]}"; do
-            manifests+=("$dest/$legacy_name")
-        done
-        for source_manifest in "${manifests[@]}"; do
+        local manifest_name source_manifest
+        for manifest_name in "$MANIFEST_NAME" "${LEGACY_MANIFEST_NAMES[@]}"; do
+            source_manifest="$dest/$manifest_name"
             [[ -f "$source_manifest" ]] || continue
             while IFS= read -r name; do
                 [[ -e "$dest/$name" || -L "$dest/$name" ]] && printf '%s\n' "$name" >> "$tmp"
@@ -249,9 +229,7 @@ prune_our_skills() {
         done
         sort -u "$tmp" -o "$tmp"
         mv -f "$tmp" "$manifest"
-        for legacy_name in "${LEGACY_MANIFEST_NAMES[@]}"; do
-            rm -f -- "$dest/$legacy_name"
-        done
+        remove_legacy_manifests "$dest"
     fi
 }
 
@@ -266,19 +244,15 @@ sync_skills() {
         mkdir -p "$dest"
     fi
     local manifest="$dest/$MANIFEST_NAME"
-    local legacy_name
     local manifest_tmp="$dest/$MANIFEST_NAME.tmp.$$"
     if ! $DRY_RUN; then
         : > "$manifest_tmp"
     fi
 
     # Prune any previously managed skill that no longer exists in this repo (e.g. renamed aw-first)
-    local old_manifest old_name
-    local all_manifests=("$manifest")
-    for legacy_name in "${LEGACY_MANIFEST_NAMES[@]}"; do
-        all_manifests+=("$dest/$legacy_name")
-    done
-    for old_manifest in "${all_manifests[@]}"; do
+    local manifest_name old_manifest old_name
+    for manifest_name in "$MANIFEST_NAME" "${LEGACY_MANIFEST_NAMES[@]}"; do
+        old_manifest="$dest/$manifest_name"
         [[ -f "$old_manifest" ]] || continue
         while IFS= read -r old_name; do
             [[ -n "$old_name" ]] || continue
@@ -292,17 +266,6 @@ sync_skills() {
                 fi
             fi
         done < "$old_manifest"
-    done
-
-    # Explicitly remove legacy renamed skills
-    for legacy_skill in "aw-first"; do
-        if [[ -e "$dest/$legacy_skill" || -L "$dest/$legacy_skill" ]]; then
-            if $DRY_RUN; then
-                log "  prune legacy renamed skill $legacy_skill from $dest"
-            else
-                rm -rf -- "$dest/$legacy_skill"
-            fi
-        fi
     done
 
     local skill name dest_skill stage
@@ -350,10 +313,41 @@ sync_skills() {
     if ! $DRY_RUN; then
         sort -u "$manifest_tmp" -o "$manifest_tmp"
         mv -f "$manifest_tmp" "$manifest"
-        for legacy_name in "${LEGACY_MANIFEST_NAMES[@]}"; do
-            rm -f -- "$dest/$legacy_name"
-        done
+        remove_legacy_manifests "$dest"
     fi
+}
+
+# Print the user's own rules from an installed file: text above the first "## " heading
+# (moved under one custom heading, or the next install would read it as part of a Precept
+# section), then every "## " section Precept does not ship.
+# Arguments: installed file, new rules, headings Precept no longer ships.
+extract_custom_rules() {
+    local target="$1" src="$2"
+    shift 2
+    local shipped
+    shipped="$(mktemp "${target}.seen.XXXXXX")"
+    {
+        printf '%s\n' "$RETIRED_RULE_INTRO"
+        cat "$src"
+        printf '\n'
+        printf '%s\n' "$@"
+    } > "$shipped"
+    # Compare headings without their "(...)" suffix: it carries counts that change
+    # between releases, and an exact match would keep the old section as custom.
+    awk -v custom_heading="$CUSTOM_RULES_HEADING" '
+        function base(h) { sub(/[ \t]*\([^()]*\)[ \t]*$/, "", h); return h }
+        NR==FNR && /^## / { shipped_section = 1; seen[base($0)] = 1; next }
+        NR==FNR { if (!shipped_section) known[$0] = 1; next }
+        /^## / { in_section = 1; keep = !(base($0) in seen) }
+        !in_section {
+            if ($0 in known && $0 != "") next
+            if (!intro && $0 ~ /^[ \t]*$/) next
+            if (!intro) { print custom_heading; intro = 1 }
+            print
+            next
+        }
+        keep' "$shipped" "$target"
+    rm -f "$shipped"
 }
 
 install_rules_file() {
@@ -369,22 +363,7 @@ install_rules_file() {
     target="$(resolve_path "$dest")"
     local custom=""
     if [[ -f "$target" ]]; then
-        local seen_src
-        seen_src="$(mktemp "${target}.seen.XXXXXX")"
-        cat "$src" > "$seen_src"
-        printf '\n' >> "$seen_src"
-        local h
-        for h in "${RETIRED_RULE_HEADINGS[@]}" "$@"; do
-            printf '%s\n' "$h" >> "$seen_src"
-        done
-        # Compare headings without their "(...)" suffix: it carries counts that change
-        # between releases, and an exact match would keep the old section as custom.
-        custom="$(awk '
-            function base(h) { sub(/[ \t]*\([^()]*\)[ \t]*$/, "", h); return h }
-            NR==FNR { if ($0 ~ /^## /) seen[base($0)]=1; next }
-            /^## / { keep = !(base($0) in seen) }
-            keep' "$seen_src" "$target")"
-        rm -f "$seen_src"
+        custom="$(extract_custom_rules "$target" "$src" "${RETIRED_RULE_HEADINGS[@]}" "$@")"
     fi
     local tmp
     tmp="$(mktemp "${target}.tmp.XXXXXX")"
@@ -402,7 +381,10 @@ install_rules_file() {
     if [[ -f "$target" ]]; then
         local backup="$target.bak.$(date +%Y%m%d%H%M%S).$$"
         cp -p "$target" "$backup"
+        # cp -p keeps the old date, and clean-backups.sh would treat a new backup as expired.
+        touch "$backup"
         log "    backup -> $backup"
+        log "    note: Precept sections were replaced; text you added inside them is only in the backup"
     fi
     chmod 644 "$tmp"
     mv -f "$tmp" "$target"
@@ -631,8 +613,6 @@ else
         sync_skills "$HOME/.gemini/config/skills"
         sync_skills "$HOME/.gemini/antigravity-cli/skills"
         INSTALLED+=("antigravity|$HOME/.gemini/GEMINI.md|$HOME/.gemini/config/skills + ~/.gemini/antigravity-cli/skills")
-    elif [[ -z "$HOSTS_FILTER" ]]; then
-        log "==> [antigravity] skipped (no ~/.gemini, agy, or gemini; pass --force or --host antigravity)"
     fi
 
     if host_wanted claude; then

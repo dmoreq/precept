@@ -1,4 +1,4 @@
-"""Mine and sanitize 200 real-world user prompts (20 per Core 10 skill) from local agent logs."""
+"""Mine and sanitize real-world user prompts (20 per core skill) from local agent logs."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any
 
 import yaml
 
-from precept_bench.config import CASES_DIR, CORE_10_SKILLS, OUT_DIR
+from precept_bench.config import CASES_DIR, CORE_SKILLS, OUT_DIR
 
 EXCLUDED_CONVS = {
     "55a3aaf3-cbea-4cfd-90f9-56bbd1864633",
@@ -52,11 +52,6 @@ _DEFAULT_CRITERIA: dict[str, list[str]] = {
         "Directly addresses concrete defects, risks, or correctness in the provided artifact.",
         "Avoids speculative or false-positive claims without evidence.",
         "Keeps response structured and concise.",
-    ],
-    "engram-first": [
-        "Uses targeted code-index/symbol lookup strategy rather than broad full-file guessing.",
-        "Verifies exact locations or callers before making claims.",
-        "Stays concise and actionable.",
     ],
     "algorithm-optimization": [
         "Defines or requests measurable target KPIs and a regression guardrail slice.",
@@ -235,9 +230,9 @@ def mine_candidates(
     per_skill: int = 20,
     home: Path | None = None,
 ) -> dict[str, int]:
-    """Mine and sanitize up to `per_skill` real user prompts for each Core 10 skill."""
+    """Mine and sanitize up to `per_skill` real user prompts for each core skill."""
     home = home or Path.home()
-    target_set = set(CORE_10_SKILLS)
+    target_set = set(CORE_SKILLS)
     pools: dict[str, list[str]] = defaultdict(list)
 
     for src_map in (
@@ -250,7 +245,7 @@ def mine_candidates(
 
     cases: list[dict[str, Any]] = []
     counts: dict[str, int] = {}
-    for sk in CORE_10_SKILLS:
+    for sk in CORE_SKILLS:
         seen_hashes: set[str] = set()
         deduped: list[str] = []
         for prompt in pools[sk]:
@@ -308,7 +303,7 @@ def import_approved_cases(approved_yaml: Path, test_ab_dir: Path = CASES_DIR / "
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Mine sanitized real-world Core 10 cases or import approved ones.")
+    parser = argparse.ArgumentParser(description="Mine sanitized real-world core cases or import approved ones.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     m = sub.add_parser("mine")

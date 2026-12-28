@@ -28,6 +28,8 @@ PRESETS = (
 )
 LAYOUTS = ("L1", "L2", "L3", "L4", "L5", "L6")
 VOICES = ("V1", "V2", "V3", "V4")
+THEMES = ("light", "dark")
+DETAILS_PRINT_RULE = "details:not([open])::details-content"
 FONT_STYLE_HOST = "fonts.googleapis.com"
 FONT_FILE_HOST = "fonts.gstatic.com"
 CHART_HOST = "cdn.jsdelivr.net"
@@ -294,10 +296,6 @@ class ReportParser(HTMLParser):
                 return
             self.external_assets.append(f"<{tag} {attribute}=data:...>")
             return
-        parts = urlsplit(value)
-        if parts.scheme in {"http", "https"}:
-            self.external_assets.append(f"<{tag} {attribute}={value[:80]}>")
-            return
         self.external_assets.append(f"<{tag} {attribute}={value[:80]}>")
 
     def _read_id(self, attributes: dict[str, str]) -> None:
@@ -377,13 +375,17 @@ def _parser_failures(parser: ReportParser) -> list[str]:
     preset = parser.html_attrs.get("data-preset")
     if preset is None:
         preset = "dossier"
+    theme = parser.html_attrs.get("data-theme")
     checks = (
         (parser.doctype, "missing <!DOCTYPE html>"),
         (parser.meta_charset, 'missing <meta charset="utf-8">'),
         (parser.meta_viewport, "missing viewport meta with width=device-width"),
         (bool(parser.html_attrs.get("lang")), "missing <html lang>"),
         (preset in PRESETS, f"data-preset must be one of {PRESETS}, found '{preset}'"),
-        (bool(parser.html_attrs.get("data-theme")), "missing data-theme on <html>"),
+        (
+            theme in (None, *THEMES),
+            f"data-theme must be absent (follow the OS) or one of {THEMES}, found '{theme}'",
+        ),
         (parser.has_theme_toggle, 'missing id="theme-toggle" control'),
         (parser.has_font_stylesheet, "missing Google Fonts stylesheet link"),
         (parser.font_display_swap, "missing display=swap on the font stylesheet"),
@@ -460,7 +462,7 @@ def _text_failures(text: str, chosen_preset: str) -> list[str]:
         failures.append(f"multiple preset blocks: {sorted(counts)}")
     if chosen_preset and chosen_preset not in counts:
         failures.append(f"missing token block for chosen preset: {chosen_preset}")
-    for theme in ("light", "dark"):
+    for theme in THEMES:
         if not re.search(rf"data-theme\s*=\s*['\"]?{theme}['\"]?", clean, re.IGNORECASE):
             failures.append(f"missing theme selector: {theme}")
     if "cdn.tailwindcss.com" in lowered:
@@ -493,8 +495,11 @@ def validate(path: Path) -> list[str]:
     if preset is None:
         preset = "dossier"
     failures += _text_failures(text, preset)
-    if parser.has_details and "details:not([open])" not in text.lower():
-        failures.append("details present but print CSS does not expand closed details")
+    # Only ::details-content reveals a closed <details>; `display` on its children does not.
+    if parser.has_details and DETAILS_PRINT_RULE not in _strip_comments(text).lower():
+        failures.append(
+            f"details present but print CSS does not expand closed details: add {DETAILS_PRINT_RULE}"
+        )
     if parser.has_chart:
         failures += [
             f"chart interaction marker missing: {marker}"

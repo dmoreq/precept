@@ -106,7 +106,7 @@ final class Command1<T, A> extends Command<T> {
 
 ```dart
 import 'dart:convert';
-import 'dart:isolate';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 // Immutable Domain Model
@@ -159,14 +159,15 @@ final class RemoteArticleRepository implements ArticleRepository {
   Future<Result<List<Article>>> getArticles() async {
     try {
       final rawJson = await _apiService.fetchArticlesRaw();
-      // Parse in background isolate if payload can be large
-      final articles = await Isolate.run(() {
-        final decoded = jsonDecode(rawJson) as List<Object?>;
+      // Parse in a background isolate if the payload can be large. `compute` also works
+      // on web, where it runs on the current event loop; `Isolate.run` is not available there.
+      final articles = await compute((String raw) {
+        final decoded = jsonDecode(raw) as List<Object?>;
         return decoded
             .cast<Map<String, Object?>>()
             .map(Article.fromJson)
             .toList(growable: false);
-      });
+      }, rawJson);
       return Result.ok(articles);
     } catch (e) {
       return Result.error(NetworkFailure('Failed to load articles: $e'));

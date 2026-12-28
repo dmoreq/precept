@@ -1,6 +1,6 @@
 # Spec Templates and Standards
 
-Reference for `spec-driven-design`. It holds the six brainstorm lens cards, the dispatch contract, the document standards, and the spec template.
+Reference for `spec-driven-design`. It holds the seven brainstorm lens cards, one specialist card, the dispatch contract, the document standards, and the spec template.
 
 ## 1. Goldfish Dispatch Contract
 

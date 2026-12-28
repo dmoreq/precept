@@ -101,7 +101,7 @@ def scan_cases(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check benchmark cases for lexical/jargon leakage.")
-    parser.add_argument("--split", choices=["dev", "test", "legacy"], default="test")
+    parser.add_argument("--split", choices=["dev", "test"], default="test")
     parser.add_argument("--suite", choices=["ab", "routing", "all"], default="all")
     args = parser.parse_args(argv)
 

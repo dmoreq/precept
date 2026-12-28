@@ -7,7 +7,8 @@ description: >-
   Not for static standalone charts (data-visualization), design token systems (design-system), or heuristic UX critique (ux-critic).
 risk: safe
 source: "https://github.com/abdiraimov-otabek/dashboard-design-skill"
-date_added: "2026-11-08"---
+date_added: "2026-11-08"
+---
 
 # Dashboard Design Skill
 

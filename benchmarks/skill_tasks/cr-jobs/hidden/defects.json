@@ -1,0 +1,7 @@
+[
+ {"id": "duplicate-execution", "snippet": "if key not in self._cache:", "span": 3, "keywords": "concurr|race|twice|duplicate|in.?flight|share|both|simultan|multiple"},
+ {"id": "slot-leak", "snippet": "await self._slots.acquire()", "span": 9, "keywords": "releas|leak|semaphore|slot|permit|finally|deadlock"},
+ {"id": "swallows-cancel", "snippet": "except BaseException as error:", "span": 3, "keywords": "cancel|baseexception|keyboardinterrupt"},
+ {"id": "last-error-lost", "snippet": "for number in range(self.attempts):", "span": 12, "keywords": "none|re-?rais|swallow|last (error|exception)|never rais|silent|propagat"},
+ {"id": "completion-order", "snippet": "asyncio.as_completed(tasks)", "span": 3, "keywords": "order"}
+]

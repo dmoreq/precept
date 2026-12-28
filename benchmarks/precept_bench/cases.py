@@ -10,11 +10,12 @@ from typing import Any
 
 import yaml
 
+from precept_bench.catalog import load_catalog
 from precept_bench.config import CASES_DIR, LOCK_FILE
 
-VALID_KINDS = {"routing", "ab", "tool_trace"}
+VALID_KINDS = {"routing", "ab"}
 VALID_TYPES = {"positive", "near_miss", "negative_guard", "healthy_guard"}
-VALID_SPLITS = {"dev", "test", "legacy"}
+VALID_SPLITS = {"dev", "test"}
 
 
 def sha256_file(path: Path) -> str:
@@ -28,27 +29,13 @@ def discover_suite_files(
     skills: list[str] | None = None,
     cases_dir: Path = CASES_DIR,
 ) -> list[Path]:
-    """Return sorted YAML case files for suite ('routing'|'ab') and split ('dev'|'test'|'legacy')."""
+    """Return sorted YAML case files for suite ('routing'|'ab') and split ('dev'|'test')."""
     if split not in VALID_SPLITS:
         raise ValueError(f"Unknown split: {split}")
 
-    if split == "legacy":
-        if suite == "routing":
-            target = cases_dir / "dev" / "legacy" / "routing.yaml"
-            return [target] if target.is_file() else []
-        if suite == "ab":
-            pilot_dir = cases_dir / "dev" / "legacy" / "pilot"
-            files = sorted(pilot_dir.glob("*.yaml")) if pilot_dir.is_dir() else []
-        else:
-            raise ValueError(f"Unknown suite: {suite}")
-    else:
-        if suite not in ("routing", "ab"):
-            raise ValueError(f"Unknown suite: {suite}")
-        target_dir = cases_dir / split / suite
-        if not target_dir.is_dir():
-            return []
-        files = sorted(target_dir.glob("*.yaml"))
-
+    if suite not in ("routing", "ab"):
+        raise ValueError(f"Unknown suite: {suite}")
+    files = sorted((cases_dir / split / suite).glob("*.yaml"))
     if skills:
         skill_set = set(skills)
         files = [f for f in files if f.stem in skill_set]
@@ -56,10 +43,11 @@ def discover_suite_files(
 
 
 def write_lock(paths: list[Path], lock_file: Path = LOCK_FILE, base_dir: Path = CASES_DIR) -> dict[str, str]:
-    """Compute SHA-256 hashes for case files and write LOCK.json."""
+    """Compute SHA-256 hashes for case files and write LOCK.json, dropping entries whose file is gone."""
     existing: dict[str, str] = {}
     if lock_file.is_file():
-        existing = json.loads(lock_file.read_text(encoding="utf-8"))
+        recorded: dict[str, str] = json.loads(lock_file.read_text(encoding="utf-8"))
+        existing = {rel: digest for rel, digest in recorded.items() if (base_dir / rel).is_file()}
     for path in paths:
         rel = path.resolve().relative_to(base_dir.resolve()).as_posix()
         existing[rel] = sha256_file(path)
@@ -118,15 +106,44 @@ def load_cases(
     return cases
 
 
+def _case_skills(case: dict[str, Any]) -> set[str]:
+    """Return the skills a case depends on: its owner and its expected routing answer."""
+    return {str(case[key]) for key in ("skill", "expected_skill") if case.get(key)} - {"none"}
+
+
+def validate_case_skills(cases: list[dict[str, Any]], catalog: list[dict[str, str]]) -> None:
+    """Raise ValueError if any case names a skill missing from the catalog, so no call is spent on it."""
+    names = {item["name"] for item in catalog}
+    missing = sorted({skill for case in cases for skill in _case_skills(case) - names})
+    if missing:
+        raise ValueError(
+            f"Cases reference skills missing from the catalog: {missing}. "
+            "Restore the skill or remove those cases and rerun 'cases lock'."
+        )
+
+
+def verify_suites() -> None:
+    """Check hashes and catalog consistency of the dev and test suites, then print case counts."""
+    catalog = load_catalog()
+    for split in ("dev", "test"):
+        for suite in ("ab", "routing"):
+            cases = load_cases(discover_suite_files(suite, split=split))
+            validate_case_skills(cases, catalog)
+            print(f"{split}/{suite}: {len(cases)} cases")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Manage benchmark case locks.")
     sub = parser.add_subparsers(dest="command", required=True)
     lock_cmd = sub.add_parser("lock", help="Record SHA-256 hashes of approved case files.")
     lock_cmd.add_argument("--split", choices=["dev", "test", "all"], default="test")
     lock_cmd.add_argument("--suite", choices=["routing", "ab", "all"], default="all")
+    sub.add_parser("verify", help="Check locked hashes and that every case names a current skill.")
     args = parser.parse_args(argv)
 
-    if args.command == "lock":
+    if args.command == "verify":
+        verify_suites()
+    elif args.command == "lock":
         splits = ["dev", "test"] if args.split == "all" else [args.split]
         suites = ["routing", "ab"] if args.suite == "all" else [args.suite]
         files: list[Path] = []

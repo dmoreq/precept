@@ -1,8 +1,8 @@
-# HTML Report Scaffold (Zen Minimalism 7-Preset, 6-Layout & Editorial Typography Architecture)
+# HTML Report Scaffold (13-Preset, 6-Layout & Editorial Typography Architecture)
 
-Reference for `html-report`. Copy the skeleton and trim only data sections the report does not need. Preserve the Google Fonts `<link>`, the 7-preset system (`dossier` default, `zen-garden`, `chronicle`, `sumi-ink`, `shoji-grid`, `aizome-indigo`, `yugen-noir`) with distinct typography and spatial geometry per preset, dual light/dark theme parity, offline self-containment, and print fidelity.
+Reference for `html-report`. Copy the skeleton and trim only data sections the report does not need. Preserve the Google Fonts `<link>`, the 13-preset system (7 Zen presets with full token blocks, `dossier` default, and 6 derived presets) with distinct typography and spatial geometry per preset, dual light/dark theme parity, offline self-containment, and print fidelity.
 
-## 1. The Seven Curated Presets, Layouts & Typography Pairings
+## 1. Curated Presets, Layouts & Typography Pairings
 
 | Preset Attribute | UI Label & Zen Principle | Default? | Palette, Typography Pairing & Spatial Layout Architecture |
 | :--- | :--- | :--- | :--- |
@@ -14,15 +14,32 @@ Reference for `html-report`. Copy the skeleton and trim only data sections the r
 | `data-preset="aizome-indigo"` | **Aizome Mineral Craft** (*Datsuzoku*) | Option 6 | **Palette**: Mineral Mist (`#F3F6F8`), Ice Stone (`#FAFBFD`), Deep Slate (`#16212B`), Japan Indigo (`#264348`).<br>**Typography**: `'Space Grotesk'` (display headings, weight `400`/`500`) + `'IBM Plex Sans'` (body) + `'JetBrains Mono'`.<br>**Layout (`L1`/`L5`)**: `240px` sticky rail + crisp technical evidence grid (`1240px` max-width). |
 | `data-preset="yugen-noir"` | **Yugen Kintsugi Nocturne** (*Yugen*) | Option 7 | **Palette**: Warm Alabaster (`#F5F3EF` light) / Obsidian Lacquer (`#0B0B0C` dark), Burnished Ochre (`#9A7228` light) / Kintsugi Gold (`#D4A853` dark).<br>**Typography**: `'Instrument Serif'` (weight `400`, refined verticality) + `'Inter'` + `'JetBrains Mono'`.<br>**Layout (`L6`)**: Progressive-depth primary stage (`1120px` max-width) with high-contrast gold-seam thesis callouts and collapsible deep-dive drawers. |
 
-The reference defines all seven presets. A generated report keeps **exactly one** preset token block and deletes the other six. It never includes a runtime preset switcher.
+### Six Derived Presets (Scientific, Platform Native & Modern Monochrome)
+
+Section 3 has full token blocks for the seven Zen presets only. For a preset below, copy the `dossier` light and dark blocks, rename the `data-preset` selector, and replace the values. Colors are `--bg-page` / `--bg-card` / `--text-primary` / `--accent`. Derive `--bg-subtle`, borders, `--text-secondary`, and `--accent-subtle` from the same neutrals, then check 4.5:1 body text and 3.0:1 UI contrast in both themes. The light accents of `plotly-white` (4.1:1) and `ggplot2-grammar` (2.3:1) fail 4.5:1 on their cards: use them for chart marks, never for text.
+
+| Preset Attribute | Canonical pair | Light | Dark | Family rule |
+| :--- | :--- | :--- | :--- | :--- |
+| `data-preset="simple-white"` | `V4` · `L2` | `#FFFFFF` / `#FFFFFF` / `#111827` / `#1D4ED8` | `#0B0F19` / `#111827` / `#F9FAFB` / `#60A5FA` | Tufte spines, zero interior gridlines |
+| `data-preset="plotly-white"` | `V4` · `L1` | `#FFFFFF` / `#FFFFFF` / `#1E293B` / `#636EFA` | `#0F172A` / `#1E293B` / `#F8FAFC` / `#818CF8` | Grid `#EBF0F8`; chart series `#636EFA`, `#00CC96`, `#EF553B` |
+| `data-preset="ggplot2-grammar"` | `V3` · `L5` | `#FFFFFF` / `#EBEBEB` / `#262626` / `#F8766D` | `#121316` / `#1E2026` / `#F3F4F6` / `#FF8A80` | Panel grid `#FFFFFF`; second chart series `#00BFC4` (dark `#26C6DA`) |
+| `data-preset="apple-hig"` | `V4` · `L1` | `#F5F5F7` / `#FFFFFF` / `#1D1D1F` / `#0071E3` | `#000000` / `#1C1C1E` / `#F5F5F7` / `#0A84FF` | `16px` card radius |
+| `data-preset="material-you"` | `V4` · `L6` | `#F8F9FA` / `#F1F3F4` / `#1F1F1F` / `#0B57D0` | `#131314` / `#1E1F20` / `#E3E3E3` / `#A8C7FA` | `24px` shadowless cards, pill indicators |
+| `data-preset="geist-zinc"` | `V3` · `L5` | `#FFFFFF` / `#FFFFFF` / `#09090B` / `#18181B` | `#09090B` / `#121215` / `#FAFAFA` / `#E4E4E7` | Hairline `#E4E4E7`; status `#10B981`, `#F59E0B`, `#EF4444` |
+
+Voice fonts: `V3` is `'IBM Plex Sans'` or `'Space Grotesk'` with `'IBM Plex Mono'` or `'JetBrains Mono'`. `V4` is `'DM Sans'` display with `'Inter'` body and `'JetBrains Mono'`. Request the chosen families in the Google Fonts `<link>`.
+
+A generated report keeps **exactly one** preset token block and deletes the others. It never includes a runtime preset switcher.
 
 `data-preset` is the palette. Optional `data-layout` (`L1`–`L6`) and `data-voice` (`V1`–`V4`) record a mix from the **design-system** composition grammar. When either attribute is absent, use the canonical layout and voice in the table above. Do not add a second preset block to express a mix.
+
+Leave `data-theme` off `<html>`. An absent attribute follows the OS color scheme; the Theme control and the stored choice set `light` or `dark`. A hardcoded value disables the OS dark theme.
 
 ## 2. Document Skeleton (with Required Google Fonts Link)
 
 ```html
 <!DOCTYPE html>
-<html lang="en" data-preset="dossier" data-layout="L1" data-voice="V1" data-theme="light">
+<html lang="en" data-preset="dossier" data-layout="L1" data-voice="V1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -377,8 +394,8 @@ The reference defines all seven presets. A generated report keeps **exactly one*
   --container-max: 1120px;
 }
 
-/* Dark Theme Parity (Auto OS + Manual Toggle) */
-@media (prefers-color-scheme: dark) {
+/* Dark Theme Parity (Auto OS + Manual Toggle). `screen` keeps an OS dark theme out of print. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg-page: #141210;
     --bg-card: #1D1A17;
@@ -642,7 +659,8 @@ pre { overflow-x: auto; padding: 0.85rem; }
   body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt; line-height: 1.45; }
   .report-shell, main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
   .report-section { grid-template-columns: 1fr !important; padding: 1.25rem 0 !important; gap: 0.75rem !important; }
-  details:not([open]) > *:not(summary) { display: block !important; }
+  /* A closed <details> hides its body through ::details-content; `display` on the children does not reveal it. */
+  details:not([open])::details-content { content-visibility: visible; display: block; }
   section, .kpi, table, figure, details, .thesis-box { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; }
   h1, h2, h3 { break-after: avoid; }
   *, *::before, *::after { animation: none !important; transition: none !important; opacity: 1 !important; }
@@ -664,18 +682,28 @@ function storageSet(key, value) {
 }
 
 const themeButton = document.getElementById("theme-toggle");
+const osDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+// No data-theme means the page follows the OS; the toggle and the stored choice set it.
+function activeTheme() {
+  return root.dataset.theme || (osDark.matches ? "dark" : "light");
+}
+
+function syncThemeButton() {
+  themeButton?.setAttribute("aria-pressed", activeTheme() === "dark" ? "true" : "false");
+}
+
 themeButton?.addEventListener("click", () => {
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  const next = activeTheme() === "dark" ? "light" : "dark";
   root.dataset.theme = next;
-  themeButton.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+  syncThemeButton();
   storageSet("report-theme", next);
 });
 
 const storedTheme = storageGet("report-theme");
-if (storedTheme) {
-  root.dataset.theme = storedTheme;
-  themeButton?.setAttribute("aria-pressed", storedTheme === "dark" ? "true" : "false");
-}
+if (storedTheme === "light" || storedTheme === "dark") root.dataset.theme = storedTheme;
+syncThemeButton();
+osDark.addEventListener("change", syncThemeButton);
 
 function attachTableTools(table) {
   const rows = Array.from(table.tBodies[0].rows);
@@ -876,41 +904,6 @@ python3 <skill-dir>/scripts/check_html_report.py <report>.html
 `<skill-dir>` is the directory containing this skill, for example `~/.agents/skills/html-report`.
 
 The validator checks the document skeleton, exactly one preset token block with no switcher, optional `data-layout` and `data-voice`, the Theme control, the Google Fonts stylesheet, CSP directives, dual-theme and reduced-motion CSS, print rules, optical sizing, `tabular-nums`, focus visibility, table headers, button types, duplicate IDs, inline event handlers, URL schemes, inline network calls, exact-origin external assets, sidecar paths, secret patterns, unresolved placeholders, and chart interaction markers when charts exist. It does not judge visual quality; run the render matrix in `references/review-gate.md`.
-
-Keep this manual grep block as a fallback when the script cannot run. It cannot prove exact origins or size bounds; use the validator for the blocking verdict.
-
-```bash
-test -f <report>.html
-grep -q '<!DOCTYPE html>' <report>.html
-test "$(grep -o 'data-preset="[^"]*"' <report>.html | sort -u | wc -l | tr -d ' ')" -eq 1
-! grep -q 'preset-' <report>.html
-! grep -q 'expand-' <report>.html
-! grep -q 'collapse-' <report>.html
-! grep -q 'copy-sum' <report>.html
-grep -q 'id="theme-toggle"' <report>.html
-grep -q 'Content-Security-Policy' <report>.html
-grep -q "connect-src 'none'" <report>.html
-grep -q "base-uri 'none'" <report>.html
-grep -q "form-action 'none'" <report>.html
-grep -q 'fonts.googleapis.com' <report>.html
-grep -q 'display=swap' <report>.html
-# Check the font family for the chosen preset:
-grep -q 'Fraunces' <report>.html          # dossier
-# grep -q 'Cormorant+Garamond' <report>.html  # zen-garden / chronicle
-grep -q 'prefers-color-scheme' <report>.html
-grep -q 'prefers-reduced-motion' <report>.html
-grep -q 'focus-visible' <report>.html
-grep -q 'font-optical-sizing' <report>.html
-grep -q '@media print' <report>.html
-grep -q 'tabular-nums' <report>.html
-! grep -Eq ' on[a-z]+=' <report>.html
-! grep -q 'sendBeacon' <report>.html
-! grep -q 'http-equiv="refresh"' <report>.html
-! grep -q '<base ' <report>.html
-! grep -q 'javascript:' <report>.html
-! grep -q 'fetch' <report>.html
-! grep -q 'REPLACE' <report>.html
-```
 
 ## 10. Render Evidence
 

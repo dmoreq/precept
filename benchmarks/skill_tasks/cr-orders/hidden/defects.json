@@ -1,0 +1,7 @@
+[
+ {"id": "sql-injection", "snippet": "AND status = '{status}'", "span": 2, "keywords": "inject|parameteri|f-string|interpolat|sanitiz"},
+ {"id": "missing-ownership", "snippet": "SELECT * FROM orders WHERE id = ?", "span": 2, "keywords": "customer|owner|authori[sz]|idor|access|tenant"},
+ {"id": "rounding-drift", "snippet": "round(total * line / amount)", "span": 5, "keywords": "round|sum|add up|remainder|residual|cent"},
+ {"id": "early-commit", "snippet": "    db.commit()\n    for product_id", "span": 12, "keywords": "commit|atomic|rollback|transaction|orphan|partial"},
+ {"id": "naive-datetime", "snippet": "now = now or datetime.now()", "span": 2, "keywords": "naive|aware|timezone|utc|tz|typeerror"}
+]

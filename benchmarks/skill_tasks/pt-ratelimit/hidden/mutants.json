@@ -1,0 +1,21 @@
+[
+ ["if capacity < 1 or rate <= 0:", "if capacity < 0 or rate <= 0:"],
+ ["if capacity < 1 or rate <= 0:", "if capacity < 1 or rate < 0:"],
+ ["self._state.get(key, (float(self.capacity), now))", "self._state.get(key, (0.0, now))"],
+ ["self._state.get(key, (float(self.capacity), now))", "self._state.get(\"shared\", (float(self.capacity), now))"],
+ ["elapsed = max(0.0, now - seen)", "elapsed = now - seen"],
+ ["tokens = min(float(self.capacity), tokens + elapsed * self.rate)", "tokens = tokens + elapsed * self.rate"],
+ ["tokens + elapsed * self.rate)", "tokens + int(elapsed) * self.rate)"],
+ ["tokens + elapsed * self.rate)", "tokens + elapsed / self.rate)"],
+ ["        self._state[key] = (tokens, now)\n        return tokens", "        self._state[key] = (tokens, seen)\n        return tokens"],
+ ["raise ValueError(\"cost must be between 1 and capacity\")\n        tokens", "return False\n        tokens"],
+ ["if cost < 1 or cost > self.capacity:\n            raise ValueError(\"cost must be between 1 and capacity\")\n        tokens", "if cost < 1:\n            raise ValueError(\"cost must be between 1 and capacity\")\n        tokens"],
+ ["if tokens < cost:", "if tokens <= cost:"],
+ ["            return False\n        self._state", "            self._state[key] = (0.0, self._state[key][1])\n            return False\n        self._state"],
+ ["(tokens - cost, self._state[key][1])", "(tokens - 1, self._state[key][1])"],
+ ["return max(0.0, missing / self.rate)", "return missing / self.rate"],
+ ["return max(0.0, missing / self.rate)", "return max(0.0, missing * self.rate)"],
+ ["missing = cost - self._level(key)", "missing = 1 - self._level(key)"],
+ ["self._state.pop(key, None)", "self._state.pop(key)"],
+ ["self._state.pop(key, None)", "self._state.clear()"]
+]

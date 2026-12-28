@@ -29,7 +29,3 @@ Execute one decisive check, present proof, and stop without runaway loops.
 - Looping on a self-blocked operation (two identical refusals = deadlock; stop and hand the command to the user).
 - Publishing metrics from unhashed/non-reproducible derived artifacts or running `pytest` with leaked external `PYTHONPATH`.
 - Deleting the shell's current working directory (`getcwd` failure). Anchor scratch files under `.tmp/` or `.scratch/`.
-
-## 4. Subagent Chains
-- Load `references/subagent-verification.md` when coordinating implement -> review -> fix chains.
-- Load `references/definition-of-done.md` when distinguishing a standing Done bar from task acceptance criteria.

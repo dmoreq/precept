@@ -1,0 +1,123 @@
+diff --git a/shop/db.py b/shop/db.py
+index 7b2591f..9408b3c 100644
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -69,7 +69,18 @@ CREATE TABLE report_cache (
+ );
+ """
+ 
+-MIGRATIONS = [V1, V2]
++V3 = """
++CREATE TABLE refunds (
++    request_id TEXT PRIMARY KEY,
++    order_id   INTEGER NOT NULL REFERENCES orders(id),
++    lines      TEXT NOT NULL,
++    amount     INTEGER NOT NULL,
++    status     TEXT NOT NULL
++);
++CREATE INDEX idx_refunds_order ON refunds(order_id);
++"""
++
++MIGRATIONS = [V1, V2, V3]
+ 
+ 
+ class Database:
+@@ -102,7 +113,7 @@ class Database:
+     def transaction(self) -> Iterator[None]:
+         """Atomic block. A nested block joins the outer one."""
+         if self._depth == 0:
+-            self._conn.execute("BEGIN")
++            self._conn.execute("BEGIN IMMEDIATE")
+         self._depth += 1
+         try:
+             yield
+diff --git a/shop/refunds.py b/shop/refunds.py
+new file mode 100644
+index 0000000..33b4816
+--- /dev/null
++++ b/shop/refunds.py
+@@ -0,0 +1,84 @@
++"""Partial refunds of paid orders.
++
++Status: `pending` -> `done`. The row is stored before the gateway call, so that a repeated call can finish it with
++the same idempotency key. A declined refund is deleted: no money moved.
++"""
++
++from __future__ import annotations
++
++import json
++from typing import TYPE_CHECKING, Any
++
++from . import audit, orders, outbox, validation
++from .errors import Conflict
++from .gateway import Declined
++
++if TYPE_CHECKING:
++    from . import Shop
++
++
++def refund(
++    shop: Shop, order_id: int, lines: dict[str, int], request_id: str, actor: str = "support"
++) -> dict[str, Any]:
++    """Pay back some units of a paid order."""
++    validation.text(request_id, "request_id")
++    wanted = json.dumps(validation.quantities(lines), sort_keys=True)
++    row = _open_refund(shop, order_id, wanted, request_id)
++    if row["status"] == "pending":
++        if row["amount"] > 0:
++            try:
++                shop.gateway.refund(f"refund-{request_id}", orders.charge_key(order_id), row["amount"])
++            except Declined:
++                shop.db.execute("DELETE FROM refunds WHERE request_id = ? AND status = 'pending'", (request_id,))
++                raise
++        _finish(shop, row, actor)
++    return {"order_id": order_id, "request_id": request_id, "amount": row["amount"], "status": "done"}
++
++
++def _open_refund(shop: Shop, order_id: int, wanted: str, request_id: str) -> dict[str, Any]:
++    """Return the refund of this request, or reserve its units and amount."""
++    with shop.db.transaction():
++        order = orders.get_order(shop, order_id)
++        known = shop.db.one("SELECT * FROM refunds WHERE request_id = ?", (request_id,))
++        if known is not None:
++            if (known["order_id"], known["lines"]) != (order_id, wanted):
++                raise Conflict(f"request {request_id} was used for another refund")
++            return dict(known)
++        if order["status"] != "paid":
++            raise Conflict(f"order {order_id} is {order['status']}")
++        earlier = shop.db.all("SELECT lines, amount FROM refunds WHERE order_id = ?", (order_id,))
++        amount = _amount(order, json.loads(wanted), [dict(row) for row in earlier])
++        shop.db.execute(
++            "INSERT INTO refunds (request_id, order_id, lines, amount, status) VALUES (?, ?, ?, ?, 'pending')",
++            (request_id, order_id, wanted, amount),
++        )
++    return {"request_id": request_id, "order_id": order_id, "lines": wanted, "amount": amount, "status": "pending"}
++
++
++def _amount(order: dict[str, Any], wanted: dict[str, int], earlier: list[dict[str, Any]]) -> int:
++    """Share of all units returned so far, minus what earlier refunds already gave."""
++    returned = dict(wanted)
++    for row in earlier:
++        for sku, qty in json.loads(row["lines"]).items():
++            returned[sku] = returned.get(sku, 0) + qty
++    bought = {line["sku"]: line for line in order["lines"]}
++    for sku in wanted:
++        if sku not in bought or returned[sku] > bought[sku]["qty"]:
++            raise Conflict(f"not enough units of {sku} left to refund")
++    value = sum(bought[sku]["unit_price"] * qty for sku, qty in returned.items())
++    return order["total"] * value // order["subtotal"] - sum(row["amount"] for row in earlier)
++
++
++def _finish(shop: Shop, row: dict[str, Any], actor: str) -> None:
++    now = shop.clock()
++    with shop.db.transaction():
++        done = shop.db.execute(
++            "UPDATE refunds SET status = 'done' WHERE request_id = ? AND status = 'pending'", (row["request_id"],)
++        ).rowcount
++        if not done:  # another process finished the same request
++            return
++        for sku, qty in json.loads(row["lines"]).items():
++            shop.db.execute("UPDATE products SET stock = stock + ? WHERE sku = ?", (qty, sku))
++        detail = {key: row[key] for key in ("order_id", "request_id", "amount")}
++        audit.record(shop, actor, "order.refunded", detail, now)
++        outbox.add(shop, row["order_id"], "order.refunded", detail, now)

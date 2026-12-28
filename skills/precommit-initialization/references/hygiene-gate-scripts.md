@@ -14,16 +14,16 @@ Enforces:
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_ROOT="$$(cd "$$(dirname "$$0")/../.." && pwd)"
-cd "$$REPO_ROOT"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$REPO_ROOT"
 
 # Target files: accept arguments or scan tracked git files
-if [ "$$#" -gt 0 ]; then
-  FILES=("$$@")
+if [ "$#" -gt 0 ]; then
+  FILES=("$@")
 else
   FILES=()
   while IFS= read -r f; do
-    [ -n "$$f" ] && FILES+=("$$f")
+    [ -n "$f" ] && FILES+=("$f")
   done < <(git ls-files)
 fi
 
@@ -32,35 +32,35 @@ ERRORS=0
 # Regex pattern for private paths, emails, and credentials
 LEAK_PATTERNS='(/Users/|/home/[A-Za-z0-9._-]+/|/Workspace/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
 
-for f in "$${FILES[@]}"; do
-  [ -f "$$f" ] || continue
-  case "$$f" in
+for f in "${FILES[@]}"; do
+  [ -f "$f" ] || continue
+  case "$f" in
     docs/*|tests/fixtures/*|tests/scripts/hygiene_check.sh)
       continue
       ;;
   esac
 
-  matches=$$(grep -n -E "$$LEAK_PATTERNS" "$$f" || true)
-  if [ -n "$$matches" ]; then
-    echo "HYGIENE ERROR [private-leakage]: Forbidden private path or credential in $$f:" >&2
-    echo "$$matches" >&2
-    ERRORS=$$((ERRORS + 1))
+  matches=$(grep -n -E "$LEAK_PATTERNS" "$f" || true)
+  if [ -n "$matches" ]; then
+    echo "HYGIENE ERROR [private-leakage]: Forbidden private path or credential in $f:" >&2
+    echo "$matches" >&2
+    ERRORS=$((ERRORS + 1))
   fi
 
   # Check source file length limit (500 LOC)
-  case "$$f" in
+  case "$f" in
     src/*.rs|*.py)
-      lines=$$(wc -l < "$$f" | tr -d ' ')
-      if [ "$$lines" -gt 500 ]; then
-        echo "HYGIENE ERROR [file-length]: $$f exceeds 500 lines ($$lines lines)" >&2
-        ERRORS=$$((ERRORS + 1))
+      lines=$(wc -l < "$f" | tr -d ' ')
+      if [ "$lines" -gt 500 ]; then
+        echo "HYGIENE ERROR [file-length]: $f exceeds 500 lines ($lines lines)" >&2
+        ERRORS=$((ERRORS + 1))
       fi
       ;;
   esac
 done
 
-if [ "$$ERRORS" -gt 0 ]; then
-  echo "hygiene_check.sh failed with $$ERRORS error(s)." >&2
+if [ "$ERRORS" -gt 0 ]; then
+  echo "hygiene_check.sh failed with $ERRORS error(s)." >&2
   exit 1
 fi
 ```
@@ -81,24 +81,24 @@ Ensures lockfiles (`Cargo.lock`, `uv.lock`, `package-lock.json`) only introduce 
 #!/usr/bin/env bash
 set -euo pipefail
 
-LOCKFILE="$${1:-Cargo.lock}"
+LOCKFILE="${1:-Cargo.lock}"
 ALLOWLIST="tests/scripts/allowlist.txt"
 
-if [ ! -f "$$LOCKFILE" ] || [ ! -f "$$ALLOWLIST" ]; then
+if [ ! -f "$LOCKFILE" ] || [ ! -f "$ALLOWLIST" ]; then
   exit 0
 fi
 
 UNAPPROVED=0
 # Parse dependency names and cross-reference against allowlist
 while IFS= read -r pkg; do
-  if ! grep -qxF "$$pkg" "$$ALLOWLIST"; then
-    echo "SECURITY ERROR [unapproved-dependency]: Package '$$pkg' in $$LOCKFILE not in $$ALLOWLIST" >&2
-    UNAPPROVED=$$((UNAPPROVED + 1))
+  if ! grep -qxF "$pkg" "$ALLOWLIST"; then
+    echo "SECURITY ERROR [unapproved-dependency]: Package '$pkg' in $LOCKFILE not in $ALLOWLIST" >&2
+    UNAPPROVED=$((UNAPPROVED + 1))
   fi
-done < <(grep -E '^name = ' "$$LOCKFILE" | awk '{print $$3}' | tr -d '"' | sort -u)
+done < <(grep -E '^name = ' "$LOCKFILE" | awk '{print $3}' | tr -d '"' | sort -u)
 
-if [ "$$UNAPPROVED" -gt 0 ]; then
-  echo "Dependency check failed. Add approved packages to $$ALLOWLIST after security audit." >&2
+if [ "$UNAPPROVED" -gt 0 ]; then
+  echo "Dependency check failed. Add approved packages to $ALLOWLIST after security audit." >&2
   exit 1
 fi
 ```
@@ -111,15 +111,23 @@ Guarantees application or agent tools write files only within designated sandbox
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_ROOT="$$(cd "$$(dirname "$$0")/../.." && pwd)"
-cd "$$REPO_ROOT"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$REPO_ROOT"
 
 # Scan source code for file write primitives outside sandbox
-FORBIDDEN_WRITES=$$(grep -rnE '(std::fs::write|open\(.*["'\''][wa]' src/ | grep -v '\.engram/' || true)
+WRITE_PATTERN='(std::fs::write|open\(.*["'\''][wa])'
+status=0
+MATCHES=$(grep -rnE "$WRITE_PATTERN" src/) || status=$?
+# grep exits 1 for "no match" and 2 for a bad pattern or unreadable path; only 1 is a clean pass.
+if [ "$status" -gt 1 ]; then
+  echo "write_path_check.sh: grep failed with exit $status; the gate did not run." >&2
+  exit 2
+fi
+FORBIDDEN_WRITES=$(printf '%s\n' "$MATCHES" | grep -v '\.engram/' || true)
 
-if [ -n "$$FORBIDDEN_WRITES" ]; then
+if [ -n "$FORBIDDEN_WRITES" ]; then
   echo "SECURITY ERROR [unconfined-write]: File writes must target sandbox root only:" >&2
-  echo "$$FORBIDDEN_WRITES" >&2
+  echo "$FORBIDDEN_WRITES" >&2
   exit 1
 fi
 ```

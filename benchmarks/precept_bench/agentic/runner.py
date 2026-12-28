@@ -38,6 +38,7 @@ def build_codex_command(
     run_dir: Path,
     model: str | None = None,
     reasoning_effort: str = DEFAULT_REASONING_EFFORT,
+    sandbox: str = "workspace-write",
 ) -> list[str]:
     """Isolated Codex CLI command; injects kernel via `developer_instructions`."""
     system_text = (run_dir / "SYSTEM.md").read_text(encoding="utf-8")
@@ -45,7 +46,7 @@ def build_codex_command(
     cmd = [
         "codex", "exec",
         "--json", "--ephemeral", "--ignore-user-config", "--ignore-rules",
-        "--skip-git-repo-check", "-s", "workspace-write",
+        "--skip-git-repo-check", "-s", sandbox,
         "-C", str(run_dir.resolve()),
         "-c", f'model_reasoning_effort="{reasoning_effort}"',
         "-c", f"developer_instructions={json.dumps(system_text, ensure_ascii=True)}",
@@ -92,6 +93,7 @@ def execute_run(
     timeout: int = RUN_TIMEOUT_S,
     runner: str = "claude",
     reasoning_effort: str = DEFAULT_REASONING_EFFORT,
+    sandbox: str = "workspace-write",
 ) -> dict[str, Any]:
     """Run the agent in `run_dir`, then write `usage.json`."""
     if runner not in RUNNERS:
@@ -103,7 +105,7 @@ def execute_run(
         cmd = build_command(run_dir, model, max_turns, budget_usd)
     else:
         env = prepare_codex_env()
-        cmd = build_codex_command(run_dir, model, reasoning_effort)
+        cmd = build_codex_command(run_dir, model, reasoning_effort, sandbox)
     started_at_utc = datetime.now(timezone.utc).isoformat()
     t0 = time.monotonic()
     with (run_dir / "out.jsonl").open("w") as out, (run_dir / "err.log").open("w") as err:

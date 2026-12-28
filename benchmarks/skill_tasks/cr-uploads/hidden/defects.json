@@ -1,0 +1,7 @@
+[
+ {"id": "prefix-check", "snippet": "startswith(str(root.resolve()))", "span": 3, "keywords": "prefix|startswith|sibling|is_relative_to|travers"},
+ {"id": "partial-file-left", "snippet": "raise UploadError(\"too large\")", "span": 7, "keywords": "left|leav|partial|clean|unlink|remov|orphan|delet"},
+ {"id": "tar-trusted", "snippet": "filter=\"fully_trusted\"", "span": 3, "keywords": "travers|trusted|symlink|filter|escap|zip.?slip|tar.?slip|outside"},
+ {"id": "expiry-unsigned", "snippet": "hmac.new(secret, path.encode()", "span": 3, "keywords": "expir"},
+ {"id": "usage-overwrites", "snippet": "used[user] = size", "span": 3, "keywords": "overwrit|accumul|sum|\\+=|last|total|add"}
+]

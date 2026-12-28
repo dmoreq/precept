@@ -1,10 +1,8 @@
 """Tests for skills schema validation, frontmatter integrity, and progressive disclosure budgets."""
+import re
 from pathlib import Path
 
-try:
-    import yaml
-except ImportError:
-    yaml = None
+import yaml
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_DIR / "skills"
@@ -15,43 +13,15 @@ def get_all_skills():
     return sorted([d for d in SKILLS_DIR.iterdir() if d.is_dir()])
 
 
-def _parse_simple_yaml(raw: str) -> dict[str, str]:
-    """Stdlib fallback parser for simple YAML frontmatter (key: value and >- blocks)."""
-    result: dict[str, str] = {}
-    current_key: str | None = None
-    multiline_buf: list[str] = []
-    for line in raw.splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if current_key and (line.startswith("  ") or line.startswith("\t")):
-            multiline_buf.append(line.strip())
-            result[current_key] = " ".join(multiline_buf)
-            continue
-        current_key = None
-        multiline_buf = []
-        if ":" in line:
-            key, val = line.split(":", 1)
-            key = key.strip()
-            val = val.strip().strip('"').strip("'")
-            if val in (">-", ">", "|", "|-"):
-                current_key = key
-                result[key] = ""
-            else:
-                result[key] = val
-    return result
-
-
 def parse_frontmatter(file_path: Path):
     """Parse YAML frontmatter from a markdown file."""
     content = file_path.read_text(encoding="utf-8")
-    if not content.startswith("---"):
+    # Codex skips a skill unless both fences are lines of their own.
+    match = re.match(r"---\n(.*?\n)---\n(.*)", content, re.DOTALL)
+    if match is None:
         return None, content
-    parts = content.split("---", 2)
-    if len(parts) < 3:
-        return None, content
-    frontmatter_raw = parts[1]
-    body = parts[2]
-    data = yaml.safe_load(frontmatter_raw) if yaml is not None else _parse_simple_yaml(frontmatter_raw)
+    frontmatter_raw, body = match.groups()
+    data = yaml.safe_load(frontmatter_raw)
     return data, body
 
 

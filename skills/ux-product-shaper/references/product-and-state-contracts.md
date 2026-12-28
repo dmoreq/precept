@@ -20,8 +20,6 @@ If a screen mixes incompatible postures (such as a persuasive marketing hero abo
 
 ## 2. The 5-Axis Spec-Design-Driven Alignment & Honored Default
 
-When domain or aesthetic requirements are open, automatically apply the honored default: **`dossier`** (warm beige `#F7F4EE`, charcoal ink `#22201E`, terracotta/clay accent `#9E583B`, and Fraunces/Inter editorial typography) or its canonical Zen triple (`dossier × L1 × V1`). If the user explicitly requests exploration, customization, or non-Zen styling, or if specific domain constraints dictate alternative ergonomics, present an unranked 3-option trade-off table (never marking an option `(Recommended)`, per `rules/AGENTS.md` §2 Architecture Ownership).
-
 ### Axis 1: Surface Mode Question Template
 - **Prompt**: "Is this surface meant to persuade/narrate (`Mode A: Editorial`), execute high-density operational/analytical reading (`Mode B: Utilitarian`), or support interactive creation/inspection (`Mode C: Studio Hybrid`)? *(Hypothesis: Mode B at 80% confidence based on your benchmark tables.)*"
 
@@ -75,22 +73,10 @@ Before locking Gate 2, evaluate the chosen 5-axis design against these four stat
 
 ## 4. YAGNI Exclusions
 
-Build only the views, inputs, and controls the prompt requires. Unless the prompt asks for them, do not render:
+The full exclusion list is in the **YAGNI & Kanso Scope** step of `SKILL.md`. Limits per view:
 
-- Top navbar or sidebar.
-- Search input or filter bar.
-- Notification bell.
-- Avatar or profile menu.
-- Settings gear.
-- Dark-mode toggle.
-- Pagination controls.
-- Export CSV or PDF button.
-
-Rules:
-- One primary CTA per view. Demote secondary actions to text, ghost controls, or progressive disclosure.
 - At most 4 top-level navigation items.
 - At most 3-4 summary KPIs.
-- Record a "What We Are NOT Building" list in the brief.
 - **Lazy, Not Negligent**: YAGNI removes speculative features and abstraction, never the 8 states, validation, WCAG 2.2 AA, or 24x24px targets.
 
 ## 5. Information Architecture Rules
@@ -205,16 +191,3 @@ Save as `docs/designs/YYYY-MM-DD_product-brief_<topic>.md`.
 - Wrapping every metric in a shadowed card with an icon badge. This violates the data-ink ratio.
 - Building a reusable component with many configuration props for future flexibility. This violates the Rule of Three.
 - Skipping empty, error, or focus states to keep the code minimal. This violates the Lazy, Not Negligent boundary.
-
-## 9. Gate Checklist
-
-- [ ] Gate 1 alignment locked the 5 design axes (honoring `dossier` default or custom owner selection).
-- [ ] Surface Mode recorded with a reason.
-- [ ] YAGNI exclusions list exists and bans unrequested chrome.
-- [ ] One primary CTA per view; at most 4 top-level navigation items; at most 3-4 KPIs.
-- [ ] One focal point per screen.
-- [ ] Primary flow includes completion and recovery.
-- [ ] All eight states have example data and acceptance checks.
-- [ ] Out-of-scope items are explicit, including the "What We Are NOT Building" list.
-- [ ] Success metrics name an event or signal.
-- [ ] The brief path uses `docs/designs/YYYY-MM-DD_product-brief_<topic>.md`.

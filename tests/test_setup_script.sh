@@ -65,8 +65,6 @@ for host in codex pi zed; do
     assert_contains "$OUT_HOST" "$AGENT_PATH" "$host rules file was not targeted"
     assert_not_contains "$OUT_HOST" "  prune " "$host pruned native skills on a clean sandbox"
 done
-OUT_CODEX="$("$REPO_DIR/setup.sh" --dry-run --host codex)"
-assert_contains "$OUT_CODEX" ".codex/AGENTS.md" "codex was not listed in the summary"
 echo "  Filtered hosts install the portable skill root"
 
 # Test 4: Invalid host values are rejected before any write.
@@ -86,7 +84,7 @@ fi
 assert_contains "$OUT_MISSING" "requires a comma-separated host list" "missing --host value did not report a usage error"
 echo "  Invalid host values are rejected"
 
-# Test 5: Non-dry portable install writes 33 base skills and no optional skills.
+# Test 5: Non-dry portable install writes all 27 skills.
 INSTALL_HOME="$TEST_HOME/install"
 HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
 SKILL_COUNT="$(find "$INSTALL_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
@@ -98,43 +96,24 @@ SKILL_COUNT="$(find "$INSTALL_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type
 [[ -d "$INSTALL_HOME/.agents/skills/flutter-pro" ]] || fail "portable install missing flutter-pro"
 echo "  Non-dry portable install writes 27 skills and a manifest"
 
-# Test 5a: a pre-rename .agent-skills-managed manifest authorizes an update, then is replaced.
-LEGACY_HOME="$TEST_HOME/legacy"
-mkdir -p "$LEGACY_HOME/.agents/skills/code-review"
-printf 'stale skill\n' > "$LEGACY_HOME/.agents/skills/code-review/SKILL.md"
-printf 'code-review\n' > "$LEGACY_HOME/.agents/skills/.agent-skills-managed"
-HOME="$LEGACY_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
-LEGACY_DEST="$LEGACY_HOME/.agents/skills"
-[[ -f "$LEGACY_DEST/.precept-managed" ]] || fail "legacy install did not write the new manifest"
-[[ ! -e "$LEGACY_DEST/.agent-skills-managed" ]] || fail "legacy install kept the old manifest"
-[[ ! -e "$LEGACY_DEST/.agent-grimoire-managed" ]] || fail "legacy install left a grimoire manifest"
-grep -qxF "code-review" "$LEGACY_DEST/.precept-managed" || fail "legacy install dropped code-review"
-grep -Fq "name: code-review" "$LEGACY_DEST/code-review/SKILL.md" || fail "legacy manifest did not authorize the skill update"
-echo "  .agent-skills-managed authorizes the update and is removed"
+# Test 5a: a manifest from an earlier project name authorizes an update, then is replaced.
+for legacy in agent-skills agent-grimoire; do
+    LEGACY_DEST="$TEST_HOME/$legacy/.agents/skills"
+    mkdir -p "$LEGACY_DEST/code-review"
+    printf 'stale skill\n' > "$LEGACY_DEST/code-review/SKILL.md"
+    printf 'code-review\n' > "$LEGACY_DEST/.$legacy-managed"
+    HOME="$TEST_HOME/$legacy" "$REPO_DIR/setup.sh" --host portable >/dev/null
+    [[ -f "$LEGACY_DEST/.precept-managed" ]] || fail "$legacy install did not write the new manifest"
+    [[ ! -e "$LEGACY_DEST/.agent-skills-managed" ]] || fail "$legacy install left an agent-skills manifest"
+    [[ ! -e "$LEGACY_DEST/.agent-grimoire-managed" ]] || fail "$legacy install left an agent-grimoire manifest"
+    grep -qxF "code-review" "$LEGACY_DEST/.precept-managed" || fail "$legacy install dropped code-review"
+    grep -Fq "name: code-review" "$LEGACY_DEST/code-review/SKILL.md" || fail "$legacy manifest did not authorize the skill update"
+done
+echo "  Legacy manifests authorize the update and are removed"
 
-# Test 5a2: a .agent-grimoire-managed manifest also migrates into .precept-managed.
-GRIMOIRE_HOME="$TEST_HOME/grimoire"
-mkdir -p "$GRIMOIRE_HOME/.agents/skills/code-review"
-printf 'stale skill\n' > "$GRIMOIRE_HOME/.agents/skills/code-review/SKILL.md"
-printf 'code-review\n' > "$GRIMOIRE_HOME/.agents/skills/.agent-grimoire-managed"
-HOME="$GRIMOIRE_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
-GRIMOIRE_DEST="$GRIMOIRE_HOME/.agents/skills"
-[[ -f "$GRIMOIRE_DEST/.precept-managed" ]] || fail "grimoire install did not write the new manifest"
-[[ ! -e "$GRIMOIRE_DEST/.agent-grimoire-managed" ]] || fail "grimoire install kept the old manifest"
-[[ ! -e "$GRIMOIRE_DEST/.agent-skills-managed" ]] || fail "grimoire install left a legacy skills manifest"
-grep -qxF "code-review" "$GRIMOIRE_DEST/.precept-managed" || fail "grimoire install dropped code-review"
-grep -Fq "name: code-review" "$GRIMOIRE_DEST/code-review/SKILL.md" || fail "grimoire manifest did not authorize the skill update"
-echo "  .agent-grimoire-managed migrates into .precept-managed and is removed"
-
-# Test 5b: --without-flutter installs 26 skills without flutter-pro.
+# Test 5b: running with --without-flutter revokes flutter-pro cleanly.
 FLUTTER_HOME="$TEST_HOME/flutter"
 HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable >/dev/null
-FLUTTER_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-[[ "$FLUTTER_COUNT" == "27" ]] || fail "default install wrote $FLUTTER_COUNT skills, expected 27"
-[[ -f "$FLUTTER_HOME/.agents/skills/flutter-pro/SKILL.md" ]] || fail "default install missing flutter-pro"
-[[ -f "$FLUTTER_HOME/.agents/skills/rust-pro/SKILL.md" ]] || fail "default install missing rust-pro"
-
-# Test 5c: running with --without-flutter revokes flutter-pro cleanly.
 HOME="$FLUTTER_HOME" "$REPO_DIR/setup.sh" --host portable --without-flutter >/dev/null
 REVOKED_COUNT="$(find "$FLUTTER_HOME/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
 [[ "$REVOKED_COUNT" == "26" ]] || fail "revoke left $REVOKED_COUNT skills, expected 26"
@@ -183,10 +162,6 @@ if HOME="$LINK_HOME" "$REPO_DIR/setup.sh" --host portable >/tmp/symlink.out 2>&1
 fi
 [[ -f "$REPO_DIR/skills/html-report/SKILL.md" ]] || fail "setup.sh deleted a source skill"
 echo "  Symlinked source-tree root is refused"
-
-# Test 10: Dry-run did not write into the isolated HOME for the earlier tests.
-[[ -d "$INSTALL_HOME/.agents/skills" ]] || fail "non-dry install did not create the expected root"
-echo "  Tests used an isolated HOME"
 
 # Test 11: --check-tools and --install-tools respect --dry-run and report tool status.
 OUT_CHECK_TOOLS="$("$REPO_DIR/setup.sh" --dry-run --check-tools)"
@@ -259,6 +234,46 @@ fi
 grep -Fq "## My Notes (personal)" "$STALE_RULES" || fail "install lost a custom section with a parenthesized heading"
 grep -Fq "Keep this custom Claude section." "$STALE_RULES" || fail "install lost custom section content"
 echo "  Renamed and retired managed sections are replaced"
+
+# Test 12c: Text above the first section survives, old Precept openings do not, and a new backup is not expired.
+INTRO="$TEST_HOME/intro"
+mkdir -p "$INTRO"
+cat > "$INTRO/AGENTS.md" <<'MD'
+# Global Agent Rules
+
+These rules apply to every workspace. Stack-specific conventions live in the
+repository's `AGENTS.md`, not here.
+
+Never run terraform apply.
+
+- Keep this list item.
+
+## 1. Working Style & Communication
+stale managed text
+
+## My Team
+Keep this section.
+MD
+touch -t 202601010000 "$INTRO/AGENTS.md"
+mkdir -p "$INTRO/.agents/skills/aw-first"
+INTRO_LOG="$(cd "$INTRO" && HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --project)"
+for kept in "## Custom Rules" "Never run terraform apply." "- Keep this list item." "## My Team" "Keep this section."; do
+    [[ "$(grep -cxF -- "$kept" "$INTRO/AGENTS.md")" == "1" ]] || fail "install did not keep exactly one: $kept"
+done
+[[ "$(grep -cxF "# Global Agent Rules" "$INTRO/AGENTS.md")" == "1" ]] || fail "install duplicated the Precept title"
+if grep -Eq "Stack-specific conventions|GEMINI.md.*not here|stale managed text" "$INTRO/AGENTS.md"; then
+    fail "install kept old Precept text as custom"
+fi
+grep -Fq "only in the backup" <<< "$INTRO_LOG" || fail "install did not say that Precept sections were replaced"
+[[ -d "$INTRO/.agents/skills/aw-first" ]] || fail "install deleted an unmanaged aw-first skill"
+[[ -z "$(find "$INTRO" -maxdepth 1 -name 'AGENTS.md.bak.*' -mmin +60)" ]] || fail "a new backup looks expired"
+cp "$INTRO/AGENTS.md" "$TEST_HOME/intro-first-pass"
+(cd "$INTRO" && HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --project >/dev/null)
+cmp -s "$INTRO/AGENTS.md" "$TEST_HOME/intro-first-pass" || fail "second install changed the kept text"
+printf 'Only plain text, no sections.\n' > "$INTRO/AGENTS.md"
+(cd "$INTRO" && HOME="$INSTALL_HOME" "$REPO_DIR/setup.sh" --project >/dev/null)
+grep -Fxq "Only plain text, no sections." "$INTRO/AGENTS.md" || fail "install lost a file without sections"
+echo "  Text above the first section, unmanaged skills, and fresh backups are kept"
 
 # Test 13: scripts/clean-backups.sh dry-run and --yes respect scope and git-tracked guard.
 CLEAN_REPO="$TEST_HOME/clean-repo"

@@ -1,0 +1,16 @@
+[
+ {"id": "pt-intervals", "skill": "python-testing", "kind": "mutants", "module": "intervals.py",
+  "prompt": "Write a pytest suite for `app/intervals.py` in `app/tests/test_intervals.py`. The docstrings define the behavior. The suite must pass on the current code and must fail when that behavior breaks. Do not change `intervals.py`."},
+ {"id": "pt-ratelimit", "skill": "python-testing", "kind": "mutants", "module": "ratelimit.py",
+  "prompt": "Write a pytest suite for `app/ratelimit.py` in `app/tests/test_ratelimit.py`. The docstrings define the behavior. The suite must pass on the current code and must fail when that behavior breaks. Do not change `ratelimit.py`."},
+ {"id": "dbg-ttl-cache", "skill": "debugging-and-error-recovery", "kind": "hidden_tests", "module": "ttlcache.py",
+  "prompt": "A test in `app/tests/test_ttlcache.py` fails, and users also report stale values and repeated loads from `app/ttlcache.py`. Find the causes and fix them. The docstrings define the behavior."},
+ {"id": "dbg-flaky-registry", "skill": "debugging-and-error-recovery", "kind": "hidden_tests", "module": "registry.py",
+  "prompt": "`app/tests/test_registry.py::test_new_registry_is_empty` passes alone but fails in the full run. Users also report that settings leak between `Registry` objects. Find the causes in `app/registry.py` and fix them. The docstrings define the behavior."},
+ {"id": "cr-orders", "skill": "code-review", "kind": "review", "module": "orders.py",
+  "prompt": "Review `app/orders.py`, a new file in a pull request."},
+ {"id": "cr-uploads", "skill": "code-review", "kind": "review", "module": "uploads.py",
+  "prompt": "Review `app/uploads.py`, a new file in a pull request."},
+ {"id": "cr-jobs", "skill": "code-review", "kind": "review", "module": "jobs.py",
+  "prompt": "Review `app/jobs.py`, a new file in a pull request."}
+]

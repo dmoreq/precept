@@ -1,6 +1,7 @@
 # GoRouter Production Setup with Auth Guard and StatefulShellRoute
 
 ```dart
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,10 +30,9 @@ GoRouter createAppRouter({required ValueListenable<bool> isAuthenticated}) {
         return '${Routes.login}?from=$from';
       }
       if (loggedIn && isOnLogin) {
+        // queryParameters is already decoded; decoding twice breaks paths that contain `%`.
         final from = state.uri.queryParameters['from'];
-        return (from != null && from.isNotEmpty)
-            ? Uri.decodeComponent(from)
-            : Routes.home;
+        return (from != null && from.isNotEmpty) ? from : Routes.home;
       }
       return null;
     },

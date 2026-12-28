@@ -53,7 +53,6 @@ class Finding:
 
 @dataclass
 class FuncInfo:
-    name: str
     qual: str
     file: str
     line: int
@@ -235,7 +234,6 @@ class SmellCollector(ast.NodeVisitor):
         qual = f"{self._class}.{node.name}" if self._class else node.name
         self.functions.append(
             FuncInfo(
-                name=node.name,
                 qual=qual,
                 file=self.rel_path,
                 line=node.lineno,

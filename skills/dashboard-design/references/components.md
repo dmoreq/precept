@@ -6,7 +6,7 @@ any stack. Code for the fiddly parts: [snippets.md](snippets.md).
 
 ## KPI strip and the selected tile
 
-For: the 3–7 headline numbers; clicking one picks the metric the main chart shows.
+For: the 3–6 headline numbers; clicking one picks the metric the main chart shows.
 
 - One card, tiles divided by hairlines (`border-r border-line`), not seven floating cards.
 - Tile content: label (14 px, ink-2) with a small monochrome icon square or the delta on the right · value (28–32 px

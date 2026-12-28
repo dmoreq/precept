@@ -64,11 +64,3 @@ cases:
   prompt: Train a LightGBM binary classifier and plot its ROC curve with Matplotlib.
   deterministic_checks:
   - type: json_skill_equals
-- case_id: pd-r-015
-  skill: polars-duckdb
-  kind: routing
-  type: negative_guard
-  expected_skill: engram-first
-  prompt: Check `eg mem` for any recorded gotchas about Polars categorical joins.
-  deterministic_checks:
-  - type: json_skill_equals

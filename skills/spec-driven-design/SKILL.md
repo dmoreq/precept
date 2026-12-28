@@ -2,7 +2,7 @@
 name: spec-driven-design
 description: >-
   Turn a half-formed idea into an approved design spec: multi-turn clarification,
-  six-lens parallel brainstorm, and a Zero-Decision draft split into FeatureRange
+  parallel brainstorm with 4 or 7 lenses, and a Zero-Decision draft split into FeatureRange
   and DetailedRange. Not for implementation, code review, or research surveys.
 risk: safe
 source: local
@@ -116,7 +116,7 @@ Default cadence is the two gates above. Pause section by section only when the o
 ## Final Checklist
 - [ ] Problem, consumers, constraints, and non-goals are explicit
 - [ ] Architecture options were owner-approved, not auto-selected
-- [ ] Six brainstorm lenses ran in isolated contexts
+- [ ] The brainstorm lenses for the selected tier (4 or 7) ran in isolated contexts
 - [ ] Concepts brief and spec use ISO-dated paths
 - [ ] `FeatureRange` and `DetailedRange` are both complete
 - [ ] Zero-Decision Rule holds on the implementation plan

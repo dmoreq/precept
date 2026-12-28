@@ -64,8 +64,8 @@ my-project/
    - For binary data: use `PyBuffer<u8>` to inspect contiguous memory without cloning.
    - For tabular queries: use `pyo3-polars` for native Polars expression plugins executed without GIL overhead.
 3. **GIL Release**:
-   - `py.allow_threads(...)` for pure compute.
-   - Run parallel iterators (Rayon) only **after** detaching GIL via `allow_threads`.
+   - `py.detach(...)` for pure compute (PyO3 0.26+; named `allow_threads` before that).
+   - Run parallel iterators (Rayon) only **after** detaching from the GIL via `detach`.
 4. **Return Types**: Return `PyResult<T>` mapped to standard Python exceptions (`PyValueError`, `PyRuntimeError`).
 
 Never hold the GIL in long CPU loops. Minimize boundary crossings; process bulk data.
@@ -81,7 +81,7 @@ Never hold the GIL in long CPU loops. Minimize boundary crossings; process bulk 
 ## Troubleshooting
 - **ImportError: symbol not found**: `#[pymodule]` name matches the `.so`/`.pyd`
 - **Slow:** not a `--release` build
-- **Rayon deadlock:** `allow_threads` before parallel iterators
+- **Rayon deadlock:** `detach` before parallel iterators
 - **Wheels:** `--zig` or `abi3` as needed
 
 ## Final Checklist

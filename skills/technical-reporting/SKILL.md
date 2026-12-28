@@ -26,18 +26,15 @@ Create a saved technical markdown document when the user asked for a durable rep
 
 ## Spec and Contract Handoffs
 - A design spec is not a report. Use **spec-driven-design** for `docs/designs/YYYY-MM-DD_<feature>.md`; keep reports in `docs/reports/`. Topic and feature slugs follow the artifact slug and containment rule in `rules/AGENTS.md` §4.
-- A drift report follows **codebase-contracts**. State the audited revision and name the drift vector for each row.
 - When a report claims current behavior, cite a contract path or a probe. A claim with neither is unverified.
-- When a report locks an architectural decision, run **doubt-driven-development** on the decision before publishing.
-- A report that becomes a review handoff must satisfy **code-review** evidence rules: exact revision, executed checks, and separated findings.
 
 ## Related Skills
 - Use **html-report** when the saved deliverable must be a single-file, print-ready `.html` page instead of Markdown. Follow the locked composition. Rendered HTML follows its typography contract.
 - Use **data-visualization** when embedding Plotly/SVG charts (layout and overlap QA live there).
 - Load `references/stakeholder-narrative.md` when the report carries a stakeholder decision narrative (`Hook -> Ask`).
-- Use **doubt-driven-development** when the report locks a decision rather than recording one.
-- Use **code-review** when the report is an audit or remediation handoff.
-- Use **codebase-contracts** when the report is a drift audit of specs or READMEs.
+- Run **doubt-driven-development** before publishing a report that locks a decision rather than recording one.
+- Use **code-review** evidence rules for an audit or remediation handoff: exact revision, executed checks, and separated findings.
+- Use **codebase-contracts** for a drift audit of specs or READMEs. State the audited revision and name the drift vector for each row.
 - Use **debugging-and-error-recovery** to confirm the decisive check and terminate.
 - Numbers come from the skill that produced them; do not chain research to optimization to report.
 

@@ -1,11 +1,10 @@
 ---
 name: python-pro
 description: >-
-  Implement or modernize Python modules, architecture, and concurrency (typing,
-  uv, ruff, pyright, asyncio/threads/processes, FastAPI/Django layout). Not for
-  minimal/zero-bloat stdlib-only rewrites (code-minimalism), runtime profiling
-  (python-performance), pytest suites (python-testing), Polars/DuckDB
-  (polars-duckdb), or PR review (code-review).
+  Use when writing, changing, or deciding how to structure Python, even for a snippet or quick
+  question: typing/pyright, asyncio/threads/processes, FastAPI/Django layout, uv, ruff. Not for
+  minimal/zero-bloat stdlib-only rewrites (code-minimalism), runtime profiling (python-performance),
+  pytest suites (python-testing), Polars/DuckDB (polars-duckdb), or PR review (code-review).
 risk: safe
 source: local
 date_added: "2026-02-27"

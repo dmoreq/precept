@@ -8,22 +8,26 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1C1C1E" alt="MIT License"></a>
 </p>
 
-**Makes your coding agent follow one consistent set of engineering rules and skills, whichever agent you use.**
+**One set of engineering rules and skills for every coding agent you use.**
 
-Precept is a portable rules kernel (`13.8 KB`) and `27`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
+> **Not shown to improve results yet.** Install it for shared conventions. On small coding tasks, rules plus skills cost `1.14x` to `1.51x` in tokens on five agents and solved no extra task. See [Empirical Effectiveness](#empirical-effectiveness).
+
+Precept is a portable rules kernel (`14.2 KB`) and `27`-skill engineering catalog for coding agents. It installs one `AGENTS.md` micro-kernel and graph-linked skills across Antigravity, Claude Code, Codex, OpenCode, Pi, Zed, and ZCode with zero runtime dependencies.
 
 ## Try it in 30 seconds
 
 ```bash
 git clone https://github.com/dmoreq/precept && mkdir my-repo && cd my-repo
-../precept/setup.sh --project    # writes ./AGENTS.md (13 KB) + ./.agents/skills (27 skills), nothing else
+../precept/setup.sh --project    # writes ./AGENTS.md (14 KB) + ./.agents/skills (27 skills), nothing else
 ```
 
-Open the folder in Claude Code, Codex, OpenCode, Pi, Zed, ZCode, or any host that reads `AGENTS.md`, and ask which skills are available.
+Open the folder in Codex, OpenCode, Pi, Zed, or ZCode, and ask which skills are available. To use one, describe the task or name the skill, for example "use python-testing".
+
+Claude Code does not read `.agents/skills`. Run `../precept/setup.sh --host claude` instead, which installs to `~/.claude`.
 Run `./setup.sh` without `--project` to install for every detected host on this machine.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="setup.sh --project installs AGENTS.md and 28 skills into a repo" width="100%">
+  <img src="assets/demo.gif" alt="setup.sh --project installs AGENTS.md and the skills into a repo (recorded with an earlier 28-skill version)" width="100%">
 </p>
 
 ---
@@ -31,6 +35,8 @@ Run `./setup.sh` without `--project` to install for every detected host on this 
 ## Installation & Setup
 
 Skills install into `~/.agents/skills` (scanned by Codex, OpenCode, Pi, Zed, and ZCode) plus each host's native root. Filtering with `--host codex`, `opencode`, `pi`, or `zed` also populates that portable root.
+
+On Claude Code, the `code-review` skill replaces the built-in `/code-review` command, because a personal skill wins over a bundled one with the same name. Delete `~/.claude/skills/code-review` to get the built-in back.
 
 Claude Code does not get `html-report`: it builds single-file HTML reports without the skill. The installer also removes that row from `~/.claude/CLAUDE.md`. Other hosts keep the skill.
 
@@ -83,7 +89,7 @@ Check or install recommended CLI tools (`rg`, `fd`, `sg`, `jq`, `yq`, `bat`, `de
 ./scripts/clean-backups.sh --yes      # delete expired untracked backups
 ```
 
-Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` backups and preserve custom `##` sections. Skill roots track installed names in `.precept-managed` (migrating legacy `.agent-grimoire-managed` and `.agent-skills-managed` manifests). Restart each agent session after install.
+Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` backups and keep your own text: `##` sections that Precept does not ship, and anything above the first section (moved under `## Custom Rules`). Text you add inside a Precept section is replaced and stays only in the backup, so put your rules under your own `##` heading. Skill roots track installed names in `.precept-managed` (migrating legacy `.agent-grimoire-managed` and `.agent-skills-managed` manifests). Restart each agent session after install.
 
 ---
 
@@ -112,8 +118,8 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 | **`python-pro`** | Implement/modernize Python modules (`uv`, `ruff`, `pyright`), framework/layout architecture, and `asyncio`/threads/processes. |
 | **`python-testing`** | Pytest strategies, focused fixtures, boundary mocking, async/property tests, and golden-set audits. |
 | **`rust-pro`** | Production Rust (Edition 2024 / rustc 1.85+), Tokio structured concurrency/channels, and PyO3/Maturin native extensions. |
-| **`spec-driven-design`** | Turn a concept into an owner-approved spec with six-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
-| **`tech-research`** | SOTA methods, benchmark comparison, and version-sensitive library/API doc lookup via Context7 MCP. |
+| **`spec-driven-design`** | Turn a concept into an owner-approved spec with a 4- or 7-lens brainstorm, Gate 1/Gate 2, and Zero-Decision drafting. |
+| **`tech-research`** | Deep `Tech`/`Academic`/`Hybrid` selection (`>= 3` options), SOTA surveys, benchmarks, Context7 & paper lookups. |
 | **`technical-reporting`** | Saved formal markdown (benchmarks, ADRs, Mermaid, asset paths) and validated stakeholder Hook -> Ask narratives. |
 | **`ui-accessibility`** | Audit WCAG 2.2 AA, keyboard and focus models, ARIA, contrast, target size, and reduced motion. |
 | **`ux-critic`** | Red-team rendered UI with Dieter Rams, heuristic critique, 5-axis design compliance, and intentional subtraction pass. |
@@ -123,24 +129,26 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 
 ## Empirical Effectiveness
 
-| Pillar | Verified Metric | Source |
+| What is in the repository | Value | Source |
 | :--- | :--- | :--- |
-| **Micro-Kernel Size** | `13,850` B (`95` lines, `-43.9%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
-| **Empirical Skill Pack** | `27` skills (`64` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
-| **Automated Invariants** | `80` repository pytest invariants + `34` benchmark tests + shell setup/package suites | [`tests/test_invariants.py`](tests/test_invariants.py) |
-| **Preregistered Benchmark** | 4-arm placebo-controlled (`bare`, `agents`, `placebo`, `skill`), `LOCK.json` (`prereg-v1`) | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
+| **Rules file size** | `14,983` B (`97` lines, `-39.3%` from `24.7 KB`, `< 18 KB` host cap) | [`rules/AGENTS.md`](rules/AGENTS.md) |
+| **Skill catalog** | `27` skills (`64` references, `4` scripts); `engram-first` migrated to the companion `engram` repo | [`skills/`](skills/) |
+| **Automated Invariants** | `78` repository pytest invariants + `82` benchmark tests + shell setup/package suites | [`tests/`](tests/), [`benchmarks/tests/`](benchmarks/tests/) |
+| **Benchmark protocol** | 4 arms with a placebo (`bare`, `agents`, `placebo`, `skill`). The protocol for the current catalog is a draft; its `test` split is locked and not run | [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) |
 
-> **Data Status (`2026-12-17`)**: Metrics and charts below report the **`DEV BASELINE`** (`v4.5.3` judged `dev` runs, `v5.0.0` `dev` regression check, and Phase D judge calibration). The confirmatory `test` split (`prereg-v1`, `816` AB + `224` Routing, `200` sanitized real-world cases, leakage `dev 0.9%` / `test 1.9%`) is **SHA-256 locked** in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and awaits Phase F execution.
+> **Better results are not proven.** Precept offers one consistent set of conventions. No study here shows that the rules or the skills improve the work of a coding agent. On `8` easy tasks, four agents solved `32/32` without Precept, `31/32` with the rules, and `31/32` with rules and skills. The earlier skill study found no gain at `1.65x` cost; it covered `3` of `27` skills on `7` small Python tasks. On Claude Code, `14` tasks were solved in every run with and without Precept, at `1.31x` cost. Rust, Flutter, UI, and TypeScript work has no outcome data. There is no TypeScript skill.
+>
+> The table and charts below are older exploratory results: one-turn answers from GPT-5.4 nano on `dev` prompts, with the skill text placed in the prompt. The confirmatory `test` split (`756` AB + `215` routing cases) is SHA-256 locked in [`benchmarks/cases/LOCK.json`](benchmarks/cases/LOCK.json) and has not been run. Raw run records are not published yet, so these numbers cannot be recomputed from a clone.
 
-| Evaluation Slice | Status | Verified Result |
+| Question (`dev`, GPT-5.4 nano) | Result | How to read it |
 | :--- | :--- | :--- |
-| **H1 Package Lift (`dev`, Core 10, `n=1,200`)** | `DEV BASELINE` | `bare 74.84% -> agents 75.73% -> placebo 74.59% -> skill 77.95%` (**`+3.4 pp`**, `95% Cluster CI [+0.4, +6.7]`, `p = 0.0031`, PASS) |
-| **Non-Core `dev` (`70` paired) & Truncation** | `DEV BASELINE` | `skill - placebo = +9.21 pp`; token-cap truncations dropped `16` (`bare`) -> `3` (`skill`) |
-| **H4 Healthy Guard Non-Inferiority (`dev`)** | `DEV BASELINE` | `+2.81 pp` (`1-sided 95% CI low = -1.94 pp > -5.00 pp` margin, PASS) |
-| **`v5.0.0` Kernel Compression (`13.1 KB` vs `24.7 KB`)** | `DEV BASELINE` | Eliminated `agents - bare` nano regressions (`82.4% vs 81.0%` `python-pro`, `89.7% vs 88.4%` `code-minimalism`, `95.0% vs 83.3%` `code-review`) |
-| **`v5.0.0` Routing Top-1 (`dev`, `28` skills)** | `DEV BASELINE` | `167/224 = 74.6%` (`95% CI [68.5%, 79.8%]`) |
-| **Phase D Blinded Judge Calibration (`n=150`)** | `VERIFIED` | **`88.7%` agreement (`133/150`)**, **`Cohen's kappa = 0.7711`** (`>= 0.70` gate PASS) |
-| **Locked Confirmatory Test (`prereg-v1`)** | `LOCKED / PENDING` | Phase F unblinding pending (`816` AB + `224` Routing); regenerate charts with `precept_bench.visualize --unblind` |
+| **Skill against placebo**, `v4.5.3`, `10` skills, `300` cases | `74.59%` to `77.95%`: `+3.4 pp` (95% CI `+0.4` to `+6.7`, `p = 0.0031`) | `4` of the `10` skills have left the catalog. The `6` that remain: `+2.5 pp` (CI `-1.1` to `+6.0`), and `-1.5 pp` against no skill and no rules (CI `-4.5` to `+1.5`). The `p` value is one-sided |
+| **Rules against no rules**, `v4.5.3`, same cases | `74.84%` to `75.73%`: `+0.9 pp` (CI `-3.3` to `+5.3`) | No measurable effect |
+| **Other skills against placebo**, `v4.5.3` | `+6.7 pp` (CI `-3.0` to `+15.3`) on the `32` fully judged cases | Not conclusive: `172` of `204` cases were not fully judged |
+| **Harm on cases that need no change** (skill against rules, `-5 pp` margin) | `+2.81 pp` (one-sided 95% lower bound `-1.94 pp`, `60` cases) | Passes with all `10` skills. For the `6` that remain (`36` cases): `+0.7 pp`, lower bound `-4.2 pp`, or `-5.5 pp` when skills are resampled too, so harm is not ruled out |
+| **Shorter rules file**, December 20, `20` cases per skill | Rules against no rules with the wording that was kept: `python-pro` `-0.8 pp`, `code-minimalism` `+0.2 pp`. With the wording before it: `-7.3 pp` and `-0.2 pp` | No gain on these skills. The kept wording was the better of two candidates, so its numbers are optimistic. An earlier version of this page said that regressions were eliminated; that compared unequal sets of cases and was wrong |
+| **Naming the right skill**, `v5.0.0`, `28` skills | `167/224 = 74.6%` (CI `68.5%` to `79.8%`) | Below the `90%` gate set for the `test` split. A run minutes earlier gave `71.9%`; later runs with other rule wordings gave `73.2%` to `76.8%` |
+| **Judge reliability**, `n=150` | `88.7%` agreement, Cohen's kappa `0.77` (gate `0.70`) | The second rater was also an AI model, not a person |
 
 <p align="center">
   <img src="assets/benchmarks/ab_arms_trajectory.svg" alt="4-Arm Accuracy Trajectory and Case-Type Breakdown (DEV BASELINE)" width="100%">
@@ -149,6 +157,37 @@ Rules files are written atomically with timestamped `.bak.<timestamp>.<pid>` bac
 <p align="center">
   <img src="assets/benchmarks/skill_lift_forest.svg" alt="Per-Skill Lift vs Length-Matched Placebo Forest Plot (DEV BASELINE)" width="100%">
 </p>
+
+### What does Precept cost on real agents? (exploratory, `2026-12-24`)
+
+Same `8` coding tasks and prompt, one run each (Claude Code: also `6` harder tasks, two runs each), with Precept installed as project files. Cost is weighted tokens against no Precept, with a 95% interval.
+
+| Agent | Rules only | Rules + skills | Runs that opened a skill |
+| :--- | ---: | ---: | ---: |
+| Codex CLI | `1.14x` (`0.96` to `1.36`) | `1.46x` (`1.25` to `1.74`) | `8/8` |
+| Antigravity CLI | `1.11x` (`1.00` to `1.23`) | `1.14x` (`1.08` to `1.20`) | `0/8` |
+| Pi | `1.42x` (`1.28` to `1.56`) | `1.47x` (`1.25` to `1.69`) | `0/8` |
+| OpenCode | `1.23x` (`0.95` to `1.52`) | `1.51x` (`1.19` to `1.78`) | `0/8` |
+| Claude Code (`14` tasks, `2` runs each) | `1.19x` (`1.12` to `1.27`) | `1.31x` (`1.18` to `1.45`) | `0/28` |
+
+The tasks were too easy to show a quality gain: every agent solved all of them without Precept. Four agents paid for the skill list and never opened a skill on these tasks. On short requests that match one skill, Claude Code did open the right one in `20/26`, and a skill that was not needed in `2/27`. Details: [host comparison](benchmarks/AGENTIC.md#host-comparison-no-rules-rules-rules--skills), [Claude Code](benchmarks/AGENTIC.md#claude-code-in-depth).
+
+### Do agents open and use the skills? (`PILOT`, `2026-12-24`)
+
+The charts above put the skill in the prompt. This pilot lets the agent decide, in Codex CLI and in a small read-only agent with GPT-5.4 nano and Claude Sonnet 5.
+
+- **Agents mostly fail by opening no skill, not the wrong one.** Sonnet 5 opened the expected skill in `21/27` prompts (`29/42` with `15` extra runs). Codex did so in `58/82` runs on prompts for our six weakest skills, with `2` wrong opens, and opened nothing on `12` prompts that needed no skill.
+- **A long rules file can stop a small model from opening skills.** On `28` prompts it had already handled once without our rules, GPT-5.4 nano opened the expected skill in `13` without them and in `2` with them. No single section is the cause, and unrelated text lowers it too. Rules against no rules was not tested on stronger models.
+- **Skills did not raise task scores in this pilot, and cost `1.65x` in weighted tokens.** Codex scored `0.94` with and without skills on `7` tasks, which were too easy to show a gain. Skills did change format: required steps followed rose from `7/39` to `13/39` when the agent chose, and `17/39` with the skill in the prompt. Half or more of that is severity labels in reviews.
+- **Clearer descriptions helped on new prompts, but the shipped set was tested only on nano.** Six rewritten descriptions raised opening from `19/83` to `40/83` across three agents. Only four ship; two failed the keep rule. The shipped set opened the expected skill in `12/54` prompts on nano, against `2/54` before. The gain did not appear on the older `dev` prompts.
+- **Names and descriptions are always loaded.** They add about `8 KB` to every session, on top of the `14.2 KB` rules file. A smaller setup (rules without the skill map, `4` skills) showed no clear saving on Codex, `0.99x` (`0.92` to `1.07`), and [is not shipped](benchmarks/AGENTIC.md#smaller-install-measured-not-shipped). A rule to open no skill for a small task also showed none: [`0.95x`](benchmarks/AGENTIC.md#no-skill-for-a-small-task-one-rule-line) (`0.87` to `1.03`).
+- **The pilot found a real defect.** Codex could not load three skills because of a broken frontmatter fence since `v5.0.0`. This is fixed and tested.
+
+<p align="center">
+  <img src="assets/benchmarks/skill_trigger.svg" alt="Share of prompts where agents opened the expected skill, and task score with relative cost by arm (PILOT)" width="100%">
+</p>
+
+Methods, limits, and all numbers: [`benchmarks/AGENTIC.md`](benchmarks/AGENTIC.md#skill-evaluation-pilot).
 
 See [`benchmarks/README.md`](benchmarks/README.md) for all four charts (including routing confusion hotspots and Phase D judge calibration) and [`benchmarks/PREREGISTRATION.md`](benchmarks/PREREGISTRATION.md) for statistical hypotheses H1–H4.
 
@@ -160,7 +199,7 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 
 | Repository | Stars | Focus | Compressed Kernel (`<18 KB`) | Automated Invariants | Placebo Benchmark | Multi-Host + Air-Gap |
 | :--- | ---: | :--- | :---: | :---: | :---: | :---: |
-| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`13.8 KB`)** | **Yes (`80` tests)** | **Yes (`prereg-v1`)** | **Yes (`setup.sh` + `package.sh`)** |
+| **Precept** | — | Micro-kernel + `27` graph-linked skills | **Yes (`14.2 KB`)** | **Yes (`78` tests)** | **Yes (draft, `test` not run)** | **Yes (`setup.sh` + `package.sh`)** |
 | [`obra/superpowers`](https://github.com/obra/superpowers) | `339,206` | TDD/debug/worktree methodology (`15` skills) | No | Yes | No | Plugin shims |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | `323,951` | Harness optimization (`328` skills, hooks) | No | Yes | No | Node/plugin ecosystem |
 | [`anthropics/skills`](https://github.com/anthropics/skills) | `208,735` | Reference `SKILL.md` catalog (`19` skills) | No | No | No | Open `agentskills.io` spec |
@@ -176,10 +215,10 @@ Snapshot verified via GitHub API on `2026-12-17`. Full 10-repo matrix, technical
 ```text
 precept/
 ├── rules/
-│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (13.8 KB)
+│   └── AGENTS.md                    # Global agent behavioral directives & micro-kernel (14.2 KB)
 ├── skills/
 │   ├── algorithm-optimization/        # Systematic KPI & algorithm improvement loop (+ 4 references)
-│   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 2 references)
+│   ├── code-minimalism/               # YAGNI-first minimalist code & behavior-preserving simplification (+ 1 reference)
 │   ├── code-review/                   # Multi-axis review + YAGNI/bloat/hygiene gate (Adaptive Depth) (+ 4 references)
 │   ├── codebase-contracts/            # Peanuts/Hay README contracts + spec/code drift audit (+ 1 reference)
 │   ├── codebase-minimalism/           # Cross-module excess-LOC & Fowler code-smell refactor plans (+ 3 references, 2 scripts)
@@ -199,8 +238,8 @@ precept/
 │   ├── python-pro/                    # Modern Python 3.12+, architecture layout & concurrency (+ 4 references)
 │   ├── python-testing/                # Pytest strategies, fixtures, mocks & golden-set audits (+ 2 references)
 │   ├── rust-pro/                      # Production Rust 2024+, Tokio async & PyO3/Maturin FFI (+ 2 references)
-│   ├── spec-driven-design/            # 6-lens brainstorm + Zero-Decision spec drafting (+ 1 reference)
-│   ├── tech-research/                 # SOTA survey, benchmark comparison & Context7 library docs (+ 1 reference)
+│   ├── spec-driven-design/            # 7-lens brainstorm + Zero-Decision spec drafting (+ 1 reference)
+│   ├── tech-research/                 # Deep Tech/Academic/Hybrid selection (>= 3 options), Context7 & paper lookups (+ 2 references)
 │   ├── technical-reporting/           # Saved formal Markdown (ADRs, benchmarks) & Hook->Ask briefs (+ 2 references)
 │   ├── ui-accessibility/              # WCAG 2.2 audits, keyboard/focus & ARIA (+ 1 reference)
 │   ├── ux-critic/                     # Heuristic and visual critique, Zen subtraction & steering (+ 1 reference)
@@ -210,7 +249,7 @@ precept/
 │   ├── benchmarks/                  # Static Zen Minimalism SVGs generated by precept_bench.visualize
 │   └── brand/                       # Cover banner, P monogram icon, PNG derivatives
 ├── benchmarks/                      # Preregistered 4-arm Kaggle benchmark harness & visualizer
-├── tests/                           # 80 automated schema, graph & invariant verification tests
+├── tests/                           # 85 automated schema, graph & invariant verification tests
 ├── scripts/
 │   ├── clean-backups.sh             # Reclaim expired untracked agent backup files (> 24h)
 │   └── install-tools.sh             # Opt-in CLI tool status check and Homebrew installer
@@ -260,9 +299,9 @@ precept/
 | Directory README contracts (Peanuts/Hay) & spec-vs-code drift | `codebase-contracts` | Feature specs (`spec-driven-design`) |
 | Legacy API sunsetting, strangler & adapter migrations | `deprecation-migration` | Local dead-code cleanup only |
 | Pre-commit/pre-push hook pipelines & `.gitignore` bloat catalogs | `precommit-initialization` | Application logic |
-| Spec drafting, 6-lens brainstorm, Gate 1 & Gate 2 | `spec-driven-design` | Implementation, review verdicts |
+| Spec drafting, 7-lens brainstorm, Gate 1 & Gate 2 | `spec-driven-design` | Implementation, review verdicts |
 | Five-lens Goldfish adversarial review & decision lock-in | `doubt-driven-development` | Routine edits, exploratory notes |
-| External SOTA surveys, benchmarks & Context7 library docs | `tech-research` | Implementation |
+| Deep `Tech`/`Academic`/`Hybrid` selection (`>= 3` options), Context7 & paper lookups | `tech-research` | Implementation |
 | Measurable quality KPI loops (accuracy, F1, Hit@K) | `algorithm-optimization` | Runtime/memory profiling |
 | Production Rust 2024+, Tokio concurrency & PyO3/Maturin FFI | `rust-pro` | Pure Python (`python-pro`) |
 | Dart 3 & Flutter architecture, Riverpod/BLoC, GoRouter, UI, tests, CI | `flutter-pro` | Web UI (`design-system`) |
@@ -273,7 +312,7 @@ precept/
 
 | Domain | Skill | Input | Output / Handoff | Mode |
 | :--- | :--- | :--- | :--- | :--- |
-| **Discovery** | **`tech-research`** | SOTA alternatives or version-sensitive docs | `spec-driven-design`, `doubt-driven-development`, `python-pro`, `technical-reporting` | Optional |
+| **Discovery** | **`tech-research`** | Tech/academic choice (`>= 3` options), SOTA, or version-sensitive docs | `spec-driven-design`, `doubt-driven-development`, `python-pro`, `technical-reporting` | Gate on new dep/approach |
 | **Discovery** | **`codebase-contracts`** | Unknown codebase state or stale docs | `spec-driven-design`, `code-review` (drift), `debugging-and-error-recovery` | Optional |
 | **Decision** | **`spec-driven-design`** | Vague feature or open architecture | `doubt-driven-development`, `ux-product-shaper`, `python-pro`, `code-minimalism` | **Required before non-trivial build** |
 | **Decision** | **`doubt-driven-development`** | Non-trivial choice or plan | `spec-driven-design`, `python-testing`, `code-review` | Conditional |
@@ -345,7 +384,7 @@ polars-duckdb ──► data-science
 | Run a five-lens Goldfish review on a spec or plan | **`doubt-driven-development`** |
 | Generate minimal code / avoid over-engineering / YAGNI | **`code-minimalism`** |
 | Verify acceptance criteria and terminate cleanly (prevent loop) | **`debugging-and-error-recovery`** |
-| Explore SOTA methods or look up version-sensitive library docs | **`tech-research`** |
+| Deep tech/academic selection (`>= 3` options), SOTA, or Context7/paper lookups | **`tech-research`** |
 | EDA, statistics, machine learning, A/B testing | **`data-science`** |
 | High-performance ETL, Polars / DuckDB queries, Parquet / Arrow | **`polars-duckdb`** |
 | Create clean Plotly charts with anti-overlap QA | **`data-visualization`** |
@@ -375,11 +414,11 @@ polars-duckdb ──► data-science
 Run all verification suites:
 
 ```bash
-# Repository schema, graph, and invariant tests (80 tests)
+# Repository schema, graph, and invariant tests (78 tests)
 python3 -m pytest -n 4 tests/ -q
 ruff check tests skills/*/scripts/*.py
 
-# Benchmark harness & visualizer tests (14 tests)
+# Benchmark harness & visualizer tests (137 tests)
 cd benchmarks && uv run ruff check precept_bench tests && uv run pytest -n 4 -q
 
 # Setup and offline packaging shell tests

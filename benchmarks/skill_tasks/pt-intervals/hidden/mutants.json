@@ -1,0 +1,19 @@
+[
+ ["if start > end:\n            raise ValueError(f\"start", "if start >= end:\n            raise ValueError(f\"start"],
+ ["start <= merged[-1][1]", "start < merged[-1][1]"],
+ ["max(merged[-1][1], end)", "end"],
+ ["for start, end in sorted(item for item in items if item[0] < item[1]):", "for start, end in (item for item in items if item[0] < item[1]):"],
+ ["sorted(item for item in items if item[0] < item[1])", "sorted(items)"],
+ ["    merged: list[Interval] = []\n", "    merged: list[Interval] = []\n    items.sort()\n"],
+ ["cuts = normalize(holes)", "cuts = holes"],
+ ["for start, end in normalize(items):\n        cursor", "for start, end in items:\n        cursor"],
+ ["if hole_end <= cursor:\n                continue", "if hole_end < cursor:\n                break"],
+ ["if hole_start > cursor:", "if hole_start > cursor + 1:"],
+ ["cursor = max(cursor, hole_end)", "cursor = hole_end + 1"],
+ ["if cursor < end:", "if cursor < end - 1:"],
+ ["for start, end in normalize(items))", "for start, end in items)"],
+ ["if size <= 0:", "if size < 0:"],
+ ["if end - start >= size:", "if end - start > size:"],
+ ["subtract([(low, high)], items)", "subtract([(low, high + 1)], items)"],
+ ["            return start\n    return None", "            return end - size\n    return None"]
+]

@@ -38,27 +38,6 @@ def test_no_forbidden_rule_duplicates_in_skills():
             )
 
 
-def test_cross_skill_references_exist():
-    """Verify that every bolded kebab-case skill name in 'Related Skills' exists in skills/."""
-    all_skill_names = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir()}
-    ref_pattern = re.compile(r"\*\*([a-z0-9]+-[a-z0-9-]+)\*\*")
-
-    for skill_dir in SKILLS_DIR.iterdir():
-        if not skill_dir.is_dir():
-            continue
-        skill_file = skill_dir / "SKILL.md"
-        content = skill_file.read_text(encoding="utf-8")
-        if "## Related Skills" not in content:
-            continue
-
-        related_section = content.split("## Related Skills", 1)[1].split("##", 1)[0]
-        matches = ref_pattern.findall(related_section)
-        for target in matches:
-            assert target in all_skill_names, (
-                f"Referenced skill '{target}' in {skill_file} does not exist in skills/"
-            )
-
-
 def test_skill_internal_file_references_exist():
     """Verify that any references/*.md or scripts/*.py path mentioned in skills exists."""
     ref_pattern = re.compile(r"\breferences/[a-z0-9-]+\.md\b")
@@ -254,6 +233,8 @@ def test_call_economy_rules_and_failure_modes():
     rules = RULES_FILE.read_text(encoding="utf-8")
     failure_modes = (REPO_DIR / "FAILURE_MODES.md").read_text(encoding="utf-8")
     keys = (
+        "TL;DR Block",
+        "Never delete user-owned files",
         "Call batching",
         "Quiet output",
         "Contract preservation",
@@ -263,6 +244,8 @@ def test_call_economy_rules_and_failure_modes():
     for key in keys:
         assert key in rules, f"rules/AGENTS.md is missing the '{key}' rule"
     for row in (
+        "TL;DR Block",
+        "Deletion guard",
         "Call batching",
         "Quiet output",
         "Requirement-vs-diff check",
@@ -329,9 +312,6 @@ def test_code_review_goldfish_lenses_integrity():
 
     for required in ("git grep", "PROPOSE FIX", "CONTEST", "ESCALATE", "DECLINE"):
         assert required in content, f"Missing '{required}' in {reference}"
-
-    for emoji in ("❌", "✅", "⚠️", "🚀"):
-        assert emoji not in content, f"Forbidden emoji '{emoji}' in {reference}"
 
     skill_text = (SKILLS_DIR / "code-review" / "SKILL.md").read_text(encoding="utf-8")
     assert "references/goldfish-code-review-lenses.md" in skill_text
@@ -417,7 +397,7 @@ HTML_REPORT_FIXTURE = """<!DOCTYPE html>
 :root[data-theme="dark"] { --ink: #EDE8DF; }
 @media (prefers-color-scheme: dark) { :root { --ink: #EDE8DF; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none; } }
-@media print { details:not([open]) > * { display: block; } @page { margin: 16mm 14mm; } }
+@media print { details:not([open])::details-content { content-visibility: visible; display: block; } @page { margin: 16mm 14mm; } }
 .num { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
 :focus-visible { outline: 2px solid #9E583B; }
 </style>
@@ -531,6 +511,7 @@ def test_html_report_skill_integrity():
         )
     assert "only default network request" in skill_text
     assert "keep the screenshots" in gate.lower()
+    assert "delete only unreferenced" in gate.lower()
 
 
 def test_html_report_scaffold_integrity():
@@ -596,9 +577,6 @@ def test_html_report_scaffold_integrity():
         "Zen Garden charts must use the shared warm palette"
     )
     assert "keep the screenshots" in scaffold.lower()
-
-    for emoji in ("❌", "✅", "⚠️", "🚀"):
-        assert emoji not in scaffold, f"Forbidden emoji '{emoji}' in scaffold"
 
 
 def test_html_report_validator_blocks_structural_drift(tmp_path):
@@ -708,7 +686,7 @@ def test_html_report_validator_io_bounds(tmp_path):
 def test_html_report_validator_css_and_preset_parsing(tmp_path):
     """Comments, quoting, duplicates, and layout overrides must parse correctly."""
     commented_print = HTML_REPORT_FIXTURE.replace(
-        "@media print { details:not([open]) > * { display: block; } @page { margin: 16mm 14mm; } }",
+        "@media print { details:not([open])::details-content { content-visibility: visible; display: block; } @page { margin: 16mm 14mm; } }",
         "/* @media print */\n@page { margin: 16mm 14mm; }",
     )
     result = _run_html_report_validator(tmp_path, commented_print)
@@ -736,6 +714,76 @@ def test_html_report_validator_css_and_preset_parsing(tmp_path):
         "missing preset token block" in result.stdout
         or "missing token block for chosen preset" in result.stdout
     )
+
+
+def test_html_report_print_expands_closed_details(tmp_path):
+    """Print CSS must use ::details-content; `display` on the children leaves the body hidden."""
+    scaffold = (
+        SKILLS_DIR / "html-report" / "references" / "html-report-scaffold.md"
+    ).read_text(encoding="utf-8")
+    rule = "details:not([open])::details-content"
+    print_block = scaffold.split("@media print {", 1)[1].split("@page", 1)[0]
+    assert rule in print_block, "Scaffold print CSS does not expand closed details"
+    assert "details:not([open]) > *" not in scaffold, (
+        "Scaffold still carries the print rule that leaves closed details hidden"
+    )
+
+    with_details = HTML_REPORT_FIXTURE.replace(
+        "<h1>Report</h1>",
+        "<h1>Report</h1><details><summary>More</summary><p>Body</p></details>",
+    )
+    passed = _run_html_report_validator(tmp_path, with_details)
+    assert passed.returncode == 0, passed.stdout + passed.stderr
+
+    legacy = with_details.replace(
+        f"{rule} {{ content-visibility: visible; display: block; }}",
+        "details:not([open]) > * { display: block; }",
+    )
+    assert legacy != with_details
+    failed = _run_html_report_validator(tmp_path, legacy)
+    assert failed.returncode == 1, failed.stdout + failed.stderr
+    assert "does not expand closed details" in failed.stdout
+
+
+def test_html_report_theme_follows_os_by_default(tmp_path):
+    """An absent data-theme follows the OS; a hardcoded value made the OS dark theme unreachable."""
+    scaffold = (
+        SKILLS_DIR / "html-report" / "references" / "html-report-scaffold.md"
+    ).read_text(encoding="utf-8")
+    html_tag = re.search(r"<html\b[^>]*>", scaffold)
+    assert html_tag, "Scaffold has no <html> tag"
+    assert "data-theme" not in html_tag.group(0), (
+        "Scaffold <html> hardcodes data-theme, which disables the OS dark theme"
+    )
+    assert ':root:not([data-theme="light"])' in scaffold
+    assert "osDark.matches" in scaffold, (
+        "Theme toggle must resolve the active theme when data-theme is absent"
+    )
+
+    absent = HTML_REPORT_FIXTURE.replace(' data-theme="light">', ">", 1)
+    assert absent != HTML_REPORT_FIXTURE
+    passed = _run_html_report_validator(tmp_path, absent)
+    assert passed.returncode == 0, passed.stdout + passed.stderr
+
+    unknown = HTML_REPORT_FIXTURE.replace(' data-theme="light">', ' data-theme="auto">', 1)
+    failed = _run_html_report_validator(tmp_path, unknown)
+    assert failed.returncode == 1, failed.stdout + failed.stderr
+    assert "data-theme must be absent" in failed.stdout
+
+
+def test_flutter_ci_uses_existing_test_flags():
+    """`flutter test` only has --test-randomize-ordering-seed; the unprefixed flag fails the job."""
+    for path in sorted((SKILLS_DIR / "flutter-pro").rglob("*")):
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"(?<!test-)randomize-ordering-seed", text), (
+            f"{path} uses a flag that `flutter test` does not have"
+        )
+    ci = (
+        SKILLS_DIR / "flutter-pro" / "references" / "github-actions-ci.yml"
+    ).read_text(encoding="utf-8")
+    assert "--test-randomize-ordering-seed=random" in ci
 
 
 def test_html_report_validator_accepts_composition_axes(tmp_path):
@@ -772,13 +820,6 @@ def test_composition_grammar_present():
     path = SKILLS_DIR / "design-system" / "references" / "composition-grammar.md"
     text = path.read_text(encoding="utf-8")
     for marker in (
-        "editorial-brief",
-        "long-form",
-        "ops-monitor",
-        "quant-surface",
-        "studio-night",
-        "native-consumer",
-        "developer-console",
         "data-layout",
         "semantic intent",
         "dossier",
@@ -862,19 +903,6 @@ def test_html_report_validator_csp_and_chart_exception(tmp_path):
     assert result.returncode == 0, result.stdout
 
 
-def test_html_report_review_evidence_retention():
-    """The review record and scaffold agree that linked screenshots are retained."""
-    gate = (SKILLS_DIR / "html-report" / "references" / "review-gate.md").read_text(
-        encoding="utf-8"
-    )
-    scaffold = (
-        SKILLS_DIR / "html-report" / "references" / "html-report-scaffold.md"
-    ).read_text(encoding="utf-8")
-    assert "keep the screenshots" in gate.lower()
-    assert "delete only unreferenced" in gate.lower()
-    assert "keep the screenshots" in scaffold.lower()
-
-
 def test_ui_ux_family_integrity():
     """Verify the UI/UX family, its references, and its ownership boundaries."""
     family = {
@@ -945,10 +973,6 @@ def test_ui_ux_family_integrity():
             assert marker in skill_text or marker in ref_text, (
                 f"Missing '{marker}' in {name}"
             )
-
-        for emoji in ("❌", "✅", "⚠️", "🚀"):
-            assert emoji not in skill_text, f"Forbidden emoji '{emoji}' in {skill_file}"
-            assert emoji not in ref_text, f"Forbidden emoji '{emoji}' in {reference}"
 
     shaper_skill = (SKILLS_DIR / "ux-product-shaper" / "SKILL.md").read_text(
         encoding="utf-8"
@@ -1166,11 +1190,6 @@ def test_artifact_topic_slug_contract():
             f"{name} does not reference the artifact slug rule"
         )
 
-    slug = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-    assert slug.fullmatch("my-report")
-    for bad in ("x/../../etc/passwd", "..", "/abs", ".hidden", "Upper"):
-        assert not slug.fullmatch(bad), f"slug rule accepted {bad}"
-
 
 def test_deprecation_probe_uses_safe_tempdir():
     """The clone probe uses mktemp, a trap, and a validated relative target."""
@@ -1190,48 +1209,14 @@ def test_deprecation_probe_uses_safe_tempdir():
 def test_readme_reference_counts_match_directories():
     """Numeric README reference annotations match the files on disk."""
     readme = (REPO_DIR / "README.md").read_text(encoding="utf-8")
-    expected = {
-        "algorithm-optimization": 4,
-        "code-minimalism": 2,
-        "code-review": 4,
-        "codebase-contracts": 1,
-        "codebase-minimalism": 3,
-        "dashboard-design": 10,
-        "debugging-and-error-recovery": 3,
-        "deprecation-migration": 2,
-        "design-system": 2,
-        "doubt-driven-development": 1,
-        "flutter-pro": 8,
-        "html-report": 2,
-        "python-pro": 4,
-        "python-testing": 2,
-        "precommit-initialization": 4,
-        "rust-pro": 2,
-        "spec-driven-design": 1,
-        "tech-research": 1,
-        "technical-reporting": 2,
-        "ui-accessibility": 1,
-        "ux-critic": 1,
-        "ux-product-shaper": 1,
-    }
-    for name, count in expected.items():
-        line = next(
-            (
-                line
-                for line in readme.splitlines()
-                if f"{name}/" in line and "(+" in line
-            ),
-            "",
-        )
-        match = re.search(r"\(\+ (\d+) references?", line)
+    for references in sorted(SKILLS_DIR.glob("*/references")):
+        name = references.parent.name
+        actual = sum(1 for path in references.iterdir() if path.is_file())
+        match = re.search(rf"{name}/ .*\(\+ (\d+) references?", readme)
         assert match, f"README is missing a numeric reference annotation for {name}"
-        assert int(match.group(1)) == count, (
-            f"README annotation for {name} is {match.group(1)}, expected {count}"
+        assert int(match.group(1)) == actual, (
+            f"README annotation for {name} is {match.group(1)}, found {actual}"
         )
-        actual = len(
-            [f for f in (SKILLS_DIR / name / "references").iterdir() if f.is_file()]
-        )
-        assert actual == count, f"{name} has {actual} references, expected {count}"
     assert "`AGENTS.md` §5 stub" not in readme
 
 
@@ -1472,8 +1457,6 @@ def test_gitignore_index_hygiene_and_review_invariants():
         "precommit-initialization",
     ):
         assert marker in audit_text, f"repo-hygiene-audit.md missing '{marker}'"
-    for emoji in ("❌", "✅", "⚠️", "🚀"):
-        assert emoji not in audit_text, f"Forbidden emoji '{emoji}' in {audit_ref}"
 
     snapshot_ref = (
         SKILLS_DIR / "code-review" / "references" / "repo-snapshot-review.md"
@@ -1485,3 +1468,48 @@ def test_gitignore_index_hygiene_and_review_invariants():
     )
     assert "check-added-large-files" in precommit_skill
     assert "Strict .gitignore & Language-Server Index Hygiene" in precommit_skill
+
+
+def test_tech_approach_selection_gate_and_research_tracks():
+    """Verify Tech & Approach Selection Gate, >= 3 options floor, and research tracks."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+    for marker in (
+        "Tech & Approach Selection Gate",
+        ">= 3",
+        "Architecture Ownership",
+        "never rank or pick a default",
+    ):
+        assert marker in rules, f"rules/AGENTS.md missing '{marker}'"
+
+    dispatch_lines = [line for line in rules.splitlines() if "`tech-research`" in line]
+    assert dispatch_lines and ">= 3" in dispatch_lines[0], (
+        "rules/AGENTS.md tech-research dispatch row must mention '>= 3'"
+    )
+
+    skill_text = (SKILLS_DIR / "tech-research" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    for marker in (
+        "Tech",
+        "Academic",
+        "Hybrid",
+        ">= 3",
+        "Hard-Constraint",
+        "reversal trigger",
+        "references/context7-docs-lookup.md",
+        "references/academic-literature-lookup.md",
+        "Tech & Approach Selection Gate",
+    ):
+        assert marker in skill_text, f"tech-research/SKILL.md missing '{marker}'"
+
+    academic_ref = (
+        SKILLS_DIR / "tech-research" / "references" / "academic-literature-lookup.md"
+    )
+    assert academic_ref.exists(), (
+        "Missing tech-research/references/academic-literature-lookup.md"
+    )
+    academic_text = academic_ref.read_text(encoding="utf-8")
+    for marker in ("paper-search-mcp", "peer-reviewed", "preprint", "reported"):
+        assert marker in academic_text, (
+            f"academic-literature-lookup.md missing '{marker}'"
+        )

@@ -1,11 +1,11 @@
 ---
 name: debugging-and-error-recovery
 description: >-
-  Stop-the-line failure triage (reproduce, localize, reduce, fix cause, guard
-  recurrence) and single-check verify-and-stop completion (choosing the one
-  decisive verification command to prove a fix passed and stop, git rebase/commit
-  checks, subagent DoD). Not for new feature coding (python-pro), PR reviews
-  (code-review), or runtime profiling (python-performance).
+  Use when a test, build, or program fails, an error may get silenced or skipped, or work looks done
+  and needs one decisive check before stopping, even for one traceback or a quick "am I done?".
+  Covers root-cause triage, regression guards, git rebase/commit checks, and subagent DoD. Not for
+  new feature coding (python-pro), PR reviews (code-review), or runtime profiling
+  (python-performance).
 risk: safe
 source: local
 date_added: "2026-11-11"

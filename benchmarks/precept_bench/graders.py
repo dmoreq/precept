@@ -76,36 +76,6 @@ def grade_check(
             "construct": construct,
         }
 
-    if ctype == "tool_call_equals":
-        expected_tool = str(spec.get("tool", case.get("expected_tool", ""))).strip()
-        obj = _extract_json_object(response_text)
-        if not obj:
-            return {
-                "name": ctype,
-                "passed": False,
-                "detail": "no valid JSON object found",
-                "construct": construct,
-            }
-        actual_tool = str(obj.get("tool", "")).strip()
-        if actual_tool != expected_tool:
-            return {
-                "name": ctype,
-                "passed": False,
-                "detail": f"expected tool={expected_tool!r}, got={actual_tool!r}",
-                "construct": construct,
-            }
-        expected_args = spec.get("args_contains") or case.get("expected_args_contains") or {}
-        actual_args = obj.get("args") if isinstance(obj.get("args"), dict) else {}
-        for k, v in expected_args.items():
-            if k not in actual_args or str(v) not in str(actual_args[k]):
-                return {
-                    "name": ctype,
-                    "passed": False,
-                    "detail": f"arg {k!r} expected to contain {v!r}, got {actual_args.get(k)!r}",
-                    "construct": construct,
-                }
-        return {"name": ctype, "passed": True, "detail": f"tool={actual_tool!r}", "construct": construct}
-
     if ctype == "regex_present":
         pattern = str(spec["pattern"])
         flags = re.IGNORECASE if spec.get("ignore_case") else 0
