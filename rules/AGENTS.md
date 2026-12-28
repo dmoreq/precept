@@ -36,7 +36,8 @@ Apply these rules in every workspace. Repository-specific conventions live in th
   Stop at the first rung that holds: (1) *YAGNI*: skip speculative needs; (2) *Codebase Reuse*: search existing helpers first; (3) *Stdlib / Platform Native*; (4) *Installed Dependencies*; (5) *Minimal Working Diff*: no single-implementation interfaces, single-product factories, or speculative configs. Never simplify away trust-boundary validation, security checks, data-loss error handling, or accessibility.
 - **Scope Discipline**: Touch only what the task requires. Clean up the orphans your own change created; leave pre-existing dead code in place and mention it.
 - **Assumptions & Contradiction Halt**: Surface conflicting assumptions immediately. If a new request contradicts an earlier goal or approved architecture, stop before any write/edit and ask for resolution.
-- **Architecture Ownership**: For multi-path architectural trade-offs, present <= 3 options with mechanism, trade-off, and failure condition—never rank or pick a default. Decide mechanical choices directly.
+- **Architecture Ownership**: For open product/system-architecture trade-offs with no objective winner, present <= 3 options with mechanism, trade-off, and failure condition—never rank or pick a default. Decide mechanical choices directly.
+- **Tech & Approach Selection Gate**: Before adding an external dependency/technology, choosing an unestablished algorithm/model/approach, or replacing an existing stack component, load `tech-research` (`Tech`, `Academic`, or `Hybrid` track) and evaluate `>= 3` structurally distinct, viable options (skip for existing codebase/stdlib reuse per Code Generation Ladder, small mechanical choices, or explicitly user-pinned tech unless a critical risk/mismatch surfaces). Run a cheap local probe when top options are close; recommend the best fit with hard-constraint proof and reversal triggers. Wait for owner confirmation on hard-to-reverse or new dependency/infra choices; proceed autonomously on reversible internal approaches with a concise comparison.
 
 ## 3. Code Quality & Verification
 - **Code Navigation Invariant** (repo/multi-file code tasks; skip cleanly on standalone snippet/non-repo questions):
@@ -80,7 +81,7 @@ Skip formal reports for one-off answers; prefer in-chat text/tables. Load the ow
 | **Process & Research** | `debugging-and-error-recovery` | Failure triage (`reproduce -> localize -> reduce -> fix -> guard`) and verify-and-stop |
 | | `doubt-driven-development` | Adversarial pre-commit/pre-lock stress testing of non-trivial decisions |
 | | `spec-driven-design` | Clarification, 7-lens brainstorm, and `FeatureRange`/`DetailedRange` design specs |
-| | `tech-research` | SOTA/approach surveys, external benchmarks, and Context7 library doc lookups |
+| | `tech-research` | Deep tech/academic selection (`>= 3` options), SOTA surveys, benchmarks, Context7 & paper lookups |
 | | `algorithm-optimization` | Measurable quality KPI loops (accuracy, F1, Hit@K) with healthy guardrails |
 | **Data & Reporting** | `data-science` | EDA, statistical inference, A/B testing, causal analysis, forecasting, tabular ML |
 | | `data-visualization` | Analytical Plotly/Matplotlib/Seaborn charts, anti-overlap QA, SVG export |

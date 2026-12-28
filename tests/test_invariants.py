@@ -1468,3 +1468,48 @@ def test_gitignore_index_hygiene_and_review_invariants():
     )
     assert "check-added-large-files" in precommit_skill
     assert "Strict .gitignore & Language-Server Index Hygiene" in precommit_skill
+
+
+def test_tech_approach_selection_gate_and_research_tracks():
+    """Verify Tech & Approach Selection Gate, >= 3 options floor, and research tracks."""
+    rules = RULES_FILE.read_text(encoding="utf-8")
+    for marker in (
+        "Tech & Approach Selection Gate",
+        ">= 3",
+        "Architecture Ownership",
+        "never rank or pick a default",
+    ):
+        assert marker in rules, f"rules/AGENTS.md missing '{marker}'"
+
+    dispatch_lines = [line for line in rules.splitlines() if "`tech-research`" in line]
+    assert dispatch_lines and ">= 3" in dispatch_lines[0], (
+        "rules/AGENTS.md tech-research dispatch row must mention '>= 3'"
+    )
+
+    skill_text = (SKILLS_DIR / "tech-research" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    for marker in (
+        "Tech",
+        "Academic",
+        "Hybrid",
+        ">= 3",
+        "Hard-Constraint",
+        "reversal trigger",
+        "references/context7-docs-lookup.md",
+        "references/academic-literature-lookup.md",
+        "Tech & Approach Selection Gate",
+    ):
+        assert marker in skill_text, f"tech-research/SKILL.md missing '{marker}'"
+
+    academic_ref = (
+        SKILLS_DIR / "tech-research" / "references" / "academic-literature-lookup.md"
+    )
+    assert academic_ref.exists(), (
+        "Missing tech-research/references/academic-literature-lookup.md"
+    )
+    academic_text = academic_ref.read_text(encoding="utf-8")
+    for marker in ("paper-search-mcp", "peer-reviewed", "preprint", "reported"):
+        assert marker in academic_text, (
+            f"academic-literature-lookup.md missing '{marker}'"
+        )
