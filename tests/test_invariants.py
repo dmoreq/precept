@@ -1513,3 +1513,57 @@ def test_tech_approach_selection_gate_and_research_tracks():
         assert marker in academic_text, (
             f"academic-literature-lookup.md missing '{marker}'"
         )
+
+
+def test_html_report_validator_rejects_ui_slop_patterns(tmp_path):
+    """Mechanical slop defaults block delivery; the clean fixture still passes."""
+    cases = {
+        "transition: all": ".a { transition: all 200ms ease; }",
+        "100vw": ".a { width: 100vw; }",
+        "clipped (gradient) text": ".a { -webkit-background-clip: text; }",
+        ":focus-visible removes the outline": ":focus-visible { outline: none; }",
+    }
+    for message, css in cases.items():
+        content = HTML_REPORT_FIXTURE.replace("</style>", f"{css}\n</style>", 1)
+        result = _run_html_report_validator(tmp_path, content)
+        assert result.returncode == 1, (message, result.stdout)
+        assert message in result.stdout, (message, result.stdout)
+
+    placeholder = HTML_REPORT_FIXTURE.replace("<h1>Report</h1>", "<h1>Report</h1><p>Lorem ipsum</p>")
+    result = _run_html_report_validator(tmp_path, placeholder)
+    assert result.returncode == 1
+    assert "placeholder copy detected" in result.stdout
+
+    assert _run_html_report_validator(tmp_path, HTML_REPORT_FIXTURE).returncode == 0
+
+
+def test_ui_adoption_invariants():
+    """The 10-repo UI adoption stays wired: references, script, and the rules they carry."""
+    def read(*parts: str) -> str:
+        return SKILLS_DIR.joinpath(*parts).read_text(encoding="utf-8")
+
+    motion = read("design-system", "references", "motion-and-interaction.md")
+    for marker in ("never animate a keyboard-initiated action", "`ease-in` on UI is a defect",
+                   "Never start from `scale(0)`", "Mirror Test", "Floor", "Reflex", "Finish"):
+        assert marker.lower() in motion.lower(), f"motion reference missing '{marker}'"
+    assert "references/motion-and-interaction.md" in read("design-system", "SKILL.md")
+
+    resilience = read("ux-critic", "references", "resilience-and-edge-cases.md")
+    for marker in ("min-width: 0", "overflow-wrap: anywhere", "Intl.PluralRules", "Never truncate"):
+        assert marker in resilience, f"resilience reference missing '{marker}'"
+    critic = read("ux-critic", "SKILL.md")
+    assert "references/resilience-and-edge-cases.md" in critic
+    assert "Conceptual" in critic and "linter or detector output" in critic
+    critique = read("ux-critic", "references", "heuristic-critique.md")
+    assert "Slop Layers" in critique and "Persona Red Team" in critique
+
+    assert "scripts/check_contrast.py" in read("ui-accessibility", "SKILL.md")
+    assert (SKILLS_DIR / "ui-accessibility" / "scripts" / "check_contrast.py").exists()
+    assert "Right-to-Left Readiness" in read("ui-accessibility", "references", "wcag-2-2-audit.md")
+
+    assert "[proposed]" in read("ux-product-shaper", "SKILL.md")
+    assert "AI and Agent Surfaces" in read(
+        "ux-product-shaper", "references", "product-and-state-contracts.md"
+    )
+    assert "Neutral-start comparison" in read("dashboard-design", "references", "qa.md")
+    assert "Gate Tiers" in read("html-report", "references", "review-gate.md")

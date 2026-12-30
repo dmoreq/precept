@@ -84,6 +84,19 @@ TOKEN_BLOCK = re.compile(
     r"|\s*\[\s*data-preset\s*=\s*['\"]([^'\"]+)['\"]\s*\])\s*\{",
     re.IGNORECASE,
 )
+SLOP_CSS = (
+    (re.compile(r"transition\s*:\s*all\b", re.I), "CSS uses transition: all; name the properties"),
+    (re.compile(r"\b100vw\b", re.I), "CSS uses 100vw; use 100% or overflow-x: clip"),
+    (
+        re.compile(r"background-clip\s*:\s*text\b", re.I),
+        "CSS uses clipped (gradient) text",
+    ),
+    (
+        re.compile(r":focus-visible\s*\{[^}]*outline\s*:\s*(?:none|0)\b", re.I),
+        ":focus-visible removes the outline",
+    ),
+)
+PLACEHOLDER_COPY = re.compile(r"\b(?:lorem\s+ipsum|john\s+doe)\b", re.IGNORECASE)
 CSS_URL = re.compile(r"(?:url\(\s*|@import\s+(?:url\(\s*)?)['\"]?([^)'\";]+)", re.IGNORECASE)
 
 
@@ -474,6 +487,17 @@ def _text_failures(text: str, chosen_preset: str) -> list[str]:
     return failures
 
 
+def _slop_failures(text: str) -> list[str]:
+    """Mechanical checks for defaults that are never intended: no false positives on valid CSS."""
+    clean = _strip_comments(text)
+    css = _style_text(clean)
+    failures = [message for pattern, message in SLOP_CSS if pattern.search(css)]
+    visible = re.sub(r"<(script|style)\b.*?</\1>", "", clean, flags=re.I | re.S)
+    if PLACEHOLDER_COPY.search(re.sub(r"<[^>]+>", " ", visible)):
+        failures.append("placeholder copy detected (Lorem ipsum or John Doe)")
+    return failures
+
+
 def validate(path: Path) -> list[str]:
     if not path.is_file():
         return [f"not a regular file: {path}"]
@@ -495,6 +519,7 @@ def validate(path: Path) -> list[str]:
     if preset is None:
         preset = "dossier"
     failures += _text_failures(text, preset)
+    failures += _slop_failures(text)
     # Only ::details-content reveals a closed <details>; `display` on its children does not.
     if parser.has_details and DETAILS_PRINT_RULE not in _strip_comments(text).lower():
         failures.append(
