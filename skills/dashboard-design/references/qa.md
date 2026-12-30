@@ -81,6 +81,10 @@ Done when the landing order matches the question and the problem list.
 - A failed fetch shows one note even while old data is on screen.
 - Tooltip and helper text match reality (refresh interval, what "revenue" includes).
 
+## Neutral-start comparison
+
+Compare a before and after on the same task from the same starting state: same records, order, filters, selection, scroll position, viewport, and theme. A queue with the target row already open cannot show how easy it is to find. If a changed default is the point, disclose it and test from a neutral start too.
+
 ## Smell list (spot it → do this instead)
 
 | Smell | Instead |
@@ -110,3 +114,8 @@ Done when the landing order matches the question and the problem list.
 | "Nothing urgent" on an account with no data | A setup step: no data is not good news |
 | Names truncated on phones while avatars and chips stay | Drop decorations first; fold their facts into the second line |
 | The same error text in every card | One page-level note |
+| Floating detached sidebar with a rounded shell | Fixed sidebar, solid fill, 1 px edge |
+| Hero banner inside an internal console | One task-named title |
+| Status dot drawn with `::before` | Inline badge or icon with a label |
+| Row or card that moves on hover | Color or border change only |
+| Dot or dash used to join values (`A · B`) | Spacing, alignment, or short labels |

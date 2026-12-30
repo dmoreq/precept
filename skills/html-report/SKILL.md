@@ -56,7 +56,7 @@ Load the Google Fonts stylesheet with `display=swap` and local fallbacks; it is 
 1. **Essentialist Prose (*Kanso*)**: Strip ornamental adjectives, hype superlatives, and throat-clearing intros. Open every section with a single declarative thesis sentence containing the primary number and direction.
 2. **Paragraph Breathing Room (*Ma*)**: Keep paragraphs at 2-3 sentences, <= 60 words (60ch-70ch measure; target 66ch). Never emit dense wall-of-text paragraphs.
 3. **Understated Precision (*Shibumi*)**: State exact deltas (`+8.36 pp`, `N = 4,365,797`) in calm, active voice.
-4. **Sequential Chapter Rhythm**: Guide the eye through numbered chapters (`01`, `02`, `03`...) where the chapter lead states *why it matters* in <= 25 words before presenting the table or chart.
+4. **Sequential Chapter Rhythm**: Number chapters (`01`, `02`...) only for a true sequence; no eyebrows or dot-joined meta strings. The chapter lead states *why it matters* in <= 25 words before presenting the table or chart.
 
 ## Visual Quality Bar (Blocking)
 
@@ -91,7 +91,7 @@ Include the `@media print` block from `references/html-report-scaffold.md` to hi
 
 ### Step 6: Mandatory Delivery Gate
 
-This review gate is blocking. Do not call the report complete until every profile gate passes; an unrun gate is a fail. Full classification rules, repair loop, and record template: `references/review-gate.md`.
+This review gate is blocking (tiers Floor, Reflex, Finish: `references/review-gate.md`). Do not call the report complete until every profile gate passes; an unrun gate is a fail. Full classification rules, repair loop, and record template: `references/review-gate.md`.
 
 | Report profile | Required gates, in order |
 | :--- | :--- |

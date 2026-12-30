@@ -106,6 +106,37 @@ Define every state before implementation. Each state needs realistic example dat
 | Text Overflow / i18n | Survive longer content | Wrap, truncate with disclosure, `+n` chips, long URL handling | Clip, overlap, horizontal page scroll |
 | Keyboard / Screen Reader | Equal access without a mouse | Logical tab order, visible focus, Escape closes, focus returns to the trigger, `aria-live` for async updates | Mouse-only controls, focus lost after modal close, unlabeled inputs |
 
+## 6a. AI and Agent Surfaces
+
+Use when the screen shows a model or agent working. Stack-agnostic.
+
+| Situation | Contract |
+| :--- | :--- |
+| Wait under about 1s, or optimistic update | Show nothing |
+| Reply on its way, no detail to show | One honest label, for example `Working` |
+| Reasoning with real, reported steps | Show only steps the system reports; never fake phases |
+| Content loads into a known layout | Skeleton at final geometry |
+| One action waits for yes or no | Inline approval that stays visible as the recorded decision |
+| One specific right is needed (folder, scope) | Scoped permission request |
+| Several points in one run wait for people | Gated run with a list of pending gates |
+| Many requests across runs | Queue sorted by risk |
+
+Rules:
+- At most one animated focal item per message, card, or panel.
+- A row keeps its size when its status changes; swap text in place.
+- Wire statuses, timers, and costs to real events. Demo data shows shape only.
+- Do not repeat information an item already shows (progress bar beside a progress item).
+
+## 6b. Stake Calibration
+
+| Surface | Depth |
+| :--- | :--- |
+| Customer-facing launch page | Full five-axis brief and a Mirror Test |
+| Internal tool or console | Job and claim axes; template defaults are acceptable |
+| Throwaway mock | Skip the interview; name the defaults you used |
+
+Refinement keeps the incumbent identity, copy, and behavior. Redesign keeps product truth and replaces the visual world; do not polish the discarded look. Mark any policy, price, or metric you propose as `[proposed]` in the brief and on the page.
+
 ## 7. Zero-Decision Product & UI/UX Brief Template
 
 Save as `docs/designs/YYYY-MM-DD_product-brief_<topic>.md`.
