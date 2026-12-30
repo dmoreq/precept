@@ -32,6 +32,7 @@ A conformance claim is valid only for the scope actually tested. State untested 
 | 2.4.7 Focus visible | All controls | Visible focus indicator |
 | 2.4.11 Focus not obscured | Sticky headers, overlays | Focused control is not hidden |
 | 2.5.8 Target size | Touch and pointer targets | At least 24x24px |
+| 2.5.7 Dragging movements | Drag, swipe, sliders | A single-pointer alternative exists |
 | 2.2.1 Timing | Timeouts | Adjustable or extendable where required |
 
 ### Understandable
@@ -44,6 +45,7 @@ A conformance claim is valid only for the scope actually tested. State untested 
 | 3.3.1 Error identification | Forms | Error is identified in text and associated with the field |
 | 3.3.2 Labels or instructions | Forms | Every input has a label and required instructions |
 | 3.3.3 Error suggestion | Forms | The fix is stated when known |
+| 3.3.8 Accessible authentication | Login, codes | No memory or puzzle test; paste and password managers work |
 
 ### Robust
 
@@ -158,6 +160,20 @@ Save as `docs/reports/YYYY-MM-DD_a11y-audit_<topic>.md`.
 - `Fail` blocks delivery. The report must list the blocking findings.
 - A `Not tested` criterion is not a pass. State it in the summary.
 - Re-run the affected checks after a fix and record the new revision.
+
+## 8a. Right-to-Left Readiness
+
+Test when the product supports Arabic, Hebrew, Persian, or Urdu, or the brief sets `dir="rtl"`.
+
+| Check | Pass condition |
+| :--- | :--- |
+| Logical properties | `margin-inline`, `padding-inline`, `inset-inline`, `text-align: start`; no hard `left` or `right` for layout |
+| Directional icons | Arrows, back, and progress icons mirror; logos, media, and clocks do not |
+| Charts and timelines | Direction stated: time axes may stay left to right; legends and labels read right to left |
+| Mixed text | Numbers, code, and URLs keep their direction inside right-to-left text (`bdi` or `dir="auto"`) |
+| Motion paths | Slide-in and swipe direction mirror |
+
+Record the result as `full`, `partial` (per-component checks needed), or `caveats` (the design encodes reading direction), and name the caveat.
 
 ## 8. False Minimalism Evidence
 

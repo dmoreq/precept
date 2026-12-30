@@ -218,3 +218,52 @@ Save as `docs/reports/YYYY-MM-DD_ux-critique_<topic>.md`.
 | Wrap each metric in a shadowed card with an icon badge. | Nested cards and decorative icons reduce the data-ink ratio. Use whitespace and type hierarchy. |
 | Build a reusable component with 10 configuration props for future flexibility. | Premature abstraction violates the Rule of Three. Write concrete inline code until the pattern repeats. |
 | Skip empty, error, and focus states to keep the code minimal. | Minimalism removes decoration, never usability scaffolding, state honesty, or accessibility. |
+
+## 7. Slop Layers and Fix Order
+
+Fix the deepest broken layer first. A hollow claim styled well is still slop.
+
+| Layer | Signals | Fix direction |
+| :--- | :--- | :--- |
+| Conceptual | Empty aspirational headline, verb-only copy, abstract demo visual instead of the real product, no point of view, invented specifics, missing functional states | Name the real job, show the real product, state a claim that only this product can make |
+| Structural | Canonical hero, three equal feature boxes, logo wall, bento by reflex, uniform rhythm on every section, generic sidebar, four equal KPI cards, decorative chart | Recompose around the content; vary the device per section |
+| Visual | One gradient everywhere, single-weight type, one radius and one shadow on all surfaces, unstyled icon set, glow blobs | Decide palette, type contrast, and depth from the brief |
+
+Rules:
+- One clear deep hit outranks five shallow ones. Do not pad.
+- Name the layer you fixed and why.
+- A clean result is valid.
+- Do not replace one default with the next trend; the target is specificity.
+
+## 8. Anchored Heuristic Scores and Load
+
+Optional upgrade to the Pass, Fail, Not applicable marks. Score 0-4 only with evidence: 0 users are blocked or guessing; 1 rare support; 2 partial, major gaps; 3 good, minor gaps; 4 complete. Record the score beside the mark.
+
+Cognitive load checklist (each failed item counts once; 0-1 low, 2-3 moderate, 4+ high):
+- One focus for the primary task.
+- Groups of at most four items.
+- Related items grouped by proximity or surface.
+- One visual hierarchy.
+- One decision at a time.
+- At most four visible options at a decision point (five to seven is a warning).
+- No memory carried between screens.
+- Complexity disclosed on demand.
+
+## 9. Persona Red Team
+
+Pick two or three personas for the interface type and walk the primary task.
+
+| Persona | Probe | Red flags |
+| :--- | :--- | :--- |
+| Impatient power user | Core task in under 60 seconds; shortcuts; skip onboarding | Forced tutorial, no keyboard path, slow unskippable motion |
+| First-time user | First action clear in 5 seconds; labeled icons | Jargon, icon-only navigation, no confirmation |
+| Keyboard and screen-reader user | Full flow without a mouse; announced state changes | Click-only controls, color-only meaning, unlabeled fields |
+| Edge-case tester | Empty, long, and hostile input; refresh mid-flow | Silent failure, lost data, "No results" with no guidance |
+| One-handed mobile user | Thumb reach; interruption and return; slow network | Primary action at top, lost progress, tiny targets |
+
+| Interface | Default personas |
+| :--- | :--- |
+| Landing page | First-time, edge-case, mobile |
+| Dashboard or admin | Power user, keyboard and screen-reader |
+| Checkout or form | First-time, keyboard and screen-reader, mobile |
+| Data-heavy analytics | Power user, keyboard and screen-reader |

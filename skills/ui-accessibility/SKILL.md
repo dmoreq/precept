@@ -67,6 +67,8 @@ Record:
 
 If the tools are absent, state that the runtime check was not executed and rely on the manual checks below.
 
+Compute contrast, never estimate it: `python3 scripts/check_contrast.py <fg> <bg>` (WCAG ratio plus APCA Lc), or `--css <tokens.css>` for semantic pairs. Exit `0` pass, `1` fail, `2` bad input.
+
 ### Step 3: Manual Keyboard and Screen-Reader Checks
 1. Tab forward and backward through every control. Focus must be visible and in a logical order.
 2. Enter and Space activate buttons; Enter follows links.

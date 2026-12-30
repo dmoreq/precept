@@ -96,6 +96,7 @@ Hand the brief to `design-system` for tokens, component specs, and responsive ru
 ## Rules
 - Honor `dossier` and warm Zen organic neutrals as the default when domain/aesthetic requirements are open; present unranked design options only when the user explicitly requests customization or when domain constraints dictate alternative ergonomics.
 - Present multi-path design choices as unranked options (up to 3 per axis, no `(Recommended)` tag) when customization is requested.
+- Mirror Test for new product UI: change 2+ axes if a neighboring prompt gets the same composition. Confirm saved preferences. Tag invented facts `[proposed]`. Refinement keeps the incumbent system; redesign replaces it.
 - No Lorem Ipsum, John Doe, or fake numeric placeholders.
 - No unrequested navigation, search, filter, account, or export chrome.
 - No loading state that is visually indistinguishable from disabled.

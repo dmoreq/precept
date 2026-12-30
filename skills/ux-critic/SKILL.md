@@ -53,6 +53,11 @@ The full dimension table and heuristic mapping are in `references/heuristic-crit
 | Mode fit, archetype fidelity, and *Shibumi* restraint | Does the visual ambition match the Surface Mode and the recorded composition without shouting? A legal cross of palette and layout passes. A canonical triple on a job outside that palette's best-fit row fails. | A brand hero inside an operations console; the dossier rail on an ops monitor; casual asymmetry on financial tables; neon or unrequested gradients |
 | YAGNI and signifier honesty | Did an unrequested widget, decorative icon, or vanity metric appear? Are controls recognizable without hover? | Hallucinated chrome; ghost buttons; false minimalism |
 
+Isolate and order the review:
+- Finish the subjective pass before reading any linter or detector output, so tool findings do not anchor it.
+- Fix in layer order: Conceptual (hollow claim, abstract demo visual, no point of view), Structural (template composition), Visual (palette, type, radius). Do not repaint while a deeper layer is broken.
+- Say when a screen is fine. Push toward specificity for this product, not toward a new trend. Scale depth to stakes.
+
 ### Step 3: Apply Dieter Rams, Zen Minimalism, and Nielsen
 Load `references/heuristic-critique.md`. Score the five Dieter Rams principles (section 2), then Nielsen's Ten Heuristics (section 4), against the screenshots and record evidence for each.
 
@@ -65,7 +70,7 @@ Run subtraction before any polish:
 3. `clarify`: replace vague labels with verb-noun microcopy and lead sections with a declarative metric thesis.
 4. `polish`: align baselines, optical padding, and 100-180ms ease-out transitions.
 
-Use `bolder` or `harden` only after subtraction, when hierarchy or resilience still needs work.
+Use `bolder` or `harden` only after subtraction, when hierarchy or resilience still needs work. `harden` follows `references/resilience-and-edge-cases.md`. Check motion against the **design-system** motion reference.
 
 | Command | Intent | Example action |
 | :--- | :--- | :--- |

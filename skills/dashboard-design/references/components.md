@@ -87,6 +87,16 @@ For: sources, pages, countries, devices — "what's the top of this, and by how 
 - Trap: one taxonomy per question. If a tooltip says "73% from Threads" while Channels says "Referral 73%",
   the reader sees two answers. Imported data may group channels by another tool's rules; normalise or label it.
 
+## Agent and trace strip
+
+For: AI runs, tool calls, and cost or token spend.
+
+- Wire rows to real run events. Never invent steps; a row appears only when the system reports it.
+- Parent cost or time equals its own spend plus its children. If the API gives only totals, say so.
+- A tree for one run; a list or cards for many runs. Waterfall bars share one time axis.
+- At most one animated indicator per panel. Rows keep their height when a status changes.
+- An action that waits on a person shows inline approve and deny, then stays visible as the recorded decision.
+
 ## Date range picker
 
 - Trigger: one pill showing the active range ("Last 30 days", or "6 Oct – 17 Oct 2026" for custom), chevron;

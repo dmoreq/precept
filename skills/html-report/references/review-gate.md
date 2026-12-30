@@ -44,6 +44,14 @@ Any one of these blocks delivery:
 - Long tables scroll inside `.table-wrap`, never the page.
 - The chosen preset keeps one information hierarchy; no second preset block or switcher survives.
 
+### Gate Tiers
+
+| Tier | Covers | Waiver |
+| :--- | :--- | :--- |
+| Floor | Every item under Hard Fails | None |
+| Reflex | Defaults a model reaches for without a reason: eyebrow, one italic word in a heading, `01/02/03` on non-sequential sections, dot-joined meta strings, a preset the brief did not set | One written, brief-grounded reason in the review record |
+| Finish | Craft Minimums not tied to access or honesty | Never blocks; answer each in the record |
+
 ## 2. Profile Classification
 
 Classify from how the report will be consumed, not from effort or convenience:
@@ -104,6 +112,8 @@ Write the record beside the report, or in the host artifact directory for a sess
 
 | Severity | Finding | Fix | Re-check |
 | :--- | :--- | :--- | :--- |
+
+Waived Reflex items (item, brief-grounded reason): none
 
 Final verdict: Pass | Fail
 ```

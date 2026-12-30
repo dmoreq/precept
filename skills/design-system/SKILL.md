@@ -45,7 +45,7 @@ Own the visual contract between product intent and implementation: tokens, palet
    - **Platform Native Minimalism (2)**: `apple-hig`, `material-you`.
    - **Modern Developer Monochrome (1)**: `geist-zinc`.
    - Reserve status colors for live system feedback, never decorative badges.
-3. Ban unmotivated purple-to-blue gradients, neon glows on B2B surfaces, decorative blobs, icon tiles above headings, or untinted `#808080`.
+3. Ban unmotivated purple-to-blue gradients, neon glows on B2B surfaces, decorative blobs, icon tiles above headings, or untinted `#808080`. Ban eyebrows, dot-joined meta strings, one italic word in a heading, and `01/02/03` on non-sequential content.
 4. **Typography Caps & Four Curated Voices**:
    - Declare at most 2 primary font families per active view plus one monospace data face (`--font-mono`).
    - Select one of the 4 voices in `references/token-and-component-specs.md`: **V1 Editorial Authority** (`Fraunces`/`Newsreader` + `Inter`), **V2 Classical Lyrical** (`Cormorant Garamond`/`Instrument Serif` + `Plus Jakarta Sans`/`Inter`), **V3 Technical Shibumi** (`IBM Plex Sans`/`Space Grotesk` + `IBM Plex Mono`), or **V4 Humanist Clarity** (`DM Sans`/`Inter` + `JetBrains Mono`).
@@ -91,6 +91,7 @@ Every component spec contains:
 - Support 320px to 1440px and 200% browser zoom without horizontal page scroll.
 - Keep touch targets at least 24x24px (preferably 44x44px on mobile).
 - Use `text-wrap: balance` on headings, `text-wrap: pretty` on body text, and `@media (prefers-reduced-motion: no-preference)` on motion.
+- Motion frequency, easing, interruptibility, gate tiers (Floor, Reflex, Finish), and the Mirror Test: `references/motion-and-interaction.md`.
 
 ### Step 6: Hand Off to Implementation
 - Hand tokens and specs to `html-report`, `plotly-dash`, `dashboard-design`, `python-pro`, or `flutter-pro`.

@@ -83,4 +83,5 @@ Evaluate live screens or screenshots in this sequence:
 - **Comparison Deltas**: Flip green and red for lower-is-better metrics (churn, latency, cost). Bases under 5 display raw previous count ("was 1" in gray) rather than noisy percentages.
 - **Selection State**: Render active selection as a soft tinted fill with a faint inset ring (`rounded-xl bg-accent/[.06] ring-1 ring-inset ring-accent/20`), avoiding heavy underlines or borders.
 - **Ranked Breakdown Bars**: Render share proportions as slim 3px rounded tracks along the row bottom edge (`bg-line/70`), avoiding tinted rectangular backdrops behind text.
+- **Operational Restraint**: No hero banner or default four-KPI row when the data answers the question. No `::before` status dots, hover transforms, or floating detached sidebars. Compare redesigns from the same neutral starting state ([references/qa.md](references/qa.md)).
 - **Responsive Scaling**: Expand layout to 4 columns on ultrawide viewports (>= 1800px); preserve multi-column heatmaps and collapse secondary chips on 375px mobile screens.
